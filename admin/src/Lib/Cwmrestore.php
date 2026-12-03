@@ -653,9 +653,10 @@ class Cwmrestore
     /**
      * Copy the SQL dump out of a backup archive into a folder.
      *
-     * Only the first entry whose name ends in .sql is read, and it is written
-     * under a name this method makes up. No other entry, and no path stored in
-     * the archive, ever reaches the disk.
+     * Only the first entry whose name ends in .sql is read, leaving out hidden
+     * files and macOS's __MACOSX resource forks, and it is written under a name
+     * this method makes up. No other entry, and no path stored in the archive,
+     * ever reaches the disk.
      *
      * @param   string  $zipPath    The archive
      * @param   string  $directory  The folder to write the dump into
@@ -679,7 +680,15 @@ class Cwmrestore
 
         try {
             for ($index = 0; $index < $zip->numFiles; $index++) {
-                if (!str_ends_with(strtolower((string) $zip->getNameIndex($index)), '.sql')) {
+                $name = (string) $zip->getNameIndex($index);
+
+                // Skip the __MACOSX resource forks and hidden files that macOS
+                // adds when it zips a folder: they end in .sql too.
+                if (
+                    str_starts_with($name, '__MACOSX/')
+                    || !str_ends_with(strtolower($name), '.sql')
+                    || str_starts_with(basename($name), '.')
+                ) {
                     continue;
                 }
 

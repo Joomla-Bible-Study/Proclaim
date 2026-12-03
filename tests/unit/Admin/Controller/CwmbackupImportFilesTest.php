@@ -213,6 +213,65 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
     }
 
     /**
+     * The upload handler uses these checks: it saves under importUploadName(),
+     * keeps Joomla's safe-file check on, and takes only the dump out of a zip.
+     * Read from the source, since the handler moves a real upload and answers
+     * by closing the application.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('the upload handler uses these checks')]
+    public function testTheUploadHandlerUsesTheseChecks(): void
+    {
+        $body = self::methodBody('uploadImportFileXHR');
+
+        $this->assertStringContainsString('self::importUploadName(', $body);
+        $this->assertMatchesRegularExpression('/get\(\'tmp_path\'\)\s*\.\s*\'\/\'\s*\.\s*\$name\)/', $body, 'The file is saved under the made-up name.');
+        $this->assertDoesNotMatchRegularExpression('/File::upload\([^;]*,\s*true\b/', $body, "Joomla's safe-file check is turned off.");
+        $this->assertStringContainsString('Cwmrestore::extractSqlFromZip(', $body);
+        $this->assertStringNotContainsString('InstallerHelper', $body, 'A zip is unpacked whole again.');
+    }
+
+    /**
+     * An import from the tmp folder goes through fileInFolder(), not the
+     * request's path as it came.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('an import from the tmp folder must name a file inside it')]
+    public function testAnImportFromTheTmpFolderMustNameAFileInsideIt(): void
+    {
+        $body = self::methodBody('prepareImportXHR');
+
+        $this->assertStringContainsString('self::fileInFolder($source', $body);
+        $this->assertStringNotContainsString('Path::clean($source)', $body);
+    }
+
+    /**
+     * The source of a CwmbackupController method.
+     *
+     * @param   string  $method  The method's name
+     *
+     * @return  string  Its source, from the signature to the closing brace
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    private static function methodBody(string $method): string
+    {
+        $reflection = new \ReflectionMethod(CwmbackupController::class, $method);
+        $lines      = file((string) $reflection->getFileName());
+
+        return implode('', \array_slice($lines, $reflection->getStartLine() - 1, $reflection->getEndLine() - $reflection->getStartLine() + 1));
+    }
+
+    /**
      * Call the controller's private importUploadName().
      *
      * @param   string  $uploaded  The name the browser sent

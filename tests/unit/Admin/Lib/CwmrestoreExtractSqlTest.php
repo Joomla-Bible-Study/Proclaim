@@ -144,6 +144,30 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
     }
 
     /**
+     * A backup zipped again in macOS's Finder carries a __MACOSX resource fork
+     * and can carry hidden files, all ending in .sql and listed first. The
+     * real dump is the one written.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('a resource fork or hidden file listed first is passed over for the dump')]
+    public function testAResourceForkOrHiddenFileListedFirstIsPassedOverForTheDump(): void
+    {
+        $archive = $this->archive([
+            '__MACOSX/._dump.sql' => "\x00\x05\x16\x07AppleDouble",
+            'backup/.dump.sql'    => 'hidden',
+            'backup/dump.sql'     => 'INSERT INTO `#__bsms_studies` VALUES (1);',
+        ]);
+
+        $path = Cwmrestore::extractSqlFromZip($archive, $this->target);
+
+        $this->assertSame('INSERT INTO `#__bsms_studies` VALUES (1);', file_get_contents($path));
+        $this->assertTheTestsFolderHolds($archive, $path);
+    }
+
+    /**
      * An archive with no dump in it is refused, and nothing is written.
      *
      * @return  void
