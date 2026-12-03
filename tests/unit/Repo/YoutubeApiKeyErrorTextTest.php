@@ -94,6 +94,47 @@ class YoutubeApiKeyErrorTextTest extends ProclaimTestCase
     }
 
     /**
+     * A Google service is always built from a client. Given a config array, or
+     * nothing, a service builds a Google client of its own, outside the
+     * factory and without its handler.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('a Google service is always built from a client')]
+    public function testAGoogleServiceIsAlwaysBuiltFromAClient(): void
+    {
+        $root      = \dirname(__DIR__, 3);
+        $fromVar   = 0;
+        $ownClient = [];
+
+        foreach (self::FOLDERS as $folder) {
+            $files = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($root . '/' . $folder, \FilesystemIterator::SKIP_DOTS)
+            );
+
+            foreach ($files as $file) {
+                $path = substr($file->getPathname(), \strlen($root) + 1);
+
+                if (!str_ends_with($path, '.php') || str_contains($path, '/vendor/')) {
+                    continue;
+                }
+
+                $source = (string) file_get_contents($file->getPathname());
+                $fromVar += preg_match_all('/new\s+\\\\?(?:Google\\\\Service\\\\[A-Za-z\\\\]+|YouTube)\s*\(\s*\$/', $source);
+
+                if (preg_match('/new\s+\\\\?(?:Google\\\\Service\\\\[A-Za-z\\\\]+|YouTube)\s*\(\s*(?:\[|\)|array\s*\()/', $source)) {
+                    $ownClient[] = $path;
+                }
+            }
+        }
+
+        $this->assertGreaterThan(10, $fromVar, 'Too few Google services were found for the check to mean anything.');
+        $this->assertSame([], $ownClient, 'These files build a Google service that makes its own client.');
+    }
+
+    /**
      * The AI helper's YouTube request, which puts the key in its URL without
      * the Google client, scrubs a transport error before it leaves.
      *
