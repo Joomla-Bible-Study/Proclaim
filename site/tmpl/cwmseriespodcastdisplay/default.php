@@ -33,7 +33,7 @@ $CWMedia = new Cwmmedia();
                 <?php
                 echo $this->item->image; ?>
                 <h2><?php
-                    echo Text::_($this->item->series_text); ?></h2>
+                    echo $this->escape(Text::_($this->item->series_text)); ?></h2>
                 <p class="description"><?php
                     echo $this->item->description; ?></p>
             </div>

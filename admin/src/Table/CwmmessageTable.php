@@ -404,6 +404,11 @@ class CwmmessageTable extends Table
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_TITLE_REQUIRED'));
         }
 
+        // The secondary reference is plain text too; content plugins only add links to it
+        if ($this->secondary_reference !== null) {
+            $this->secondary_reference = strip_tags($this->secondary_reference);
+        }
+
         // Two messages sharing an alias share one address, and the router can
         // serve only one of them. Checked only when the alias is new or changed,
         // so a pair from before the unique index stays editable until the update

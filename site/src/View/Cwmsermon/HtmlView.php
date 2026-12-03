@@ -395,7 +395,8 @@ class HtmlView extends BaseHtmlView
             ['com_proclaim.sermons', &$article, &$this->item->params, null]
         );
         $this->item->studyintro = $article->text;
-        $article->text          = $this->item->secondary_reference;
+        // Plain text: content plugins may add links to it, but its own markup is shown as text
+        $article->text          = htmlspecialchars((string) $this->item->secondary_reference, ENT_QUOTES, 'UTF-8');
         $app->triggerEvent(
             'onContentPrepare',
             ['com_proclaim.sermons', &$article, &$this->item->params, null]

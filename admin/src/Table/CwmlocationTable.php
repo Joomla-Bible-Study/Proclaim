@@ -167,7 +167,10 @@ class CwmlocationTable extends Table
     #[\Override]
     public function check(): bool
     {
-        if (trim($this->location_text ?? '') === '') {
+        // A location name is plain text: markup in it would reach every page that shows it
+        $this->location_text = strip_tags((string) $this->location_text);
+
+        if (trim($this->location_text) === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_LOCATION_NAME_REQUIRED'));
         }
 

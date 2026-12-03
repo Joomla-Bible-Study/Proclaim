@@ -103,7 +103,7 @@ $defaultImage = $this->params->get('default_study_image', '');
                                 <small class="media__item__details">
                                     <span class="authordate" data-prefix="by"><?php
                         echo Text::_('CWM_BY');
-        echo $item->teachername; ?></span>
+        echo $this->escape($item->teachername); ?></span>
                                     <span class="media__item__details__divider">|</span>
                                     <span class="authordate"><?php
         echo $item->studydate; ?></span>

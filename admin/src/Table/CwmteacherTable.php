@@ -177,7 +177,10 @@ class CwmteacherTable extends Table
     #[\Override]
     public function check(): bool
     {
-        if (trim($this->teachername ?? '') === '') {
+        // A teacher name is plain text: markup in it would reach every page that shows it
+        $this->teachername = strip_tags((string) $this->teachername);
+
+        if (trim($this->teachername) === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_TEACHER_NAME_REQUIRED'));
         }
 

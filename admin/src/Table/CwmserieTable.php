@@ -282,7 +282,10 @@ class CwmserieTable extends Table
     #[\Override]
     public function check(): bool
     {
-        if (trim($this->series_text ?? '') === '') {
+        // A series name is plain text: markup in it would reach every page that shows it
+        $this->series_text = strip_tags((string) $this->series_text);
+
+        if (trim($this->series_text) === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_SERIES_NAME_REQUIRED'));
         }
 

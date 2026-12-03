@@ -54,7 +54,7 @@ foreach ($list as $study) {
         <dd class="createdby" itemprop="author" itemscope="" itemtype="https://schema.org/Person">
             <span class="icon-user icon-fw" aria-hidden="true"></span>
             <span itemprop="name"><?php
-                echo $study->teachername; ?></span></dd>
+                echo htmlspecialchars((string) $study->teachername, ENT_QUOTES, 'UTF-8'); ?></span></dd>
 
         <dd class="category-name">
             <span class="fa-solid fa-book-bible" aria-hidden="true"></span>

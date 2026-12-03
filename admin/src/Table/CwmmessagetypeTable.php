@@ -179,7 +179,10 @@ class CwmmessagetypeTable extends Table
     #[\Override]
     public function check(): bool
     {
-        if (trim($this->message_type ?? '') === '') {
+        // A message type is plain text: markup in it would reach every page that shows it
+        $this->message_type = strip_tags((string) $this->message_type);
+
+        if (trim($this->message_type) === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_MESSAGETYPE_REQUIRED'));
         }
 
