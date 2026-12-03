@@ -171,7 +171,10 @@ class CwmtopicTable extends Table
     #[\Override]
     public function check(): bool
     {
-        if (trim($this->topic_text ?? '') === '') {
+        // A topic name is plain text: markup in it would reach every page that shows it
+        $this->topic_text = strip_tags((string) $this->topic_text);
+
+        if (trim($this->topic_text) === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_TOPIC_NAME_REQUIRED'));
         }
 

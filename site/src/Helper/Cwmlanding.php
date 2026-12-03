@@ -1023,7 +1023,7 @@ class Cwmlanding
         $linkBuilder = fn ($item) => '<div class="col" style="margin-right:7px">'
             . '<a href="' . Route::_('index.php?option=com_proclaim&view=cwmsermons&filter_topic=' . $item->id
             . '&sendingview=cwmlanding&t=' . $template) . '">'
-            . Cwmtranslated::getTopicItemTranslated($item) . '</a></div>';
+            . htmlspecialchars(Cwmtranslated::getTopicItemTranslated($item), ENT_QUOTES, 'UTF-8') . '</a></div>';
 
         $html = $this->buildGridHtml($items, $limit, $linkBuilder, 'showhidetopics');
         $html .= '<div style="clear:both;"></div>';

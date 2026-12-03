@@ -79,7 +79,7 @@ $defaultImage = $this->params->get('default_study_image', '');
                 'nooverlaysimplemode'
             ) === 'yes'
         ) {
-            $overlaytext = '<h5 class="card-title text-uppercase overlay-text" style="text-shadow: 2px 2px #000000;">' . $item->studytitle . '</h5>';
+            $overlaytext = '<h5 class="card-title text-uppercase overlay-text" style="text-shadow: 2px 2px #000000;">' . $this->escape($item->studytitle) . '</h5>';
         }
         if ($params->get('nooverlaysimplemode') === 'no') {
             $overlaytext = '';
@@ -99,7 +99,7 @@ $defaultImage = $this->params->get('default_study_image', '');
                             </div>
                             <div class="media__item__info">
                                 <h4 class="title"><?php
-                    echo $item->studytitle; ?></h4>
+                    echo $this->escape($item->studytitle); ?></h4>
                                 <small class="media__item__details">
                                     <span class="authordate" data-prefix="by"><?php
                         echo Text::_('CWM_BY');

@@ -1276,7 +1276,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_CMN_TITLE');
                 } else {
-                    isset($item->studytitle) ? $data = stripslashes($item->studytitle) : $data;
+                    isset($item->studytitle) ? $data = htmlspecialchars(stripslashes($item->studytitle), ENT_QUOTES, 'UTF-8') : $data;
                     // Add archive badge if item is archived and badge is enabled
                     $showBadge = $params->get('show_archive_badge', '');
                     if ($showBadge === '' || $showBadge === null) {
@@ -1527,12 +1527,12 @@ class Cwmlisting
                         $topics = explode(',', $item->topics_text);
 
                         foreach ($topics as $key => $value) {
-                            $topics[$key] = Text::_($value);
+                            $topics[$key] = htmlspecialchars(Text::_($value), ENT_QUOTES, 'UTF-8');
                         }
 
                         $data = implode(', ', $topics);
                     } else {
-                        (isset($item->topics_text) ? $data = Text::_($item->topics_text) : $data = '');
+                        (isset($item->topics_text) ? $data = htmlspecialchars(Text::_($item->topics_text), ENT_QUOTES, 'UTF-8') : $data = '');
                     }
                 }
                 break;
@@ -1744,7 +1744,7 @@ class Cwmlisting
                 $element = $row->secondary_reference;
                 break;
             case 'title':
-                $element = $row->studytitle ?? '';
+                $element = htmlspecialchars($row->studytitle ?? '', ENT_QUOTES, 'UTF-8');
                 // Add archive badge if item is archived and badge is enabled
                 $showBadge = $params->get('show_archive_badge', '');
                 if ($showBadge === '' || $showBadge === null) {
@@ -1859,12 +1859,12 @@ class Cwmlisting
                         $topics = explode(',', $row->topics_text);
 
                         foreach ($topics as $key => $value) {
-                            $topics[$key] = Text::_($value);
+                            $topics[$key] = htmlspecialchars(Text::_($value), ENT_QUOTES, 'UTF-8');
                         }
 
                         $element = implode(', ', $topics);
                     } else {
-                        (isset($row->topics_text) ? $element = Text::_($row->topics_text) : $element = '');
+                        (isset($row->topics_text) ? $element = htmlspecialchars(Text::_($row->topics_text), ENT_QUOTES, 'UTF-8') : $element = '');
                     }
                 }
                 break;

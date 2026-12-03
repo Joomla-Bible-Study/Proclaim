@@ -51,7 +51,7 @@ foreach ($this->items as $this->item) {
     <div class="page-header">
         <h5 itemprop="headline">
             <?php
-            echo $this->item->studytitle; ?>        </h5>
+            echo $this->escape($this->item->studytitle); ?>        </h5>
     </div>
     <dl class="article-info text-muted" style="display: grid;">
         <?php // ⚠️ A <dl> must open with a <dt>. This block was copied from Joomla's

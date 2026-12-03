@@ -38,7 +38,7 @@ foreach ($list as $study) {
     <div class="page-header">
         <p itemprop="headline">
             <?php
-            echo $study->studytitle; ?>        </p>
+            echo htmlspecialchars($study->studytitle, ENT_QUOTES, 'UTF-8'); ?>        </p>
     </div>
     <dl class="article-info text-muted">
         <?php // ⚠️ A <dl> must open with a <dt>. This block was copied from Joomla's

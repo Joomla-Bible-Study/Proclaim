@@ -397,7 +397,10 @@ class CwmmessageTable extends Table
     #[\Override]
     public function check(): bool
     {
-        if (trim($this->studytitle ?? '') === '') {
+        // A title is plain text: markup in it would reach every page that shows it
+        $this->studytitle = strip_tags((string) $this->studytitle);
+
+        if (trim($this->studytitle) === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_TITLE_REQUIRED'));
         }
 

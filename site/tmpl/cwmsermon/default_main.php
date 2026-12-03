@@ -46,7 +46,7 @@ if (!$isPrint && $this->item->params->get('showpodcastsubscribedetails') === '1'
             <?php
             if ($this->item->params->get('details_show_header') > 0) {
                 if ($this->item->params->get('details_show_header') == 1) {
-                    echo $this->item->studytitle;
+                    echo $this->escape($this->item->studytitle);
                 } else {
                     echo !empty($this->item->allScriptures) ? $this->item->allScriptures : $this->item->scripture1;
                 }

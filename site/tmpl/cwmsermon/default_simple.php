@@ -22,7 +22,7 @@ use Joomla\CMS\Language\Text;
 <div class="page-header">
     <h1 itemprop="headline">
         <?php
-        echo $this->item->studytitle; ?>        </h1>
+        echo $this->escape($this->item->studytitle); ?>        </h1>
 </div>
 <dl class="article-info text-muted">
     <?php // ⚠️ A <dl> must open with a <dt>. This block was copied from Joomla's
