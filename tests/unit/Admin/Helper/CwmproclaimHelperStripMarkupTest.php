@@ -43,6 +43,9 @@ class CwmproclaimHelperStripMarkupTest extends ProclaimTestCase
             'an instruction'               => ['Grace<?php echo 1; ?>', 'Grace'],
             'an upper-case tag'            => ['Grace<IMG SRC=x ONERROR=alert(1)>', 'Grace'],
             'a tag after a less-than sign' => ['1<2 <b>bold</b>', '1<2 bold'],
+            'a tag that would rebuild one' => ['<<b>img src=x onerror=alert(1)>', 'img src=x onerror=alert(1)>'],
+            'tags nested to rebuild one'   => ['Grace <<<b>b>b>img src=x onerror=alert(1)>', 'Grace b>b>img src=x onerror=alert(1)>'],
+            'a tag split by another'       => ['<scr<b>ipt>alert(1)</script>', 'ipt>alert(1)'],
         ];
     }
 
@@ -82,6 +85,8 @@ class CwmproclaimHelperStripMarkupTest extends ProclaimTestCase
             'a greater-than'       => ['5 > 3'],
             'an escaped tag'       => ['&lt;b&gt;'],
             'an ampersand'         => ['Faith & Works'],
+            'a shift'              => ['x << y'],
+            'a doubled less-than'  => ['1<<2'],
         ];
     }
 
@@ -99,5 +104,62 @@ class CwmproclaimHelperStripMarkupTest extends ProclaimTestCase
     public function testTextIsKept(string $value): void
     {
         $this->assertSame($value, CwmproclaimHelper::stripMarkup($value));
+    }
+
+    /**
+     * No value leaves a "<" that a browser would read as the start of a tag,
+     * comment or processing instruction, even where removing one tag brings a
+     * "<" and a letter together. Every string of up to six characters made of
+     * the symbols that matter is tried.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('nothing is left that could open markup')]
+    public function testNothingIsLeftThatCouldOpenMarkup(): void
+    {
+        $symbols = ['<', '>', 'b', '/', '!', '?', ' '];
+        $level   = [''];
+        $open    = [];
+        $tried   = 0;
+
+        for ($length = 1; $length <= 6; $length++) {
+            $next = [];
+
+            foreach ($level as $prefix) {
+                foreach ($symbols as $symbol) {
+                    $value  = $prefix . $symbol;
+                    $next[] = $value;
+                    $tried++;
+
+                    if (\count($open) < 5 && preg_match('/<[a-zA-Z\/!?]/', CwmproclaimHelper::stripMarkup($value))) {
+                        $open[] = $value;
+                    }
+                }
+            }
+
+            $level = $next;
+        }
+
+        $this->assertSame(137256, $tried);
+        $this->assertSame([], $open, 'These values still open markup once stripped.');
+    }
+
+    /**
+     * A long run of "<" with no markup after it comes back whole, so the
+     * expression reads it without failing and the fallback, which drops every
+     * "<", is not used.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('a long run of less-than signs is kept whole')]
+    public function testALongRunOfLessThanSignsIsKeptWhole(): void
+    {
+        $run = str_repeat('<', 200000) . ' end';
+
+        $this->assertSame($run, CwmproclaimHelper::stripMarkup($run));
     }
 }
