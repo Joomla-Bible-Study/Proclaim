@@ -22,7 +22,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\DatabaseQuery;
-use Joomla\Filesystem\Folder;
 
 /**
  * Database Helper class for version 7.1.0
@@ -514,103 +513,6 @@ class CwmdbHelper
             @$table->store();
         } catch (\Exception $e) {
             throw new \RuntimeException('Caught exception: ' . $e->getMessage(), 500);
-        }
-
-        return true;
-    }
-
-    /**
-     * Reset Database back to defaults
-     *
-     * @param   bool  $install  If coming from the installer true|false not form installer
-     *
-     * @return bool|int
-     *
-     * @throws \Exception
-     * @since  7.0
-     */
-    public static function resetdb(bool $install = false): bool|int
-    {
-        $app  = Factory::getApplication();
-        $db   = Factory::getContainer()->get(DatabaseInterface::class);
-        $path = JPATH_ADMINISTRATOR . DIRECTORY_SEPARATOR . 'components/com_proclaim/sql';
-
-        $files = str_replace('.sql', '', Folder::files($path, '\.sql$'));
-        $files = array_reverse($files, true);
-
-        if ($install === true) {
-            foreach ($files as $a => $file) {
-                if (str_contains($file, 'uninstall')) {
-                    unset($files[$a]);
-                }
-            }
-        }
-
-        foreach ($files as $value) {
-            // Get file contents
-            $buffer = file_get_contents($path . '/' . $value . '.sql');
-
-            // Graceful exit and rollback if read not successful
-            if ($buffer === false) {
-                $app->enqueueMessage(Text::_('JBS_INS_ERROR_SQL_READBUFFER'), 'error');
-
-                return false;
-            }
-
-            // Create an array of queries from the sql file
-            $queries = $db->splitSql($buffer);
-
-            if (\count($queries) === 0) {
-                // No queries to process
-                return 0;
-            }
-
-            // Process each query in the $queries array (split out of sql file).
-            foreach ($queries as $query) {
-                $query = trim($query);
-
-                if ($query !== '' && $query[0] !== '#') {
-                    // execute() throws rather than returning false, so the
-                    // documented false return has to be produced here. The
-                    // caller that depends on it, CwminstallModel::realRun(),
-                    // uses resetdb() as its migration-rollback recovery step
-                    // and has no try/catch: an escaping exception skips
-                    // resetStack() and leaves a dirty migration stack plus a
-                    // fatal instead of the intended "not migrated" warning --
-                    // in exactly the case this recovery path exists for, a
-                    // half-created table erroring on re-create.
-                    //
-                    // setQuery() is inside the try because the MySQLi driver
-                    // prepares eagerly and throws there first.
-                    try {
-                        $db->setQuery($query);
-                        $db->execute();
-                    } catch (\RuntimeException $e) {
-                        $app->enqueueMessage(
-                            Text::sprintf('JBS_INS_SQL_UPDATE_ERRORS', ' in ' . $value . ': ' . $e->getMessage()),
-                            'error'
-                        );
-                        Log::add(
-                            'resetdb() failed in ' . $value . ': ' . $e->getMessage(),
-                            Log::ERROR,
-                            'com_proclaim'
-                        );
-
-                        return false;
-                    }
-                }
-            }
-        }
-
-        // Remove old assets.
-        $query = $db->createQuery();
-        $query->delete($db->quoteName('#__assets'))
-            ->where($db->quoteName('name') . ' LIKE ' . $db->q('com_proclaim.%'));
-        $db->setQuery($query);
-        $db->execute();
-
-        if (!$install) {
-            $app->enqueueMessage(Text::_('JBS_INS_RESETDB'), 'message');
         }
 
         return true;
