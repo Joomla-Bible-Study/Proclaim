@@ -324,7 +324,13 @@ final class CwmprotectedMove
         // folder is made for it.
         $privateFolders = CwmmediaPathPolicy::configuredPrivateFolders($root);
 
-        if (!CwmmediaPathPolicy::isMediaLocation($destDir . '/' . basename($absolute), $privateFolders)) {
+        if (
+            !CwmmediaPathPolicy::isMediaLocation(
+                $destDir . '/' . basename($absolute),
+                $privateFolders,
+                CwmmediaPathPolicy::configuredMediaExtensions()
+            )
+        ) {
             return ['ok' => false, 'reason' => 'JBS_MED_PROTECT_REFUSED_NOT_MEDIA'];
         }
 

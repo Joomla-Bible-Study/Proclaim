@@ -119,6 +119,11 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
             'a zipped pack'               => ['downloads/pack.zip'],
             'upper case'                  => ['Images/Stories/SERMON.MP3'],
             'backslashes'                 => ['images\\stories\\sermon.mp3'],
+            'RealAudio from long ago'     => ['sermons/1999/talk.ra'],
+            'a Word document'             => ['handouts/week.docx'],
+            'a name with Pharisees'       => ['sermons/Jesus.Pharisees.mp3'],
+            'a name with Aspen'           => ['retreats/Mens.Aspen.Retreat.mp3'],
+            'a name with Conf'            => ['youth/Youth.Conf.2019.mp3'],
         ];
     }
 
@@ -158,6 +163,17 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
             'settings'                       => ['images/settings.yml'],
             'a key file'                     => ['images/site.pem'],
             'a log'                          => ['images/error.log'],
+            'no extension'                   => ['images/talk'],
+            'a stray private key'            => ['images/id_rsa'],
+            'PHP dressed as audio'           => ['images/x.php.mp3'],
+            'an editor\'s saved copy'        => ['images/wp-config.php.save'],
+            'an editor\'s backup copy'       => ['images/config.php~'],
+            'a zipped dump'                  => ['downloads/db.sql.zip'],
+            'a web page'                     => ['images/page.html'],
+            'a script'                       => ['images/app.js'],
+            'a program'                      => ['images/tool.exe'],
+            'a password database'            => ['images/vault.kdbx'],
+            'a type nobody listed'           => ['images/x.unknownext'],
         ];
     }
 
@@ -209,6 +225,24 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
     }
 
     /**
+     * A type the site allows for uploads counts as media, in any case, but
+     * never a private type, whatever the site allows.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('a type the site allows for uploads counts, but never a private one')]
+    public function testATypeTheSiteAllowsForUploadsCountsButNeverAPrivateOne(): void
+    {
+        $this->assertFalse(CwmmediaPathPolicy::isMediaLocation('images/talk.xyz'));
+        $this->assertTrue(CwmmediaPathPolicy::isMediaLocation('images/talk.xyz', [], ['xyz']));
+        $this->assertTrue(CwmmediaPathPolicy::isMediaLocation('images/talk.XYZ', [], ['Xyz']));
+        $this->assertFalse(CwmmediaPathPolicy::isMediaLocation('images/notes.php', [], ['php']));
+        $this->assertFalse(CwmmediaPathPolicy::isMediaLocation('images/config.json', [], ['json']));
+    }
+
+    /**
      * On disk, a media file is allowed and not refused, and the configuration
      * file and a dump in tmp are refused and not allowed.
      *
@@ -221,12 +255,12 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
     {
         $media = $this->root . '/images/stories/sermon.mp3';
 
-        $this->assertTrue(CwmmediaPathPolicy::allows($media, $this->root, []));
-        $this->assertFalse(CwmmediaPathPolicy::refuses($media, $this->root, []));
+        $this->assertTrue(CwmmediaPathPolicy::allows($media, $this->root, [], []));
+        $this->assertFalse(CwmmediaPathPolicy::refuses($media, $this->root, [], []));
 
         foreach (['/configuration.php', '/tmp/import.sql', '/images/../configuration.php'] as $path) {
-            $this->assertTrue(CwmmediaPathPolicy::refuses($this->root . $path, $this->root, []), $path . ' is not refused.');
-            $this->assertFalse(CwmmediaPathPolicy::allows($this->root . $path, $this->root, []), $path . ' is allowed.');
+            $this->assertTrue(CwmmediaPathPolicy::refuses($this->root . $path, $this->root, [], []), $path . ' is not refused.');
+            $this->assertFalse(CwmmediaPathPolicy::allows($this->root . $path, $this->root, [], []), $path . ' is allowed.');
         }
     }
 
@@ -243,8 +277,8 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
     {
         $link = $this->root . '/images/stories/innocent.mp3';
 
-        $this->assertTrue(CwmmediaPathPolicy::refuses($link, $this->root, []));
-        $this->assertFalse(CwmmediaPathPolicy::allows($link, $this->root, []));
+        $this->assertTrue(CwmmediaPathPolicy::refuses($link, $this->root, [], []));
+        $this->assertFalse(CwmmediaPathPolicy::allows($link, $this->root, [], []));
     }
 
     /**
@@ -261,8 +295,8 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
     {
         foreach ([$this->root . '/images/stories/elsewhere.mp3', $this->root . '-other/sermon.mp3'] as $path) {
             $this->assertNull(CwmmediaPathPolicy::relativeToRoot($path, $this->root), $path . ' resolved inside the site.');
-            $this->assertFalse(CwmmediaPathPolicy::refuses($path, $this->root, []), $path . ' is refused.');
-            $this->assertFalse(CwmmediaPathPolicy::allows($path, $this->root, []), $path . ' is allowed.');
+            $this->assertFalse(CwmmediaPathPolicy::refuses($path, $this->root, [], []), $path . ' is refused.');
+            $this->assertFalse(CwmmediaPathPolicy::allows($path, $this->root, [], []), $path . ' is allowed.');
         }
     }
 
@@ -278,8 +312,8 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
     {
         $path = $this->root . '/images/stories/missing.mp3';
 
-        $this->assertFalse(CwmmediaPathPolicy::refuses($path, $this->root, []));
-        $this->assertFalse(CwmmediaPathPolicy::allows($path, $this->root, []));
+        $this->assertFalse(CwmmediaPathPolicy::refuses($path, $this->root, [], []));
+        $this->assertFalse(CwmmediaPathPolicy::allows($path, $this->root, [], []));
     }
 
     /**

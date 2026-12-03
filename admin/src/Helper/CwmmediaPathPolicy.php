@@ -15,6 +15,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 
 /**
@@ -23,14 +24,17 @@ use Joomla\CMS\Factory;
  * A media file's stored filename is written by whoever can edit media files,
  * not only by Super Users. So before Proclaim serves a file from disk, deletes
  * one, or moves one in or out of protected storage, the file must sit where
- * media can live. That rules out:
+ * media can live and be of a type media comes in. That rules out:
  * - a file directly in the site root, such as configuration.php;
  * - Joomla's code, cache, log and tmp folders, and Proclaim's backup folder;
  * - hidden files and folders;
- * - by extension, code, configuration, credentials, logs, databases and
- *   whole-site archives.
+ * - any type that is not audio, video, a document, an image or an archive a
+ *   church hands out, unless the site allows it for uploads;
+ * - code or a database dump anywhere in a file's name, and code,
+ *   configuration, credentials, logs, databases and whole-site archives
+ *   whatever the site allows.
  *
- * Everything else stays usable. Sites keep their media in folders of their own
+ * Folders are not limited: sites keep their media in folders of their own
  * choosing, and none of those may stop working.
  *
  * @since  __DEPLOY_VERSION__
@@ -57,8 +61,34 @@ final class CwmmediaPathPolicy
     private const array PRIVATE_SUBFOLDERS = ['media/com_proclaim/backup'];
 
     /**
-     * Extensions no media file has. Everything Proclaim's own upload setting
-     * allows stays off this list, csv and txt included.
+     * The types media comes in: the audio, video, document, image and archive
+     * types Proclaim's own media lists know, old formats included. A site adds
+     * its own through its allowed upload types.
+     *
+     * @var    string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    private const array MEDIA_EXTENSIONS = [
+        // Audio
+        'mp3', 'm4a', 'm4b', 'aac', 'f4a', 'oga', 'ogg', 'opus', 'wav', 'flac', 'wma', 'wax', 'mka', 'ra', 'ram',
+        'mid', 'midi', 'aif', 'aiff',
+        // Video and streams
+        'mp4', 'm4v', 'f4v', 'mov', 'qt', 'wmv', 'wmx', 'wm', 'asf', 'asx', 'avi', 'divx', 'flv', 'mpeg', 'mpg',
+        'mpe', 'ogv', 'webm', 'mkv', '3gp', '3g2', 'm3u', 'm3u8', 'mpd', 'pls', 'dvr',
+        // Documents
+        'pdf', 'txt', 'asc', 'csv', 'tsv', 'ics', 'rtf', 'rtx', 'wri', 'doc', 'docx', 'dot', 'dotx', 'xls', 'xlsx',
+        'xla', 'xlt', 'xlw', 'xltx', 'ppt', 'pptx', 'pps', 'ppsx', 'pot', 'potx', 'sldx', 'mpp', 'odt', 'odp', 'ods',
+        'odg', 'odc', 'odf', 'wp', 'wpd', 'key', 'numbers', 'pages', 'epub', 'mobi', 'vtt', 'srt', 'sbv', 'onetoc',
+        'onetoc2', 'onetmp', 'onepkg',
+        // Images
+        'jpg', 'jpeg', 'jpe', 'gif', 'png', 'bmp', 'tif', 'tiff', 'ico', 'webp', 'avif', 'heic', 'xcf',
+        // Archives a church hands out
+        'zip', 'rar', '7z',
+    ];
+
+    /**
+     * Types never served, deleted or moved, even when a site allows them for
+     * uploads.
      *
      * @var    string[]
      * @since  __DEPLOY_VERSION__
@@ -77,17 +107,19 @@ final class CwmmediaPathPolicy
     ];
 
     /**
-     * Whether a path, relative to the site root, is somewhere media can live.
-     * Checked on the path alone, so it also answers for a file not yet there.
+     * Whether a path, relative to the site root, is somewhere media can live,
+     * with a name media comes in. Checked on the path alone, so it also answers
+     * for a file not yet there.
      *
-     * @param   string    $relativePath    The path, relative to the site root, with either separator
-     * @param   string[]  $privateFolders  More folders to refuse, relative to the site root
+     * @param   string    $relativePath     The path, relative to the site root, with either separator
+     * @param   string[]  $privateFolders   More folders to refuse, relative to the site root
+     * @param   string[]  $mediaExtensions  More types to allow, such as the site's upload types
      *
      * @return  bool  True when a media file may be kept there
      *
      * @since   __DEPLOY_VERSION__
      */
-    public static function isMediaLocation(string $relativePath, array $privateFolders = []): bool
+    public static function isMediaLocation(string $relativePath, array $privateFolders = [], array $mediaExtensions = []): bool
     {
         $path     = trim(str_replace('\\', '/', $relativePath), '/');
         $segments = explode('/', $path);
@@ -118,7 +150,24 @@ final class CwmmediaPathPolicy
             }
         }
 
-        return !\in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), self::PRIVATE_EXTENSIONS, true);
+        $parts = array_map('strtolower', \array_slice(explode('.', end($segments)), 1));
+
+        // Code or a database dump anywhere in the name: x.php.mp3, db.sql.zip
+        foreach ($parts as $part) {
+            if (preg_match('/^(php\d*|phtml?|pht|phps|phar|aspx?|jsp|cgi|sql)$/', $part) === 1) {
+                return false;
+            }
+        }
+
+        // A type media comes in, which a file with no extension is not
+        $extension = (string) end($parts);
+
+        if (\in_array($extension, self::PRIVATE_EXTENSIONS, true)) {
+            return false;
+        }
+
+        return \in_array($extension, self::MEDIA_EXTENSIONS, true)
+            || \in_array($extension, array_map('strtolower', $mediaExtensions), true);
     }
 
     /**
@@ -155,21 +204,30 @@ final class CwmmediaPathPolicy
      * Whether an existing file inside the site root is a media file Proclaim
      * may serve, delete or move.
      *
-     * @param   string         $absolutePath    The file
-     * @param   string         $root            The site root
-     * @param   string[]|null  $privateFolders  More folders to refuse; null reads the site's tmp and log folders
+     * @param   string         $absolutePath     The file
+     * @param   string         $root             The site root
+     * @param   string[]|null  $privateFolders   More folders to refuse; null reads the site's tmp and log folders
+     * @param   string[]|null  $mediaExtensions  More types to allow; null reads the site's upload types
      *
      * @return  bool  True only for a file inside the root, somewhere media can live
      *
      * @since   __DEPLOY_VERSION__
      */
-    public static function allows(string $absolutePath, string $root, ?array $privateFolders = null): bool
-    {
+    public static function allows(
+        string $absolutePath,
+        string $root,
+        ?array $privateFolders = null,
+        ?array $mediaExtensions = null
+    ): bool {
         $relative = self::relativeToRoot($absolutePath, $root);
 
         return $relative !== null
             && is_file($absolutePath)
-            && self::isMediaLocation($relative, $privateFolders ?? self::configuredPrivateFolders($root));
+            && self::isMediaLocation(
+                $relative,
+                $privateFolders ?? self::configuredPrivateFolders($root),
+                $mediaExtensions ?? self::configuredMediaExtensions()
+            );
     }
 
     /**
@@ -177,20 +235,51 @@ final class CwmmediaPathPolicy
      * is not a media file. A path that is missing, or resolves outside the
      * root, is not refused here: whatever handled it before still does.
      *
-     * @param   string         $absolutePath    The file
-     * @param   string         $root            The site root
-     * @param   string[]|null  $privateFolders  More folders to refuse; null reads the site's tmp and log folders
+     * @param   string         $absolutePath     The file
+     * @param   string         $root             The site root
+     * @param   string[]|null  $privateFolders   More folders to refuse; null reads the site's tmp and log folders
+     * @param   string[]|null  $mediaExtensions  More types to allow; null reads the site's upload types
      *
      * @return  bool  True for a file inside the root that is not somewhere media can live
      *
      * @since   __DEPLOY_VERSION__
      */
-    public static function refuses(string $absolutePath, string $root, ?array $privateFolders = null): bool
-    {
+    public static function refuses(
+        string $absolutePath,
+        string $root,
+        ?array $privateFolders = null,
+        ?array $mediaExtensions = null
+    ): bool {
         $relative = self::relativeToRoot($absolutePath, $root);
 
         return $relative !== null
-            && !self::isMediaLocation($relative, $privateFolders ?? self::configuredPrivateFolders($root));
+            && !self::isMediaLocation(
+                $relative,
+                $privateFolders ?? self::configuredPrivateFolders($root),
+                $mediaExtensions ?? self::configuredMediaExtensions()
+            );
+    }
+
+    /**
+     * The types the site allows for uploads in Proclaim's options, which count
+     * as media too.
+     *
+     * @return  string[]  The extensions, in lower case
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function configuredMediaExtensions(): array
+    {
+        try {
+            $list = (string) ComponentHelper::getParams('com_proclaim')->get('upload_extensions', '');
+        } catch (\Throwable) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            static fn (string $extension): string => strtolower(trim($extension)),
+            explode(',', $list)
+        )));
     }
 
     /**
