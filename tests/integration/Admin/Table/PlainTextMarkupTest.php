@@ -95,6 +95,30 @@ class PlainTextMarkupTest extends IntegrationTestCase
     }
 
     /**
+     * A "<" that opens nothing is text, and the name keeps it and everything
+     * after it.
+     *
+     * @param   class-string<Table>  $class     The table that saves the name
+     * @param   string               $property  The name's property
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[DataProvider('names')]
+    #[TestDox('$_dataName keeps a less-than sign that opens nothing')]
+    public function testTheNameKeepsALessThanSignThatOpensNothing(string $class, string $property): void
+    {
+        $db               = $this->db();
+        $table            = new $class($db);
+        $table->$property = 'Love<3, and why 1<2 matters';
+
+        $this->assertTrue($table->check());
+        $this->assertSame('Love<3, and why 1<2 matters', $table->$property);
+    }
+
+    /**
      * A name made of nothing but markup is refused as missing.
      *
      * @param   class-string<Table>  $class     The table that saves the name
@@ -136,6 +160,27 @@ class PlainTextMarkupTest extends IntegrationTestCase
 
         $this->assertTrue($table->check());
         $this->assertSame('John 3:16 alert(1)', $table->secondary_reference);
+    }
+
+    /**
+     * A "<" in a secondary reference that opens nothing is text, and the
+     * reference keeps it and everything after it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('a secondary reference keeps a less-than sign that opens nothing')]
+    public function testASecondaryReferenceKeepsALessThanSignThatOpensNothing(): void
+    {
+        $db                         = $this->db();
+        $table                      = new CwmmessageTable($db);
+        $table->studytitle          = 'Grace';
+        $table->secondary_reference = 'Psalm 23 <3, Romans 8:28';
+
+        $this->assertTrue($table->check());
+        $this->assertSame('Psalm 23 <3, Romans 8:28', $table->secondary_reference);
     }
 
     /**

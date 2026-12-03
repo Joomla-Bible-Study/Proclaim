@@ -364,6 +364,8 @@ class HtmlView extends BaseHtmlView
         }
 
         // Only load page builder if the default template is NOT being used
+        $built = false;
+
         if (
             $item->params->get('useexpert_list') > 0
             || ($item->params->get('simple_mode') === '1')
@@ -373,6 +375,7 @@ class HtmlView extends BaseHtmlView
         ) {
             $pagebuilder = new Cwmpagebuilder();
             $pagebuilder->enrichStudy($this->item, $this->item->params, $this->state->get('template'));
+            $built = true;
         }
 
         PluginHelper::importPlugin('content');
@@ -395,8 +398,11 @@ class HtmlView extends BaseHtmlView
             ['com_proclaim.sermons', &$article, &$this->item->params, null]
         );
         $this->item->studyintro = $article->text;
-        // Plain text: content plugins may add links to it, but its own markup is shown as text
-        $article->text          = htmlspecialchars((string) $this->item->secondary_reference, ENT_QUOTES, 'UTF-8');
+        // Plain text: content plugins may add links to it, but its own markup is shown as text.
+        // The page builder escapes it before its own plugin pass, so only escape it when that did not run.
+        $article->text = $built
+            ? (string) $this->item->secondary_reference
+            : htmlspecialchars((string) $this->item->secondary_reference, ENT_QUOTES, 'UTF-8');
         $app->triggerEvent(
             'onContentPrepare',
             ['com_proclaim.sermons', &$article, &$this->item->params, null]

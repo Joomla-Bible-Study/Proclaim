@@ -18,6 +18,7 @@ namespace CWM\Component\Proclaim\Administrator\Table;
 
 use CWM\Component\Proclaim\Administrator\Helper\Cwmalias;
 use CWM\Component\Proclaim\Administrator\Helper\CwmepisodenumberHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmproclaimHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmscriptureHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmstudyteacherHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmstudytopicHelper;
@@ -398,7 +399,7 @@ class CwmmessageTable extends Table
     public function check(): bool
     {
         // A title is plain text: markup in it would reach every page that shows it
-        $this->studytitle = strip_tags((string) $this->studytitle);
+        $this->studytitle = CwmproclaimHelper::stripMarkup((string) $this->studytitle);
 
         if (trim($this->studytitle) === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_TITLE_REQUIRED'));
@@ -406,7 +407,7 @@ class CwmmessageTable extends Table
 
         // The secondary reference is plain text too; content plugins only add links to it
         if ($this->secondary_reference !== null) {
-            $this->secondary_reference = strip_tags($this->secondary_reference);
+            $this->secondary_reference = CwmproclaimHelper::stripMarkup($this->secondary_reference);
         }
 
         // Two messages sharing an alias share one address, and the router can

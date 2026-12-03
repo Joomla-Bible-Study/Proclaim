@@ -330,6 +330,25 @@ class CwmproclaimHelper
     }
 
     /**
+     * Removes the markup from a plain-text value, reading it as a browser does.
+     *
+     * A tag, comment or processing instruction starts with "<" and a letter,
+     * "/", "!" or "?", and runs to the next ">", or to the end when it is never
+     * closed. A "<" before anything else, as in "Love<3", "1<2" or "a <= b", is
+     * text and stays, where strip_tags() would drop it and everything after it.
+     *
+     * @param   string  $text  The value
+     *
+     * @return  string  The value without its markup
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function stripMarkup(string $text): string
+    {
+        return preg_replace('/<[a-zA-Z\/!?][^>]*+(?:>|$)/', '', $text) ?? strip_tags($text);
+    }
+
+    /**
      * Debug switch state from the Admin Settings page
      *
      * @return int '1' is on, '0' is off

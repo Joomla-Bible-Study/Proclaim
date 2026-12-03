@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Table;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmproclaimHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmassets;
 use Joomla\CMS\Access\Rules;
@@ -178,7 +179,7 @@ class CwmteacherTable extends Table
     public function check(): bool
     {
         // A teacher name is plain text: markup in it would reach every page that shows it
-        $this->teachername = strip_tags((string) $this->teachername);
+        $this->teachername = CwmproclaimHelper::stripMarkup((string) $this->teachername);
 
         if (trim($this->teachername) === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_TEACHER_NAME_REQUIRED'));

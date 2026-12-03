@@ -174,24 +174,36 @@ class PlainTextOutputTest extends ProclaimTestCase
     }
 
     /**
-     * A secondary reference is escaped before content plugins see it, on the
-     * message page and in the list's page builder, so a plugin can still turn
-     * it into links while markup stored in it stays text.
+     * A secondary reference is escaped once before content plugins see it, so
+     * a plugin can still turn it into links while markup stored in it stays
+     * text. The list's page builder escapes it. The message page escapes it
+     * only when the page builder did not run, since the builder has already
+     * escaped it and run the plugins, and escaping that output again would
+     * show the plugins' links as text.
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    #[TestDox('a secondary reference reaches content plugins as text')]
-    public function testASecondaryReferenceReachesContentPluginsAsText(): void
+    #[TestDox('a secondary reference reaches content plugins as text, escaped once')]
+    public function testASecondaryReferenceReachesContentPluginsAsTextEscapedOnce(): void
     {
+        $view = self::source('site/src/View/Cwmsermon/HtmlView.php');
+
         $this->assertMatchesRegularExpression(
             '/\$item->text\s*=\s*htmlspecialchars\(\$item->secondary_reference, ENT_QUOTES, \'UTF-8\'\);/',
             self::source('site/src/Helper/Cwmpagebuilder.php')
         );
         $this->assertMatchesRegularExpression(
-            '/\$article->text\s*=\s*htmlspecialchars\(\(string\) \$this->item->secondary_reference, ENT_QUOTES, \'UTF-8\'\);/',
-            self::source('site/src/View/Cwmsermon/HtmlView.php')
+            '/->enrichStudy\([^;]*\);\s*\$built = true;/',
+            $view,
+            'The message page does not record that the page builder ran.'
+        );
+        $this->assertMatchesRegularExpression(
+            '/\$article->text = \$built\s*\?\s*\(string\) \$this->item->secondary_reference\s*'
+            . ':\s*htmlspecialchars\(\(string\) \$this->item->secondary_reference, ENT_QUOTES, \'UTF-8\'\);/',
+            $view,
+            'The message page escapes the reference twice, or not at all.'
         );
     }
 

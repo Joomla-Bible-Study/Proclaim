@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Table;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmproclaimHelper;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmassets;
 use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Language\Text;
@@ -172,7 +173,7 @@ class CwmtopicTable extends Table
     public function check(): bool
     {
         // A topic name is plain text: markup in it would reach every page that shows it
-        $this->topic_text = strip_tags((string) $this->topic_text);
+        $this->topic_text = CwmproclaimHelper::stripMarkup((string) $this->topic_text);
 
         if (trim($this->topic_text) === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_TOPIC_NAME_REQUIRED'));
