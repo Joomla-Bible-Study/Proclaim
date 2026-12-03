@@ -489,8 +489,8 @@ exit(1);
 // ---------------------------------------------------------------------------
 
 /**
- * A column's default, as SHOW COLUMNS reports it: unquoted on both MySQL and
- * MariaDB, where information_schema quotes string defaults on MariaDB only.
+ * A column's default, as SHOW COLUMNS reports it: the same view Joomla's
+ * schema checker reads when it verifies a MODIFY.
  *
  * @return  string|null  The default, or null when the column has none or does not exist.
  *
