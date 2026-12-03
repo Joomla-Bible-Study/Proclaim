@@ -156,8 +156,8 @@ if ($this->more) {
             <div class="card-body">
                 <ul class="mb-0">
                     <li><?php echo Text::_('JBS_MIG_TIP1'); ?></li>
-                    <li><?php echo Text::_('JBS_MIG_TIP2'); ?></li>
-                    <li><?php echo Text::_('JBS_MIG_TIP3'); ?></li>
+                    <li><?php echo Text::sprintf('JBS_MIG_TIP_BACKUP_FIRST', Route::_('index.php?option=com_proclaim&view=cwmbackup')); ?></li>
+                    <li><?php echo Text::_('JBS_MIG_TIP_RESTORE_BACKUP'); ?></li>
                 </ul>
             </div>
         </div>
