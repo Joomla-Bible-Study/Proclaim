@@ -156,7 +156,12 @@ if ($this->more) {
             <div class="card-body">
                 <ul class="mb-0">
                     <li><?php echo Text::_('JBS_MIG_TIP1'); ?></li>
-                    <li><?php echo Text::sprintf('JBS_MIG_TIP_BACKUP_FIRST', Route::_('index.php?option=com_proclaim&view=cwmbackup')); ?></li>
+                    <?php // Underlined: in running text, the link's colour alone doesn't set it apart. ?>
+                    <li><?php echo Text::sprintf(
+                        'JBS_MIG_TIP_BACKUP_FIRST',
+                        '<a class="text-decoration-underline" href="' . Route::_('index.php?option=com_proclaim&view=cwmbackup') . '">'
+                        . Text::_('JBS_MIG_TIP_BACKUP_LINK') . '</a>'
+                    ); ?></li>
                     <li><?php echo Text::_('JBS_MIG_TIP_RESTORE_BACKUP'); ?></li>
                 </ul>
             </div>

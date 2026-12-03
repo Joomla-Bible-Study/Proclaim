@@ -70,12 +70,15 @@ class MigrationBackupPromiseTest extends ProclaimTestCase
         $english  = (string) file_get_contents($root . '/admin/language/en-GB/en-GB.com_proclaim.ini');
         $template = (string) file_get_contents($root . '/' . self::TEMPLATE);
 
-        $this->assertMatchesRegularExpression('/^JBS_MIG_TIP_BACKUP_FIRST = "Migration does not back up your data\..*<a href=\'%s\'>/m', $english);
+        $this->assertMatchesRegularExpression('/^JBS_MIG_TIP_BACKUP_FIRST = "Migration does not back up your data\..* %s\."$/m', $english);
+        $this->assertMatchesRegularExpression('/^JBS_MIG_TIP_BACKUP_LINK = "Backup \/ Restore"$/m', $english);
         $this->assertMatchesRegularExpression('/^JBS_MIG_TIP_RESTORE_BACKUP = "/m', $english);
-        $this->assertStringContainsString(
-            "Text::sprintf('JBS_MIG_TIP_BACKUP_FIRST', Route::_('index.php?option=com_proclaim&view=cwmbackup'))",
-            $template
-        );
+        $this->assertStringContainsString("'JBS_MIG_TIP_BACKUP_FIRST',", $template);
+
+        // Underlined, because in running text the link's colour alone fails WCAG 1.4.1.
+        $this->assertStringContainsString('<a class="text-decoration-underline" href="', $template);
+        $this->assertStringContainsString("Route::_('index.php?option=com_proclaim&view=cwmbackup')", $template);
+        $this->assertStringContainsString("Text::_('JBS_MIG_TIP_BACKUP_LINK')", $template);
         $this->assertStringContainsString("Text::_('JBS_MIG_TIP_RESTORE_BACKUP')", $template);
     }
 }
