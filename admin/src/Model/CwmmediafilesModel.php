@@ -406,37 +406,24 @@ class CwmmediafilesModel extends ListModel
                 ->bind(':language', $language);
         }
 
-        // Add the list ordering clause. list.ordering is whitelisted against
-        // filter_fields in populateState(), so $orderCol is a known column;
-        // the remaps below turn a few of them into the composite sort the grid
-        // needs, built only from constants. Only an explicit DESC stays
-        // descending — an empty direction sorts ascending, as the previous
-        // unquoted clause did implicitly.
-        $orderCol  = $this->state->get('list.ordering', 'mediafile.createdate');
+        // populateState() checks list.ordering against filter_fields, but a caller that builds
+        // this model with ignore_request skips it, so check it again. A few names map to the
+        // composite sort the grid needs; only an explicit DESC sorts descending.
+        $orderCol  = (string) $this->state->get('list.ordering', 'mediafile.createdate');
         $orderDirn = strtoupper((string) $this->state->get('list.direction', 'DESC')) === 'DESC' ? 'DESC' : 'ASC';
 
-        // Sqlsrv change
-        if ($orderCol === 'study_id') {
-            $orderCol = 'mediafile.study_id';
+        if ($orderCol !== 'study_id' && !\in_array($orderCol, $this->filter_fields, true)) {
+            $orderCol = 'mediafile.createdate';
         }
 
-        if ($orderCol === 'ordering') {
-            $orderCol = 'mediafile.study_id, mediafile.ordering';
-        }
-
-        if ($orderCol === 'published') {
-            $orderCol = 'mediafile.published';
-        }
-
-        if ($orderCol === 'id') {
-            $orderCol = 'mediafile.id';
-        }
-
-        if ($orderCol === 'mediafile.ordering') {
-            $orderCol = 'mediafile.study_id ' . $orderDirn . ', mediafile.ordering';
-        }
-
-        $query->order($orderCol . ' ' . $orderDirn);
+        $query->order(match ($orderCol) {
+            'study_id'           => $db->quoteName('mediafile.study_id') . ' ' . $orderDirn,
+            'ordering'           => $db->quoteName('mediafile.study_id') . ', ' . $db->quoteName('mediafile.ordering') . ' ' . $orderDirn,
+            'mediafile.ordering' => $db->quoteName('mediafile.study_id') . ' ' . $orderDirn . ', ' . $db->quoteName('mediafile.ordering') . ' ' . $orderDirn,
+            'published'          => $db->quoteName('mediafile.published') . ' ' . $orderDirn,
+            'id'                 => $db->quoteName('mediafile.id') . ' ' . $orderDirn,
+            default              => $db->quoteName($orderCol) . ' ' . $orderDirn,
+        });
 
         return $query;
     }
