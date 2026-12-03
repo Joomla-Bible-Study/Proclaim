@@ -61,11 +61,20 @@ class HtmlView extends BaseHtmlView
     #[\Override]
     public function display($tpl = null): void
     {
+        $app = Factory::getApplication();
+
+        // Asset repair requires global Super Admin, as the Admin Center does
+        if (!$app->getIdentity()->authorise('core.admin')) {
+            $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+            $app->redirect('index.php?option=com_proclaim&view=cwmcpanel');
+
+            return;
+        }
+
         /** @var CwmassetsModel $model */
         $model = $this->getModel();
         $model->setUseExceptions(true);
 
-        $app     = Factory::getApplication();
         $session = $app->getSession();
 
         // Get data from the model
