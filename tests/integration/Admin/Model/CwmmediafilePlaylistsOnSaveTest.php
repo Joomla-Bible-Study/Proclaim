@@ -88,6 +88,14 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
     private array $createdServers = [];
 
     /**
+     * The playlist rows a test's fixture created, deleted afterwards by ID.
+     *
+     * @var    int[]
+     * @since  __DEPLOY_VERSION__
+     */
+    private array $createdPlaylistRows = [];
+
+    /**
      * PluginHelper's static plugin cache, which setUp primes empty and tearDown
      * resets.
      *
@@ -163,6 +171,15 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
     {
         if ($this->db !== null) {
             try {
+                // A save that points the media file at another video unlinks the
+                // fixture's row from it, so that row is deleted by its own ID.
+                foreach ($this->createdPlaylistRows as $id) {
+                    $this->db->setQuery(
+                        'DELETE FROM ' . $this->db->quoteName('#__bsms_playlist_items')
+                        . ' WHERE ' . $this->db->quoteName('id') . ' = ' . $id
+                    )->execute();
+                }
+
                 foreach ($this->createdMediaFiles as $id) {
                     $this->db->setQuery(
                         'DELETE FROM ' . $this->db->quoteName('#__bsms_playlist_items')
@@ -184,8 +201,9 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
                 // Best effort; the assertions have already run
             }
 
-            $this->createdMediaFiles = [];
-            $this->createdServers    = [];
+            $this->createdPlaylistRows = [];
+            $this->createdMediaFiles   = [];
+            $this->createdServers      = [];
 
             try {
                 $this->db->transactionRollback(true);
@@ -328,6 +346,8 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
             . $db->quoteName('remote_video_id') . ', ' . $db->quoteName('source') . ')'
             . ' VALUES (' . self::PLAYLIST . ', ' . $mediaId . ', ' . $db->quote('pos-' . $mediaId) . ", 'manual')"
         )->execute();
+
+        $this->createdPlaylistRows[] = (int) $db->insertid();
 
         return [$serverId, $mediaId];
     }
