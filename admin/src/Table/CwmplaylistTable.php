@@ -240,7 +240,8 @@ class CwmplaylistTable extends Table
     }
 
     /**
-     * Perform pre-save checks on the table properties.
+     * Perform pre-save checks on the table properties, and give a playlist
+     * without params an empty JSON object.
      *
      * @return  bool  True if checks pass.
      *
@@ -253,6 +254,11 @@ class CwmplaylistTable extends Table
     {
         if (trim($this->title ?? '') === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_PLAYLIST_TITLE_REQUIRED'));
+        }
+
+        // params is NOT NULL with no default, and the edit form sends none.
+        if (trim($this->params ?? '') === '') {
+            $this->params = '{}';
         }
 
         // Auto-generate an alias from the title when none was supplied.
