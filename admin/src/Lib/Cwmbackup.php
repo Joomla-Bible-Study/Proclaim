@@ -201,12 +201,15 @@ class Cwmbackup
     /**
      * Generate a standardized backup filename
      *
-     * Format: proclaim-backup_SiteName_YYYY-MM-DD_vX.X.X.sql
+     * Format: proclaim-backup_SiteName_YYYY-MM-DD_vX.X.X_<16 hex digits>.sql
      *
-     * @return string The generated filename
+     * The random part keeps the name from being guessed: backups are kept in
+     * folders inside the web root, and some servers serve those folders.
      *
-     * @throws \Exception
-     * @since 10.1.0
+     * @return  string  The generated filename
+     *
+     * @since   10.1.0
+     * @throws  \Exception
      */
     public static function generateBackupFilename(): string
     {
@@ -234,7 +237,65 @@ class Cwmbackup
         // exactly the thing a filename like this exists to record.
         $version = CwmproclaimHelper::getVersion();
 
-        return \sprintf('proclaim-backup_%s_%s_v%s.sql', $siteName, $date, $version);
+        return \sprintf('proclaim-backup_%s_%s_v%s_%s.sql', $siteName, $date, $version, bin2hex(random_bytes(8)));
+    }
+
+    /**
+     * Give each backup in the backup folder a name with a random part, and
+     * remove the download copies exports left in tmp more than an hour ago.
+     *
+     * Backups used to be named from the site name, the date and the version
+     * alone, all of which can be guessed. A name that already has its random
+     * part is left as it is, so running this again renames nothing.
+     *
+     * @param   string  $backupFolder  The folder saved backups are kept in
+     * @param   string  $tmpFolder     Joomla's tmp folder
+     *
+     * @return  int  How many backups were renamed
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \RuntimeException  When a backup can't be renamed; the others still are
+     * @throws  \Random\RandomException  When the system has no source of randomness
+     */
+    public static function renameGuessableBackups(string $backupFolder, string $tmpFolder): int
+    {
+        $renamed = 0;
+        $failed  = [];
+
+        foreach (glob($backupFolder . '/*') ?: [] as $file) {
+            $name = basename($file);
+
+            if (
+                !is_file($file)
+                || !preg_match('/\.(sql(\.zip)?|zip)$/i', $name)
+                || preg_match('/_[0-9a-f]{16}\.(sql(\.zip)?|zip)$/i', $name)
+            ) {
+                continue;
+            }
+
+            $target = $backupFolder . '/' . preg_replace('/(\.sql(\.zip)?|\.zip)$/i', '_' . bin2hex(random_bytes(8)) . '$1', $name);
+
+            if (!file_exists($target) && @rename($file, $target)) {
+                $renamed++;
+            } else {
+                $failed[] = $name;
+            }
+        }
+
+        // Download copies of exports nobody fetched, whichever way they are named
+        if ($tmpFolder !== '' && is_dir($tmpFolder)) {
+            foreach (glob(rtrim($tmpFolder, '/\\') . '/proclaim-backup_*') ?: [] as $file) {
+                if (is_file($file) && filemtime($file) < time() - 3600) {
+                    @unlink($file);
+                }
+            }
+        }
+
+        if ($failed !== []) {
+            throw new \RuntimeException('Could not rename these backups: ' . implode(', ', $failed));
+        }
+
+        return $renamed;
     }
 
     /**
