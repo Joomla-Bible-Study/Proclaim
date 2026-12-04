@@ -220,6 +220,75 @@ class CwmprotectedStorageTest extends ProclaimTestCase
         self::assertFalse(CwmprotectedStorage::isInside('/var/www/x', ''));
     }
 
+    /**
+     * On Windows realpath() answers with backslashes, and the root can be
+     * joined with a forward slash, as path() joins it. A file under the root is
+     * still inside it, so a file can be moved into protected storage there.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testOnWindowsAFileUnderTheRootIsInside(): void
+    {
+        $file = 'C:\\site\\images\\biblestudy\\protected\\talk.mp3';
+
+        self::assertTrue(CwmprotectedStorage::isInside($file, 'C:\\site', '\\'));
+        self::assertTrue(CwmprotectedStorage::isInside($file, 'C:\\site/images/biblestudy/protected', '\\'));
+        self::assertTrue(CwmprotectedStorage::isInside('C:\\site', 'C:\\site\\', '\\'), 'The root itself is inside itself.');
+    }
+
+    /**
+     * Turning backslashes into slashes must not open the sibling-prefix hole on
+     * Windows either.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testOnWindowsASiblingDirectoryIsNotInside(): void
+    {
+        self::assertFalse(CwmprotectedStorage::isInside('C:\\site-evil\\talk.mp3', 'C:\\site', '\\'));
+        self::assertFalse(CwmprotectedStorage::isInside('D:\\site\\talk.mp3', 'C:\\site', '\\'));
+    }
+
+    /**
+     * Elsewhere a backslash is a character in a filename, not a separator, so
+     * a file named `root\talk.mp3` beside the root is not inside it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testElsewhereABackslashIsPartOfAName(): void
+    {
+        self::assertFalse(CwmprotectedStorage::isInside('/var/www/root\\talk.mp3', '/var/www/root', '/'));
+        self::assertSame('/var/www/root\\talk.mp3', CwmprotectedStorage::comparablePath('/var/www/root\\talk.mp3', '/'));
+        self::assertSame('C:/site/talk.mp3', CwmprotectedStorage::comparablePath('C:\\site\\talk.mp3', '\\'));
+    }
+
+    /**
+     * holds(), which unprotecting a file depends on, compares the resolved file
+     * and path() the same way, so a protected file is recognized on Windows.
+     * Read from the source, since holds() resolves a real file under the site.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testHoldsComparesBothSidesTheSameWay(): void
+    {
+        $method = new \ReflectionMethod(CwmprotectedStorage::class, 'holds');
+        $lines  = file((string) $method->getFileName());
+        $body   = implode('', \array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
+
+        self::assertStringContainsString(
+            'str_starts_with(self::comparablePath($real), self::comparablePath(self::path()) . \'/\')',
+            $body,
+            'holds() compares a backslashed realpath() with a forward-slashed path().'
+        );
+    }
+
     // -----------------------------------------------------------------
     // collisions — two services, one sermon.mp3
     // -----------------------------------------------------------------
