@@ -177,11 +177,12 @@ class CWMAddonDirect extends CWMAddon
     {
         // For Direct Link addon, we just want to output a simple link,
         // bypassing the automatic audio/video tag generation of CWMHtml5Inline.
-        $target     = $mediaParams->get('special', '_blank');
-        $targetAttr = $target ? ' target="' . $target . '"' : '';
-        $text       = $mediaParams->get('media_button_text', Text::_('JBS_MED_DOWNLOAD'));
+        $target     = (string) $mediaParams->get('special', '_blank');
+        $targetAttr = $target ? ' target="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '"' : '';
+        $text       = (string) $mediaParams->get('media_button_text', Text::_('JBS_MED_DOWNLOAD'));
 
-        return '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '"' . $targetAttr . '>' . $text . '</a>';
+        return '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '"' . $targetAttr . '>'
+            . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '</a>';
     }
 
     /**

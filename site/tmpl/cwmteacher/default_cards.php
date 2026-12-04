@@ -70,7 +70,7 @@ if (empty($studies)) {
                     <?php endif; ?>
                     <?php if ($series) : ?>
                         <p class="card-text small text-body-secondary mb-2">
-                            <?php echo $series; ?>
+                            <?php echo htmlspecialchars($series, ENT_QUOTES, 'UTF-8'); ?>
                         </p>
                     <?php endif; ?>
                     <?php if ($intro) : ?>

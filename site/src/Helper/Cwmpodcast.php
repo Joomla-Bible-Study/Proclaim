@@ -172,7 +172,7 @@ class Cwmpodcast
                 $db->setQuery($query, 0, 1);
 
                 if (!$db->loadResult()) {
-                    $msg[] = Text::_('JBS_CMN_NO_MEDIA_FILES') . ' (' . $podinfo->title . ')';
+                    $msg[] = Text::_('JBS_CMN_NO_MEDIA_FILES') . ' (' . htmlspecialchars((string) $podinfo->title, ENT_QUOTES, 'UTF-8') . ')';
                     continue;
                 }
 
