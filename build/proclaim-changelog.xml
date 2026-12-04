@@ -19,6 +19,55 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 10.7.10                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.10</version>
+        <date>2026-12-03</date>
+        <security>
+            <item>Backups get a random part in their names, so their address cannot be guessed. Backups already in the backup folder are renamed on update, keeping the old name in front.</item>
+            <item>Backup, restore and asset repair need Proclaim's Configure permission. A restore upload is taken only as a .sql or .zip file.</item>
+            <item>Titles, names, labels and media file settings are printed as text everywhere. Markup in a message title or topic name is removed when it is saved.</item>
+            <item>A podcast feed filename must end in .xml or .rss and stay in the site root or a folder of the site's own, outside Joomla's folders. Validate Podcasts reports one that does not.</item>
+            <item>Media files are served, deleted or moved into protected storage only from places media can be.</item>
+            <item>The YouTube API key no longer appears in error messages when a request to YouTube fails.</item>
+            <item>The media files list checks its sort order where the query is built.</item>
+        </security>
+        <fix>
+            <item>Importing a template attaches its template code to the template it creates. Before, it changed the Template File choices of the first template on the site, usually Default.</item>
+            <item>An imported template gets the site's default access level.</item>
+            <item>Archive changes only published messages and media files. Before, it also archived trashed and unpublished ones, which the site can show.</item>
+            <item>A save that does not include a media file's playlists leaves them alone. Before, it removed the media file from every playlist.</item>
+            <item>A failed migration step stops the migration and keeps the data. Before, Proclaim dropped all its tables and created them again.</item>
+            <item>A zipped backup chosen from the backup folder or tmp restores, and a restore no longer deletes the backup it was read from.</item>
+            <item>Protecting and unprotecting media files works on Windows servers.</item>
+            <item>Deleting a media file on a Local server deletes its file when the stored filename starts with a slash.</item>
+            <item>A playlist created by hand saves.</item>
+            <item>Preview Push only reads, and no longer changes the local playlists.</item>
+            <item>Removing every topic from a message clears them.</item>
+            <item>The Player batch for media files changes the player, including to Direct link.</item>
+            <item>Messages, media files, series, teachers, locations and comments created without a language get All.</item>
+            <item>On Joomla 6.2.1 and later, the help icon in a subform column header has a role, so screen readers announce its text.</item>
+        </fix>
+        <change>
+            <item>The migration screen asks for a backup made with Backup / Restore before migrating, instead of promising one that was never taken.</item>
+        </change>
+        <remove>
+            <item>An Administration task that dropped every Proclaim table and created it again. Nothing in the admin linked to it.</item>
+        </remove>
+        <language>
+            <item>Czech, German, Spanish, Hungarian, Dutch and Norwegian have the strings added since their last update.</item>
+        </language>
+        <note>
+            <item>If you imported a template, check the Template File choices of your first template, usually Default.</item>
+            <item>If you used Archive, filter Messages and Media Files by Archived and look for items you had trashed or unpublished.</item>
+            <item>If you restored a backup from the backup folder, make a new backup: the restore may have deleted it.</item>
+        </note>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.9                                                   -->
     <!-- ============================================================ -->
     <changelog>
