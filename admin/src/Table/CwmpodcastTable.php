@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Table;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmpodcastFeedFile;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmassets;
 use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Factory;
@@ -553,6 +554,11 @@ class CwmpodcastTable extends Table
 
         if ($missing !== []) {
             throw new \UnexpectedValueException(implode('; ', $missing));
+        }
+
+        // Every save rebuilds every feed and writes it to this name
+        if (CwmpodcastFeedFile::normalise((string) $this->filename) === null) {
+            throw new \UnexpectedValueException(Text::_('JBS_PDC_VALIDATE_FILENAME_INVALID'));
         }
 
         // Normalise "Global (All Campuses)" sentinel to NULL for DB storage

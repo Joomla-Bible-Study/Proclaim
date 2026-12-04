@@ -21,13 +21,13 @@ use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlogHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmmime;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
+use CWM\Component\Proclaim\Administrator\Helper\CwmpodcastFeedFile;
 use CWM\Component\Proclaim\Administrator\Helper\CwmpodcastTrackHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmprotectedStorage;
 use CWM\Component\Proclaim\Administrator\Helper\CwmschemaorgHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmscriptureHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
 use CWM\Component\Proclaim\Administrator\Helper\CwmyoutubeQuota;
-use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Client\ClientHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\OutputFilter;
@@ -408,9 +408,22 @@ class Cwmpodcast
                 $podfoot = '
 </channel>
 </rss>';
-                $input       = Factory::getApplication()->getInput();
-                $client      = ApplicationHelper::getClientInfo($input->get('client', '0', 'int'));
-                $file_path   = $client->path . '/' . $podinfo->filename;
+                // Always under the site root, where the feed's address points,
+                // and never over a file that isn't already a feed.
+                $file_path = CwmpodcastFeedFile::path((string) $podinfo->filename);
+
+                if ($file_path === null) {
+                    $msg[] = $this->feedNotBuilt($podinfo, Text::_('JBS_PDC_FEED_FILENAME_REFUSED'), 'filename');
+
+                    continue;
+                }
+
+                if (!CwmpodcastFeedFile::mayWrite($file_path)) {
+                    $msg[] = $this->feedNotBuilt($podinfo, Text::_('JBS_PDC_FEED_NOT_OVERWRITTEN'), 'filename');
+
+                    continue;
+                }
+
                 $filecontent = $podhead . $episodedetail . $podfoot;
                 $filewritten = $this->writeFile($file_path, $filecontent);
 
@@ -1654,11 +1667,13 @@ class Cwmpodcast
         }
 
         // Check if XML file exists
-        $input    = Factory::getApplication()->getInput();
-        $client   = ApplicationHelper::getClientInfo($input->get('client', '0', 'int'));
-        $filePath = $client->path . '/' . $podcast->filename;
+        // The feed lives under the site root; a name that could point anywhere
+        // else is reported, not read.
+        $filePath = CwmpodcastFeedFile::path((string) $podcast->filename);
 
-        if (is_file($filePath)) {
+        if ($filePath === null) {
+            $errors[] = Text::_('JBS_PDC_VALIDATE_FILENAME_INVALID');
+        } elseif (is_file($filePath)) {
             $info[] = Text::_('JBS_PDC_VALIDATE_XML_EXISTS');
 
             // Validate existing XML
