@@ -16,6 +16,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmguidedtourHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlogHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmmigrationHelper;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmassets;
+use CWM\Component\Proclaim\Administrator\Lib\Cwmbackup;
 use CWM\Component\Proclaim\Administrator\Lib\CwmscriptureMigration;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Event\Cache\AfterPurgeEvent;
@@ -2375,6 +2376,13 @@ class com_proclaimInstallerScript extends InstallerScript
         if ($type === 'update') {
             $this->task('Rename legacy folders', fn () => $this->renameLegacyFolders());
             $this->task('Remove obsolete files', fn () => $this->removeObsoleteFiles());
+
+            // Backups were named from the site name, date and version alone,
+            // which can be guessed, in folders some servers serve.
+            $this->task('Backup names', static fn () => Cwmbackup::renameGuessableBackups(
+                JPATH_SITE . '/media/com_proclaim/backup',
+                (string) Factory::getApplication()->get('tmp_path')
+            ));
         }
 
         // After the migration SQL has added uq_study_topic, retire the index it
