@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Table;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
+use CWM\Component\Proclaim\Administrator\Helper\CwmmediaPathPolicy;
 use CWM\Component\Proclaim\Administrator\Helper\CwmplaylistSyncHelper;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmassets;
 use Joomla\CMS\Access\Rules;
@@ -25,7 +26,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
-use Joomla\Filesystem\Path;
 use Joomla\Input\Input;
 use Joomla\Registry\Registry;
 
@@ -508,31 +508,27 @@ class CwmmediafileTable extends Table
                     continue;
                 }
 
-                // Only delete local files managed by Proclaim
+                // Only a file inside one of Proclaim's two caption folders, judged
+                // on its real path so a .. or a link in the stored path can't
+                // reach anywhere else.
+                $absPath  = JPATH_ROOT . '/' . ltrim($src, '/');
+                $relative = CwmmediaPathPolicy::relativeToRoot($absPath, JPATH_ROOT);
+
                 if (
-                    !str_contains($src, 'media/com_proclaim/captions/')
-                    && !str_contains($src, 'media/biblestudy/subtitles/')
+                    $relative === null
+                    || !is_file($absPath)
+                    || !preg_match('#^media/(com_proclaim/captions|biblestudy/subtitles)/#i', $relative)
                 ) {
                     continue;
                 }
 
-                // Resolve to absolute path and verify it's within JPATH_ROOT
-                $absPath = JPATH_ROOT . '/' . ltrim($src, '/');
-                $absPath = Path::clean($absPath);
+                @unlink($absPath);
 
-                if (!str_starts_with($absPath, Path::clean(JPATH_ROOT . '/media/'))) {
-                    continue;
-                }
-
-                if (file_exists($absPath)) {
-                    @unlink($absPath);
-
-                    Log::add(
-                        'Media file #' . ($this->id ?? '?') . ': deleted caption file ' . $src,
-                        Log::INFO,
-                        'com_proclaim'
-                    );
-                }
+                Log::add(
+                    'Media file #' . ($this->id ?? '?') . ': deleted caption file ' . $src,
+                    Log::INFO,
+                    'com_proclaim'
+                );
             }
         } catch (\Exception $e) {
             Log::add(

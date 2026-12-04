@@ -18,6 +18,7 @@ namespace CWM\Component\Proclaim\Administrator\Addons\Servers\Local;
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmmediaPathPolicy;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmmime;
 use CWM\Component\Proclaim\Administrator\Helper\CwmserverMigrationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmuploadscript;
@@ -194,6 +195,17 @@ class CWMAddonLocal extends CWMAddon
         if (!is_file($realPath)) {
             Log::add(
                 'Local server: path is not a file: ' . $realPath,
+                Log::WARNING,
+                'com_proclaim'
+            );
+
+            return false;
+        }
+
+        // Only a media file is deleted, never the site's code, configuration or backups
+        if (!CwmmediaPathPolicy::allows($realPath, JPATH_SITE)) {
+            Log::add(
+                'Local server: refused to delete a file that is not media: ' . $realPath,
                 Log::WARNING,
                 'com_proclaim'
             );
