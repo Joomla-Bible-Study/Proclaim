@@ -21,14 +21,12 @@ use PHPUnit\Framework\Attributes\TestDox;
 /**
  * Regression coverage for #1566.
  *
- * 1. performDB() and resetdb() both gated error handling on
- *    `if (!$db->execute())`. DatabaseDriver::execute() returns true or throws
- *    -- it never returns false -- so those branches were unreachable and every
- *    real SQL failure escaped as an uncaught exception instead of the false
- *    both methods' contracts promise. Callers rely on that false:
- *    CwmadminController::copyTables() to abort a table copy cleanly, and
- *    CwminstallModel::realRun() to run resetStack() during migration-rollback
- *    recovery (neither wraps the call in try/catch).
+ * 1. performDB() gated its error handling on `if (!$db->execute())`.
+ *    DatabaseDriver::execute() returns true or throws -- it never returns
+ *    false -- so that branch was unreachable and every real SQL failure
+ *    escaped as an uncaught exception instead of the false its contract
+ *    promises. CwmadminController::copyTables() relies on that false to abort
+ *    a table copy cleanly, and doesn't wrap the call in try/catch.
  *
  * 2. getObjects() used an unanchored str_contains() prefix test. On shared
  *    -database hosting getTableList() returns other installs' tables too, and

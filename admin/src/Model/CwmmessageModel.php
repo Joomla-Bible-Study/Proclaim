@@ -419,6 +419,10 @@ class CwmmessageModel extends AdminModel
             $data['id'] = $input->get('a_id');
         }
 
+        // Topics are matched from the text only for a new message. On an existing
+        // one, an empty list means the editor removed every topic.
+        $matchTopics = empty($data['id']);
+
         CwmlocationHelper::assertLocationAssignable(
             '#__bsms_studies',
             (int) ($data['id'] ?? 0),
@@ -470,7 +474,7 @@ class CwmmessageModel extends AdminModel
 
             $this->saveScriptures($scripturesData);
             $this->saveTeachers($teachersData);
-            $this->saveTopics($topicsData, $studyIntro, $studyText, $language);
+            $this->saveTopics($topicsData, $studyIntro, $studyText, $language, $matchTopics);
 
             return true;
         }
@@ -483,7 +487,7 @@ class CwmmessageModel extends AdminModel
 
             $this->saveScriptures($scripturesData);
             $this->saveTeachers($teachersData);
-            $this->saveTopics($topicsData, $studyIntro, $studyText, $language);
+            $this->saveTopics($topicsData, $studyIntro, $studyText, $language, $matchTopics);
 
             return true;
         }
@@ -514,7 +518,7 @@ class CwmmessageModel extends AdminModel
 
             $this->saveScriptures($scripturesData);
             $this->saveTeachers($teachersData);
-            $this->saveTopics($topicsData, $studyIntro, $studyText, $language);
+            $this->saveTopics($topicsData, $studyIntro, $studyText, $language, $matchTopics);
 
             return true;
         }
@@ -552,7 +556,7 @@ class CwmmessageModel extends AdminModel
             if ($isNew) {
                 $this->saveScriptures($scripturesData);
                 $this->saveTeachers($teachersData);
-                $this->saveTopics($topicsData, $studyIntro, $studyText, $language);
+                $this->saveTopics($topicsData, $studyIntro, $studyText, $language, $matchTopics);
 
                 return true;
             }
@@ -563,7 +567,7 @@ class CwmmessageModel extends AdminModel
 
             $this->saveScriptures($scripturesData);
             $this->saveTeachers($teachersData);
-            $this->saveTopics($topicsData, $studyIntro, $studyText, $language);
+            $this->saveTopics($topicsData, $studyIntro, $studyText, $language, $matchTopics);
 
             return true;
         }
@@ -578,7 +582,7 @@ class CwmmessageModel extends AdminModel
 
         $this->saveScriptures($scripturesData);
         $this->saveTeachers($teachersData);
-        $this->saveTopics($topicsData, $studyIntro, $studyText, $language);
+        $this->saveTopics($topicsData, $studyIntro, $studyText, $language, $matchTopics);
 
         return true;
     }
@@ -708,21 +712,29 @@ class CwmmessageModel extends AdminModel
      *
      * $topicsRaw entries are either numeric (an existing topic ID) or free
      * text (matched against existing topics by name, or created as a new
-     * topic if no match exists). If no tags were submitted at all, existing
-     * topics are auto-matched from the study's intro/body text.
+     * topic if no match exists). When none are given for a new message,
+     * existing topics are matched from the study's intro and body text. On an
+     * existing message an empty list clears its topics.
      *
-     * @param   array|string|null  $topicsRaw   Comma-separated string or array of topic IDs/text tags,
-     *                                          or null when the form did not submit the field at all.
-     * @param   string        $studyIntro  The study's intro text, used for auto-matching when no tags are given.
-     * @param   string        $studyText   The study's body text, used for auto-matching when no tags are given.
-     * @param   string        $language    Language code to use when creating a new topic from free text.
+     * @param   array|string|null  $topicsRaw      Comma-separated string or array of topic IDs/text tags,
+     *                                             or null when the form did not submit the field at all.
+     * @param   string             $studyIntro     The study's intro text, used for auto-matching when no tags are given.
+     * @param   string             $studyText      The study's body text, used for auto-matching when no tags are given.
+     * @param   string             $language       Language code to use when creating a new topic from free text.
+     * @param   bool               $matchFromText  Match existing topics from the text when none are given. Only for
+     *                                             a new message: on an existing one, no topics means none.
      *
      * @return  void
      *
      * @since  10.5.6
      */
-    private function saveTopics(array|string|null $topicsRaw, string $studyIntro, string $studyText, string $language): void
-    {
+    private function saveTopics(
+        array|string|null $topicsRaw,
+        string $studyIntro,
+        string $studyText,
+        string $language,
+        bool $matchFromText = false
+    ): void {
         // Not submitted at all — leave the existing topics alone. Falling
         // through would reach the auto-match branch with the description and
         // study text also unsubmitted, match nothing, and then replace every
@@ -740,7 +752,7 @@ class CwmmessageModel extends AdminModel
         $tags = self::normalizeTopicTags($topicsRaw);
 
         // Auto-match existing topics from text if none manually assigned
-        if (empty($tags)) {
+        if (empty($tags) && $matchFromText) {
             $text = strip_tags($studyIntro . ' ' . $studyText);
 
             if (trim($text) !== '') {
