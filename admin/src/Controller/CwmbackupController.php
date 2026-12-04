@@ -599,6 +599,14 @@ class CwmbackupController extends BaseController
             $this->sendJsonResponse(false, Text::_('JBS_IBM_NOT_DB'));
         }
 
+        // A saved backup is zipped by default, and the import reads the dump
+        // inside it. The archive stays where it is: it is the backup.
+        try {
+            $filePath = self::dumpToImport($filePath, (string) $app->getConfig()->get('tmp_path'));
+        } catch (\RuntimeException $e) {
+            $this->sendJsonResponse(false, $e->getMessage());
+        }
+
         // Generate session ID and store a file path
         $sessionId = md5(uniqid((string) mt_rand(), true));
         $session   = $app->getSession();
@@ -1291,8 +1299,9 @@ class CwmbackupController extends BaseController
     /**
      * Clean up temporary files left by the import process.
      *
-     * Removes the uploaded SQL file, any extracted ZIP directory,
-     * and stale proclaim_export_* files from previous exports.
+     * Removes the file the import made in tmp, an upload or a dump copied out
+     * of a zip, and stale proclaim_export_* files from previous exports. A file
+     * chosen from the backup folder or from tmp is left where it is.
      *
      * @param   string  $importFilePath  Path to the import SQL file (from session)
      *
@@ -1303,25 +1312,15 @@ class CwmbackupController extends BaseController
     private function cleanupImportTmpFiles(string $importFilePath): void
     {
         $config  = Factory::getApplication()->getConfig();
-        $tmpPath = $config->get('tmp_path');
+        $tmpPath = (string) $config->get('tmp_path');
 
-        // Delete the uploaded/extracted SQL file
-        if (!empty($importFilePath) && is_file($importFilePath)) {
+        // Only what the import made is its to delete. A file chosen from the
+        // backup folder is the backup itself.
+        if (self::isImportScratchFile($importFilePath, $tmpPath)) {
             try {
                 File::delete($importFilePath);
             } catch (\Exception $e) {
                 Log::add('Failed to delete import file: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
-            }
-
-            // If the SQL was inside an extracted directory, clean that too
-            $extractDir = \dirname($importFilePath);
-
-            if ($extractDir !== $tmpPath && str_starts_with($extractDir, $tmpPath) && is_dir($extractDir)) {
-                try {
-                    Folder::delete($extractDir);
-                } catch (\Exception $e) {
-                    Log::add('Failed to delete extract dir: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
-                }
             }
         }
 
@@ -1339,6 +1338,59 @@ class CwmbackupController extends BaseController
         } catch (\Exception $e) {
             Log::add('Failed to clean stale export files: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
         }
+    }
+
+    /**
+     * The dump an import reads, for a file chosen from the backup folder or tmp.
+     *
+     * A saved backup is zipped unless compression was turned off, and the
+     * import reads SQL. A zip's dump is copied out into tmp under a name the
+     * import cleans up after itself, and the archive is left where it is.
+     *
+     * @param   string  $filePath  The chosen file
+     * @param   string  $tmpPath   The site's tmp folder
+     *
+     * @return  string  The path of the dump to read
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \RuntimeException  When the zip can't be read or holds no dump
+     */
+    private static function dumpToImport(string $filePath, string $tmpPath): string
+    {
+        if (!str_ends_with(strtolower($filePath), '.zip')) {
+            return $filePath;
+        }
+
+        return Cwmrestore::extractSqlFromZip($filePath, $tmpPath);
+    }
+
+    /**
+     * Whether an import's file is one the import made, and so its to delete.
+     *
+     * Those are uploads and dumps copied out of a zip: named by this controller
+     * and saved straight into tmp. A file chosen from the backup folder is the
+     * backup, and one chosen from tmp belongs to whoever put it there.
+     *
+     * @param   string  $path     The import's file
+     * @param   string  $tmpPath  The site's tmp folder
+     *
+     * @return  bool  True when the import made the file
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function isImportScratchFile(string $path, string $tmpPath): bool
+    {
+        if ($path === '' || $tmpPath === '' || !is_file($path)) {
+            return false;
+        }
+
+        if (preg_match('/^proclaim_(upload|restore)_[0-9a-f]{16}\.(sql|zip)$/', basename($path)) !== 1) {
+            return false;
+        }
+
+        $folder = realpath(\dirname($path));
+
+        return $folder !== false && $folder === realpath($tmpPath);
     }
 
     /**

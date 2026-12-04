@@ -19,9 +19,10 @@ use PHPUnit\Framework\Attributes\TestDox;
 /**
  * An import upload is kept only when it is a dump or a zipped dump, under a
  * name the controller makes up, and a file named for an import from the tmp
- * folder must really be inside it.
+ * folder must really be inside it. A zipped backup chosen from a folder is read
+ * from a copy of its dump, and a finished import deletes only the files it made.
  *
- * Both helpers are pure. The folder tests work in a folder of their own under
+ * The helpers are pure. The folder tests work in a folder of their own under
  * the system's temp directory, which tearDown() removes.
  *
  * @since  __DEPLOY_VERSION__
@@ -51,7 +52,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
 
         $this->root = sys_get_temp_dir() . '/proclaim-import-files-' . bin2hex(random_bytes(4));
 
-        foreach (['tmp', 'tmp-sibling', 'outside'] as $folder) {
+        foreach (['tmp', 'tmp-sibling', 'outside', 'backup'] as $folder) {
             mkdir($this->root . '/' . $folder, 0o700, true);
         }
 
@@ -137,6 +138,169 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
             'the folder itself'                   => ['/tmp'],
             'a file that does not exist'          => ['/tmp/missing.sql'],
         ];
+    }
+
+    /**
+     * Files a finished import made, so its cleanup deletes them.
+     *
+     * @return  array<string, array{0: string}>  The file, relative to the test's folder
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function filesTheImportMade(): array
+    {
+        return [
+            'an upload'                  => ['/tmp/proclaim_upload_0123456789abcdef.sql'],
+            'a zipped upload'            => ['/tmp/proclaim_upload_0123456789abcdef.zip'],
+            'a dump copied out of a zip' => ['/tmp/proclaim_restore_0123456789abcdef.sql'],
+        ];
+    }
+
+    /**
+     * Files a finished import did not make, so its cleanup leaves them.
+     *
+     * @return  array<string, array{0: string, 1: bool}>  The file, relative to the test's folder, and whether it exists
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function filesTheImportDidNotMake(): array
+    {
+        return [
+            'a saved backup'                   => ['/backup/proclaim-backup_0123456789abcdef.sql', true],
+            'a zipped saved backup'            => ['/backup/proclaim-backup_0123456789abcdef.sql.zip', true],
+            "an upload's name, in the backups" => ['/backup/proclaim_upload_0123456789abcdef.sql', true],
+            'a file someone put in tmp'        => ['/tmp/dump.sql', true],
+            "an upload's name, below tmp"      => ['/tmp/below/proclaim_upload_0123456789abcdef.sql', true],
+            "an upload's name, beside tmp"     => ['/tmp-sibling/proclaim_upload_0123456789abcdef.sql', true],
+            'an upload that is already gone'   => ['/tmp/proclaim_upload_fedcba9876543210.sql', false],
+        ];
+    }
+
+    /**
+     * A zipped backup chosen from a folder is read from a copy of its dump in
+     * tmp, under a name the cleanup knows, and the backup itself is kept.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('a zipped backup is read from a copy of its dump, and the backup is kept')]
+    public function testAZippedBackupIsReadFromACopyOfItsDump(): void
+    {
+        $backup = $this->root . '/backup/proclaim-backup_0123456789abcdef.sql.zip';
+        $this->zip($backup, ['proclaim-backup.sql' => 'CREATE TABLE `#__bsms_studies` (`id` int);']);
+
+        $dump = self::dumpToImport($backup, $this->root . '/tmp');
+
+        $this->assertSame(realpath($this->root . '/tmp'), realpath(\dirname($dump)), 'The copy is made in tmp.');
+        $this->assertMatchesRegularExpression('/^proclaim_restore_[0-9a-f]{16}\.sql$/', basename($dump));
+        $this->assertSame('CREATE TABLE `#__bsms_studies` (`id` int);', file_get_contents($dump));
+        $this->assertFileExists($backup, 'Reading a backup must not use it up.');
+        $this->assertTrue(self::isImportScratchFile($dump, $this->root . '/tmp'), 'The cleanup deletes the copy.');
+    }
+
+    /**
+     * A dump that is not zipped is read where it is.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('a dump that is not zipped is read where it is')]
+    public function testADumpThatIsNotZippedIsReadWhereItIs(): void
+    {
+        $this->assertSame($this->root . '/tmp/dump.sql', self::dumpToImport($this->root . '/tmp/dump.sql', $this->root . '/tmp'));
+    }
+
+    /**
+     * A zip that holds no dump is refused rather than read.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('a zip that holds no dump is refused')]
+    public function testAZipThatHoldsNoDumpIsRefused(): void
+    {
+        $archive = $this->root . '/backup/photos.zip';
+        $this->zip($archive, ['readme.txt' => 'not a backup']);
+
+        $this->expectException(\RuntimeException::class);
+
+        try {
+            self::dumpToImport($archive, $this->root . '/tmp');
+        } finally {
+            $this->assertSame([], glob($this->root . '/tmp/proclaim_restore_*') ?: [], 'Nothing is left in tmp.');
+        }
+    }
+
+    /**
+     * Files the import made in tmp are its to delete.
+     *
+     * @param   string  $path  The file, relative to the test's folder
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[DataProvider('filesTheImportMade')]
+    #[TestDox('the cleanup deletes a file the import made')]
+    public function testTheCleanupDeletesAFileTheImportMade(string $path): void
+    {
+        file_put_contents($this->root . $path, 'dump');
+
+        $this->assertTrue(self::isImportScratchFile($this->root . $path, $this->root . '/tmp'));
+    }
+
+    /**
+     * Any other file is left, above all the backup the import was read from.
+     *
+     * @param   string  $path    The file, relative to the test's folder
+     * @param   bool    $exists  Whether the test makes the file first
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[DataProvider('filesTheImportDidNotMake')]
+    #[TestDox('the cleanup leaves a file the import did not make')]
+    public function testTheCleanupLeavesAFileTheImportDidNotMake(string $path, bool $exists): void
+    {
+        if ($exists) {
+            if (!is_dir(\dirname($this->root . $path))) {
+                mkdir(\dirname($this->root . $path), 0o700, true);
+            }
+
+            file_put_contents($this->root . $path, 'dump');
+        }
+
+        $this->assertFalse(self::isImportScratchFile($this->root . $path, $this->root . '/tmp'));
+    }
+
+    /**
+     * An import from the backup folder or tmp reads the dump inside a zip, and
+     * the cleanup deletes only what the import made. Read from the source,
+     * since both answer by closing the application.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('an import from a folder reads a zip, and its cleanup keeps the backup')]
+    public function testAnImportFromAFolderReadsAZipAndItsCleanupKeepsTheBackup(): void
+    {
+        $this->assertStringContainsString('self::dumpToImport($filePath', self::methodBody('prepareImportXHR'));
+        $this->assertStringContainsString(
+            'if (self::isImportScratchFile($importFilePath, $tmpPath))',
+            self::methodBody('cleanupImportTmpFiles'),
+            'The cleanup deletes whatever file the import read, the backup included.'
+        );
     }
 
     /**
@@ -300,5 +464,59 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
     private static function fileInFolder(string $path, string $folder): string
     {
         return (new \ReflectionMethod(CwmbackupController::class, 'fileInFolder'))->invoke(null, $path, $folder);
+    }
+
+    /**
+     * Call the controller's private dumpToImport().
+     *
+     * @param   string  $filePath  The chosen file
+     * @param   string  $tmpPath   The tmp folder
+     *
+     * @return  string  What it returned
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    private static function dumpToImport(string $filePath, string $tmpPath): string
+    {
+        return (new \ReflectionMethod(CwmbackupController::class, 'dumpToImport'))->invoke(null, $filePath, $tmpPath);
+    }
+
+    /**
+     * Call the controller's private isImportScratchFile().
+     *
+     * @param   string  $path     The import's file
+     * @param   string  $tmpPath  The tmp folder
+     *
+     * @return  bool  What it returned
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    private static function isImportScratchFile(string $path, string $tmpPath): bool
+    {
+        return (new \ReflectionMethod(CwmbackupController::class, 'isImportScratchFile'))->invoke(null, $path, $tmpPath);
+    }
+
+    /**
+     * Write a zip holding the given entries.
+     *
+     * @param   string                 $path     Where to write it
+     * @param   array<string, string>  $entries  Each entry's name and contents
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function zip(string $path, array $entries): void
+    {
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE), 'The test could not write its zip.');
+
+        foreach ($entries as $name => $contents) {
+            $zip->addFromString($name, $contents);
+        }
+
+        $zip->close();
     }
 }
