@@ -137,8 +137,8 @@ class CwmplaylistsController extends AdminController
     }
 
     /**
-     * Preview a write-back push without writing to the remote platform — reports
-     * which playlist titles would be pushed.
+     * Preview a write-back push: report what it would push, writing nothing
+     * locally or to the remote platform.
      *
      * @return  void
      *
@@ -153,7 +153,7 @@ class CwmplaylistsController extends AdminController
     /**
      * Shared write-back runner for push()/pushpreview().
      *
-     * @param   bool  $dryRun  Report would-push titles without writing to the remote.
+     * @param   bool  $dryRun  Report what would be pushed, writing nothing locally or to the remote.
      *
      * @return  void
      *
@@ -172,7 +172,8 @@ class CwmplaylistsController extends AdminController
         $redirect = Route::_('index.php?option=com_proclaim&view=cwmplaylists', false);
 
         try {
-            $stats = CwmplaylistSyncHelper::import($serverId, false, true, $dryRun);
+            // A preview writes nothing, not even the local sync a push starts with.
+            $stats = CwmplaylistSyncHelper::import($serverId, false, true, $dryRun, readOnly: $dryRun);
         } catch (\Exception $e) {
             $this->setMessage(Text::sprintf('JBS_PLAYLIST_PUSH_FAILED', $e->getMessage()), 'error');
             $this->setRedirect($redirect);

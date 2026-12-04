@@ -216,7 +216,8 @@ class Cwmpagebuilder
         }
 
         if ($item->secondary_reference) {
-            $item->text                = $item->secondary_reference;
+            // Plain text: content plugins may add links to it, but its own markup is shown as text
+            $item->text                = htmlspecialchars($item->secondary_reference, ENT_QUOTES, 'UTF-8');
             $item                      = $this->runContentPlugins($item, $params);
             $page->secondary_reference = $item->text;
         }

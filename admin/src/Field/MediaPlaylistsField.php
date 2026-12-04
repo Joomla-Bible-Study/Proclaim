@@ -73,6 +73,23 @@ class MediaPlaylistsField extends ListField
     }
 
     /**
+     * The select, after a hidden empty value under the same name. A select with
+     * nothing chosen sends nothing at all, and the media-file model leaves the
+     * playlists alone when the field isn't sent, so this is what lets a form
+     * that clears every playlist clear them.
+     *
+     * @return  string  The field's HTML
+     *
+     * @since   10.7.10
+     */
+    #[\Override]
+    protected function getInput(): string
+    {
+        return '<input type="hidden" name="' . htmlspecialchars($this->name, ENT_QUOTES, 'UTF-8') . '" value="">'
+            . parent::getInput();
+    }
+
+    /**
      * Build the option list: published playlists belonging to the media file's
      * server. When no server is chosen yet (a brand-new media file), every
      * published playlist is offered rather than an empty list.

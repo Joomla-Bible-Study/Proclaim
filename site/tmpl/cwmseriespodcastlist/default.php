@@ -68,7 +68,7 @@ $imgAttribs = array_merge($this->attribs ?? [], ['loading' => 'lazy']);
             <div class="jbsmimg" role="listitem">
                 <a href="<?php echo $podcastUrl; ?>"
                    class="jbsmimg-wrapper"
-                   aria-label="<?php echo Text::sprintf('JBS_CMN_VIEW_PODCAST_SERIES', $seriesTitle); ?>">
+                   aria-label="<?php echo $this->escape(Text::sprintf('JBS_CMN_VIEW_PODCAST_SERIES', $seriesTitle)); ?>">
                     <?php if ($hasImage) :
                         echo HTMLHelper::image(
                             $img,
@@ -82,7 +82,7 @@ $imgAttribs = array_merge($this->attribs ?? [], ['loading' => 'lazy']);
                     <?php endif; ?>
                 </a>
                 <a href="<?php echo $podcastUrl; ?>" class="jbsmimg-title">
-                    <?php echo $seriesTitle; ?>
+                    <?php echo $this->escape($seriesTitle); ?>
                 </a>
             </div>
         <?php endforeach; ?>

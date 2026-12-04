@@ -1085,7 +1085,14 @@ class CwmaiHelper
         $url      = 'https://www.googleapis.com/youtube/v3/videos?part=snippet&id='
             . urlencode($videoId) . '&key=' . urlencode($apiKey);
 
-        $response = $http->get($url, [], self::HTTP_TIMEOUT);
+        try {
+            $response = $http->get($url, [], self::HTTP_TIMEOUT);
+        } catch (\RuntimeException $e) {
+            // Without cURL, Joomla's transports report a failed connection with its URL, key included
+            CwmsecretRedactor::scrub($e);
+
+            throw $e;
+        }
 
         // Record quota usage regardless of response (YouTube counts the call)
         CwmyoutubeQuota::recordUsage($serverId, CwmyoutubeQuota::COST_VIDEOS);

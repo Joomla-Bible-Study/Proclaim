@@ -29,7 +29,6 @@ use CWM\Component\Proclaim\Administrator\Lib\Cwmrestore;
 use CWM\Component\Proclaim\Administrator\Lib\CwmscriptureMigration;
 use CWM\Component\Proclaim\Administrator\Table\CwmtemplatecodeTable;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Installer\InstallerHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Controller\BaseController;
@@ -59,6 +58,34 @@ class CwmbackupController extends BaseController
      * @since 10.6.0
      */
     private const int IMPORT_BATCH_SIZE = 50;
+
+    /**
+     * Run a task only for a user with core.admin, as every Admin Center task
+     * requires. Backup and restore read and replace every Proclaim table, so a
+     * group with only core.manage, such as campus editors, is turned away.
+     *
+     * @param   string  $task  The task to execute.
+     *
+     * @return  mixed  The task's result, or null when the user is turned away
+     *
+     * @since   10.7.10
+     * @throws  \Exception
+     */
+    #[\Override]
+    public function execute($task): mixed
+    {
+        if (!Factory::getApplication()->getIdentity()->authorise('core.admin')) {
+            $this->setRedirect(
+                Route::_('index.php?option=com_proclaim&view=cwmcpanel', false),
+                Text::_('JERROR_ALERTNOAUTHOR'),
+                'warning'
+            );
+
+            return null;
+        }
+
+        return parent::execute($task);
+    }
 
     // =========================================================================
     // AJAX Export Methods
@@ -484,30 +511,46 @@ class CwmbackupController extends BaseController
             $this->sendJsonResponse(false, Text::_('JBS_IBM_ERROR_UPLOAD_FAILED'));
         }
 
-        // Move uploaded file to tmp
-        $config   = $app->getConfig();
-        $tmpPath  = $config->get('tmp_path') . '/' . $userfile['name'];
+        // The upload lands in tmp, which many web servers serve, so only a
+        // dump or a zipped dump is taken, under a name of our own.
+        $name = self::importUploadName((string) $userfile['name']);
 
-        if (!File::upload($userfile['tmp_name'], $tmpPath, false, true)) {
+        if ($name === null) {
+            $this->sendJsonResponse(false, Text::_('JBS_IBM_NOT_DB'));
+        }
+
+        $config  = $app->getConfig();
+        $tmpPath = Path::clean($config->get('tmp_path') . '/' . $name);
+
+        // Joomla's safe-file check stays on, without the two content scans a
+        // real backup trips: a dump can hold template code, which is PHP, and
+        // a zip's compressed bytes can spell a forbidden extension by chance.
+        $scans = ['php_tag_in_content' => false, 'fobidden_ext_in_content' => false];
+
+        if (!File::upload($userfile['tmp_name'], $tmpPath, false, false, $scans)) {
             $this->sendJsonResponse(false, 'Failed to move uploaded file');
         }
 
-        // Handle ZIP files
-        if (str_ends_with(strtolower($tmpPath), '.zip')) {
-            $package = InstallerHelper::unpack($tmpPath, true);
+        // Only the dump comes out of a zip, and the zip goes once it has.
+        if (str_ends_with($tmpPath, '.zip')) {
+            $zipPath = $tmpPath;
+            $error   = '';
 
-            if (!isset($package['dir'])) {
-                $this->sendJsonResponse(false, 'Failed to extract ZIP file');
+            try {
+                $tmpPath = Cwmrestore::extractSqlFromZip($zipPath, \dirname($zipPath));
+            } catch (\RuntimeException $e) {
+                $error = $e->getMessage();
             }
 
-            // Find SQL file in extracted directory
-            $files = Folder::files($package['dir'], '\.sql$', true, true);
-
-            if (empty($files)) {
-                $this->sendJsonResponse(false, 'No SQL file found in archive');
+            try {
+                File::delete($zipPath);
+            } catch (\Exception $e) {
+                Log::add('Failed to delete uploaded archive: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
             }
 
-            $tmpPath = $files[0];
+            if ($error !== '') {
+                $this->sendJsonResponse(false, $error);
+            }
         }
 
         // Generate session ID and store a file path
@@ -548,12 +591,20 @@ class CwmbackupController extends BaseController
             // From backup folder
             $filePath = JPATH_SITE . '/media/com_proclaim/backup/' . basename($source);
         } elseif ($type === 'folder') {
-            // From tmp folder
-            $filePath = Path::clean($source);
+            // From the tmp folder only, which is what the field offers
+            $filePath = self::fileInFolder($source, (string) $app->getConfig()->get('tmp_path'));
         }
 
         if (!is_file($filePath)) {
             $this->sendJsonResponse(false, Text::_('JBS_IBM_NOT_DB'));
+        }
+
+        // A saved backup is zipped by default, and the import reads the dump
+        // inside it. The archive stays where it is: it is the backup.
+        try {
+            $filePath = self::dumpToImport($filePath, (string) $app->getConfig()->get('tmp_path'));
+        } catch (\RuntimeException $e) {
+            $this->sendJsonResponse(false, $e->getMessage());
         }
 
         // Generate session ID and store a file path
@@ -1248,8 +1299,9 @@ class CwmbackupController extends BaseController
     /**
      * Clean up temporary files left by the import process.
      *
-     * Removes the uploaded SQL file, any extracted ZIP directory,
-     * and stale proclaim_export_* files from previous exports.
+     * Removes the file the import made in tmp, an upload or a dump copied out
+     * of a zip, and stale proclaim_export_* files from previous exports. A file
+     * chosen from the backup folder or from tmp is left where it is.
      *
      * @param   string  $importFilePath  Path to the import SQL file (from session)
      *
@@ -1260,31 +1312,22 @@ class CwmbackupController extends BaseController
     private function cleanupImportTmpFiles(string $importFilePath): void
     {
         $config  = Factory::getApplication()->getConfig();
-        $tmpPath = $config->get('tmp_path');
+        $tmpPath = (string) $config->get('tmp_path');
 
-        // Delete the uploaded/extracted SQL file
-        if (!empty($importFilePath) && is_file($importFilePath)) {
+        // Only what the import made is its to delete. A file chosen from the
+        // backup folder is the backup itself.
+        if (self::isImportScratchFile($importFilePath, $tmpPath)) {
             try {
                 File::delete($importFilePath);
             } catch (\Exception $e) {
                 Log::add('Failed to delete import file: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
             }
-
-            // If the SQL was inside an extracted directory, clean that too
-            $extractDir = \dirname($importFilePath);
-
-            if ($extractDir !== $tmpPath && str_starts_with($extractDir, $tmpPath) && is_dir($extractDir)) {
-                try {
-                    Folder::delete($extractDir);
-                } catch (\Exception $e) {
-                    Log::add('Failed to delete extract dir: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
-                }
-            }
         }
 
-        // Clean up any stale proclaim_export_*.sql files from previous exports
+        // Clean up stale exports, and uploads and unpacked dumps from imports
+        // that never finished
         try {
-            $staleFiles = Folder::files($tmpPath, '^proclaim_export_.*\.sql$', false, true);
+            $staleFiles = Folder::files($tmpPath, '^proclaim_(export|upload|restore)_.*\.(sql|zip)$', false, true);
 
             foreach ($staleFiles as $staleFile) {
                 // Only delete files older than 1 hour
@@ -1295,6 +1338,103 @@ class CwmbackupController extends BaseController
         } catch (\Exception $e) {
             Log::add('Failed to clean stale export files: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
         }
+    }
+
+    /**
+     * The dump an import reads, for a file chosen from the backup folder or tmp.
+     *
+     * A saved backup is zipped unless compression was turned off, and the
+     * import reads SQL. A zip's dump is copied out into tmp under a name the
+     * import cleans up after itself, and the archive is left where it is.
+     *
+     * @param   string  $filePath  The chosen file
+     * @param   string  $tmpPath   The site's tmp folder
+     *
+     * @return  string  The path of the dump to read
+     *
+     * @since   10.7.10
+     * @throws  \RuntimeException  When the zip can't be read or holds no dump
+     */
+    private static function dumpToImport(string $filePath, string $tmpPath): string
+    {
+        if (!str_ends_with(strtolower($filePath), '.zip')) {
+            return $filePath;
+        }
+
+        return Cwmrestore::extractSqlFromZip($filePath, $tmpPath);
+    }
+
+    /**
+     * Whether an import's file is one the import made, and so its to delete.
+     *
+     * Those are uploads and dumps copied out of a zip: named by this controller
+     * and saved straight into tmp. A file chosen from the backup folder is the
+     * backup, and one chosen from tmp belongs to whoever put it there.
+     *
+     * @param   string  $path     The import's file
+     * @param   string  $tmpPath  The site's tmp folder
+     *
+     * @return  bool  True when the import made the file
+     *
+     * @since   10.7.10
+     */
+    private static function isImportScratchFile(string $path, string $tmpPath): bool
+    {
+        if ($path === '' || $tmpPath === '' || !is_file($path)) {
+            return false;
+        }
+
+        if (preg_match('/^proclaim_(upload|restore)_[0-9a-f]{16}\.(sql|zip)$/', basename($path)) !== 1) {
+            return false;
+        }
+
+        $folder = realpath(\dirname($path));
+
+        return $folder !== false && $folder === realpath($tmpPath);
+    }
+
+    /**
+     * The name an uploaded import is saved under in tmp: one this controller
+     * makes up, keeping the upload's extension when that is .sql or .zip.
+     *
+     * @param   string  $uploadedName  The name the browser sent
+     *
+     * @return  string|null  The name to save under, or null for any other kind of file
+     *
+     * @since   10.7.10
+     * @throws  \Random\RandomException  When the system has no source of randomness
+     */
+    private static function importUploadName(string $uploadedName): ?string
+    {
+        $extension = strtolower(pathinfo($uploadedName, PATHINFO_EXTENSION));
+
+        if ($extension !== 'sql' && $extension !== 'zip') {
+            return null;
+        }
+
+        return 'proclaim_upload_' . bin2hex(random_bytes(8)) . '.' . $extension;
+    }
+
+    /**
+     * The real path of a file inside a folder.
+     *
+     * @param   string  $path    The file, as the request named it
+     * @param   string  $folder  The folder it must be inside
+     *
+     * @return  string  The file's real path, or '' when it is not a file inside the folder
+     *
+     * @since   10.7.10
+     */
+    private static function fileInFolder(string $path, string $folder): string
+    {
+        $file = realpath($path);
+        $root = realpath($folder);
+
+        if ($file === false || $root === false || !is_file($file)) {
+            return '';
+        }
+
+        return str_starts_with($file, rtrim($root, '\\/') . DIRECTORY_SEPARATOR) ? $file : '';
     }
 
     /**

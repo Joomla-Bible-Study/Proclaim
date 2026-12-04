@@ -22,7 +22,7 @@ use Joomla\CMS\Language\Text;
 <div class="page-header">
     <h1 itemprop="headline">
         <?php
-        echo $this->item->studytitle; ?>        </h1>
+        echo $this->escape($this->item->studytitle); ?>        </h1>
 </div>
 <dl class="article-info text-muted">
     <?php // ⚠️ A <dl> must open with a <dt>. This block was copied from Joomla's
@@ -39,7 +39,7 @@ use Joomla\CMS\Language\Text;
         <i class="icon-user icon-fw" aria-hidden="true"></i>
         <?php
         echo Text::_('JBS_CMN_TEACHER'); ?> <span itemprop="name"><?php
-            echo $this->item->teachername; ?></span></dd>
+            echo $this->escape($this->item->teachername); ?></span></dd>
 
     <dd class="category-name">
         <i class="fa-solid fa-book-bible" aria-hidden="true"></i>

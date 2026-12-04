@@ -49,6 +49,15 @@ final class CwmplaylistSyncHelper
     private const int PAGE_SIZE = 50;
 
     /**
+     * Junction sources a reconcile never prunes: a manual assignment not yet
+     * pushed, and a membership queued for removal from the platform.
+     *
+     * @var string[]
+     * @since 10.7.10
+     */
+    private const array PENDING_SOURCES = ['manual', 'remove_pending'];
+
+    /**
      * Import every playlist from one (or all) YouTube server(s) and reconcile
      * their videos against the local media library.
      *
@@ -66,19 +75,22 @@ final class CwmplaylistSyncHelper
      * and diverged) is pushed back to the remote — completing the conflict gate
      * instead of only logging it — and videos Proclaim considers members (via the
      * playlist's linked series) are added to the remote playlist if missing.
-     * $dryRun reports what would be pushed without calling the remote write API.
+     * $dryRun reports what would be pushed without calling the remote write API;
+     * the local sync still runs. $readOnly also leaves the local data alone, so the
+     * run only reads, and reports what it would do.
      *
      * @param   int  $serverId     Server ID to import, or 0 for all YouTube servers.
      * @param   bool  $discoverNew  Whether to create playlists not seen locally yet.
      * @param   bool  $pushChanges  Whether to push locally-authoritative titles, descriptions + memberships to the remote.
      * @param   bool  $dryRun       Report would-push changes without writing to the remote.
+     * @param   bool  $readOnly     Write nothing, locally or to the remote; implies $dryRun.
      *
      * @return  array{servers:int, playlistsCreated:int, playlistsUpdated:int, playlistsSkipped:int, itemsMatched:int, itemsUnmatched:int, titlesPushed:int, titlesWouldPush:string[], descriptionsPushed:int, descriptionsWouldPush:string[], membershipsPushed:int, membershipsWouldPush:string[], membershipsRemoved:int, membershipsWouldRemove:string[], pushErrors:string[], conflicts:string[], errors:string[]}
      *
      * @throws  \Exception
      * @since   10.3.3
      */
-    public static function import(int $serverId = 0, bool $discoverNew = true, bool $pushChanges = false, bool $dryRun = false): array
+    public static function import(int $serverId = 0, bool $discoverNew = true, bool $pushChanges = false, bool $dryRun = false, bool $readOnly = false): array
     {
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
@@ -136,7 +148,7 @@ final class CwmplaylistSyncHelper
             $stats['servers']++;
 
             $addon    = CWMAddon::getInstance($type);
-            $imported = self::importChannelPlaylists($db, $addon, $sid, $discoverNew, $pushChanges, $dryRun);
+            $imported = self::importChannelPlaylists($db, $addon, $sid, $discoverNew, $pushChanges, $dryRun, $readOnly);
 
             if ($imported['error'] !== null) {
                 $stats['errors'][] = \sprintf('Server %d: %s', $sid, $imported['error']);
@@ -155,7 +167,7 @@ final class CwmplaylistSyncHelper
             $stats['conflicts']             = array_merge($stats['conflicts'], $imported['conflicts']);
 
             foreach ($imported['playlistIds'] as $pid) {
-                $reconciled = self::reconcilePlaylist($db, $addon, $pid, $videoMap);
+                $reconciled = self::reconcilePlaylist($db, $addon, $pid, $videoMap, $readOnly);
 
                 if ($reconciled['error'] !== null) {
                     $stats['errors'][] = \sprintf('Playlist %d: %s', $pid, $reconciled['error']);
@@ -170,7 +182,9 @@ final class CwmplaylistSyncHelper
                 // YouTube, ensure videos Proclaim considers members (via the
                 // playlist's linked series) are actually in the playlist.
                 if ($pushChanges) {
-                    $membership = self::pushMemberships($db, $addon, $pid, $dryRun);
+                    // A read-only reconcile leaves the junction as the last sync wrote it,
+                    // so the membership check works from the videos the platform holds now.
+                    $membership = self::pushMemberships($db, $addon, $pid, $dryRun, $readOnly, $readOnly ? $reconciled['videoIds'] : null);
 
                     $stats['membershipsPushed'] += $membership['pushed'];
                     $stats['membershipsWouldPush']  = array_merge($stats['membershipsWouldPush'], $membership['wouldPush']);
@@ -198,7 +212,9 @@ final class CwmplaylistSyncHelper
      * only when the platform reports a description. Playlists opted out of sync
      * (sync_enabled = 0) are skipped entirely. last_sync is bumped only when the
      * row ends in sync with the remote on both fields, so an unresolved local edit
-     * stays protected across runs.
+     * stays protected across runs. A read-only run stores nothing and counts each
+     * playlist as the run would; one it would create has no row, so it is not listed
+     * in playlistIds.
      *
      * @param   DatabaseInterface  $db           Database driver.
      * @param   CWMAddon           $addon        Playlist-capable addon instance.
@@ -206,15 +222,17 @@ final class CwmplaylistSyncHelper
      * @param   bool            $discoverNew  Whether to create not-yet-local playlists.
      * @param   bool            $pushChanges   Whether to push locally-authoritative titles + descriptions to the remote.
      * @param   bool            $dryRun       Report would-push changes without writing to the remote.
+     * @param   bool            $readOnly     Store nothing locally either; implies $dryRun.
      *
      * @return  array{created:int, updated:int, skipped:int, titlesPushed:int, titlesWouldPush:string[], descriptionsPushed:int, descriptionsWouldPush:string[], pushErrors:string[], playlistIds:int[], conflicts:string[], error:?string}
      *
      * @throws  \Exception
      * @since   10.3.3
      */
-    public static function importChannelPlaylists(DatabaseInterface $db, CWMAddon $addon, int $serverId, bool $discoverNew = true, bool $pushChanges = false, bool $dryRun = false): array
+    public static function importChannelPlaylists(DatabaseInterface $db, CWMAddon $addon, int $serverId, bool $discoverNew = true, bool $pushChanges = false, bool $dryRun = false, bool $readOnly = false): array
     {
-        $out = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'titlesPushed' => 0, 'titlesWouldPush' => [], 'descriptionsPushed' => 0, 'descriptionsWouldPush' => [], 'pushErrors' => [], 'playlistIds' => [], 'conflicts' => [], 'error' => null];
+        $dryRun = $dryRun || $readOnly;
+        $out    = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'titlesPushed' => 0, 'titlesWouldPush' => [], 'descriptionsPushed' => 0, 'descriptionsWouldPush' => [], 'pushErrors' => [], 'playlistIds' => [], 'conflicts' => [], 'error' => null];
 
         $response = $addon->fetchRemotePlaylists(new Input(['server_id' => $serverId]));
 
@@ -412,6 +430,17 @@ final class CwmplaylistSyncHelper
                 return $out;
             }
 
+            if ($readOnly) {
+                if ($isNew) {
+                    $out['created']++;
+                } else {
+                    $out['playlistIds'][] = $existingId;
+                    $out['updated']++;
+                }
+
+                continue;
+            }
+
             try {
                 $stored = $table->store();
             } catch (\RuntimeException $e) {
@@ -529,20 +558,22 @@ final class CwmplaylistSyncHelper
      * Fetches every video in the playlist (paginated), matches each YouTube
      * video ID against the supplied local map, and upserts a junction row per
      * video. Junction rows for videos no longer in the playlist are removed.
+     * A read-only run fetches and counts the videos but writes no junction row.
      *
      * @param   DatabaseInterface              $db          Database driver.
      * @param   CWMAddon                       $addon       Playlist-capable addon instance.
      * @param   int                        $playlistId  Local playlist row ID.
      * @param   array<string,array<string,int>>  $videoMap  type => (videoId => mediafileId), built once per run.
+     * @param   bool                           $readOnly    Fetch and count without writing to the junction.
      *
-     * @return  array{items:int, matched:int, unmatched:int, error:?string}
+     * @return  array{items:int, matched:int, unmatched:int, videoIds:string[], error:?string}  The counts, and the IDs of the videos the remote playlist holds.
      *
      * @throws  \Exception
      * @since   10.3.3
      */
-    public static function reconcilePlaylist(DatabaseInterface $db, CWMAddon $addon, int $playlistId, array $videoMap): array
+    public static function reconcilePlaylist(DatabaseInterface $db, CWMAddon $addon, int $playlistId, array $videoMap, bool $readOnly = false): array
     {
-        $out = ['items' => 0, 'matched' => 0, 'unmatched' => 0, 'error' => null];
+        $out = ['items' => 0, 'matched' => 0, 'unmatched' => 0, 'videoIds' => [], 'error' => null];
 
         $playlist = $db->setQuery(
             $db->createQuery()
@@ -592,7 +623,9 @@ final class CwmplaylistSyncHelper
                 $mediafileId = $typeMap[$videoId] ?? null;
                 $mediafileId === null ? $out['unmatched']++ : $out['matched']++;
 
-                self::upsertItem($db, $playlistId, $videoId, (string) ($video['title'] ?? ''), $mediafileId, $position, $now);
+                if (!$readOnly) {
+                    self::upsertItem($db, $playlistId, $videoId, (string) ($video['title'] ?? ''), $mediafileId, $position, $now);
+                }
 
                 $seenVideos[] = $videoId;
                 $position++;
@@ -602,8 +635,12 @@ final class CwmplaylistSyncHelper
             $pageToken = (string) ($response['nextPageToken'] ?? '');
         } while ($pageToken !== '');
 
-        // Drop junction rows for videos that are no longer in the playlist.
-        self::pruneItems($db, $playlistId, $seenVideos);
+        $out['videoIds'] = array_values(array_unique($seenVideos));
+
+        if (!$readOnly) {
+            // Drop junction rows for videos that are no longer in the playlist.
+            self::pruneItems($db, $playlistId, $seenVideos);
+        }
 
         return $out;
     }
@@ -623,21 +660,25 @@ final class CwmplaylistSyncHelper
      *       source='remove_pending' by a de-selection; removed from the platform then
      *       dropped from the junction.
      * Each call is quota-checked by the addon; on a quota/auth failure the run stops
-     * early and reports it. Call reconcile first so the junction is fresh.
+     * early and reports it. Call reconcile first so the junction is fresh; after a
+     * read-only reconcile, pass the videos the remote playlist holds instead.
      *
-     * @param   DatabaseInterface  $db          Database driver.
-     * @param   CWMAddon           $addon       Playlist-capable addon instance.
-     * @param   int            $playlistId  Local playlist row ID.
-     * @param   bool            $dryRun      Report would-push without writing to the remote.
+     * @param   DatabaseInterface  $db              Database driver.
+     * @param   CWMAddon           $addon           Playlist-capable addon instance.
+     * @param   int                $playlistId      Local playlist row ID.
+     * @param   bool               $dryRun          Report would-push without writing to the remote.
+     * @param   bool               $readOnly        Write nothing locally either; implies $dryRun.
+     * @param   string[]|null      $remoteVideoIds  The videos the remote playlist holds, when the junction was not reconciled; null reads the members from the junction.
      *
      * @return  array{pushed:int, wouldPush:string[], removed:int, wouldRemove:string[], errors:string[]}
      *
      * @throws  \Exception
      * @since   10.3.3
      */
-    public static function pushMemberships(DatabaseInterface $db, CWMAddon $addon, int $playlistId, bool $dryRun = false): array
+    public static function pushMemberships(DatabaseInterface $db, CWMAddon $addon, int $playlistId, bool $dryRun = false, bool $readOnly = false, ?array $remoteVideoIds = null): array
     {
-        $out = ['pushed' => 0, 'wouldPush' => [], 'removed' => 0, 'wouldRemove' => [], 'errors' => []];
+        $dryRun = $dryRun || $readOnly;
+        $out    = ['pushed' => 0, 'wouldPush' => [], 'removed' => 0, 'wouldRemove' => [], 'errors' => []];
 
         $pl = $db->setQuery(
             $db->createQuery()
@@ -704,13 +745,17 @@ final class CwmplaylistSyncHelper
 
             if ($rows !== []) {
                 // Video IDs already recorded as members of this playlist.
-                $existing = $db->setQuery(
-                    $db->createQuery()
-                        ->select($db->quoteName('remote_video_id'))
-                        ->from($db->quoteName('#__bsms_playlist_items'))
-                        ->where($db->quoteName('playlist_id') . ' = :id')
-                        ->bind(':id', $playlistId, ParameterType::INTEGER)
-                )->loadColumn() ?: [];
+                if ($remoteVideoIds !== null) {
+                    $existing = self::membersAfterReconcile($db, $playlistId, $remoteVideoIds);
+                } else {
+                    $existing = $db->setQuery(
+                        $db->createQuery()
+                            ->select($db->quoteName('remote_video_id'))
+                            ->from($db->quoteName('#__bsms_playlist_items'))
+                            ->where($db->quoteName('playlist_id') . ' = :id')
+                            ->bind(':id', $playlistId, ParameterType::INTEGER)
+                    )->loadColumn() ?: [];
+                }
 
                 $toPush   = self::membershipsToPush($rows, [$addon, 'extractRemoteMediaId'], $existing);
                 $position = \count($existing);
@@ -814,7 +859,9 @@ final class CwmplaylistSyncHelper
 
             // No resolvable video — just drop the stale row locally.
             if ($videoId === '') {
-                self::deleteItemById($db, $itemId);
+                if (!$readOnly) {
+                    self::deleteItemById($db, $itemId);
+                }
 
                 continue;
             }
@@ -1545,7 +1592,7 @@ final class CwmplaylistSyncHelper
             ->where($db->quoteName('playlist_id') . ' = :pid')
             // Never prune a local-only pending row: a manual assignment not yet
             // pushed, or a row queued for removal from the remote playlist.
-            ->where($db->quoteName('source') . ' NOT IN (' . $db->quote('manual') . ', ' . $db->quote('remove_pending') . ')')
+            ->where($db->quoteName('source') . ' NOT IN (' . implode(', ', array_map([$db, 'quote'], self::PENDING_SOURCES)) . ')')
             ->bind(':pid', $playlistId, \Joomla\Database\ParameterType::INTEGER);
 
         if ($keepVideos !== []) {
@@ -1554,6 +1601,32 @@ final class CwmplaylistSyncHelper
         }
 
         $db->setQuery($query)->execute();
+    }
+
+    /**
+     * The video IDs a playlist's junction holds once a reconcile has run: each
+     * video the remote playlist holds, plus every pending row pruneItems() keeps.
+     *
+     * @param   DatabaseInterface  $db              Database driver.
+     * @param   int                $playlistId      Playlist row ID.
+     * @param   string[]           $remoteVideoIds  Video IDs the remote playlist holds.
+     *
+     * @return  string[]  The member video IDs, each once.
+     *
+     * @since   10.7.10
+     */
+    private static function membersAfterReconcile(DatabaseInterface $db, int $playlistId, array $remoteVideoIds): array
+    {
+        $pending = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('remote_video_id'))
+                ->from($db->quoteName('#__bsms_playlist_items'))
+                ->where($db->quoteName('playlist_id') . ' = :pid')
+                ->whereIn($db->quoteName('source'), self::PENDING_SOURCES, ParameterType::STRING)
+                ->bind(':pid', $playlistId, ParameterType::INTEGER)
+        )->loadColumn() ?: [];
+
+        return array_values(array_unique(array_merge($remoteVideoIds, $pending)));
     }
 
     /**

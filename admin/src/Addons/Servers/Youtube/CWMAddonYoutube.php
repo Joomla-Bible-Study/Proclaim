@@ -20,6 +20,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
+use CWM\Component\Proclaim\Administrator\Helper\CwmsecretRedactor;
 use CWM\Component\Proclaim\Administrator\Helper\CwmserverMigrationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmtopicSuggestionHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmyoutubeLogHelper;
@@ -41,6 +42,7 @@ use Google\Service\YouTube\LiveStreamSnippet;
 use Google\Service\YouTube\PlaylistItem;
 use Google\Service\YouTube\PlaylistItemSnippet;
 use Google\Service\YouTube\ResourceId;
+use GuzzleHttp\Promise\Create;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -50,6 +52,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Input\Input;
 use Joomla\Registry\Registry;
+use Psr\Http\Message\RequestInterface;
 
 /**
  * Class CWMAddonYoutube
@@ -471,6 +474,41 @@ class CWMAddonYoutube extends CWMAddon
     }
 
     /**
+     * A Google client whose failed requests never show a credential.
+     *
+     * The client sends the API key in each request's query string. A request
+     * that fails before a response arrives (DNS, TLS, a timeout) is reported by
+     * Guzzle with its URL, key included, and that message reaches whoever runs
+     * the task. A handler on the client's own stack removes credentials from the
+     * error before it leaves the client. Google's key and token handlers are
+     * added to the same stack, so they run inside it.
+     *
+     * @return  Google\Client  A new client
+     *
+     * @since   10.7.10
+     */
+    private static function newGoogleClient(): Google\Client
+    {
+        $client = new Google\Client();
+
+        $client->getHttpClient()->getConfig('handler')->push(
+            static fn (callable $handler): callable => static fn (RequestInterface $request, array $options) => $handler($request, $options)->then(
+                null,
+                static function ($reason) {
+                    if ($reason instanceof \Throwable) {
+                        CwmsecretRedactor::scrub($reason);
+                    }
+
+                    return Create::rejectionFor($reason);
+                }
+            ),
+            'proclaim_redact_credentials'
+        );
+
+        return $client;
+    }
+
+    /**
      * @param $key
      * @param   string  $playlistID
      * @param   string  $pageToken
@@ -482,7 +520,7 @@ class CWMAddonYoutube extends CWMAddon
      */
     public function buildPlaylistList($key, string $playlistID, string $pageToken, int $maxResults = 50): void
     {
-        $client = new Google\Client();
+        $client = self::newGoogleClient();
         $client->setApplicationName("Client_Library_Examples");
         $client->setDeveloperKey("$key");
 
@@ -649,7 +687,7 @@ class CWMAddonYoutube extends CWMAddon
         $errors = [];
 
         try {
-            $client = new Google\Client();
+            $client = self::newGoogleClient();
             $client->setApplicationName('Proclaim');
             $client->setDeveloperKey($apiKey);
 
@@ -1062,7 +1100,7 @@ class CWMAddonYoutube extends CWMAddon
         }
 
         try {
-            $client = new Google\Client();
+            $client = self::newGoogleClient();
             $client->setApplicationName('Proclaim');
             $client->setDeveloperKey($apiKey);
 
@@ -1176,7 +1214,7 @@ class CWMAddonYoutube extends CWMAddon
         }
 
         try {
-            $client = new Google\Client();
+            $client = self::newGoogleClient();
             $client->setApplicationName('Proclaim');
             $client->setDeveloperKey($apiKey);
 
@@ -1278,7 +1316,7 @@ class CWMAddonYoutube extends CWMAddon
         }
 
         try {
-            $client = new Google\Client();
+            $client = self::newGoogleClient();
             $client->setApplicationName('Proclaim');
             $client->setDeveloperKey($apiKey);
 
@@ -1365,7 +1403,7 @@ class CWMAddonYoutube extends CWMAddon
         }
 
         try {
-            $client = new Google\Client();
+            $client = self::newGoogleClient();
             $client->setApplicationName('Proclaim');
             $client->setDeveloperKey($apiKey);
 
@@ -1459,7 +1497,7 @@ class CWMAddonYoutube extends CWMAddon
         }
 
         try {
-            $client = new Google\Client();
+            $client = self::newGoogleClient();
             $client->setApplicationName('Proclaim');
             $client->setDeveloperKey($apiKey);
 
@@ -1543,7 +1581,7 @@ class CWMAddonYoutube extends CWMAddon
         $serverId = $this->getServerIdByApiKey($apiKey);
 
         try {
-            $client = new Google\Client();
+            $client = self::newGoogleClient();
             $client->setApplicationName('Proclaim');
             $client->setDeveloperKey($apiKey);
 
@@ -1689,7 +1727,7 @@ class CWMAddonYoutube extends CWMAddon
         }
 
         try {
-            $client = new Google\Client();
+            $client = self::newGoogleClient();
             $client->setApplicationName('Proclaim');
             $client->setDeveloperKey($apiKey);
 
@@ -1824,7 +1862,7 @@ class CWMAddonYoutube extends CWMAddon
         }
 
         try {
-            $client = new Google\Client();
+            $client = self::newGoogleClient();
             $client->setApplicationName('Proclaim');
             $client->setDeveloperKey($apiKey);
 
@@ -2001,7 +2039,7 @@ class CWMAddonYoutube extends CWMAddon
             return null;
         }
 
-        $client = new Google\Client();
+        $client = self::newGoogleClient();
         $client->setApplicationName('Proclaim');
         $client->setClientId($clientId);
         $client->setClientSecret($secret);
@@ -2978,7 +3016,7 @@ class CWMAddonYoutube extends CWMAddon
         }
 
         try {
-            $client = new Google\Client();
+            $client = self::newGoogleClient();
             $client->setApplicationName('Proclaim');
             $client->setDeveloperKey($apiKey);
 

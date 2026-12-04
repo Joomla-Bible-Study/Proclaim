@@ -85,9 +85,9 @@ class CWMHtml5Inline
             && !str_contains($media->path1, 'rtmp://')
             && !self::isMimeTypeAllowed($media->params->get('mime_type'), $acceptedFormats)
         ) {
-            return '<a href="' . $media->path1 . '"><img src="' . Uri::root() . $params->get(
-                'media_image'
-            ) . '" alt="' . $media->studytitle . '"/></a>';
+            return '<a href="' . self::escape($media->path1) . '"><img src="'
+                . self::escape(Uri::root() . $params->get('media_image')) . '" alt="'
+                . self::escape($media->studytitle) . '"/></a>';
         }
 
         if ($params->get('playerheight') < 55 && $params->get('playerheight') && !isset($player->mp3)) {
@@ -140,7 +140,8 @@ class CWMHtml5Inline
         $rat1   = 16;
         $rat2   = 9;
 
-        $ratio  = $media->playerwidth / $rat1;
+        // The width is free text in the media file's form; size from the number it starts with.
+        $ratio  = (float) $media->playerwidth / $rat1;
         $height = $ratio * $rat2;
 
         if ($popup || $params->get('pcplaylist')) {
@@ -149,7 +150,7 @@ class CWMHtml5Inline
                 $render .= "<div class='playeralign' style=\"margin-left: auto; margin-right: auto; width:100%;\">";
             } else {
                 $render .= "<div class='playeralign' style=\"margin-left: auto; margin-right: auto; width:"
-                    . $media->playerwidth . "px; height:" . $height . "px;\">";
+                    . self::escape($media->playerwidth) . "px; height:" . $height . "px;\">";
             }
 
             $popupMarg = $params->get('popupmargin', '50');
@@ -192,15 +193,15 @@ class CWMHtml5Inline
         # If MP3 media
         if (self::isMimeTypeAllowed($media->params->get('mime_type'), $audioFormats)) {
             $render .= '<audio controls>';
-            $render .= '<source src="' . $media->path1 . '" type="' . $media->params->get('mime_type') . '">';
+            $render .= '<source src="' . self::escape($media->path1) . '" type="' . $media->params->get('mime_type') . '">';
             $render .= $trackTags;
             $render .= 'Your browser does not support the audio element.';
             $render .= '</audio>';
         }
 
         if (self::isMimeTypeAllowed($media->params->get('mime_type'), $videoFormats)) {
-            $render .= '<video width="' . $media->playerwidth . '" height="' . $height . '" controls>';
-            $render .= '<source src="' . $media->path1 . '" type="' . $media->params->get('mime_type') . '">';
+            $render .= '<video width="' . self::escape($media->playerwidth) . '" height="' . $height . '" controls>';
+            $render .= '<source src="' . self::escape($media->path1) . '" type="' . $media->params->get('mime_type') . '">';
             $render .= $trackTags;
             $render .= 'Your browser does not support the video tag.';
             $render .= '</video>';
@@ -219,6 +220,20 @@ class CWMHtml5Inline
         }
 
         return $render;
+    }
+
+    /**
+     * A value made safe to print inside a quoted attribute or as text.
+     *
+     * @param   mixed  $value  A setting or field; anything that isn't a scalar prints as nothing.
+     *
+     * @return  string
+     *
+     * @since   10.7.10
+     */
+    private static function escape(mixed $value): string
+    {
+        return htmlspecialchars(\is_scalar($value) ? (string) $value : '', ENT_QUOTES, 'UTF-8');
     }
 
     /**

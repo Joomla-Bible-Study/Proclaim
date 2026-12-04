@@ -1057,39 +1057,39 @@ class Cwmlisting
                     $data .= 'Teacher Contact';
                 } else {
                     if (isset($item->email)) {
-                        ($item->email ? $data = '<a href="mailto:' . $item->email . '">
+                        ($item->email ? $data = '<a href="mailto:' . $this->escape($item->email) . '">
 				<span class="fa-solid fa-envelope" style="font-size:20px;" title="Website"></span></a>' : $data);
 
                         if ($item->website) {
-                            $data .= '<a href="' . $this->ensureScheme($item->website) . '" target="_blank">
+                            $data .= '<a href="' . $this->escape($this->ensureScheme($item->website)) . '" target="_blank">
 						<span class="fa-solid fa-globe" style="font-size:20px;" title="Website"></span></a>';
                         }
 
                         if ($item->facebooklink) {
-                            $data .= '<a href="' . $this->ensureScheme($item->facebooklink) . '" target="_blank">
+                            $data .= '<a href="' . $this->escape($this->ensureScheme($item->facebooklink)) . '" target="_blank">
 						<span class="fa-brands fa-facebook" style="font-size:20px;" title="Facebook"></span></a>';
                         }
 
                         if ($item->twitterlink) {
-                            $data .= '<a href="' . $this->ensureScheme($item->twitterlink) . '" target="_blank">
+                            $data .= '<a href="' . $this->escape($this->ensureScheme($item->twitterlink)) . '" target="_blank">
 						<span class="fa-brands fa-x-twitter" style="font-size:20px;" title="Twitter"></span></a>';
                         }
 
                         if ($item->bloglink) {
-                            $data .= '<a href="' . $this->ensureScheme($item->bloglink) . '" target="_blank">
+                            $data .= '<a href="' . $this->escape($this->ensureScheme($item->bloglink)) . '" target="_blank">
 						<span class="fa-solid fa-note-sticky" style="font-size:20px;" title="Blog"></span></a>';
                         }
 
                         if ($item->link1) {
-                            $data .= '<a href="' . $this->ensureScheme($item->link1) . '" target="_blank"><span style="padding-left: 4px; padding-right: 4px;">' . $item->linklabel1 . '</span></a>';
+                            $data .= '<a href="' . $this->escape($this->ensureScheme($item->link1)) . '" target="_blank"><span style="padding-left: 4px; padding-right: 4px;">' . $this->escape($item->linklabel1) . '</span></a>';
                         }
 
                         if ($item->link2) {
-                            $data .= '<a href="' . $this->ensureScheme($item->link2, 'http://') . '" target="_blank"><span style="padding-left: 4px; padding-right: 4px;">' . $item->linklabel2 . '</span></a>';
+                            $data .= '<a href="' . $this->escape($this->ensureScheme($item->link2, 'http://')) . '" target="_blank"><span style="padding-left: 4px; padding-right: 4px;">' . $this->escape($item->linklabel2) . '</span></a>';
                         }
 
                         if ($item->link3) {
-                            $data .= '<a href="' . $this->ensureScheme($item->link3) . '" target="_blank"><span style="padding-left: 4px; padding-right: 4px;">' . $item->link3label . '</span></a>';
+                            $data .= '<a href="' . $this->escape($this->ensureScheme($item->link3)) . '" target="_blank"><span style="padding-left: 4px; padding-right: 4px;">' . $this->escape($item->linklabel3 ?? '') . '</span></a>';
                         }
                     }
                 }
@@ -1112,7 +1112,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_TCH_ADDRESS');
                 } else {
-                    ($item->address ? $data = $item->address : $data = '');
+                    ($item->address ? $data = $this->escape($item->address) : $data = '');
                 }
                 break;
 
@@ -1120,7 +1120,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_TCH_LINK1');
                 } elseif ($item->link1) {
-                    $data = '<a href="' . $this->ensureScheme($item->link1) . '" target="_blank"><span style="padding-left: 5px; padding-right: 5px;">' . $item->linklabel1 . '</span></a>';
+                    $data = '<a href="' . $this->escape($this->ensureScheme($item->link1)) . '" target="_blank"><span style="padding-left: 5px; padding-right: 5px;">' . $this->escape($item->linklabel1) . '</span></a>';
                 }
                 break;
 
@@ -1128,7 +1128,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_TCH_LINK2');
                 } elseif ($item->link2) {
-                    $data = '<a href="' . $this->ensureScheme($item->link2, 'http://') . '" target="_blank"><span style="padding-left: 5px; padding-right: 5px;">' . $item->linklabel2 . '</span></a>';
+                    $data = '<a href="' . $this->escape($this->ensureScheme($item->link2, 'http://')) . '" target="_blank"><span style="padding-left: 5px; padding-right: 5px;">' . $this->escape($item->linklabel2) . '</span></a>';
                 }
                 break;
 
@@ -1136,14 +1136,14 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_TCH_LINK3');
                 } elseif ($item->link3) {
-                    $data = '<a href="' . $this->ensureScheme($item->link3) . '" target="_blank">' . $item->linklabel3 . '</a>';
+                    $data = '<a href="' . $this->escape($this->ensureScheme($item->link3)) . '" target="_blank">' . $this->escape($item->linklabel3) . '</a>';
                 }
                 break;
             case $extra . 'teacheremail':
                 if ($header === 1) {
                     $data = Text::_('JBS_TCH_EMAIL');
                 } else {
-                    ($item->email ? $data                                                          = '<a href="mailto:' . $item->email . '">
+                    ($item->email ? $data                                                          = '<a href="mailto:' . $this->escape($item->email) . '">
 					<span class="fa-solid fa-envelope" style="font-size:20px;" title="Email"></span></a>' : $data = '');
                 }
                 break;
@@ -1152,7 +1152,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_TCH_WEBSITE');
                 } elseif ($item->website) {
-                    $data = '<a href="' . $this->ensureScheme($item->website) . '" target="_blank">
+                    $data = '<a href="' . $this->escape($this->ensureScheme($item->website)) . '" target="_blank">
                         <span class="fa-solid fa-globe" style="font-size:20px;" title="Website"></span></a>';
                 }
                 break;
@@ -1167,7 +1167,7 @@ class Cwmlisting
                     // failure (link-name) on every teacher without a number.
                     // Every neighbouring field here already guards this way.
                     $data = '<a href="tel:' . preg_replace('/[^0-9]/', '', $item->phone) . '" target="_blank">'
-                        . $item->phone . '</a>';
+                        . $this->escape($item->phone) . '</a>';
                 }
                 break;
 
@@ -1175,7 +1175,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_TCH_ORG_NAME');
                 } else {
-                    $data = trim($item->teacherorgname ?? $item->org_name ?? '');
+                    $data = $this->escape(trim($item->teacherorgname ?? $item->org_name ?? ''));
                 }
                 break;
 
@@ -1190,7 +1190,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_TCH_FACEBOOK');
                 } elseif ($item->facebooklink) {
-                    $data = '<a href="' . $this->ensureScheme($item->facebooklink) . '" target="_blank">
+                    $data = '<a href="' . $this->escape($this->ensureScheme($item->facebooklink)) . '" target="_blank">
 							<span class="fa-brands fa-facebook" style="font-size:20px;" title="Facebook"></span></a>';
                 }
                 break;
@@ -1199,7 +1199,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_TCH_TWITTER');
                 } elseif ($item->twitterlink) {
-                    $data = '<a href="' . $this->ensureScheme($item->twitterlink) . '" target="_blank">
+                    $data = '<a href="' . $this->escape($this->ensureScheme($item->twitterlink)) . '" target="_blank">
 							<span class="fa-brands fa-x-twitter" style="font-size:20px;" title="Twitter"></span></a>';
                 }
                 break;
@@ -1208,7 +1208,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_TCH_BLOG');
                 } elseif ($item->bloglink) {
-                    $data = '<a href="' . $this->ensureScheme($item->bloglink) . '" target="_blank">
+                    $data = '<a href="' . $this->escape($this->ensureScheme($item->bloglink)) . '" target="_blank">
 							<span class="fa-solid fa-note-sticky" style="font-size:20px;" title="Blog"></span></a>';
                 }
                 break;
@@ -1276,7 +1276,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_CMN_TITLE');
                 } else {
-                    isset($item->studytitle) ? $data = stripslashes($item->studytitle) : $data;
+                    isset($item->studytitle) ? $data = htmlspecialchars(stripslashes($item->studytitle), ENT_QUOTES, 'UTF-8') : $data;
                     // Add archive badge if item is archived and badge is enabled
                     $showBadge = $params->get('show_archive_badge', '');
                     if ($showBadge === '' || $showBadge === null) {
@@ -1302,7 +1302,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_CMN_TEACHER');
                 } else {
-                    (isset($item->teachername) ? $data = trim($item->teachername) : $data);
+                    (isset($item->teachername) ? $data = $this->escape(trim($item->teachername)) : $data);
                 }
 
                 break;
@@ -1310,8 +1310,8 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_CMN_TEACHER');
                 } elseif (isset($item->title, $item->teachername)) {
-                    $titlePrefix = trim($item->title);
-                    $name        = trim($item->teachername);
+                    $titlePrefix = $this->escape(trim($item->title));
+                    $name        = $this->escape(trim($item->teachername));
 
                     // Avoid duplication when teachername already includes the title
                     if ($titlePrefix !== '' && !str_starts_with($name, $titlePrefix)) {
@@ -1320,7 +1320,7 @@ class Cwmlisting
                         $data = $name;
                     }
                 } else {
-                    $data = trim($item->teachername ?? '');
+                    $data = $this->escape(trim($item->teachername ?? ''));
                 }
                 break;
             case $extra . 'teachercard':
@@ -1355,8 +1355,8 @@ class Cwmlisting
 
                     // Teacher name (with title prefix if not already included)
                     if (!empty($item->teachername)) {
-                        $name        = trim($item->teachername);
-                        $titlePrefix = isset($item->title) ? trim($item->title) : '';
+                        $name        = $this->escape(trim($item->teachername));
+                        $titlePrefix = isset($item->title) ? $this->escape(trim($item->title)) : '';
 
                         if ($titlePrefix !== '' && !str_starts_with($name, $titlePrefix)) {
                             $cardHtml .= '<div class="proclaim-teacher-stack-name">'
@@ -1380,7 +1380,7 @@ class Cwmlisting
                     $names = [];
 
                     foreach ($item->teachers as $t) {
-                        $name = trim($t->teachername ?? '');
+                        $name = $this->escape(trim($t->teachername ?? ''));
 
                         if ($name !== '') {
                             $names[] = $name;
@@ -1389,7 +1389,7 @@ class Cwmlisting
 
                     $data = implode(', ', $names);
                 } elseif (isset($item->teachername)) {
-                    $data = trim($item->teachername);
+                    $data = $this->escape(trim($item->teachername));
                 }
                 break;
             case $extra . 'studyintro':
@@ -1420,7 +1420,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_CMN_SERIES');
                 } else {
-                    (isset($item->series_text) ? $data = $item->series_text : $data);
+                    (isset($item->series_text) ? $data = $this->escape($item->series_text) : $data);
                 }
                 break;
             case $extra . 'seriesthumbnail':
@@ -1495,7 +1495,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_CMN_SUBMITTED_BY');
                 } else {
-                    (isset($item->submitted) ? $data = $item->submitted : $data);
+                    (isset($item->submitted) ? $data = $this->escape($item->submitted) : $data);
                 }
                 break;
             case $extra . 'hits':
@@ -1516,7 +1516,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_CMN_STUDYNUMBER');
                 } else {
-                    (isset($item->studynumber) ? $data = $item->studynumber : $data);
+                    (isset($item->studynumber) ? $data = $this->escape((string) $item->studynumber) : $data);
                 }
                 break;
             case $extra . 'topic':
@@ -1527,12 +1527,12 @@ class Cwmlisting
                         $topics = explode(',', $item->topics_text);
 
                         foreach ($topics as $key => $value) {
-                            $topics[$key] = Text::_($value);
+                            $topics[$key] = htmlspecialchars(Text::_($value), ENT_QUOTES, 'UTF-8');
                         }
 
                         $data = implode(', ', $topics);
                     } else {
-                        (isset($item->topics_text) ? $data = Text::_($item->topics_text) : $data = '');
+                        (isset($item->topics_text) ? $data = htmlspecialchars(Text::_($item->topics_text), ENT_QUOTES, 'UTF-8') : $data = '');
                     }
                 }
                 break;
@@ -1540,7 +1540,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_CMN_LOCATION');
                 } else {
-                    (isset($item->location_text) ? $data = $item->location_text : $data = '');
+                    (isset($item->location_text) ? $data = $this->escape($item->location_text) : $data = '');
                 }
                 break;
             case $extra . 'jbsmedia':
@@ -1554,7 +1554,7 @@ class Cwmlisting
                 if ($header === 1) {
                     $data = Text::_('JBS_CMN_MESSAGETYPE');
                 } else {
-                    (isset($item->message_type) ? $data = $item->message_type : $data);
+                    (isset($item->message_type) ? $data = $this->escape($item->message_type) : $data);
                 }
                 break;
             case $extra . 'thumbnail':
@@ -1744,7 +1744,7 @@ class Cwmlisting
                 $element = $row->secondary_reference;
                 break;
             case 'title':
-                $element = $row->studytitle ?? '';
+                $element = htmlspecialchars($row->studytitle ?? '', ENT_QUOTES, 'UTF-8');
                 // Add archive badge if item is archived and badge is enabled
                 $showBadge = $params->get('show_archive_badge', '');
                 if ($showBadge === '' || $showBadge === null) {
@@ -1775,17 +1775,17 @@ class Cwmlisting
             case 'teacher':
                 // Teacher name and title
                 if (isset($row->teachertitle, $row->teachername)) {
-                    $element = $row->teachertitle . ' ' . $row->teachername;
+                    $element = $this->escape($row->teachertitle . ' ' . $row->teachername);
                 } else {
-                    $element = $row->teachername;
+                    $element = $this->escape($row->teachername);
                 }
                 break;
             case 'studynumber':
-                $element = $row->studynumber ?? '';
+                $element = $this->escape((string) ($row->studynumber ?? ''));
                 break;
             case 'series_text':
                 // Series title
-                $element = $row->series_text ?? '';
+                $element = $this->escape($row->series_text ?? '');
                 break;
             case 'series_thumbnail':
                 if ($row->series_thumbnail) {
@@ -1796,7 +1796,7 @@ class Cwmlisting
                 break;
             case 'submitted':
                 if (isset($row->submitted)) {
-                    $element = $row->submitted;
+                    $element = $this->escape($row->submitted);
                 } else {
                     $element = '';
                 }
@@ -1810,7 +1810,7 @@ class Cwmlisting
                 break;
             case 'teachername':
                 if (isset($row->teachername)) {
-                    $element = $row->teachername;
+                    $element = $this->escape($row->teachername);
                 } else {
                     $element = '';
                 }
@@ -1847,7 +1847,7 @@ class Cwmlisting
                 break;
             case 'teacher-title-name':
                 if (isset($row->teachertitle, $row->teachername)) {
-                    $element = $row->teachertitle . ' ' . $row->teachername;
+                    $element = $this->escape($row->teachertitle . ' ' . $row->teachername);
                 } else {
                     $element = '';
                 }
@@ -1859,25 +1859,25 @@ class Cwmlisting
                         $topics = explode(',', $row->topics_text);
 
                         foreach ($topics as $key => $value) {
-                            $topics[$key] = Text::_($value);
+                            $topics[$key] = htmlspecialchars(Text::_($value), ENT_QUOTES, 'UTF-8');
                         }
 
                         $element = implode(', ', $topics);
                     } else {
-                        (isset($row->topics_text) ? $element = Text::_($row->topics_text) : $element = '');
+                        (isset($row->topics_text) ? $element = htmlspecialchars(Text::_($row->topics_text), ENT_QUOTES, 'UTF-8') : $element = '');
                     }
                 }
                 break;
             case 'message_type':
                 if (isset($row->message_type)) {
-                    $element = $row->message_type;
+                    $element = $this->escape($row->message_type);
                 } else {
                     $element = '';
                 }
                 break;
             case 'location_text':
                 if (isset($row->location_text)) {
-                    $element = $row->location_text;
+                    $element = $this->escape($row->location_text);
                 } else {
                     $element = '';
                 }
@@ -2895,6 +2895,22 @@ class Cwmlisting
         );
 
         return $html;
+    }
+
+    /**
+     * A stored value as text for a cell: its markup is shown, not run.
+     *
+     * Cells are built as HTML, so a value is escaped where it is put into one.
+     *
+     * @param   ?string  $value  A name, label, address or other plain-text value
+     *
+     * @return  string  The value, safe to place in HTML text or a quoted attribute
+     *
+     * @since   10.7.10
+     */
+    private function escape(?string $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
     }
 
     /**
