@@ -12,16 +12,16 @@
     "npm": ">=10.1.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.0",
     "@rollup/plugin-terser": "^1.0.2",
     "csso": "^5.0.5",
-    "eslint": "^10.14.0",
+    "eslint": "^10.16.0",
     "globals": "^17.14.0",
-    "intl-tel-input": "^29.5.11",
+    "intl-tel-input": "^29.5.12",
     "jsdom": "^31.0.1",
-    "rollup": "^4.68.7",
+    "rollup": "^4.68.9",
     "rollup-plugin-gzip": "^4.2.1",
     "sortablejs": "^1.15.7",
     "terser": "^5.51.4"
@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@fancyapps/ui": "^6.1.15",
-    "chart.js": "^4.6.1"
+    "chart.js": "^4.6.2"
   },
   "overrides": {
     "serialize-javascript": "^7.0.3",
