@@ -283,4 +283,89 @@ class CwmhelperUrlTest extends IntegrationTestCase
     {
         $this->assertSame(0, Cwmhelper::getRemoteFileSize(''));
     }
+
+    // -------------------------------------------------------------------------
+    // A media URL never runs script
+    // -------------------------------------------------------------------------
+
+    /**
+     * A file or server path that would run script when followed or framed
+     * builds no URL at all, however its scheme is written, in every mode the
+     * callers use.
+     *
+     * @param   string  $address  A script URL, in one of the forms a browser still runs.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('scriptUrlProvider')]
+    #[TestDox('A script URL builds no media URL: $address')]
+    public function testAScriptUrlBuildsNoMediaUrl(string $address): void
+    {
+        $params = new Registry(['protocol' => 'https://']);
+
+        $this->assertSame('', Cwmhelper::mediaBuildUrl('', $address, null));
+        $this->assertSame('', Cwmhelper::mediaBuildUrl('', $address, $params, true));
+        $this->assertSame('', Cwmhelper::mediaBuildUrl('media', $address, $params, true));
+        $this->assertSame('', Cwmhelper::mediaBuildUrl('', $address, $params, false, false, true));
+        $this->assertSame('', Cwmhelper::mediaBuildUrl($address, 'talk.mp3', $params, true));
+    }
+
+    /**
+     * Script URLs as a browser would still run them: cased, padded, broken by
+     * a newline, hidden behind an entity, or after leading slashes.
+     *
+     * @return  array<string, array{0: string}>  Each address, keyed by the form it takes.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function scriptUrlProvider(): array
+    {
+        return [
+            'javascript'          => ['javascript:alert(document.domain)'],
+            'mixed case'          => ['JavaScript:alert(document.domain)'],
+            'leading space'       => [' javascript:alert(document.domain)'],
+            'newline in scheme'   => ["java\nscript:alert(document.domain)"],
+            'comment and newline' => ['javascript://%0aalert(document.domain)'],
+            'entity'              => ['&#106;avascript:alert(document.domain)'],
+            'leading slashes'     => ['//javascript:alert(document.domain)'],
+            'vbscript'            => ['vbscript:msgbox(1)'],
+            'data'                => ['data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=='],
+        ];
+    }
+
+    /**
+     * Media on other schemes old sites still use is left as it was.
+     *
+     * @param   string  $address  A media address on a scheme that runs no script.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('mediaSchemeProvider')]
+    #[TestDox('A media scheme is left alone: $address')]
+    public function testAMediaSchemeIsLeftAlone(string $address): void
+    {
+        $this->assertSame($address, Cwmhelper::mediaBuildUrl('', $address, null));
+    }
+
+    /**
+     * Media addresses on schemes that run no script.
+     *
+     * @return  array<string, array{0: string}>  Each address, keyed by scheme.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function mediaSchemeProvider(): array
+    {
+        return [
+            'https' => ['https://cdn.example.org/talk.mp3'],
+            'http'  => ['http://cdn.example.org/talk.mp3'],
+            'rtsp'  => ['rtsp://media.example.org/talk.rm'],
+            'mms'   => ['mms://media.example.org/talk.wma'],
+            'ftp'   => ['ftp://files.example.org/talk.mp3'],
+        ];
+    }
 }

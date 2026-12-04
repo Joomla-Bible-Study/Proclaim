@@ -184,6 +184,25 @@ class Cwmhelper
     }
 
     /**
+     * Whether a URL runs script when it is followed or framed: javascript:,
+     * vbscript: or data:, however it is cased, written as an entity, or broken
+     * up by the spaces and control characters a browser drops before it reads
+     * the scheme.
+     *
+     * @param   string  $url  The URL, or the start of one.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isScriptUrl(string $url): bool
+    {
+        $plain = strtolower((string) preg_replace('/[\x00-\x20]+/', '', html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+        return (bool) preg_match('#^/*(?:javascript|vbscript|data):#', $plain);
+    }
+
+    /**
      * Media Build URL Fix up for '/' and protocol.
      *
      * @param   string     $spath        Server Path
@@ -195,7 +214,8 @@ class Cwmhelper
      *                                   $podcast positionally after it.
      * @param   bool       $podcast      True if from a precast
      *
-     * @return string Completed path, or an empty string when $path is empty.
+     * @return string Completed path, or an empty string when $path is empty or
+     *                either part would run script.
      *
      * @since 9.0.3
      */
@@ -219,6 +239,11 @@ class Cwmhelper
 
         $path     = ltrim($path, '/');
         $protocol = Uri::root();
+
+        // A path that runs script when it is followed or framed is never media.
+        if (self::isScriptUrl($path) || self::isScriptUrl($spath)) {
+            return '';
+        }
 
         if (substr_count($path, 'http://') && $podcast) {
             return str_replace('http://', "", $path);

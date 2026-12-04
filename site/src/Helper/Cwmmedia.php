@@ -382,11 +382,11 @@ class Cwmmedia
     public function mediaButton(Registry $imageparams, Registry $params, object $media): ?string
     {
         $mediaimage = null;
-        $button     = $imageparams->get('media_button_type', 'btn-link');
-        $buttontext = $imageparams->get('media_button_text', 'Audio');
+        $button     = self::escape($imageparams->get('media_button_type', 'btn-link'));
+        $buttontext = self::escape($imageparams->get('media_button_text', 'Audio'));
 
         if ($imageparams->get('media_button_color')) {
-            $color = 'style="background-color:' . $imageparams->get('media_button_color') . ';"';
+            $color = 'style="background-color:' . self::escape($imageparams->get('media_button_color')) . ';"';
         } else {
             $color = '';
         }
@@ -399,9 +399,9 @@ class Cwmmedia
             case 2:
                 // Button and icon (text before icon)
                 if ($imageparams->get('media_icon_type') === '1') {
-                    $icon = $imageparams->get('media_custom_icon');
+                    $icon = self::escape($imageparams->get('media_custom_icon'));
                 } else {
-                    $icon = self::normalizeIconClass($imageparams->get('media_icon_type', 'fa-solid fa-play'));
+                    $icon = self::escape(self::normalizeIconClass($imageparams->get('media_icon_type', 'fa-solid fa-play')));
                 }
 
                 $mediaimage = '<span class="btn ' . $button . '" title="' . $buttontext . '" ' . $color . '>' .
@@ -410,9 +410,9 @@ class Cwmmedia
             case 3:
                 // Icon only
                 if ($imageparams->get('media_icon_type') === '1') {
-                    $icon = $imageparams->get('media_custom_icon');
+                    $icon = self::escape($imageparams->get('media_custom_icon'));
                 } else {
-                    $icon = self::normalizeIconClass($imageparams->get('media_icon_type', 'fa-solid fa-play'));
+                    $icon = self::escape(self::normalizeIconClass($imageparams->get('media_icon_type', 'fa-solid fa-play')));
                 }
 
                 $mediaimage = '<span class="' . $icon . '" title="' . $buttontext . '"></span>';
@@ -459,7 +459,7 @@ class Cwmmedia
                     $mediaimage = '<span class="fa-solid fa-file-word" title="Word"></span>';
                     break;
                 default:
-                    $mediaimage = '<span class="fa-solid fa-file" title="' . $filename . '"></span>';
+                    $mediaimage = '<span class="fa-solid fa-file" title="' . self::escape($filename) . '"></span>';
                     break;
             }
         }
@@ -620,7 +620,7 @@ class Cwmmedia
 
         $input      = Factory::getApplication()->getInput();
         $template   = $input->getInt('t', '1');
-        $colorStyle = ($media->params->get("media_button_color")) ? ' style="color:' . $media->params->get("media_button_color") . '"' : '';
+        $colorStyle = ($media->params->get("media_button_color")) ? ' style="color:' . self::escape($media->params->get("media_button_color")) . '"' : '';
 
         // Here we get more information about the particular media file
         $filesize = $this->getFluidFilesize($media, $params);
@@ -654,8 +654,8 @@ class Cwmmedia
                         $playercode = '<a href="index.php?option=com_proclaim&amp;' .
                             'task=Cwmsermons.playHit&amp;return=' . $return . '&amp;' . Session::getFormToken(
                             ) . '=1" data-proclaim-popup="1" title="' .
-                            $media->params->get("media_button_text") . ' - ' . $media->comment . ' '
-                            . $filesize . '">' . $image . '</a>';
+                            self::escape($media->params->get("media_button_text") . ' - ' . $media->comment . ' ' . $filesize)
+                            . '">' . $image . '</a>';
                         break;
 
                     case 3: // Squeezebox view
@@ -665,10 +665,10 @@ class Cwmmedia
                         CWMFancyBox::framework();
                         self::useMediaPopupScript();
                         $playercode = "<a $colorStyle href=\"index.php?option=com_proclaim&amp;player="
-                            . $params->toObject()->player .
-                            "&amp;view=cwmpopup&amp;t=" . $template . "&amp;mediaid=" . $media->id . "&amp;tmpl=component\"" .
-                            " data-proclaim-popup=\"1\" data-popup-width=\"" . $player->playerwidth . "\" data-popup-height=\"" . $player->playerheight . "\"" .
-                            "  class=\"jbsmplayerlink playhit\" data-id=\"" . $media->id . "\">"
+                            . (int) $params->get('player') .
+                            "&amp;view=cwmpopup&amp;t=" . $template . "&amp;mediaid=" . (int) $media->id . "&amp;tmpl=component\"" .
+                            " data-proclaim-popup=\"1\" data-popup-width=\"" . self::escape($player->playerwidth) . "\" data-popup-height=\"" . self::escape($player->playerheight) . "\"" .
+                            "  class=\"jbsmplayerlink playhit\" data-id=\"" . (int) $media->id . "\">"
                             . $image . "</a>";
                         break;
                 }
@@ -717,11 +717,11 @@ class Cwmmedia
                         $player->playerheight += $params->get('popupmargin', '50');
                         self::useMediaPopupScript();
                         $playercode           = "<a $colorStyle href=\"index.php?option=com_proclaim&amp;player="
-                            . $player->player
-                            . "&amp;view=cwmpopup&amp;t=" . $template . "&amp;mediaid=" . $media->id . "&amp;tmpl=component\""
-                            . " data-proclaim-popup=\"1\" data-popup-width=\"" . $player->playerwidth
-                            . "\" data-popup-height=\"" . $player->playerheight . "\""
-                            . " class=\"jbsmplayerlink playhit\" data-id=\"" . $media->id . "\">" . $image . "</a>";
+                            . (int) $player->player
+                            . "&amp;view=cwmpopup&amp;t=" . $template . "&amp;mediaid=" . (int) $media->id . "&amp;tmpl=component\""
+                            . " data-proclaim-popup=\"1\" data-popup-width=\"" . self::escape($player->playerwidth)
+                            . "\" data-popup-height=\"" . self::escape($player->playerheight) . "\""
+                            . " class=\"jbsmplayerlink playhit\" data-id=\"" . (int) $media->id . "\">" . $image . "</a>";
                         break;
                 }
 
@@ -739,10 +739,10 @@ class Cwmmedia
                         self::useMediaPopupScript();
                         $playercode = "<a $colorStyle href=\"index.php?option=com_proclaim"
                             . "&amp;view=cwmpopup&amp;player=3&amp;t=" . $template .
-                            "&amp;mediaid=" . $media->id . "&amp;tmpl=component\""
-                            . " data-proclaim-popup=\"1\" data-popup-width=\"" . $player->playerwidth
-                            . "\" data-popup-height=\"" . $player->playerheight . "\""
-                            . " class=\"jbsmplayerlink playhit\" data-id=\"" . $media->id . "\">" . $image . "</a>";
+                            "&amp;mediaid=" . (int) $media->id . "&amp;tmpl=component\""
+                            . " data-proclaim-popup=\"1\" data-popup-width=\"" . self::escape($player->playerwidth)
+                            . "\" data-popup-height=\"" . self::escape($player->playerheight) . "\""
+                            . " class=\"jbsmplayerlink playhit\" data-id=\"" . (int) $media->id . "\">" . $image . "</a>";
                         break;
 
                     case 2: // This plays the video inline
@@ -771,10 +771,10 @@ class Cwmmedia
 
                 return "<a $colorStyle href=\"index.php?option=com_proclaim"
                     . "&amp;view=cwmpopup&amp;player=8&amp;t=" . $template .
-                    "&amp;mediaid=" . $media->id . "&amp;tmpl=component\""
-                    . " data-proclaim-popup=\"1\" data-popup-width=\"" . $player->playerwidth
-                    . "\" data-popup-height=\"" . $player->playerheight . "\""
-                    . " class=\"jbsmplayerlink playhit\" data-id=\"" . $media->id . "\">" . $image . "</a>";
+                    "&amp;mediaid=" . (int) $media->id . "&amp;tmpl=component\""
+                    . " data-proclaim-popup=\"1\" data-popup-width=\"" . self::escape($player->playerwidth)
+                    . "\" data-popup-height=\"" . self::escape($player->playerheight) . "\""
+                    . " class=\"jbsmplayerlink playhit\" data-id=\"" . (int) $media->id . "\">" . $image . "</a>";
         }
 
         return false;
@@ -903,15 +903,14 @@ class Cwmmedia
         // href is the media itself, not a javascript: placeholder: Fancybox reads
         // data-src and intercepts the click, and without JS the file is still
         // reachable rather than the control being inert.
-        return '<a href="' . $path . '" data-src="' . $path . '" data-id="' . $media->id . '" id="' . $media->id .
-            '" class="fancybox_player hitplay" potext="' . $popout . '" ptype="' . $player->player .
-            '" pwidth="' . $player->playerwidth . '" pheight="' .
-            $player->playerheight . '" autostart="' . $params->get('autostart', false) . '" controls="' .
-            $params->get('controls') . '" data-header="' . $headerText . '" data-footer="' . $footerText .
-            '" data-image="' . $posterImage . '" data-mute="' .
-            $muteOnStart . '" data-logo="' . $logoImage . '" data-logolink="' .
-            $logoLink . '">' .
-            $image . '</a>';
+        return '<a href="' . self::escape($path) . '" data-src="' . self::escape($path) . '" data-id="' . (int) $media->id
+            . '" id="' . (int) $media->id . '" class="fancybox_player hitplay" potext="' . self::escape($popout)
+            . '" ptype="' . self::escape($player->player) . '" pwidth="' . self::escape($player->playerwidth)
+            . '" pheight="' . self::escape($player->playerheight) . '" autostart="' . self::escape($params->get('autostart', false))
+            . '" controls="' . self::escape($params->get('controls')) . '" data-header="' . $headerText
+            . '" data-footer="' . $footerText . '" data-image="' . self::escape($posterImage)
+            . '" data-mute="' . self::escape($muteOnStart) . '" data-logo="' . self::escape($logoImage)
+            . '" data-logolink="' . self::escape($logoLink) . '">' . $image . '</a>';
     }
 
     /**
@@ -991,8 +990,8 @@ class Cwmmedia
     public function getDocman(object $media, string $image): string
     {
         return '<a href="index.php?option=com_docman&amp;view=document&amp;slug=' .
-            $media->docMan_id . '" alt="' . $media->malttext . ' - ' . $media->comment .
-            '" target="' . $media->special . '">' . $image . '</a>';
+            (int) $media->docMan_id . '" alt="' . self::escape($media->malttext . ' - ' . $media->comment) .
+            '" target="' . self::escape($media->special) . '">' . $image . '</a>';
     }
 
     /**
@@ -1010,8 +1009,8 @@ class Cwmmedia
      */
     public function getArticle(object $media, string $image): string
     {
-        return '<a href="index.php?option=com_content&amp;view=article&amp;id=' . $media->article_id . '"
-		target="' . $media->special . '">' . $image . '</a>';
+        return '<a href="index.php?option=com_content&amp;view=article&amp;id=' . (int) $media->article_id . '"
+		target="' . self::escape($media->special) . '">' . $image . '</a>';
     }
 
     /**
@@ -1029,9 +1028,9 @@ class Cwmmedia
      */
     public function getVirtuemart(object $media, string $image): string
     {
-        return '<a class="playhit" data-id="' . $media->id
+        return '<a class="playhit" data-id="' . (int) $media->id
             . '" href="index.php?option=com_virtuemart&amp;view=productdetails&amp;virtuemart_product_id=' .
-            $media->virtueMart_id . '" target="' . $media->special .
+            (int) $media->virtueMart_id . '" target="' . self::escape($media->special) .
             '">' . $image . '</a>';
     }
 
@@ -1670,4 +1669,19 @@ class Cwmmedia
         }
     }
 
+    /**
+     * A value made safe to print inside a quoted attribute or as text. A media
+     * file's form strips tags but keeps quotes, so its settings can't be
+     * printed raw.
+     *
+     * @param   mixed  $value  A setting or field; anything that isn't a scalar prints as nothing.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function escape(mixed $value): string
+    {
+        return htmlspecialchars(\is_scalar($value) ? (string) $value : '', ENT_QUOTES, 'UTF-8');
+    }
 }
