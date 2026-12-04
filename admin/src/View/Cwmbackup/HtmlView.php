@@ -83,8 +83,18 @@ class HtmlView extends BaseHtmlView
     #[\Override]
     public function display($tpl = null): void
     {
+        $app = Factory::getApplication();
+
+        // Backup and restore require global Super Admin, as the Admin Center does
+        if (!$app->getIdentity()->authorise('core.admin')) {
+            $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'warning');
+            $app->redirect('index.php?option=com_proclaim&view=cwmcpanel');
+
+            return;
+        }
+
         /** @var \CWM\Component\Proclaim\Administrator\Model\CwmadminModel $model */
-        $model = Factory::getApplication()->bootComponent('com_proclaim')
+        $model = $app->bootComponent('com_proclaim')
             ->getMVCFactory()->createModel('Cwmadmin', 'Administrator');
         $this->setModel($model, true);
         $model->setUseExceptions(true);
