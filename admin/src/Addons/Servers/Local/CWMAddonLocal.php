@@ -18,6 +18,7 @@ namespace CWM\Component\Proclaim\Administrator\Addons\Servers\Local;
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmmediaPathPolicy;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmmime;
 use CWM\Component\Proclaim\Administrator\Helper\CwmserverMigrationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmuploadscript;
@@ -121,6 +122,39 @@ class CWMAddonLocal extends CWMAddon
     }
 
     /**
+     * The path on disk a stored filename names, for deleting it.
+     *
+     * A leading slash is dropped, as Cwmhelper::mediaBuildUrl() drops it for
+     * playback, so `/images/…` and `images/…` name the same file. A filename
+     * under images/, media/ or tmp/ is relative to the site, and any other is
+     * relative to the server's folder.
+     *
+     * @param   string  $filename    The stored filename
+     * @param   string  $serverPath  The server's folder, relative to the site
+     * @param   string  $siteRoot    The site's root folder
+     *
+     * @return  string  The path, or '' when the filename names nothing
+     *
+     * @since   10.7.10
+     */
+    public static function deletePath(string $filename, string $serverPath, string $siteRoot): string
+    {
+        $filename = ltrim($filename, '/');
+
+        if ($filename === '') {
+            return '';
+        }
+
+        foreach (['images/', 'media/', 'tmp/'] as $prefix) {
+            if (str_starts_with($filename, $prefix)) {
+                return Path::clean($siteRoot . '/' . $filename);
+            }
+        }
+
+        return Path::clean($siteRoot . '/' . trim($serverPath, '/') . '/' . $filename);
+    }
+
+    /**
      * Delete a physical file from the local server
      *
      * @param   string    $filename      The filename or relative path to delete
@@ -147,23 +181,10 @@ class CWMAddonLocal extends CWMAddon
             return true;
         }
 
-        // Determine absolute path: if filename starts with a known directory prefix, treat as site-relative
-        $knownPrefixes  = ['images/', 'media/', 'tmp/'];
-        $isSiteRelative = false;
+        $absPath = self::deletePath($filename, (string) $serverParams->get('path', 'images/biblestudy/media'), JPATH_SITE);
 
-        foreach ($knownPrefixes as $prefix) {
-            if (str_starts_with($filename, $prefix)) {
-                $isSiteRelative = true;
-                break;
-            }
-        }
-
-        if ($isSiteRelative) {
-            $absPath = Path::clean(JPATH_SITE . '/' . $filename);
-        } else {
-            $basePath = $serverParams->get('path', 'images/biblestudy/media');
-            $basePath = trim($basePath, '/');
-            $absPath  = Path::clean(JPATH_SITE . '/' . $basePath . '/' . $filename);
+        if ($absPath === '') {
+            return true;
         }
 
         // Safety: resolve symlinks and verify within JPATH_SITE
@@ -194,6 +215,17 @@ class CWMAddonLocal extends CWMAddon
         if (!is_file($realPath)) {
             Log::add(
                 'Local server: path is not a file: ' . $realPath,
+                Log::WARNING,
+                'com_proclaim'
+            );
+
+            return false;
+        }
+
+        // Only a media file is deleted, never the site's code, configuration or backups
+        if (!CwmmediaPathPolicy::allows($realPath, JPATH_SITE)) {
+            Log::add(
+                'Local server: refused to delete a file that is not media: ' . $realPath,
                 Log::WARNING,
                 'com_proclaim'
             );

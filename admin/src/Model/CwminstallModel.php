@@ -772,8 +772,9 @@ class CwminstallModel extends ListModel
                     Log::add('UnSet Version if no steps: ' . $this->version, Log::INFO, 'com_proclaim');
                 }
 
+                // A failed step stops the migration here and resets nothing: the
+                // steps before it stay applied, and the log names the failure.
                 if ($run === false) {
-                    CwmdbHelper::resetdb();
                     $this->resetStack();
                     $app->enqueueMessage(Text::_('JBS_CMN_DATABASE_NOT_MIGRATED'), 'warning');
 
@@ -916,10 +917,11 @@ class CwminstallModel extends ListModel
         $string = trim($string);
 
         if ($string !== '' && $string[0] !== '#') {
-            $this->getDatabase()->setQuery($this->getDatabase()->convertUtf8mb4QueryToUtf8($string));
-            $this->doneSteps++;
-
+            // setQuery() is inside the try because the MySQLi driver prepares
+            // eagerly, so a missing table or column throws there, not in execute().
             try {
+                $this->getDatabase()->setQuery($this->getDatabase()->convertUtf8mb4QueryToUtf8($string));
+                $this->doneSteps++;
                 $this->getDatabase()->execute();
             } catch (\RuntimeException $e) {
                 Log::add($e->getMessage(), Log::WARNING, 'com_proclaim');

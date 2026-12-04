@@ -51,7 +51,7 @@ foreach ($this->items as $this->item) {
     <div class="page-header">
         <h5 itemprop="headline">
             <?php
-            echo $this->item->studytitle; ?>        </h5>
+            echo $this->escape($this->item->studytitle); ?>        </h5>
     </div>
     <dl class="article-info text-muted" style="display: grid;">
         <?php // ⚠️ A <dl> must open with a <dt>. This block was copied from Joomla's
@@ -67,7 +67,7 @@ foreach ($this->items as $this->item) {
         <dd class="createdby" itemprop="author" itemscope="" itemtype="https://schema.org/Person">
             <i class="icon-user icon-fw" aria-hidden="true"></i>
             <span itemprop="name"><?php
-                echo $this->item->teachername; ?></span></dd>
+                echo $this->escape($this->item->teachername); ?></span></dd>
 
         <dd class="category-name">
             <i class="fa-solid fa-book-bible" aria-hidden="true"></i>

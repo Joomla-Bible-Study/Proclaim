@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Table;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmproclaimHelper;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmassets;
 use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Language\Text;
@@ -167,7 +168,10 @@ class CwmlocationTable extends Table
     #[\Override]
     public function check(): bool
     {
-        if (trim($this->location_text ?? '') === '') {
+        // A location name is plain text: markup in it would reach every page that shows it
+        $this->location_text = CwmproclaimHelper::stripMarkup((string) $this->location_text);
+
+        if (trim($this->location_text) === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_LOCATION_NAME_REQUIRED'));
         }
 

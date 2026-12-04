@@ -80,6 +80,14 @@ class CwmmediaStreamer
         $isLocal = self::isLocalHost($host, $target);
 
         if ($isLocal) {
+            // A file on this site that is not media (its code, configuration,
+            // logs or backups) is refused here rather than proxied below.
+            $candidate = self::candidatePath($target, Uri::root(true), rtrim(JPATH_ROOT, '/'));
+
+            if ($candidate !== '' && CwmmediaPathPolicy::refuses($candidate, JPATH_ROOT)) {
+                self::fail(404);
+            }
+
             $localPath = self::resolveLocalPath($target);
 
             if ($localPath !== null) {

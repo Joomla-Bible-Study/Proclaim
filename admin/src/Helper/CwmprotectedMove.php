@@ -258,6 +258,11 @@ final class CwmprotectedMove
             return ['ok' => false, 'reason' => 'JBS_MED_PROTECT_REFUSED_MISSING'];
         }
 
+        // Only a media file moves, never the site's code, configuration or backups
+        if (!CwmmediaPathPolicy::allows($absolute, JPATH_ROOT)) {
+            return ['ok' => false, 'reason' => 'JBS_MED_PROTECT_REFUSED_NOT_MEDIA'];
+        }
+
         $moved = CwmprotectedStorage::moveInto($filename);
 
         if ($moved === null) {
@@ -314,6 +319,20 @@ final class CwmprotectedMove
 
         $previous = ltrim((string) $params->get(self::PREVIOUS_PATH_PARAM, ''), '/');
         $destDir  = $previous !== '' ? \dirname($previous) : self::FALLBACK_DIR;
+
+        // The way back must lead to where media lives, checked before any
+        // folder is made for it.
+        $privateFolders = CwmmediaPathPolicy::configuredPrivateFolders($root);
+
+        if (
+            !CwmmediaPathPolicy::isMediaLocation(
+                $destDir . '/' . basename($absolute),
+                $privateFolders,
+                CwmmediaPathPolicy::configuredMediaExtensions()
+            )
+        ) {
+            return ['ok' => false, 'reason' => 'JBS_MED_PROTECT_REFUSED_NOT_MEDIA'];
+        }
 
         // The previous home may have been deleted since; recreate it rather
         // than fail a restore over a missing folder.

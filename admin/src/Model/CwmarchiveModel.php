@@ -63,12 +63,15 @@ class CwmarchiveModel extends AdminModel
     }
 
     /**
-     * Do Archive of Sermons and Media
+     * Archive the published messages and media files older than the time
+     * frame in the request. Trashed, unpublished and already archived ones
+     * are left as they are.
      *
-     * @return string
+     * @return  string  The message reporting how many of each were archived
      *
-     * @throws \Exception
-     * @since  9.0.1
+     * @since   9.0.1
+     * @throws  \InvalidArgumentException  When the unit is not one the archive form offers
+     * @throws  \Exception
      */
     public function doArchive(): string
     {
@@ -85,21 +88,28 @@ class CwmarchiveModel extends AdminModel
         if (!empty($data['timeframe'])) {
             // Form POST mode
             $timeframe = (int) $data['timeframe'];
-            $switch    = $data['switch'];
+            $switch    = $data['switch'] ?? 'year';
         } else {
             // AJAX GET mode
             $timeframe = $input->getInt('timeframe', 0);
             $switch    = $input->getCmd('switch', 'year');
         }
 
+        // The unit is written into the SQL, so only the form's own choices pass.
+        $unit = self::intervalUnit($switch)
+            ?? throw new \InvalidArgumentException(
+                Text::sprintf('JLIB_FORM_VALIDATE_FIELD_INVALID', Text::_('JBS_ARCHIVE_SWICH_LABEL'))
+            );
+
         // Fields to update.
         $fields = [
             $db->quoteName('published') . ' = ' . $db->q('2'),
         ];
 
-        // Conditions for which records should be updated.
+        // Only published rows are archived.
         $conditions = [
-            $db->quoteName('studydate') . ' <= NOW() - INTERVAL ' . $timeframe . ' ' . strtoupper($switch),
+            $db->quoteName('published') . ' = 1',
+            $db->quoteName('studydate') . ' <= NOW() - INTERVAL ' . $timeframe . ' ' . $unit,
         ];
 
         $query->update($db->quoteName('#__bsms_studies'))->set($fields)->where($conditions);
@@ -112,9 +122,9 @@ class CwmarchiveModel extends AdminModel
 
         $query = $db->createQuery();
 
-        // Conditions for which records should be updated.
         $conditions = [
-            $db->quoteName('createdate') . ' <= NOW() - INTERVAL ' . $timeframe . ' ' . strtoupper($switch),
+            $db->quoteName('published') . ' = 1',
+            $db->quoteName('createdate') . ' <= NOW() - INTERVAL ' . $timeframe . ' ' . $unit,
         ];
 
         $query->update($db->quoteName('#__bsms_mediafiles'))->set($fields)->where($conditions);
@@ -125,8 +135,26 @@ class CwmarchiveModel extends AdminModel
             $mediafiles = $db->getAffectedRows();
         }
 
-        $frame = $timeframe . ' ' . $switch . 's';
+        $frame = $timeframe . ' ' . strtolower($unit) . 's';
 
         return Text::sprintf('JBS_ARCHIVE_DB_CHANGE', $studies, $mediafiles, $frame);
+    }
+
+    /**
+     * The SQL spelling of a time unit the archive form offers.
+     *
+     * @param   mixed  $unit  The unit from the request: year, month or day, in any case
+     *
+     * @return  string|null  YEAR, MONTH or DAY, or null for anything else
+     *
+     * @since   10.7.10
+     */
+    private static function intervalUnit(mixed $unit): ?string
+    {
+        if (!\is_string($unit)) {
+            return null;
+        }
+
+        return ['year' => 'YEAR', 'month' => 'MONTH', 'day' => 'DAY'][strtolower($unit)] ?? null;
     }
 }

@@ -57,6 +57,7 @@ require $root . '/libraries/vendor/autoload.php';
  *   tables    list<string>                 tables that must exist
  *   columns   array<string, list<string>>  table => columns that must exist
  *   indexes   array<string, list<string>>  table => index names that must exist
+ *   columnDefaults  array<string, array<string, string>>  table => column => the default it must have
  *   schemaMin string                        minimum #__schemas version_id for com_proclaim
  *
  * Table names use the Joomla `#__` prefix placeholder; it is expanded per install.
@@ -237,6 +238,22 @@ $EXPECTATIONS = [
             '#__bsms_series'  => ['idx_alias'],
         ],
         'schemaMin' => '10.5.8',
+    ],
+    /*
+     * 10.7.10 gives language a default on the six tables that had none, so an
+     * insert that leaves it out no longer fails in strict SQL mode. A changed
+     * default is only proven by reading it back.
+     */
+    '10.7.10' => [
+        'columnDefaults' => [
+            '#__bsms_comments'   => ['language' => '*'],
+            '#__bsms_locations'  => ['language' => '*'],
+            '#__bsms_mediafiles' => ['language' => '*'],
+            '#__bsms_series'     => ['language' => '*'],
+            '#__bsms_studies'    => ['language' => '*'],
+            '#__bsms_teachers'   => ['language' => '*'],
+        ],
+        'schemaMin' => '10.7.10',
     ],
     /*
      * 11.0.0-20260922.sql retires four dead podcast columns (#2157) — the
@@ -435,6 +452,15 @@ foreach ($installs as $install) {
             }
         }
 
+        // --- column defaults ----------------------------------------------
+        foreach ($expected['columnDefaults'] ?? [] as $table => $defaults) {
+            foreach ($defaults as $col => $default) {
+                $found     = columnDefault($site, $table, $col);
+                $results[] = [$found === $default, "[{$version}] column {$table}.{$col} defaults to '{$default}' (found "
+                    . ($found === null ? 'none' : "'{$found}'") . ')'];
+            }
+        }
+
         // --- tables that must be gone -------------------------------------
         foreach ($expected['tablesAbsent'] ?? [] as $table) {
             $ok        = !$site->hasTable($table);
@@ -498,6 +524,23 @@ exit(1);
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/**
+ * A column's default, as SHOW COLUMNS reports it: the same view Joomla's
+ * schema checker reads when it verifies a MODIFY.
+ *
+ * @return  string|null  The default, or null when the column has none or does not exist.
+ *
+ * @since 10.7.10
+ */
+function columnDefault(TestSite $site, string $token, string $column): ?string
+{
+    $pdo       = $site->db();
+    $statement = $pdo->query('SHOW COLUMNS FROM `' . $site->table($token) . '` LIKE ' . $pdo->quote($column));
+    $row       = $statement !== false ? $statement->fetch(PDO::FETCH_ASSOC) : false;
+
+    return \is_array($row) && $row['Default'] !== null ? (string) $row['Default'] : null;
+}
 
 /**
  * Update SQL files belonging to a given x.y.z version.

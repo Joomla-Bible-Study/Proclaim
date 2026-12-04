@@ -651,6 +651,82 @@ class Cwmrestore
     }
 
     /**
+     * Copy the SQL dump out of a backup archive into a folder.
+     *
+     * Only the first entry whose name ends in .sql is read, leaving out hidden
+     * files and macOS's __MACOSX resource forks, and it is written under a name
+     * this method makes up. No other entry, and no path stored in the archive,
+     * ever reaches the disk.
+     *
+     * @param   string  $zipPath    The archive
+     * @param   string  $directory  The folder to write the dump into
+     *
+     * @return  string  The path of the written dump
+     *
+     * @since   10.7.10
+     * @throws  \RuntimeException  When the archive can't be read, holds no .sql entry, or the dump can't be written
+     */
+    public static function extractSqlFromZip(string $zipPath, string $directory): string
+    {
+        if (!class_exists(\ZipArchive::class)) {
+            throw new \RuntimeException('Failed to extract ZIP file');
+        }
+
+        $zip = new \ZipArchive();
+
+        if ($zip->open($zipPath, \ZipArchive::RDONLY) !== true) {
+            throw new \RuntimeException('Failed to extract ZIP file');
+        }
+
+        try {
+            for ($index = 0; $index < $zip->numFiles; $index++) {
+                $name = (string) $zip->getNameIndex($index);
+
+                // Skip the __MACOSX resource forks and hidden files that macOS
+                // adds when it zips a folder: they end in .sql too.
+                if (
+                    str_starts_with($name, '__MACOSX/')
+                    || !str_ends_with(strtolower($name), '.sql')
+                    || str_starts_with(basename($name), '.')
+                ) {
+                    continue;
+                }
+
+                $source = $zip->getStreamIndex($index);
+
+                if ($source === false) {
+                    throw new \RuntimeException('Failed to extract ZIP file');
+                }
+
+                $target = Path::clean($directory . '/proclaim_restore_' . bin2hex(random_bytes(8)) . '.sql');
+                $output = fopen($target, 'xb');
+
+                if ($output === false) {
+                    fclose($source);
+
+                    throw new \RuntimeException('Failed to extract ZIP file');
+                }
+
+                $copied = stream_copy_to_stream($source, $output);
+                fclose($source);
+                fclose($output);
+
+                if ($copied === false) {
+                    unlink($target);
+
+                    throw new \RuntimeException('Failed to extract ZIP file');
+                }
+
+                return $target;
+            }
+        } finally {
+            $zip->close();
+        }
+
+        throw new \RuntimeException('No SQL file found in archive');
+    }
+
+    /**
      * Restore DB for Proclaim
      *
      * @param   string  $backuprestore  file name to restore

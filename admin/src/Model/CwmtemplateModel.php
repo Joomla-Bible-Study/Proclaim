@@ -69,8 +69,12 @@ class CwmtemplateModel extends AdminModel
             return false;
         }
 
-        $image                          = HTMLHelper::cleanImageURL($data['show_page_image_series']);
-        $data['show_page_image_series'] = $image->url;
+        // The series page image is a params field. Store its plain URL, as the
+        // admin options do for their images.
+        if (!empty($data['params']['show_page_image_series']) && \is_string($data['params']['show_page_image_series'])) {
+            $data['params']['show_page_image_series'] = HTMLHelper::cleanImageURL($data['params']['show_page_image_series'])->url;
+        }
+
         return parent::save($data);
     }
 

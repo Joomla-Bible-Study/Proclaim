@@ -33,6 +33,16 @@ use CWM\Component\Proclaim\Tests\ProclaimTestCase;
 class CwmadminControllerTest extends ProclaimTestCase
 {
     /**
+     * The public methods that check no form token because they act on
+     * nothing themselves: execute() dispatches the tasks, which check their
+     * own, and back() only redirects.
+     *
+     * @var    string[]
+     * @since  10.7.10
+     */
+    private const array METHODS_WITHOUT_A_TOKEN = ['execute', 'back'];
+
+    /**
      * Get the source body of a CwmadminController method for structural assertions.
      *
      * @param   string  $method  The method's name
@@ -244,6 +254,46 @@ class CwmadminControllerTest extends ProclaimTestCase
             $body,
             'changePlayerByMediaTypeXHR() must still call Cwmmedia::getMimetypes() to resolve the ' .
                 'extension-based fallback match — see #1492'
+        );
+    }
+
+    /**
+     * Every task the controller declares checks the form token, so no task
+     * runs from a link a Super User merely follows. Only the methods in
+     * METHODS_WITHOUT_A_TOKEN are exempt.
+     *
+     * @return  void
+     *
+     * @since   10.7.10
+     * @throws  \ReflectionException
+     */
+    public function testEveryDeclaredTaskChecksTheFormToken(): void
+    {
+        $checked   = 0;
+        $unchecked = [];
+
+        foreach ((new \ReflectionClass(CwmadminController::class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            if (
+                $method->getDeclaringClass()->getName() !== CwmadminController::class
+                || \in_array($method->getName(), self::METHODS_WITHOUT_A_TOKEN, true)
+            ) {
+                continue;
+            }
+
+            $checked++;
+
+            if (!str_contains(self::methodBody($method->getName()), 'checkToken')) {
+                $unchecked[] = $method->getName();
+            }
+        }
+
+        // The controller declares dozens of tasks; finding few would mean the
+        // filter above, not the controller, decided the result.
+        $this->assertGreaterThan(50, $checked, 'Too few tasks were inspected for the check to mean anything.');
+        $this->assertSame(
+            [],
+            $unchecked,
+            'These tasks run without checking the form token: ' . implode(', ', $unchecked)
         );
     }
 }

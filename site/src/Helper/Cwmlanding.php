@@ -241,7 +241,7 @@ class Cwmlanding
      * @param   string  $filterName   The filter parameter name
      * @param   mixed   $filterValue  The filter value
      * @param   int     $template     Template ID
-     * @param   string  $text         Link text
+     * @param   string  $text         Link text, as plain text: it is escaped here
      * @param   string  $class        Optional CSS class
      *
      * @return string
@@ -258,7 +258,7 @@ class Cwmlanding
         $url       = 'index.php?option=com_proclaim&view=cwmsermons&sendingview=cwmlanding'
                    . '&' . $filterName . '=' . $filterValue . '&t=' . $template;
 
-        return '<a' . $classAttr . ' href="' . Route::_($url) . '">' . $text . '</a>';
+        return '<a' . $classAttr . ' href="' . Route::_($url) . '">' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '</a>';
     }
 
     /**
@@ -804,7 +804,7 @@ class Cwmlanding
             $url = 'index.php?option=com_proclaim&view=cwmteacher&id=' . $item->id . '&t=' . $template;
         }
 
-        return '<a' . $classAttr . ' href="' . Route::_($url) . '">' . $item->teachername . '</a>';
+        return '<a' . $classAttr . ' href="' . Route::_($url) . '">' . htmlspecialchars((string) $item->teachername, ENT_QUOTES, 'UTF-8') . '</a>';
     }
 
     /**
@@ -880,7 +880,7 @@ class Cwmlanding
                 $url = 'index.php?option=com_proclaim&view=cwmseriesdisplay&id='
                     . $item->id . '&sendingview=landing&t=' . $template;
             }
-            return '<a href="' . Route::_($url) . '">' . $item->series_text . '</a>';
+            return '<a href="' . Route::_($url) . '">' . htmlspecialchars((string) $item->series_text, ENT_QUOTES, 'UTF-8') . '</a>';
         };
 
         if ($seriesuselimit === 0) {
@@ -1023,7 +1023,7 @@ class Cwmlanding
         $linkBuilder = fn ($item) => '<div class="col" style="margin-right:7px">'
             . '<a href="' . Route::_('index.php?option=com_proclaim&view=cwmsermons&filter_topic=' . $item->id
             . '&sendingview=cwmlanding&t=' . $template) . '">'
-            . Cwmtranslated::getTopicItemTranslated($item) . '</a></div>';
+            . htmlspecialchars((string) Cwmtranslated::getTopicItemTranslated($item), ENT_QUOTES, 'UTF-8') . '</a></div>';
 
         $html = $this->buildGridHtml($items, $limit, $linkBuilder, 'showhidetopics');
         $html .= '<div style="clear:both;"></div>';

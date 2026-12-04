@@ -24,6 +24,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 
@@ -55,17 +56,30 @@ class CwmassetsController extends BaseController
     protected $default_view = 'cwmassets';
 
     /**
-     * Route tasks to allowed methods or fall back to checkassets.
+     * Route tasks to allowed methods or fall back to checkassets, for a user
+     * with core.admin only: asset repair rewrites #__assets, so it is gated
+     * like every Admin Center task.
      *
      * @param   string  $task  The task to execute.
      *
-     * @return mixed
+     * @return  mixed  The task's result, or null when the user is turned away
      *
-     * @throws \Exception
-     * @since 7.0.0
+     * @since   7.0.0
+     * @throws  \Exception
      */
+    #[\Override]
     public function execute($task): mixed
     {
+        if (!Factory::getApplication()->getIdentity()->authorise('core.admin')) {
+            $this->setRedirect(
+                Route::_('index.php?option=com_proclaim&view=cwmcpanel', false),
+                Text::_('JERROR_ALERTNOAUTHOR'),
+                'warning'
+            );
+
+            return null;
+        }
+
         // Allow XHR tasks through without redirect
         if (str_ends_with($task, 'XHR')) {
             return parent::execute($task);

@@ -83,6 +83,53 @@ class CwmmediafileModel extends AdminModel
     ];
 
     /**
+     * The batch value that stands for the Direct link player, whose own value
+     * is 0. AdminModel::batch() skips a command whose value is empty.
+     *
+     * @var    string
+     * @since  10.7.10
+     */
+    private const string BATCH_DIRECT_LINK = 'direct';
+
+    /**
+     * Runs the batch commands. A player of 0, Direct link, is passed on as
+     * BATCH_DIRECT_LINK, since AdminModel::batch() would skip it as empty.
+     *
+     * @param   array  $commands  The batch commands and their values
+     * @param   array  $pks       The selected media file IDs
+     * @param   array  $contexts  The asset context of each selected media file
+     *
+     * @return  bool  True on success, false with an error set on failure
+     *
+     * @since   10.7.10
+     * @throws  \Exception
+     */
+    #[\Override]
+    public function batch($commands, $pks, $contexts): bool
+    {
+        return parent::batch(self::markDirectLinkPlayer((array) $commands), $pks, $contexts);
+    }
+
+    /**
+     * The batch commands with a player of 0, Direct link, replaced by
+     * BATCH_DIRECT_LINK, which AdminModel::batch() doesn't skip as empty.
+     *
+     * @param   array  $commands  The batch commands and their values
+     *
+     * @return  array  The same commands, the player marked if it was 0
+     *
+     * @since   10.7.10
+     */
+    private static function markDirectLinkPlayer(array $commands): array
+    {
+        if (isset($commands['player']) && (string) $commands['player'] === '0') {
+            $commands['player'] = self::BATCH_DIRECT_LINK;
+        }
+
+        return $commands;
+    }
+
+    /**
      * Method to move a mediafile listing
      *
      * @param   string  $direction  ?
@@ -405,8 +452,10 @@ class CwmmediafileModel extends AdminModel
 
             $data['params'] = $params->toArray();
 
-            // Capture the desired playlist assignments and keep them off the Table
-            // bind (playlist membership lives in the junction, not a column).
+            // Capture the desired playlist assignments and keep them off the Table bind. A save
+            // that doesn't send playlist_id, such as an API PATCH, leaves them as they are; the
+            // form always sends it, with an empty value when no playlist is chosen.
+            $playlistsSent    = \array_key_exists('playlist_id', $data);
             $desiredPlaylists = array_map('intval', (array) ($data['playlist_id'] ?? []));
             unset($data['playlist_id']);
 
@@ -428,14 +477,16 @@ class CwmmediafileModel extends AdminModel
                 // has an ID. Local-only; the video reaches (or leaves) the platform
                 // via the write-back push path, not this save. When the site opts in
                 // to platform-side removal, de-selections are queued for removal.
-                $deleteSync = (int) Cwmparams::getAdmin()->params->get('playlist_delete_sync', 0) === 1;
+                if ($playlistsSent) {
+                    $deleteSync = (int) Cwmparams::getAdmin()->params->get('playlist_delete_sync', 0) === 1;
 
-                CwmplaylistSyncHelper::setManualPlaylistAssignments(
-                    (int) $this->getState($this->getName() . '.id'),
-                    $desiredPlaylists,
-                    $params->toString(),
-                    $deleteSync
-                );
+                    CwmplaylistSyncHelper::setManualPlaylistAssignments(
+                        (int) $this->getState($this->getName() . '.id'),
+                        $desiredPlaylists,
+                        $params->toString(),
+                        $deleteSync
+                    );
+                }
 
                 return true;
             }
@@ -837,9 +888,10 @@ class CwmmediafileModel extends AdminModel
     }
 
     /**
-     * Batch Player changes for a group of mediafiles.
+     * Batch Player changes for a group of mediafiles. The player lives in the
+     * media file's params, as a whole number.
      *
-     * @param   string  $value     The new value matching a player.
+     * @param   string  $value     The player's number, or BATCH_DIRECT_LINK for Direct link.
      * @param   array   $pks       An array of row IDs.
      * @param   array   $contexts  An array of item contexts.
      *
@@ -850,6 +902,16 @@ class CwmmediafileModel extends AdminModel
      */
     protected function batchPlayer($value, $pks, $contexts): bool
     {
+        $player = (string) $value === self::BATCH_DIRECT_LINK
+            ? 0
+            : filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+
+        if ($player === false) {
+            $this->setError(Text::_('JBS_BAT_PLAYER_INVALID'));
+
+            return false;
+        }
+
         // Set the variables
         $user = Factory::getApplication()->getIdentity();
         /** @type CwmmediafileTable $table */
@@ -859,8 +921,10 @@ class CwmmediafileModel extends AdminModel
             if ($user->authorise('core.edit', $contexts[$pk])) {
                 $table->reset();
                 $table->load($pk);
-
-                $table->player = (int)$value;
+                $reg = new Registry();
+                $reg->loadString($table->params);
+                $reg->set('player', $player);
+                $table->params = $reg->toString();
 
                 if (!$table->store()) {
                     throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
@@ -937,9 +1001,10 @@ class CwmmediafileModel extends AdminModel
     }
 
     /**
-     * Batch popup changes for a group of media files.
+     * Batch MIME type changes for a group of media files. The MIME type lives
+     * in the media file's params, as text written type/subtype.
      *
-     * @param   string  $value     The new value matching a client.
+     * @param   string  $value     The MIME type, such as audio/mpeg.
      * @param   array   $pks       An array of row IDs.
      * @param   array   $contexts  An array of item contexts.
      *
@@ -950,6 +1015,15 @@ class CwmmediafileModel extends AdminModel
      */
     protected function batchMimetype($value, $pks, $contexts): bool
     {
+        $mimeType = trim((string) $value);
+
+        // type/subtype, each in the characters RFC 6838 allows in a name
+        if (!preg_match('~^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\z~i', $mimeType)) {
+            $this->setError(Text::_('JBS_BAT_MIMETYPE_INVALID'));
+
+            return false;
+        }
+
         // Set the variables
         $user = Factory::getApplication()->getIdentity();
         /** @type CwmmediafileTable $table */
@@ -961,7 +1035,7 @@ class CwmmediafileModel extends AdminModel
                 $table->load($pk);
                 $reg = new Registry();
                 $reg->loadString($table->params);
-                $reg->set('mime_type', (int)$value);
+                $reg->set('mime_type', $mimeType);
                 $table->params = $reg->toString();
 
                 if (!$table->store()) {

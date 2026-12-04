@@ -130,7 +130,7 @@ Aim for meaningful test coverage, especially for:
 - **Code documentation**: Use PHPDoc blocks for classes and methods
 - **Project documentation**: Lives in the [Proclaim.wiki](https://github.com/Joomla-Bible-Study/Proclaim/wiki) repository
 - Update wiki documentation for new features
-- Release notes go in wiki as `Whats-New-X.X.md`
+- Release notes go in the wiki as `What's-New-vX.Y.md`, one page per minor version, such as `What's-New-v10.7.md`
 
 ## Issue Tracking
 

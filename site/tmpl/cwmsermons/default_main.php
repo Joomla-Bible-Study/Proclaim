@@ -83,7 +83,7 @@ if ($showArchived === '1') : ?>
                                     $teacher['id'] . '&t=' . $teacher['t']
                             ) . '">' . $teacher['name'] . '</a></p></div>';
                         } else {
-                            echo '<div class="caption"><p>' . $teacher['name'] . '</p></div>';
+                            echo '<div class="caption"><p>' . $this->escape($teacher['name']) . '</p></div>';
                         }
                         echo '</div>';
                     }

@@ -645,33 +645,6 @@ class CwmadminController extends FormController
     }
 
     /**
-     * Reset the DB to install
-     *
-     * @return void
-     *
-     * @throws  \Exception
-     * @since   7.1.0
-     */
-    public function dbReset(): void
-    {
-        $user = Factory::getApplication()->getIdentity();
-
-        if ($user->authorise('core.admin')) {
-            CwmdbHelper::resetdb();
-            $this->setRedirect(
-                Route::_(
-                    'index.php?option=com_proclaim&view=cwmassats&task=cwmassets.browse&' . Session::getFormToken(
-                    ) . '=1',
-                    false
-                )
-            );
-        } else {
-            Factory::getApplication()->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'error');
-            $this->setRedirect(Route::_('index.php?option=com_proclaim&view=cwmcpanel', false));
-        }
-    }
-
-    /**
      * Alias Updates
      *
      * @return void

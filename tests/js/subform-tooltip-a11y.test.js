@@ -10,7 +10,7 @@
  * These load the shipped script against both.
  *
  * @package  Proclaim.Tests
- * @since    __DEPLOY_VERSION__
+ * @since    10.7.10
  */
 
 require('./setup');
