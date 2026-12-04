@@ -6,16 +6,17 @@ A Joomla 5+ component for managing and displaying Bible studies and sermons, dev
 
 | CI                                                                                                                                                                  | CodeQL                                                                                                                                                                                 | PHP                                                                            | Node                                                                                  | npm                                                                               |
 |---------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| [![CI](https://github.com/Joomla-Bible-Study/Proclaim/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/Joomla-Bible-Study/Proclaim/actions/workflows/ci.yml) | [![CodeQL](https://github.com/Joomla-Bible-Study/Proclaim/actions/workflows/codeql.yml/badge.svg?branch=development)](https://github.com/Joomla-Bible-Study/Proclaim/actions/workflows/codeql.yml) | [![PHP](https://img.shields.io/badge/PHP-V8.3.0-green)](https://www.php.net/) | [![Node](https://img.shields.io/badge/Node-V20.0-green)](https://nodejs.org/en/) | [![npm](https://img.shields.io/badge/npm-V10.1.0-green)](https://nodejs.org/en/) |
+| [![CI](https://github.com/Joomla-Bible-Study/Proclaim/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/Joomla-Bible-Study/Proclaim/actions/workflows/ci.yml) | [![CodeQL](https://github.com/Joomla-Bible-Study/Proclaim/actions/workflows/codeql.yml/badge.svg?branch=development)](https://github.com/Joomla-Bible-Study/Proclaim/actions/workflows/codeql.yml) | [![PHP](https://img.shields.io/badge/PHP-8.3%2B-green)](https://www.php.net/) | [![Node](https://img.shields.io/badge/Node-24.15%2B-green)](https://nodejs.org/en/) | [![npm](https://img.shields.io/badge/npm-10.1%2B-green)](https://www.npmjs.com/) |
 
 | Latest Release                                                                                                                                                    | License                                                                                                                          | Joomla                                                                                    |
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
 | [![Latest Release](https://img.shields.io/github/v/release/Joomla-Bible-Study/Proclaim)](https://github.com/Joomla-Bible-Study/Proclaim/releases/latest) | [![License](https://img.shields.io/badge/License-GPL--2.0--or--later-blue)](LICENSE.txt) | [![Joomla](https://img.shields.io/badge/Joomla-5.4.0+-blue)](https://www.joomla.org/) |
 
-| Branch      | Description                                           |
-|-------------|-------------------------------------------------------|
-| Development | Next minor release (10.2.x) -- new features and fixes |
-| Main        | Current stable release -- bug fixes only              |
+| Branch        | Description                                                                      |
+|---------------|----------------------------------------------------------------------------------|
+| `development` | Proclaim 10: fixes and features for the next 10.x release. Pull requests go here. |
+| `11.0.0-dev`  | Proclaim 11, in development. It needs PHP 8.4 or later.                          |
+| `main`        | The latest stable release. Releases update it, so it takes no pull requests.    |
 
 ## Looking for an Installable Package?
 
@@ -50,9 +51,9 @@ Full documentation is maintained in the [Proclaim Wiki](https://github.com/Jooml
 
 ### Prerequisites
 
-- PHP 8.3.0+
+- PHP 8.4+ for development. Sites can run Proclaim 10 on PHP 8.3, but the build tools need 8.4.
 - Composer
-- Node.js 20.0.0+ and npm 10.1.0+
+- Node.js 24.15+ or 26+, and npm 10.1+
 - Joomla 5.4.0+ installation
 - Git
 
@@ -128,8 +129,10 @@ See [Development Setup](https://github.com/Joomla-Bible-Study/Proclaim/wiki/Sett
 
 | Type of change | Target branch |
 |----------------|---------------|
-| **Bug fix** -- The software crashes, produces the wrong result, or behaves contrary to its specification | **[main](https://github.com/Joomla-Bible-Study/Proclaim/tree/main)** |
-| **Feature / Enhancement** -- New behavior, refactoring, performance improvements, UI tweaks | **[development](https://github.com/Joomla-Bible-Study/Proclaim/tree/development)** |
+| **Bug fix, feature or enhancement** for Proclaim 10 | **[development](https://github.com/Joomla-Bible-Study/Proclaim/tree/development)** |
+| **A change only for Proclaim 11**, such as removing something 10.x still supports | **[11.0.0-dev](https://github.com/Joomla-Bible-Study/Proclaim/tree/11.0.0-dev)** |
+
+Don't target `main`: releases update it. A fix merged to `development` ships in the next 10.x release and reaches `11.0.0-dev` through the regular sync. See [CONTRIBUTING.md](CONTRIBUTING.md) for epic branches.
 
 ### Translation
 
