@@ -108,6 +108,6 @@ All project documentation is maintained in the **Proclaim.wiki** repository, not
 - **GitHub**: https://github.com/Joomla-Bible-Study/Proclaim/wiki
 
 When updating documentation:
-- Release notes go in wiki as `Whats-New-X.X.md`
+- Release notes go in the wiki as `What's-New-vX.Y.md`, one page per minor version, such as `What's-New-v10.7.md`
 - Update `Tasks.md` when features are completed
 - Keep this repo's `README.md` minimal - link to wiki for details

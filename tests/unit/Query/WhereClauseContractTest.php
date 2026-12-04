@@ -273,8 +273,8 @@ class WhereClauseContractTest extends TestCase
      * @since 10.6.0
      */
     private const UNVERIFIABLE_WHERE = [
-        'CwmarchiveModel.php:105' => 'One-element array holding a single date comparison; no OR to bracket.',
-        'CwmarchiveModel.php:120' => 'One-element array holding a single date comparison; no OR to bracket.',
+        'CwmarchiveModel.php:115' => 'Two conditions, published = 1 and a date comparison, joined by AND; no OR to bracket.',
+        'CwmarchiveModel.php:130' => 'Two conditions, published = 1 and a date comparison, joined by AND; no OR to bracket.',
     ];
 
     /**
