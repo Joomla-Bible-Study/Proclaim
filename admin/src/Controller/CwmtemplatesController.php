@@ -116,20 +116,10 @@ class CwmtemplatesController extends AdminController
             return 0;
         }
 
-        // Set Variables.
-        $sermonstemplate        = null;
-        $sermontemplate         = null;
-        $teacherstemplate       = null;
-        $teachertemplate        = null;
-        $seriesdisplaystemplate = null;
-        $seriesdisplaytemplate  = null;
-        $moduletemplate         = null;
-
         set_time_limit(300);
 
         $userfile = $this->input->files->get('template_import');
         $app      = Factory::getApplication();
-        $tc       = 0;
 
         // Make sure that file uploads are enabled in php
         if (!(bool)\ini_get('file_uploads')) {
@@ -157,8 +147,6 @@ class CwmtemplatesController extends AdminController
         // Move uploaded file
         move_uploaded_file($tmp_src, $tmp_dest);
 
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
-
         $query   = file_get_contents(JPATH_SITE . '/tmp/' . $userfile['name']);
         $queries = DatabaseDriver::splitSql($query);
 
@@ -166,6 +154,44 @@ class CwmtemplatesController extends AdminController
             // No queries to process
             return 0;
         }
+
+        $this->importTemplateQueries($queries);
+
+        // Clean up the uploaded tmp file
+        if (is_file($tmp_dest)) {
+            File::delete($tmp_dest);
+        }
+
+        $message = Text::_('JBS_TPL_IMPORT_SUCCESS');
+
+        return $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates', $message);
+    }
+
+    /**
+     * Run the statements of an exported template: insert each template code and
+     * the template, rename the copies, and point the template at the code that
+     * came with it.
+     *
+     * @param   string[]  $queries  The export's statements, split.
+     *
+     * @return  int  The imported template's ID, or 0 when the export held no template.
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    private function importTemplateQueries(array $queries): int
+    {
+        $sermonstemplate        = null;
+        $sermontemplate         = null;
+        $teacherstemplate       = null;
+        $teachertemplate        = null;
+        $seriesdisplaystemplate = null;
+        $seriesdisplaytemplate  = null;
+        $moduletemplate         = null;
+        $codes                  = [];
+        $templateId             = 0;
+
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
 
         foreach ($queries as $querie) {
             $querie = trim($querie);
@@ -183,14 +209,15 @@ class CwmtemplatesController extends AdminController
                             ->from($db->quoteName('#__bsms_templatecode'))
                             ->order($db->quoteName('id') . ' DESC');
                         $db->setQuery($query, 0, 1);
-                        $data  = $db->loadObject();
-                        $query = $db->createQuery();
+                        $data     = $db->loadObject();
+                        $filename = $data->filename . '_copy' . $data->id;
+                        $query    = $db->createQuery();
                         $query->update($db->quoteName('#__bsms_templatecode'))
-                            ->set($db->quoteName('filename') . ' = ' . $db->q($data->filename . '_copy' . $data->id))
+                            ->set($db->quoteName('filename') . ' = ' . $db->q($filename))
                             ->where($db->quoteName('id') . ' = ' . (int)$data->id);
                         $this->performDB($query);
 
-                        $tc++;
+                        $codes[] = (object) ['type' => $data->type, 'filename' => $filename];
 
                         // Store new Recorded so it can be seen.
                         $table = Factory::getApplication()->bootComponent('com_proclaim')
@@ -208,7 +235,7 @@ class CwmtemplatesController extends AdminController
 
                         // Get new  record insert to change name
                         $query = $db->createQuery();
-                        $query->select($db->quoteName(['id', 'title', 'params']))
+                        $query->select($db->quoteName(['id', 'title', 'params', 'access']))
                             ->from($db->quoteName('#__bsms_templates'))
                             ->order($db->quoteName('id') . ' DESC');
                         $db->setQuery($query, 0, 1);
@@ -217,21 +244,22 @@ class CwmtemplatesController extends AdminController
                         $query->update($db->quoteName('#__bsms_templates'))
                             ->set($db->quoteName('title') . ' = ' . $db->q($data->title . '_copy' . $data->id))
                             ->where($db->quoteName('id') . ' = ' . (int)$data->id);
+
+                        // An export carries no access level, so the copy gets the
+                        // one a new template gets.
+                        if ((int) $data->access === 0) {
+                            $query->set($db->quoteName('access') . ' = ' . ((int) Factory::getApplication()->get('access', 1) ?: 1));
+                        }
+
                         $this->performDB($query);
+
+                        $templateId = (int) $data->id;
                     }
                 }
             }
         }
 
-        // Get new  record insert to change name
-        $query = $db->createQuery();
-        $query->select($db->quoteName(['id', 'type', 'filename']))
-            ->from($db->quoteName('#__bsms_templatecode'))
-            ->order($db->quoteName('id') . ' DESC');
-        $db->setQuery($query, 0, $tc);
-        $data = $db->loadObjectList();
-
-        foreach ($data as $tpcode) {
+        foreach ($codes as $tpcode) {
             // Preload variables for templates
             $type = $tpcode->type;
 
@@ -267,20 +295,17 @@ class CwmtemplatesController extends AdminController
             }
         }
 
-        // Get new record insert to change name
-        $query = $db->createQuery();
-        $query->select($db->quoteName(['id', 'title', 'params']))
-            ->from($db->quoteName('#__bsms_templates'))
-            ->order($db->quoteName('id'));
-        $db->setQuery($query, 1);
-        $data = $db->loadObject();
+        // Without a template in the export, there is nothing to attach the code to.
+        if ($templateId === 0) {
+            return 0;
+        }
 
         // Load Table Data.
         $table = Factory::getApplication()->bootComponent('com_proclaim')
             ->getMVCFactory()->createTable('Cwmtemplate', 'Administrator');
 
         try {
-            $table->load($data->id);
+            $table->load($templateId);
         } catch (\Exception $e) {
             echo 'Caught exception: ', $e->getMessage(), "\n";
         }
@@ -302,14 +327,7 @@ class CwmtemplatesController extends AdminController
 
         $table->store();
 
-        // Clean up the uploaded tmp file
-        if (is_file($tmp_dest)) {
-            File::delete($tmp_dest);
-        }
-
-        $message = Text::_('JBS_TPL_IMPORT_SUCCESS');
-
-        return $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates', $message);
+        return $templateId;
     }
 
     /**
