@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * a link cannot leave its attribute. The archive badge the list adds to a title
  * stays markup.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmlistingEscapingTest extends ProclaimTestCase
 {
@@ -33,7 +33,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      * A title with a script in it.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string TITLE = 'Grace <img src=x onerror=alert(document.domain)>';
 
@@ -42,7 +42,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      * attribute when printed into one.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string HOSTILE = 'Grace "<img src=x onerror=alert(document.domain)>';
 
@@ -50,7 +50,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      * The hostile value as it reads once escaped.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string ESCAPED = 'Grace &quot;&lt;img src=x onerror=alert(document.domain)&gt;';
 
@@ -58,7 +58,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      * A link address that leaves its href attribute when printed raw.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string ADDRESS = 'https://example.com/"><img src=x onerror=alert(document.domain)>';
 
@@ -66,7 +66,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      * The link address as it reads once escaped.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string ESCAPED_ADDRESS = 'https://example.com/&quot;&gt;&lt;img src=x onerror=alert(document.domain)&gt;';
 
@@ -74,7 +74,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      * The start of the markup every hostile value carries.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string INJECTED = '<img src=x';
 
@@ -83,7 +83,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a title cell shows the title\'s markup as text')]
@@ -107,7 +107,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('the archive badge stays markup beside an escaped title')]
@@ -131,7 +131,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a topics cell shows a topic name\'s markup as text')]
@@ -159,7 +159,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, array<string, mixed>, string[]}>  Cell name, message fields, escaped texts
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function layoutCells(): array
     {
@@ -219,7 +219,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[DataProvider('layoutCells')]
@@ -258,7 +258,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, array<string, mixed>, string}>  Element name, message fields, escaped text
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function elements(): array
     {
@@ -283,7 +283,7 @@ class CwmlistingEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[DataProvider('elements')]

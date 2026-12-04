@@ -297,7 +297,7 @@ class CwmhelperUrlTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('scriptUrlProvider')]
     #[TestDox('A script URL builds no media URL: $address')]
@@ -318,7 +318,7 @@ class CwmhelperUrlTest extends IntegrationTestCase
      *
      * @return  array<string, array{0: string}>  Each address, keyed by the form it takes.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function scriptUrlProvider(): array
     {
@@ -342,7 +342,7 @@ class CwmhelperUrlTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('mediaSchemeProvider')]
     #[TestDox('A media scheme is left alone: $address')]
@@ -356,7 +356,7 @@ class CwmhelperUrlTest extends IntegrationTestCase
      *
      * @return  array<string, array{0: string}>  Each address, keyed by scheme.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function mediaSchemeProvider(): array
     {

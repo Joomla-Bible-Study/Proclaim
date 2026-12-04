@@ -453,7 +453,7 @@ class CwmprotectedStorage
      *
      * @return  string  The path, with forward slashes on Windows
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function comparablePath(string $path, string $separator = DIRECTORY_SEPARATOR): string
     {

@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * entry name that climbed out of the target would still land inside the
  * test's folder, where the test can see it.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 #[CoversMethod(Cwmrestore::class, 'extractSqlFromZip')]
 class CwmrestoreExtractSqlTest extends ProclaimTestCase
@@ -34,7 +34,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      * The test's own folder.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private string $root = '';
 
@@ -42,7 +42,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      * The folder the dump is written into, two levels below the test's folder.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private string $target = '';
 
@@ -51,7 +51,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -73,7 +73,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -99,7 +99,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('only the dump comes out, under a name of its own')]
     public function testOnlyTheDumpComesOutUnderANameOfItsOwn(): void
@@ -124,7 +124,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('an entry name cannot place the dump outside the folder')]
     public function testAnEntryNameCannotPlaceTheDumpOutsideTheFolder(): void
@@ -150,7 +150,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a resource fork or hidden file listed first is passed over for the dump')]
     public function testAResourceForkOrHiddenFileListedFirstIsPassedOverForTheDump(): void
@@ -172,7 +172,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('an archive without a dump is refused')]
     public function testAnArchiveWithoutADumpIsRefused(): void
@@ -194,7 +194,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a file that is not an archive is refused')]
     public function testAFileThatIsNotAnArchiveIsRefused(): void
@@ -214,7 +214,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      *
      * @return  string  The archive's path
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function archive(array $entries): string
     {
@@ -240,7 +240,7 @@ class CwmrestoreExtractSqlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function assertTheTestsFolderHolds(string ...$expected): void
     {

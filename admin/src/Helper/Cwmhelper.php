@@ -193,7 +193,7 @@ class Cwmhelper
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function isScriptUrl(string $url): bool
     {

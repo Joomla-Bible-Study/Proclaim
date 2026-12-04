@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * archive form offers get through. Tested on the pure lookup, so no value here
  * ever reaches a database.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmarchiveModelTest extends ProclaimTestCase
 {
@@ -31,7 +31,7 @@ class CwmarchiveModelTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string, 1: string}>  The unit and its SQL spelling
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function offeredUnits(): array
     {
@@ -49,7 +49,7 @@ class CwmarchiveModelTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: mixed}>  The value
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function refusedUnits(): array
     {
@@ -72,7 +72,7 @@ class CwmarchiveModelTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('offeredUnits')]
@@ -90,7 +90,7 @@ class CwmarchiveModelTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('refusedUnits')]
@@ -107,7 +107,7 @@ class CwmarchiveModelTest extends ProclaimTestCase
      *
      * @return  string|null  What it returned
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     private static function intervalUnit(mixed $unit): ?string

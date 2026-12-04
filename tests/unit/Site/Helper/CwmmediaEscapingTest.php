@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * into an attribute, a quote ends the attribute and starts a new one, such as
  * an onerror handler that runs as soon as the page loads.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmmediaEscapingTest extends ProclaimTestCase
 {
@@ -35,7 +35,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      * A value that ends a double-quoted attribute and adds a handler.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string HOSTILE = 'Grace" onmouseover="alert(document.domain)';
 
@@ -43,7 +43,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      * The hostile value as it reads once escaped.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string ESCAPED = 'Grace&quot; onmouseover=&quot;alert(document.domain)';
 
@@ -51,7 +51,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      * A media address that ends its attribute and adds an error handler.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string HOSTILE_FILE = 'https://example.com/talk.mp3" onerror="alert(document.domain)';
 
@@ -59,7 +59,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      * The media address as it reads once escaped.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string ESCAPED_FILE = 'https://example.com/talk.mp3&quot; onerror=&quot;alert(document.domain)';
 
@@ -68,7 +68,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      * opens a handler.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array BREAKOUTS = ['" onmouseover="', '" onerror="'];
 
@@ -76,7 +76,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      * The application before a test replaced it with one that has a document.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private mixed $originalApplication = null;
 
@@ -88,7 +88,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function setUp(): void
     {
@@ -103,7 +103,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
              *
              * @param   object  $application  The real application
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function __construct(private object $application)
             {
@@ -114,7 +114,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
              *
              * @return  object  The document
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function getDocument(): object
             {
@@ -124,7 +124,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
                      *
                      * @return  object  The asset manager
                      *
-                     * @since   __DEPLOY_VERSION__
+                     * @since   10.7.10
                      */
                     public function getWebAssetManager(): object
                     {
@@ -137,7 +137,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
                              *
                              * @return  object  The manager
                              *
-                             * @since   __DEPLOY_VERSION__
+                             * @since   10.7.10
                              */
                             public function __call(string $name, array $arguments): object
                             {
@@ -156,7 +156,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
              *
              * @return  mixed  What the real application returns
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function __call(string $name, array $arguments): mixed
             {
@@ -170,7 +170,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -185,7 +185,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the inline player keeps a file address inside its source')]
     public function testTheInlinePlayerKeepsAFileAddressInsideItsSource(): void
@@ -206,7 +206,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the video player escapes its width')]
     public function testTheVideoPlayerEscapesItsWidth(): void
@@ -228,7 +228,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the fallback link escapes its address, image and title')]
     public function testTheFallbackLinkEscapesItsAddressImageAndTitle(): void
@@ -250,7 +250,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a media button escapes its settings')]
     public function testAMediaButtonEscapesItsSettings(): void
@@ -280,7 +280,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a simple-mode icon escapes the file name')]
     public function testASimpleModeIconEscapesTheFileName(): void
@@ -300,7 +300,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('the new-window link escapes its title')]
@@ -322,7 +322,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('the popup link escapes its colour and size')]
@@ -347,7 +347,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the squeezebox link escapes its address and settings')]
     public function testTheSqueezeboxLinkEscapesItsAddressAndSettings(): void
@@ -380,7 +380,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('the direct link escapes its target and text')]
@@ -401,7 +401,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('the retired links escape what they print')]
@@ -435,7 +435,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  object  The record
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function media(array $params): object
     {
@@ -455,7 +455,7 @@ class CwmmediaEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function assertNoBreakout(string $html): void
     {

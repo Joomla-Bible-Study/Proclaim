@@ -30,7 +30,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * remove repository files the moment the rule regressed. The places that apply
  * the rule are checked in their source for the same reason.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmmediaPathPolicyTest extends ProclaimTestCase
 {
@@ -38,7 +38,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      * The test's own site root, with a sibling folder outside it.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private string $root = '';
 
@@ -49,7 +49,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -77,7 +77,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -104,7 +104,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  The path, relative to the site root
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function mediaLocations(): array
     {
@@ -132,7 +132,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  The path, relative to the site root
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function privateLocations(): array
     {
@@ -184,7 +184,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('mediaLocations')]
     #[TestDox('media can live here')]
@@ -200,7 +200,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('privateLocations')]
     #[TestDox('media never lives here')]
@@ -214,7 +214,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a tmp or log folder of the site\'s own naming is refused')]
     public function testATmpOrLogFolderOfTheSitesOwnNamingIsRefused(): void
@@ -230,7 +230,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a type the site allows for uploads counts, but never a private one')]
     public function testATypeTheSiteAllowsForUploadsCountsButNeverAPrivateOne(): void
@@ -248,7 +248,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('on disk, a media file is allowed and the site\'s own files are refused')]
     public function testOnDiskAMediaFileIsAllowedAndTheSitesOwnFilesAreRefused(): void
@@ -270,7 +270,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a link is judged by where it leads')]
     public function testALinkIsJudgedByWhereItLeads(): void
@@ -288,7 +288,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a file outside the site is neither refused nor allowed')]
     public function testAFileOutsideTheSiteIsNeitherRefusedNorAllowed(): void
@@ -305,7 +305,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a missing file is neither refused nor allowed')]
     public function testAMissingFileIsNeitherRefusedNorAllowed(): void
@@ -323,7 +323,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('every place a stored filename reaches the disk applies the rule first')]
@@ -347,7 +347,7 @@ class CwmmediaPathPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     private function assertRuleBefore(string $class, string $method, string $check, string $act): void

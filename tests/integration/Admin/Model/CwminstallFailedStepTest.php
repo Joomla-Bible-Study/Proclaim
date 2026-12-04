@@ -36,7 +36,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * the same reason it can't see the Proclaim tables being reset; the Repo test
  * NoDatabaseResetTest guards against the code that would do that.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 #[CoversClass(CwminstallModel::class)]
 class CwminstallFailedStepTest extends IntegrationTestCase
@@ -45,7 +45,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
      * The version the steps belong to. No real update file has this name.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string VERSION = '99.0.0-failing-step';
 
@@ -53,7 +53,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
      * A step that fails without changing anything: its table doesn't exist.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string FAILING_STEP = 'SELECT 1 FROM #__bsms_migration_step_that_fails';
 
@@ -62,7 +62,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
      * the database.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string NEXT_STEP = 'SET @proclaim_step_after_the_failure = 1';
 
@@ -70,7 +70,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
      * Each entry the capturing logger received, as [priority, category].
      *
      * @var    list<array{0: int, 1: string}>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private static array $logged = [];
 
@@ -80,7 +80,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function setUp(): void
     {
@@ -98,7 +98,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
              * configured loggers, neither of which is wanted here. Widened and
              * deliberately empty; there is no parent state to initialise.
              *
-             * @since  __DEPLOY_VERSION__
+             * @since  10.7.10
              */
             public function __construct()
             {
@@ -111,7 +111,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
              *
              * @return  bool  True, so the entry counts as logged
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             #[\Override]
             protected function addLogEntry(LogEntry $entry): bool
@@ -128,7 +128,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -146,7 +146,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function record(int $priority, string $category): void
     {
@@ -159,7 +159,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      * @throws  \Exception
      */
@@ -234,7 +234,7 @@ class CwminstallFailedStepTest extends IntegrationTestCase
      *
      * @return  CwminstallModel  A model with no request state
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     private function installModel(): CwminstallModel

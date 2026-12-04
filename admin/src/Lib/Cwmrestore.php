@@ -663,7 +663,7 @@ class Cwmrestore
      *
      * @return  string  The path of the written dump
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \RuntimeException  When the archive can't be read, holds no .sql entry, or the dump can't be written
      */
     public static function extractSqlFromZip(string $zipPath, string $directory): string

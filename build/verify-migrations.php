@@ -494,7 +494,7 @@ exit(1);
  *
  * @return  string|null  The default, or null when the column has none or does not exist.
  *
- * @since __DEPLOY_VERSION__
+ * @since 10.7.10
  */
 function columnDefault(TestSite $site, string $token, string $column): ?string
 {

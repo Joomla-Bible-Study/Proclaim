@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * transaction it rolls back. It leaves store() itself out: store() also creates
  * an asset, and locking the asset table commits any open transaction.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 #[CoversClass(CwmplaylistTable::class)]
 class CwmplaylistTableParamsTest extends IntegrationTestCase
@@ -38,7 +38,7 @@ class CwmplaylistTableParamsTest extends IntegrationTestCase
      * What the edit form posts for a new playlist. It never includes params.
      *
      * @var    array<string, mixed>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array FORM_DATA = [
         'id'                 => '0',
@@ -67,7 +67,7 @@ class CwmplaylistTableParamsTest extends IntegrationTestCase
      * The database the playlist is checked and inserted against.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?DatabaseDriver $db = null;
 
@@ -75,7 +75,7 @@ class CwmplaylistTableParamsTest extends IntegrationTestCase
      * Whether a test opened a transaction that tearDown() must roll back.
      *
      * @var    bool
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private bool $inTransaction = false;
 
@@ -84,7 +84,7 @@ class CwmplaylistTableParamsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function setUp(): void
     {
@@ -102,7 +102,7 @@ class CwmplaylistTableParamsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -120,7 +120,7 @@ class CwmplaylistTableParamsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a playlist from the edit form gets an empty params object')]
     public function testAPlaylistFromTheEditFormGetsAnEmptyParamsObject(): void
@@ -137,7 +137,7 @@ class CwmplaylistTableParamsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('params the playlist already has are kept')]
     public function testParamsThePlaylistAlreadyHasAreKept(): void
@@ -154,7 +154,7 @@ class CwmplaylistTableParamsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a playlist from the edit form inserts on a strict connection')]
     public function testAPlaylistFromTheEditFormInsertsOnAStrictConnection(): void
@@ -188,7 +188,7 @@ class CwmplaylistTableParamsTest extends IntegrationTestCase
      *
      * @return  CwmplaylistTable  The bound table, not yet checked
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function tableFromTheForm(array $extra = []): CwmplaylistTable
     {

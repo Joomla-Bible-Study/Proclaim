@@ -31,7 +31,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * ignore_request, with the message's ID in state, the way save() reaches it,
  * inside a transaction that is rolled back.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmmessageTopicsClearTest extends IntegrationTestCase
 {
@@ -40,7 +40,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      * fixture topic.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string TOPIC = 'Zephyrinewords';
 
@@ -48,7 +48,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      * The database.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?DatabaseDriver $db = null;
 
@@ -56,7 +56,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      * The fixture message's ID.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private int $studyId = 0;
 
@@ -64,7 +64,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      * The fixture topic's ID.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private int $topicId = 0;
 
@@ -72,7 +72,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      * Factory's language before the test replaced it to silence date warnings.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private mixed $previousFactoryLanguage = null;
 
@@ -83,7 +83,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function setUp(): void
     {
@@ -128,7 +128,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -146,7 +146,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('removing every topic from an existing message clears them')]
@@ -164,7 +164,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('a new message given no topics has them matched from its text')]
@@ -180,7 +180,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('a list of topics is saved as given')]
@@ -197,7 +197,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('save() tells every topic save whether the message is new')]
     public function testSaveTellsEveryTopicSaveWhetherTheMessageIsNew(): void
@@ -224,7 +224,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      * @throws  \Exception
      */
@@ -248,7 +248,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function assign(int $topicId): void
     {
@@ -261,7 +261,7 @@ class CwmmessageTopicsClearTest extends IntegrationTestCase
      *
      * @return  int[]  Topic IDs
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function topicsOf(): array
     {

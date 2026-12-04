@@ -38,7 +38,7 @@ class CwmadminControllerTest extends ProclaimTestCase
      * own, and back() only redirects.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array METHODS_WITHOUT_A_TOKEN = ['execute', 'back'];
 
@@ -264,7 +264,7 @@ class CwmadminControllerTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     public function testEveryDeclaredTaskChecksTheFormToken(): void

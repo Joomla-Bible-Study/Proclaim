@@ -37,7 +37,7 @@ use Joomla\CMS\Factory;
  * Folders are not limited: sites keep their media in folders of their own
  * choosing, and none of those may stop working.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 final class CwmmediaPathPolicy
 {
@@ -45,7 +45,7 @@ final class CwmmediaPathPolicy
      * Top-level folders of a Joomla site that hold code or private data.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array PRIVATE_FOLDERS = [
         'administrator', 'api', 'bin', 'cache', 'cli', 'components', 'includes', 'installation',
@@ -56,7 +56,7 @@ final class CwmmediaPathPolicy
      * Folders below the top level that Proclaim keeps private.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array PRIVATE_SUBFOLDERS = ['media/com_proclaim/backup'];
 
@@ -66,7 +66,7 @@ final class CwmmediaPathPolicy
      * its own through its allowed upload types.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array MEDIA_EXTENSIONS = [
         // Audio
@@ -91,7 +91,7 @@ final class CwmmediaPathPolicy
      * uploads.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array PRIVATE_EXTENSIONS = [
         // Code a web server runs
@@ -117,7 +117,7 @@ final class CwmmediaPathPolicy
      *
      * @return  bool  True when a media file may be kept there
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function isMediaLocation(string $relativePath, array $privateFolders = [], array $mediaExtensions = []): bool
     {
@@ -178,7 +178,7 @@ final class CwmmediaPathPolicy
      *
      * @return  string|null  The relative path, or null when the path is missing or resolves outside the root
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function relativeToRoot(string $absolutePath, string $root): ?string
     {
@@ -211,7 +211,7 @@ final class CwmmediaPathPolicy
      *
      * @return  bool  True only for a file inside the root, somewhere media can live
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function allows(
         string $absolutePath,
@@ -242,7 +242,7 @@ final class CwmmediaPathPolicy
      *
      * @return  bool  True for a file inside the root that is not somewhere media can live
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function refuses(
         string $absolutePath,
@@ -266,7 +266,7 @@ final class CwmmediaPathPolicy
      *
      * @return  string[]  The extensions, in lower case
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function configuredMediaExtensions(): array
     {
@@ -290,7 +290,7 @@ final class CwmmediaPathPolicy
      *
      * @return  string[]  The folders, relative to the root
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function configuredPrivateFolders(string $root): array
     {

@@ -30,7 +30,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * the open transaction when it writes the #__assets row, so tearDown() deletes
  * what each test made.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 #[CoversClass(CwmplaylistSyncHelper::class)]
 class CwmplaylistPushPreviewTest extends IntegrationTestCase
@@ -39,7 +39,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * The server type the stand-in platform is registered under.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     public const string STUB_TYPE = 'pushpreviewstub';
 
@@ -47,7 +47,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * The class name CWMAddon::getInstance() builds for STUB_TYPE.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string STUB_CLASS = 'CWM\\Component\\Proclaim\\Administrator\\Addons\\Servers\\Pushpreviewstub\\CWMAddonPushpreviewstub';
 
@@ -55,7 +55,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * A video on the platform playlist and in the junction.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string KEPT = 'keepVideo01';
 
@@ -63,7 +63,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * A video added to the platform playlist since the last sync.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string ADDED = 'newVideo001';
 
@@ -71,7 +71,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * A video taken off the platform playlist since the last sync, still in the linked series.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string DROPPED = 'goneVideo01';
 
@@ -79,7 +79,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * A video in the linked series that the playlist has never held.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string MISSING = 'missVideo01';
 
@@ -87,7 +87,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * A video assigned to the playlist by hand and not pushed yet.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string ASSIGNED = 'manuVideo01';
 
@@ -95,7 +95,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * A video queued for removal from the platform playlist.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string UNASSIGNED = 'remvVideo01';
 
@@ -103,7 +103,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * The playlists the stand-in platform lists.
      *
      * @var    array<int,array{playlistId:string,title:string,description:string}>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     public static array $remotePlaylists = [];
 
@@ -111,7 +111,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * The videos each stand-in playlist holds, by platform playlist ID.
      *
      * @var    array<string,string[]>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     public static array $remoteVideos = [];
 
@@ -119,7 +119,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * Every write the stand-in platform received, in order.
      *
      * @var    array<int,array{call:string,playlist:string,value:string}>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     public static array $platformWrites = [];
 
@@ -127,7 +127,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * The database; setUp() opens a transaction on it.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?DatabaseDriver $db = null;
 
@@ -135,7 +135,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * Factory::$language as it was before silenceDateLanguageWarnings() replaced it.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private mixed $previousFactoryLanguage = null;
 
@@ -143,7 +143,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * The stand-in platform's server.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private int $serverId = 0;
 
@@ -151,7 +151,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * The series the sermons playlist is linked to.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private int $seriesId = 0;
 
@@ -159,7 +159,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * The studies the fixture made, one per series video.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private array $studyIds = [];
 
@@ -167,7 +167,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * A playlist linked to the series and not edited since its last sync.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private int $sermonsId = 0;
 
@@ -175,7 +175,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      * A playlist edited since its last sync, with no series.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private int $youthId = 0;
 
@@ -185,7 +185,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function setUp(): void
     {
@@ -221,7 +221,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -253,7 +253,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     public function testPreviewChangesNothing(): void
@@ -275,7 +275,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     public function testReadOnlyAloneSendsThePlatformNothing(): void
@@ -295,7 +295,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     public function testPreviewListsWhatThePushDoes(): void
@@ -332,7 +332,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     public function testDryRunStillSyncsLocally(): void
@@ -361,7 +361,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  array{success: bool}  Always a success.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function recordWrite(string $call, string $playlist, string $value): array
     {
@@ -375,7 +375,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  array  import()'s statistics.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     private function preview(): array
@@ -389,7 +389,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  array{playlists: array, items: array, assets: array}  The rows, in id order.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function localRows(): array
     {
@@ -430,7 +430,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  string[]  The written values, sorted.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function written(string $call, string $field = 'value'): array
     {
@@ -450,7 +450,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  string[]  One entry per line, sorted.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function videoIds(array $lines): array
     {
@@ -472,7 +472,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function seedFixture(): void
     {
@@ -518,7 +518,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  int  The media file ID.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function insertSeriesMedia(string $videoId): int
     {
@@ -560,7 +560,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  int  The playlist ID.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function insertPlaylist(string $title, string $description, string $remoteId, ?int $seriesId, string $modified): int
     {
@@ -592,7 +592,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function insertJunction(string $videoId, ?int $mediafileId, string $source, int $position): void
     {
@@ -614,7 +614,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  int  The new row's ID.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function insertRow(string $table, array $row): int
     {
@@ -634,7 +634,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function purgeCreatedRows(): void
     {
@@ -713,7 +713,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function registerPlatform(): void
     {
@@ -728,7 +728,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @param   array  $config  Unused; CWMAddon::getInstance() passes it.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function __construct(array $config = [])
             {
@@ -740,7 +740,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  bool  Always true.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function supportsPlaylists(): bool
             {
@@ -752,7 +752,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  bool  Always true.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function supportsPlaylistWriteback(): bool
             {
@@ -766,7 +766,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  string|null  The video ID, or null when there is none.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function extractRemoteMediaId(string $text): ?string
             {
@@ -780,7 +780,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  array{success: bool, playlists: array}  The playlists the test set up.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function fetchRemotePlaylists(Input $input): array
             {
@@ -794,7 +794,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  array{success: bool, videos: array, nextPageToken: string}  The playlist's videos.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function fetchRemotePlaylistItems(Input $input): array
             {
@@ -816,7 +816,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  array{success: bool}  Always a success.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function pushPlaylistTitle(int $serverId, string $remotePlaylistId, string $title): array
             {
@@ -832,7 +832,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  array{success: bool}  Always a success.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function pushPlaylistDescription(int $serverId, string $remotePlaylistId, string $description): array
             {
@@ -848,7 +848,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  array{success: bool}  Always a success.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function addPlaylistMembership(int $serverId, string $remotePlaylistId, string $remoteVideoId): array
             {
@@ -864,7 +864,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  array{success: bool}  Always a success.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function removePlaylistMembership(int $serverId, string $remotePlaylistId, string $remoteVideoId): array
             {
@@ -879,7 +879,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  string  An empty string.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function renderGeneral(object $media_form, bool $new): string
             {
@@ -894,7 +894,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  string  An empty string.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             public function render(object $media_form, bool $new): string
             {
@@ -908,7 +908,7 @@ class CwmplaylistPushPreviewTest extends IntegrationTestCase
              *
              * @return  mixed  Always null.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.10
              */
             protected function upload(Input $data): mixed
             {

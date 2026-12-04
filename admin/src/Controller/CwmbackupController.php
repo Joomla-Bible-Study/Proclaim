@@ -68,7 +68,7 @@ class CwmbackupController extends BaseController
      *
      * @return  mixed  The task's result, or null when the user is turned away
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[\Override]
@@ -1352,7 +1352,7 @@ class CwmbackupController extends BaseController
      *
      * @return  string  The path of the dump to read
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \RuntimeException  When the zip can't be read or holds no dump
      */
     private static function dumpToImport(string $filePath, string $tmpPath): string
@@ -1376,7 +1376,7 @@ class CwmbackupController extends BaseController
      *
      * @return  bool  True when the import made the file
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function isImportScratchFile(string $path, string $tmpPath): bool
     {
@@ -1401,7 +1401,7 @@ class CwmbackupController extends BaseController
      *
      * @return  string|null  The name to save under, or null for any other kind of file
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Random\RandomException  When the system has no source of randomness
      */
     private static function importUploadName(string $uploadedName): ?string
@@ -1423,7 +1423,7 @@ class CwmbackupController extends BaseController
      *
      * @return  string  The file's real path, or '' when it is not a file inside the folder
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function fileInFolder(string $path, string $folder): string
     {

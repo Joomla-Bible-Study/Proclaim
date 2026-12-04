@@ -343,7 +343,7 @@ class CwmproclaimHelper
      *
      * @return  string  The value without its markup
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function stripMarkup(string $text): string
     {

@@ -37,7 +37,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The save stores the template, and its #__assets write commits the open
  * transaction, so tearDown() deletes the template by hand.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 #[CoversClass(CwmtemplateModel::class)]
 class CwmtemplateSaveImageTest extends IntegrationTestCase
@@ -46,7 +46,7 @@ class CwmtemplateSaveImageTest extends IntegrationTestCase
      * The database; setUp() opens a transaction on it.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?DatabaseDriver $db = null;
 
@@ -54,7 +54,7 @@ class CwmtemplateSaveImageTest extends IntegrationTestCase
      * The identity before the test switched to a Super User.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private mixed $savedIdentity = null;
 
@@ -62,7 +62,7 @@ class CwmtemplateSaveImageTest extends IntegrationTestCase
      * Factory::$language as it was before silenceDateLanguageWarnings() replaced it.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private mixed $previousFactoryLanguage = null;
 
@@ -71,7 +71,7 @@ class CwmtemplateSaveImageTest extends IntegrationTestCase
      * tearDown() resets.
      *
      * @var    \ReflectionProperty|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?\ReflectionProperty $pluginCacheProperty = null;
 
@@ -79,7 +79,7 @@ class CwmtemplateSaveImageTest extends IntegrationTestCase
      * The templates the test saved, deleted afterwards.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private array $createdTemplates = [];
 
@@ -90,7 +90,7 @@ class CwmtemplateSaveImageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -141,7 +141,7 @@ class CwmtemplateSaveImageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -191,7 +191,7 @@ class CwmtemplateSaveImageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a save stores the series page image as a plain URL')]
@@ -229,7 +229,7 @@ class CwmtemplateSaveImageTest extends IntegrationTestCase
      *
      * @return  CwmtemplateModel  The model under test
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     private function createModel(): CwmtemplateModel

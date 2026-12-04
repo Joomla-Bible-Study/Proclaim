@@ -227,7 +227,7 @@ class CwmprotectedStorageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public function testOnWindowsAFileUnderTheRootIsInside(): void
     {
@@ -244,7 +244,7 @@ class CwmprotectedStorageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public function testOnWindowsASiblingDirectoryIsNotInside(): void
     {
@@ -258,7 +258,7 @@ class CwmprotectedStorageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public function testElsewhereABackslashIsPartOfAName(): void
     {
@@ -274,7 +274,7 @@ class CwmprotectedStorageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public function testHoldsComparesBothSidesTheSameWay(): void
     {

@@ -34,7 +34,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * there commits the open transaction; storing template code also writes its
  * layout file. tearDown() therefore deletes the rows and the files by hand.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 #[CoversClass(CwmtemplatesController::class)]
 class CwmtemplatesImportTest extends IntegrationTestCase
@@ -44,7 +44,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      * directory already exists.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const int CODE_TYPE = 1;
 
@@ -52,7 +52,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      * The template params that name a template code, one per code type.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array CODE_PARAMS = [
         'sermonstemplate',
@@ -68,7 +68,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      * The database; setUp() opens a transaction on it.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?DatabaseDriver $db = null;
 
@@ -76,7 +76,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      * Factory::$language as it was before silenceDateLanguageWarnings() replaced it.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private mixed $previousFactoryLanguage = null;
 
@@ -85,7 +85,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      * fixture template's title, so tearDown() finds every copy.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private string $name = '';
 
@@ -93,7 +93,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      * Every template as it stood before the test.
      *
      * @var    array<int,array<string,mixed>>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private array $before = [];
 
@@ -105,7 +105,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -144,7 +144,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -172,7 +172,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('the import attaches its code to the imported template')]
@@ -205,7 +205,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('an export without code attaches none')]
@@ -227,7 +227,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('the imported template gets the default access level')]
@@ -248,7 +248,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  int  The imported template's ID, or 0 when the import made none.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     private function import(int $sourceId): int
@@ -273,7 +273,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  int  The template's ID.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function insertTemplate(array $params): int
     {
@@ -297,7 +297,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  array<int,array<string,mixed>>  The rows, keyed by ID.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function templates(?array $ids = null): array
     {
@@ -320,7 +320,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function restoreChangedTemplates(): void
     {
@@ -354,7 +354,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function purgeCreatedRows(): void
     {
@@ -413,7 +413,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function deleteAsset(string $name): void
     {

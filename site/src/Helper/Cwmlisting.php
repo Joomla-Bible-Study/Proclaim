@@ -2906,7 +2906,7 @@ class Cwmlisting
      *
      * @return  string  The value, safe to place in HTML text or a quoted attribute
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function escape(?string $value): string
     {

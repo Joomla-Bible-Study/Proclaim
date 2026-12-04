@@ -28,7 +28,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * system's temp directory, and the places that write or read a feed are
  * checked in their source.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmpodcastFeedFileTest extends ProclaimTestCase
 {
@@ -36,7 +36,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      * The test's own folder.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private string $root = '';
 
@@ -45,7 +45,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -62,7 +62,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -87,7 +87,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string, 1: string}>  The stored name and its path from the site root
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function feedNames(): array
     {
@@ -107,7 +107,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  The stored name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function refusedNames(): array
     {
@@ -140,7 +140,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('feedNames')]
     #[TestDox('a feed may use this name')]
@@ -157,7 +157,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('refusedNames')]
     #[TestDox('a feed may not use this name')]
@@ -173,7 +173,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a feed replaces nothing but a feed')]
     public function testAFeedReplacesNothingButAFeed(): void
@@ -203,7 +203,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('every place a feed\'s name reaches the disk applies the rule first')]
@@ -235,7 +235,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      *
      * @return  string  Its source, from the signature to the closing brace
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     private function body(string $class, string $method): string
@@ -256,7 +256,7 @@ class CwmpodcastFeedFileTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function assertBefore(string $body, string $first, string $second, string $where): void
     {

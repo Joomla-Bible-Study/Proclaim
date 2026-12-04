@@ -32,7 +32,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  *
  * Only check() runs; nothing is stored.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class PlainTextMarkupTest extends IntegrationTestCase
 {
@@ -41,7 +41,7 @@ class PlainTextMarkupTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function setUp(): void
     {
@@ -57,7 +57,7 @@ class PlainTextMarkupTest extends IntegrationTestCase
      *
      * @return  array<string, array{class-string<Table>, string}>  Table class, property
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function names(): array
     {
@@ -79,7 +79,7 @@ class PlainTextMarkupTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[DataProvider('names')]
@@ -103,7 +103,7 @@ class PlainTextMarkupTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[DataProvider('names')]
@@ -126,7 +126,7 @@ class PlainTextMarkupTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[DataProvider('names')]
@@ -147,7 +147,7 @@ class PlainTextMarkupTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a secondary reference loses its markup and keeps its words')]
@@ -168,7 +168,7 @@ class PlainTextMarkupTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a secondary reference keeps a less-than sign that opens nothing')]
@@ -189,7 +189,7 @@ class PlainTextMarkupTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a message without a secondary reference still passes')]
@@ -208,7 +208,7 @@ class PlainTextMarkupTest extends IntegrationTestCase
      *
      * @return  DatabaseInterface  The connection the tables use
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function db(): DatabaseInterface
     {

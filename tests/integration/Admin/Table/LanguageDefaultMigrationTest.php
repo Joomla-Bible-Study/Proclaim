@@ -28,7 +28,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * the update pending before the statement runs and applied after it, and the
  * column must keep its comment. Temporary tables leave the real ones untouched.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class LanguageDefaultMigrationTest extends IntegrationTestCase
 {
@@ -36,7 +36,7 @@ class LanguageDefaultMigrationTest extends IntegrationTestCase
      * The update file under test, relative to the repository root.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string UPDATE_SQL = 'admin/sql/updates/mysql/10.7.10-20261203.sql';
 
@@ -44,7 +44,7 @@ class LanguageDefaultMigrationTest extends IntegrationTestCase
      * The database.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?DatabaseDriver $db = null;
 
@@ -52,7 +52,7 @@ class LanguageDefaultMigrationTest extends IntegrationTestCase
      * The temporary tables a test made, dropped afterwards.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private array $copies = [];
 
@@ -61,7 +61,7 @@ class LanguageDefaultMigrationTest extends IntegrationTestCase
      *
      * @return  array<string, array{0: string}>  Each table's name, without the prefix.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function tableProvider(): array
     {
@@ -79,7 +79,7 @@ class LanguageDefaultMigrationTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function setUp(): void
     {
@@ -97,7 +97,7 @@ class LanguageDefaultMigrationTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -118,7 +118,7 @@ class LanguageDefaultMigrationTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('tableProvider')]
     #[TestDox('$table: the update sets the default, and Joomla\'s checker sees it')]
@@ -162,7 +162,7 @@ class LanguageDefaultMigrationTest extends IntegrationTestCase
      *
      * @return  string  The statement, without its comment lines.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function statementFor(string $file, string $table): string
     {
@@ -184,7 +184,7 @@ class LanguageDefaultMigrationTest extends IntegrationTestCase
      *
      * @return  string  The comment, or an empty string when there is none.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function commentIn(string $statement): string
     {

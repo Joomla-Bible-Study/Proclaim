@@ -135,7 +135,7 @@ class CWMAddonLocal extends CWMAddon
      *
      * @return  string  The path, or '' when the filename names nothing
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function deletePath(string $filename, string $serverPath, string $siteRoot): string
     {

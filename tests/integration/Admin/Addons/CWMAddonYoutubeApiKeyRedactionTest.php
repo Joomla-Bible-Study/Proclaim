@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The request is routed through a proxy on a closed local port, so it fails at
  * the connection the same way with no network, and nothing reaches Google.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CWMAddonYoutubeApiKeyRedactionTest extends IntegrationTestCase
 {
@@ -31,7 +31,7 @@ class CWMAddonYoutubeApiKeyRedactionTest extends IntegrationTestCase
      * A key in the Google API key format, used only here.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string KEY = 'AIzaSyProclaimTestKey0123456789abcdefgh';
 
@@ -39,7 +39,7 @@ class CWMAddonYoutubeApiKeyRedactionTest extends IntegrationTestCase
      * The proxy variables this test sets, with the values to restore.
      *
      * @var    array<string, string|false>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private array $environment = [];
 
@@ -49,7 +49,7 @@ class CWMAddonYoutubeApiKeyRedactionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function setUp(): void
     {
@@ -66,7 +66,7 @@ class CWMAddonYoutubeApiKeyRedactionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -83,7 +83,7 @@ class CWMAddonYoutubeApiKeyRedactionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a connection failure reports the error without the API key')]
     public function testAConnectionFailureReportsTheErrorWithoutTheApiKey(): void

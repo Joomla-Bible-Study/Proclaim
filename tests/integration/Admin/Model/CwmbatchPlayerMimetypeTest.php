@@ -33,7 +33,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * batch methods run through reflection, the player first through the same
  * Direct link marking batch() applies.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
 {
@@ -42,7 +42,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      * the media files they created.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?DatabaseDriver $db = null;
 
@@ -50,7 +50,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      * Factory's language before the test replaced it to silence date warnings.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private mixed $previousFactoryLanguage = null;
 
@@ -58,7 +58,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      * The media files a test created, deleted afterwards.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private array $created = [];
 
@@ -66,7 +66,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      * The identity before the test switched to a Super User.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private mixed $savedIdentity = null;
 
@@ -77,7 +77,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -117,7 +117,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -153,7 +153,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  array<string, array{string, int}>  Batch value, stored player
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function players(): array
     {
@@ -173,7 +173,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      * @throws  \Exception
      */
@@ -198,7 +198,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      * @throws  \Exception
      */
@@ -220,7 +220,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      * @throws  \Exception
      */
@@ -242,7 +242,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  array<string, array{string}>  The batch value
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function malformedMimeTypes(): array
     {
@@ -263,7 +263,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      * @throws  \Exception
      */
@@ -284,7 +284,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('Direct link is marked so the batch does not skip it')]
@@ -309,7 +309,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  bool  Whether the batch succeeded
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      * @throws  \Exception
      */
@@ -329,7 +329,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  bool  Whether the batch succeeded
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      * @throws  \Exception
      */
@@ -346,7 +346,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  array<int, string>  Context by ID
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function contexts(array $ids): array
     {
@@ -364,7 +364,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  CwmmediafileModel  The model under test
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     private function createModel(): CwmmediafileModel
@@ -391,7 +391,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  Registry  Its params
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function loadParams(int $id): Registry
     {
@@ -408,7 +408,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  string  The raw params JSON
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function loadRawParams(int $id): string
     {
@@ -425,7 +425,7 @@ class CwmbatchPlayerMimetypeTest extends IntegrationTestCase
      *
      * @return  int  Media file ID
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function insertMediafile(array $params): int
     {

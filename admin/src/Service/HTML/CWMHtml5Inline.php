@@ -229,7 +229,7 @@ class CWMHtml5Inline
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function escape(mixed $value): string
     {

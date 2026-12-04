@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * CwmdbHelper::orderByWhitelisted() or checks the column against an allow-list
  * itself.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class ListOrderingContractTest extends ProclaimTestCase
 {
@@ -30,7 +30,7 @@ class ListOrderingContractTest extends ProclaimTestCase
      * The folders that hold list models, relative to the repository root.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array FOLDERS = ['admin/src/Model', 'site/src/Model'];
 
@@ -40,7 +40,7 @@ class ListOrderingContractTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('every list query checks the ordering it reads')]
     public function testEveryListQueryChecksTheOrderingItReads(): void
@@ -77,7 +77,7 @@ class ListOrderingContractTest extends ProclaimTestCase
      *
      * @return  ?string  The body, or null if the class has no getListQuery()
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function listQueryBody(string $source): ?string
     {

@@ -37,7 +37,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * archive never changes one, and each test runs in a transaction that
  * tearDown() rolls back and then checks.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 #[CoversClass(CwmarchiveModel::class)]
 class CwmarchiveDoArchiveTest extends IntegrationTestCase
@@ -46,7 +46,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      * The time frame, in years.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const int YEARS = 150;
 
@@ -54,7 +54,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      * A date older than the time frame.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string OLD = '1800-01-01 00:00:00';
 
@@ -62,7 +62,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      * A date newer than the time frame, and still older than any real row.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string NEWER = '1900-01-01 00:00:00';
 
@@ -70,7 +70,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      * Each table the archive changes, with the date column it compares.
      *
      * @var    array<string, string>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array TABLES = ['#__bsms_studies' => 'studydate', '#__bsms_mediafiles' => 'createdate'];
 
@@ -79,7 +79,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      * gets, so the archive runs inside the test's transaction.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?DatabaseDriver $db = null;
 
@@ -87,7 +87,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      * Whether setUp() opened a transaction that tearDown() must roll back.
      *
      * @var    bool
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private bool $inTransaction = false;
 
@@ -98,7 +98,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -133,7 +133,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -159,7 +159,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  array<string, array{0: array<string, mixed>}>  The request data
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function requests(): array
     {
@@ -178,7 +178,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[DataProvider('requests')]
@@ -225,7 +225,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a unit the form does not offer is refused before any row changes')]
@@ -254,7 +254,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  CMSApplicationInterface  The stand-in
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function application(array $request): CMSApplicationInterface
     {
@@ -269,7 +269,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  CwmarchiveModel  A model with no request state
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     private function model(): CwmarchiveModel
@@ -297,7 +297,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  int  The new row's id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function insertRow(string $table, int $state, string $date): int
     {
@@ -320,7 +320,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  int  The published state
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function state(string $table, int $id): int
     {
@@ -341,7 +341,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  int  The number of rows
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function rowsInTheTimeFrame(string $table, string $column): int
     {
@@ -360,7 +360,7 @@ class CwmarchiveDoArchiveTest extends IntegrationTestCase
      *
      * @return  string  The engine, such as InnoDB
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function engine(string $table): string
     {

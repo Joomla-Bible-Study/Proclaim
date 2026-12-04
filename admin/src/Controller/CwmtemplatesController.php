@@ -177,7 +177,7 @@ class CwmtemplatesController extends AdminController
      * @return  int  The imported template's ID, or 0 when the export held no template.
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function importTemplateQueries(array $queries): int
     {

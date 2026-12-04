@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * which adds a redacting handler, and the one keyed request made without the
  * Google client scrubs its own transport error.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class YoutubeApiKeyErrorTextTest extends ProclaimTestCase
 {
@@ -27,7 +27,7 @@ class YoutubeApiKeyErrorTextTest extends ProclaimTestCase
      * The folders that hold Proclaim's own PHP, relative to the repository root.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array FOLDERS = ['admin', 'site', 'modules', 'plugins', 'api'];
 
@@ -35,7 +35,7 @@ class YoutubeApiKeyErrorTextTest extends ProclaimTestCase
      * The file that holds the factory.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string FACTORY_FILE = 'admin/src/Addons/Servers/Youtube/CWMAddonYoutube.php';
 
@@ -45,7 +45,7 @@ class YoutubeApiKeyErrorTextTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \JsonException
      */
     #[TestDox('a Google client is built only by the redacting factory')]
@@ -100,7 +100,7 @@ class YoutubeApiKeyErrorTextTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a Google service is always built from a client')]
     public function testAGoogleServiceIsAlwaysBuiltFromAClient(): void
@@ -140,7 +140,7 @@ class YoutubeApiKeyErrorTextTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the AI helper\'s keyed request scrubs its transport error')]
     public function testTheAiHelpersKeyedRequestScrubsItsTransportError(): void

@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * task to see it turned away would run the tool itself, and a restore starts by
  * dropping every Proclaim table.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class AdminCenterAccessTest extends ProclaimTestCase
 {
@@ -37,7 +37,7 @@ class AdminCenterAccessTest extends ProclaimTestCase
      * The controllers whose tasks need core.admin.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array CONTROLLERS = [CwmadminController::class, CwmbackupController::class, CwmassetsController::class];
 
@@ -46,7 +46,7 @@ class AdminCenterAccessTest extends ProclaimTestCase
      * relative to the repository root. Each script must name at least one task.
      *
      * @var    array<string, bool>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array PAGES = [
         'admin/tmpl/cwmadmin'                         => false,
@@ -61,7 +61,7 @@ class AdminCenterAccessTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  The controller class
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function controllers(): array
     {
@@ -77,7 +77,7 @@ class AdminCenterAccessTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  The view class
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function views(): array
     {
@@ -95,7 +95,7 @@ class AdminCenterAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('controllers')]
@@ -112,7 +112,7 @@ class AdminCenterAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('views')]
@@ -128,7 +128,7 @@ class AdminCenterAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the tools call tasks of gated controllers only')]
     public function testTheToolsCallTasksOfGatedControllersOnly(): void
@@ -173,7 +173,7 @@ class AdminCenterAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function assertGateComesFirst(\ReflectionMethod $method, string $work): void
     {

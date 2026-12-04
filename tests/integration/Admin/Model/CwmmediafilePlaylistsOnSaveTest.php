@@ -33,7 +33,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * are. The edit form always sends it, with an empty value when no playlist is
  * chosen, so clearing every playlist in the form still clears them.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
 {
@@ -41,7 +41,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      * A playlist ID no real playlist uses. The junction has no foreign key.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const int PLAYLIST = 990000017;
 
@@ -50,7 +50,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      * save can commit it, so the rows a test creates are deleted by id as well.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?DatabaseDriver $db = null;
 
@@ -58,7 +58,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      * The identity before the test switched to a Super User.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private mixed $savedIdentity = null;
 
@@ -66,7 +66,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      * Factory's language before the test replaced it to silence date warnings.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private mixed $previousFactoryLanguage = null;
 
@@ -75,7 +75,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      * rows.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private array $createdMediaFiles = [];
 
@@ -83,7 +83,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      * The servers a test created, deleted afterwards.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private array $createdServers = [];
 
@@ -91,7 +91,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      * The playlist rows a test's fixture created, deleted afterwards by ID.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private array $createdPlaylistRows = [];
 
@@ -100,7 +100,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      * resets.
      *
      * @var    \ReflectionProperty|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?\ReflectionProperty $pluginCacheProperty = null;
 
@@ -111,7 +111,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -164,7 +164,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -229,7 +229,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a save without playlist_id leaves the playlists alone')]
@@ -247,7 +247,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a save sending an empty playlist_id clears the playlists')]
@@ -265,7 +265,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('the form\'s empty value is not taken for a playlist')]
@@ -286,7 +286,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('the playlist field always sends a value')]
@@ -314,7 +314,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      *
      * @return  int[]  The server ID and the media file ID
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function mediaFileInAPlaylist(): array
     {
@@ -359,7 +359,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      *
      * @return  int[]  Playlist IDs
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function playlistsOf(int $mediaId): array
     {
@@ -378,7 +378,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      *
      * @return  array  The data to save
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function saveData(int $serverId, int $mediaId, string $filename = 'https://example.test/fixture.mp3'): array
     {
@@ -399,7 +399,7 @@ class CwmmediafilePlaylistsOnSaveTest extends IntegrationTestCase
      *
      * @return  CwmmediafileModel  The model under test
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     private function createModel(): CwmmediafileModel
