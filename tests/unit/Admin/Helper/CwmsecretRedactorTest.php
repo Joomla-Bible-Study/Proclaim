@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * without one is left alone, and an exception keeps everything but the
  * credential.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmsecretRedactorTest extends ProclaimTestCase
 {
@@ -30,7 +30,7 @@ class CwmsecretRedactorTest extends ProclaimTestCase
      * A key in the Google API key format, used only here.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string KEY = 'AIzaSyProclaimTestKey0123456789abcdefgh';
 
@@ -39,7 +39,7 @@ class CwmsecretRedactorTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, string}>  Text, text without the credential
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function secrets(): array
     {
@@ -68,7 +68,7 @@ class CwmsecretRedactorTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('secrets')]
     #[TestDox('$_dataName loses its credential')]
@@ -83,7 +83,7 @@ class CwmsecretRedactorTest extends ProclaimTestCase
      *
      * @return  array<string, array{string}>  A text with no credential in it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function plainText(): array
     {
@@ -103,7 +103,7 @@ class CwmsecretRedactorTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('plainText')]
     #[TestDox('$_dataName is left alone')]
@@ -118,7 +118,7 @@ class CwmsecretRedactorTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('scrubbing rewrites messages and keeps the exceptions')]
     public function testScrubbingRewritesMessagesAndKeepsTheExceptions(): void
@@ -139,7 +139,7 @@ class CwmsecretRedactorTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('an error has its message scrubbed')]
     public function testAnErrorHasItsMessageScrubbed(): void

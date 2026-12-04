@@ -253,7 +253,7 @@ class Cwmbackup
      *
      * @return  int  How many backups were renamed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \RuntimeException  When a backup can't be renamed; the others still are
      * @throws  \Random\RandomException  When the system has no source of randomness
      */

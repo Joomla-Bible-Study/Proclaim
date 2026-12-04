@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The Preview Push toolbar button runs the playlist sync read-only; the Push
  * button runs it for real.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class PlaylistPushPreviewReadOnlyTest extends ProclaimTestCase
 {
@@ -24,7 +24,7 @@ class PlaylistPushPreviewReadOnlyTest extends ProclaimTestCase
      * The playlists list controller, relative to the repository root.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string CONTROLLER = 'admin/src/Controller/CwmplaylistsController.php';
 
@@ -34,7 +34,7 @@ class PlaylistPushPreviewReadOnlyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the preview runs the sync read-only')]
     public function testThePreviewRunsTheSyncReadOnly(): void

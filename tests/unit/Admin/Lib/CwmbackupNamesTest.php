@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The rename tests work in a folder of their own under the system's temp
  * directory, which tearDown() removes.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmbackupNamesTest extends ProclaimTestCase
 {
@@ -30,7 +30,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      * A name that already has its random part.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string RANDOM_NAME = 'proclaim-backup_site_2026-12-01_v10.7.10_0123456789abcdef.sql.zip';
 
@@ -38,7 +38,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      * The test's own folder, holding a backup folder and a tmp folder.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private string $root = '';
 
@@ -47,7 +47,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -65,7 +65,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -91,7 +91,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a new backup name ends in a random part')]
@@ -110,7 +110,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Random\RandomException
      */
     #[TestDox('every guessable backup gets a random part, and nothing else changes')]
@@ -153,7 +153,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Random\RandomException
      */
     #[TestDox('running it again renames nothing')]
@@ -174,7 +174,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Random\RandomException
      */
     #[TestDox('stale download copies in tmp are removed, and nothing else there')]
@@ -209,7 +209,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('an update renames the site\'s guessable backups')]
     public function testAnUpdateRenamesTheSitesGuessableBackups(): void

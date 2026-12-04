@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * language has a default on the six tables that had none, and a new install and
  * an updated site end up with the same column.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class LanguageColumnDefaultContractTest extends ProclaimTestCase
 {
@@ -26,7 +26,7 @@ class LanguageColumnDefaultContractTest extends ProclaimTestCase
      * The update file that adds the defaults, relative to the repository root.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string UPDATE_SQL = 'admin/sql/updates/mysql/10.7.10-20261203.sql';
 
@@ -35,7 +35,7 @@ class LanguageColumnDefaultContractTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  Each table's name, without the prefix.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function tableProvider(): array
     {
@@ -56,7 +56,7 @@ class LanguageColumnDefaultContractTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('tableProvider')]
     #[TestDox('$table: install and update give language the same default')]

@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The helpers are pure. The folder tests work in a folder of their own under
  * the system's temp directory, which tearDown() removes.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmbackupImportFilesTest extends ProclaimTestCase
 {
@@ -34,7 +34,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      * same, and a folder outside both.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private string $root = '';
 
@@ -43,7 +43,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -67,7 +67,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     protected function tearDown(): void
     {
@@ -92,7 +92,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string, 1: string}>  The uploaded name and the kept extension
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function keptUploads(): array
     {
@@ -109,7 +109,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  The uploaded name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function refusedUploads(): array
     {
@@ -127,7 +127,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  The path, relative to the test's folder
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function pathsOutsideTmp(): array
     {
@@ -145,7 +145,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  The file, relative to the test's folder
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function filesTheImportMade(): array
     {
@@ -161,7 +161,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string, 1: bool}>  The file, relative to the test's folder, and whether it exists
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function filesTheImportDidNotMake(): array
     {
@@ -182,7 +182,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('a zipped backup is read from a copy of its dump, and the backup is kept')]
@@ -205,7 +205,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('a dump that is not zipped is read where it is')]
@@ -219,7 +219,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('a zip that holds no dump is refused')]
@@ -244,7 +244,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('filesTheImportMade')]
@@ -264,7 +264,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('filesTheImportDidNotMake')]
@@ -289,7 +289,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('an import from a folder reads a zip, and its cleanup keeps the backup')]
@@ -312,7 +312,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('keptUploads')]
@@ -332,7 +332,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('refusedUploads')]
@@ -347,7 +347,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('a file inside the tmp folder is found')]
@@ -366,7 +366,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('pathsOutsideTmp')]
@@ -384,7 +384,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('the upload handler uses these checks')]
@@ -405,7 +405,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[TestDox('an import from the tmp folder must name a file inside it')]
@@ -424,7 +424,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  string  Its source, from the signature to the closing brace
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     private static function methodBody(string $method): string
@@ -442,7 +442,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  string|null  What it returned
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     private static function importUploadName(string $uploaded): ?string
@@ -458,7 +458,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  string  What it returned
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     private static function fileInFolder(string $path, string $folder): string
@@ -474,7 +474,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  string  What it returned
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     private static function dumpToImport(string $filePath, string $tmpPath): string
@@ -490,7 +490,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  bool  What it returned
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     private static function isImportScratchFile(string $path, string $tmpPath): bool
@@ -506,7 +506,7 @@ class CwmbackupImportFilesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function zip(string $path, array $entries): void
     {

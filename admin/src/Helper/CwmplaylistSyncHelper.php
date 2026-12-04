@@ -53,7 +53,7 @@ final class CwmplaylistSyncHelper
      * pushed, and a membership queued for removal from the platform.
      *
      * @var string[]
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.10
      */
     private const array PENDING_SOURCES = ['manual', 'remove_pending'];
 
@@ -1613,7 +1613,7 @@ final class CwmplaylistSyncHelper
      *
      * @return  string[]  The member video IDs, each once.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function membersAfterReconcile(DatabaseInterface $db, int $playlistId, array $remoteVideoIds): array
     {

@@ -485,7 +485,7 @@ class CWMAddonYoutube extends CWMAddon
      *
      * @return  Google\Client  A new client
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function newGoogleClient(): Google\Client
     {

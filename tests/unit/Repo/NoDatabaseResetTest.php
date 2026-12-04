@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * update files under sql/updates are outside the rule: the migration runs them
  * one statement at a time.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class NoDatabaseResetTest extends ProclaimTestCase
 {
@@ -31,7 +31,7 @@ class NoDatabaseResetTest extends ProclaimTestCase
      * The shipped code the scan covers, relative to the repository root.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array ROOTS = ['admin/src', 'site/src', 'api/src', 'plugins', 'modules'];
 
@@ -40,7 +40,7 @@ class NoDatabaseResetTest extends ProclaimTestCase
      * so it reaches the folder holding the install and uninstall files.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string RESET_PATH = '#components/com_proclaim/sql(?!/updates)#';
 
@@ -50,7 +50,7 @@ class NoDatabaseResetTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('no shipped code reads the folder that holds the install and uninstall SQL')]
     public function testNoShippedCodeReadsTheInstallAndUninstallSql(): void
@@ -80,7 +80,7 @@ class NoDatabaseResetTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the database helper has no method that resets the database')]
     public function testTheDatabaseHelperCannotResetTheDatabase(): void
@@ -95,7 +95,7 @@ class NoDatabaseResetTest extends ProclaimTestCase
      *
      * @return  list<string>  Every PHP file under ROOTS, without vendored code
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function sourceFiles(string $root): array
     {

@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  *
  * Only the query is built; nothing is run.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmmediafilesOrderingTest extends IntegrationTestCase
 {
@@ -34,7 +34,7 @@ class CwmmediafilesOrderingTest extends IntegrationTestCase
      * The application's identity before the test, put back after it.
      *
      * @var    ?User
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private ?User $savedIdentity = null;
 
@@ -44,7 +44,7 @@ class CwmmediafilesOrderingTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -65,7 +65,7 @@ class CwmmediafilesOrderingTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -82,7 +82,7 @@ class CwmmediafilesOrderingTest extends IntegrationTestCase
      *
      * @return  array<string, array{string}>  The ordering
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function unknownOrderings(): array
     {
@@ -102,7 +102,7 @@ class CwmmediafilesOrderingTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('unknownOrderings')]
@@ -121,7 +121,7 @@ class CwmmediafilesOrderingTest extends IntegrationTestCase
      *
      * @return  array<string, array{string, string, string}>  Ordering, direction, ORDER BY
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function knownOrderings(): array
     {
@@ -148,7 +148,7 @@ class CwmmediafilesOrderingTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      */
     #[DataProvider('knownOrderings')]
@@ -167,7 +167,7 @@ class CwmmediafilesOrderingTest extends IntegrationTestCase
      *
      * @return  string  Everything after ORDER BY
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \ReflectionException
      * @throws  \Exception
      */
@@ -195,7 +195,7 @@ class CwmmediafilesOrderingTest extends IntegrationTestCase
      *
      * @return  string  The text with the database's own quoting
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private function quoted(string $text): string
     {

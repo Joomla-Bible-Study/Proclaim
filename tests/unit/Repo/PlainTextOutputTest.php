@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * builders that unit tests cannot run without the CMS, by the expressions that
  * print them.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class PlainTextOutputTest extends ProclaimTestCase
 {
@@ -31,7 +31,7 @@ class PlainTextOutputTest extends ProclaimTestCase
      * The template folders, relative to the repository root.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array TEMPLATE_FOLDERS = ['site/tmpl', 'site/layouts', 'modules/site'];
 
@@ -39,7 +39,7 @@ class PlainTextOutputTest extends ProclaimTestCase
      * What escapes a value on a template line.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string ESCAPES = '/escape\(|htmlspecialchars\(|renderPicture\(/';
 
@@ -49,7 +49,7 @@ class PlainTextOutputTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, int}>  Field name, fewest print lines
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function templateFields(): array
     {
@@ -70,7 +70,7 @@ class PlainTextOutputTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('templateFields')]
     #[TestDox('no template prints $_dataName as markup')]
@@ -127,7 +127,7 @@ class PlainTextOutputTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the list builder escapes titles and topic names')]
     public function testTheListBuilderEscapesTitlesAndTopicNames(): void
@@ -148,7 +148,7 @@ class PlainTextOutputTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the landing page escapes its link text')]
     public function testTheLandingPageEscapesItsLinkText(): void
@@ -183,7 +183,7 @@ class PlainTextOutputTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a secondary reference reaches content plugins as text, escaped once')]
     public function testASecondaryReferenceReachesContentPluginsAsTextEscapedOnce(): void
@@ -213,7 +213,7 @@ class PlainTextOutputTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('teacher captions and the podcast build message escape names')]
     public function testTeacherCaptionsAndThePodcastBuildMessageEscapeNames(): void
@@ -235,7 +235,7 @@ class PlainTextOutputTest extends ProclaimTestCase
      *
      * @return  string[]  Paths relative to the root
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function templateFiles(string $root): array
     {
@@ -265,7 +265,7 @@ class PlainTextOutputTest extends ProclaimTestCase
      *
      * @return  string  Its contents
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function source(string $path): string
     {

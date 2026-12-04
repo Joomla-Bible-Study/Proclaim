@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  *
  * Only check() runs; nothing is stored.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 #[CoversClass(CwmpodcastTable::class)]
 class CwmpodcastTableFilenameTest extends IntegrationTestCase
@@ -35,7 +35,7 @@ class CwmpodcastTableFilenameTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -54,7 +54,7 @@ class CwmpodcastTableFilenameTest extends IntegrationTestCase
      *
      * @return  array<string, array{0: string}>  The filename
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function refusedFilenames(): array
     {
@@ -72,7 +72,7 @@ class CwmpodcastTableFilenameTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[DataProvider('refusedFilenames')]
@@ -92,7 +92,7 @@ class CwmpodcastTableFilenameTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[TestDox('a save accepts an ordinary feed name')]
@@ -108,7 +108,7 @@ class CwmpodcastTableFilenameTest extends IntegrationTestCase
      *
      * @return  CwmpodcastTable  The table, bound but not checked
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \JsonException
      */
     private function podcast(string $filename): CwmpodcastTable

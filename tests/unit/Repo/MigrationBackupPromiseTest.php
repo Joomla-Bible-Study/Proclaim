@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The migration screen doesn't promise a backup that migration never takes.
  * It asks for one instead, and links to Backup / Restore.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class MigrationBackupPromiseTest extends ProclaimTestCase
 {
@@ -24,7 +24,7 @@ class MigrationBackupPromiseTest extends ProclaimTestCase
      * The migration screen's template, relative to the repository root.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string TEMPLATE = 'admin/tmpl/cwminstall/default.php';
 
@@ -34,7 +34,7 @@ class MigrationBackupPromiseTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('no language promises an automatic backup')]
     public function testNoLanguagePromisesAnAutomaticBackup(): void
@@ -61,7 +61,7 @@ class MigrationBackupPromiseTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('the screen asks for a backup and links to Backup / Restore')]
     public function testTheScreenAsksForABackupAndLinksToBackupRestore(): void

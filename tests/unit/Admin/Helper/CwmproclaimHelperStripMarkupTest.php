@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * would open a tag, a comment or a processing instruction goes, and a "<" that
  * a browser shows as text stays, with everything after it.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CwmproclaimHelperStripMarkupTest extends ProclaimTestCase
 {
@@ -30,7 +30,7 @@ class CwmproclaimHelperStripMarkupTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, string}>  Value, value without its markup
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function markup(): array
     {
@@ -57,7 +57,7 @@ class CwmproclaimHelperStripMarkupTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('markup')]
     #[TestDox('$_dataName is removed')]
@@ -72,7 +72,7 @@ class CwmproclaimHelperStripMarkupTest extends ProclaimTestCase
      *
      * @return  array<string, array{string}>  A value with no markup in it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function text(): array
     {
@@ -97,7 +97,7 @@ class CwmproclaimHelperStripMarkupTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('text')]
     #[TestDox('$_dataName is kept')]
@@ -114,7 +114,7 @@ class CwmproclaimHelperStripMarkupTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('nothing is left that could open markup')]
     public function testNothingIsLeftThatCouldOpenMarkup(): void
@@ -153,7 +153,7 @@ class CwmproclaimHelperStripMarkupTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a long run of less-than signs is kept whole')]
     public function testALongRunOfLessThanSignsIsKeptWhole(): void

@@ -147,7 +147,7 @@ class CwmarchiveModel extends AdminModel
      *
      * @return  string|null  YEAR, MONTH or DAY, or null for anything else
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function intervalUnit(mixed $unit): ?string
     {

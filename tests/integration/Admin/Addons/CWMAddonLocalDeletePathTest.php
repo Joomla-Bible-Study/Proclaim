@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * deletePath() is pure, so these tests use a made-up site root and touch no
  * file.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 class CWMAddonLocalDeletePathTest extends IntegrationTestCase
 {
@@ -33,7 +33,7 @@ class CWMAddonLocalDeletePathTest extends IntegrationTestCase
      *
      * @return  array<string, array{0: string, 1: string}>  The stored filename and the path it names
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function storedFilenames(): array
     {
@@ -54,7 +54,7 @@ class CWMAddonLocalDeletePathTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[DataProvider('storedFilenames')]
     #[TestDox('a stored filename names the file playback plays')]
@@ -68,7 +68,7 @@ class CWMAddonLocalDeletePathTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox("the server's folder is used however its slashes are written")]
     public function testTheServersFolderIsUsedHoweverItsSlashesAreWritten(): void
@@ -81,7 +81,7 @@ class CWMAddonLocalDeletePathTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('a filename of only slashes names nothing')]
     public function testAFilenameOfOnlySlashesNamesNothing(): void
@@ -95,7 +95,7 @@ class CWMAddonLocalDeletePathTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[TestDox('deleting a media file looks for it through deletePath()')]
     public function testDeletingAMediaFileLooksForItThroughDeletePath(): void

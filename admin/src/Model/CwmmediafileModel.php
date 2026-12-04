@@ -87,7 +87,7 @@ class CwmmediafileModel extends AdminModel
      * is 0. AdminModel::batch() skips a command whose value is empty.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string BATCH_DIRECT_LINK = 'direct';
 
@@ -101,7 +101,7 @@ class CwmmediafileModel extends AdminModel
      *
      * @return  bool  True on success, false with an error set on failure
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      * @throws  \Exception
      */
     #[\Override]
@@ -118,7 +118,7 @@ class CwmmediafileModel extends AdminModel
      *
      * @return  array  The same commands, the player marked if it was 0
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     private static function markDirectLinkPlayer(array $commands): array
     {

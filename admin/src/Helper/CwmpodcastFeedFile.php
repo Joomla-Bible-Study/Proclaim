@@ -25,7 +25,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
  * never in a hidden one, and never above the root. It replaces an existing
  * file only when that file is already a feed.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 final class CwmpodcastFeedFile
 {
@@ -33,7 +33,7 @@ final class CwmpodcastFeedFile
      * Top-level folders of a Joomla site that hold code or private data.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const array SITE_FOLDERS = [
         'administrator', 'api', 'bin', 'cache', 'cli', 'components', 'includes', 'installation',
@@ -49,7 +49,7 @@ final class CwmpodcastFeedFile
      *
      * @return  string|null  The relative path with forward slashes, or null
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function normalise(string $filename): ?string
     {
@@ -79,7 +79,7 @@ final class CwmpodcastFeedFile
      *
      * @return  string|null  The absolute path, or null when the name is refused
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function path(string $filename, string $root = JPATH_ROOT): ?string
     {
@@ -96,7 +96,7 @@ final class CwmpodcastFeedFile
      *
      * @return  bool  True when writing the feed replaces nothing but a feed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function mayWrite(string $absolutePath): bool
     {

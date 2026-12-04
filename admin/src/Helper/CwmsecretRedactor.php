@@ -22,7 +22,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
  * An HTTP library's error names the request URL. An API key or token sent in
  * the query string goes with it, to whoever is shown that error.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.10
  */
 final class CwmsecretRedactor
 {
@@ -30,7 +30,7 @@ final class CwmsecretRedactor
      * What a removed credential is replaced with.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     public const string MASK = '***';
 
@@ -38,7 +38,7 @@ final class CwmsecretRedactor
      * Query parameters whose value is a credential.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.10
      */
     private const string PARAMETERS = 'key|api_?key|access_token|refresh_token|id_token|client_secret|api_password|password|token';
 
@@ -52,7 +52,7 @@ final class CwmsecretRedactor
      * @return  string  The text without credentials, or only the mask if the
      *                  expressions fail
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function redact(string $text): string
     {
@@ -77,7 +77,7 @@ final class CwmsecretRedactor
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     public static function scrub(\Throwable $error): void
     {

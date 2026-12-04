@@ -80,7 +80,7 @@ class MediaPlaylistsField extends ListField
      *
      * @return  string  The field's HTML
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.10
      */
     #[\Override]
     protected function getInput(): string
