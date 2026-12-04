@@ -277,7 +277,9 @@ class CwmprotectedStorage
             return false;
         }
 
-        return str_starts_with($real, self::path() . '/');
+        // realpath() answers in the platform's separators and path() is joined
+        // with a forward slash, so both sides are compared the same way.
+        return str_starts_with(self::comparablePath($real), self::comparablePath(self::path()) . '/');
     }
 
     /**
@@ -416,23 +418,46 @@ class CwmprotectedStorage
      *
      * Both sides are expected to be already resolved — symlinks and `..`
      * removed — because this cannot do that for a path that does not exist.
+     * On Windows they are compared with forward slashes, because realpath()
+     * answers there with backslashes.
      *
-     * @param   string  $absolute  Resolved absolute path to test.
-     * @param   string  $root      Resolved absolute root it must be under.
+     * @param   string  $absolute   Resolved absolute path to test.
+     * @param   string  $root       Resolved absolute root it must be under.
+     * @param   string  $separator  The platform's directory separator.
      *
      * @return  bool
      *
      * @since   10.5.8
      */
-    public static function isInside(string $absolute, string $root): bool
+    public static function isInside(string $absolute, string $root, string $separator = DIRECTORY_SEPARATOR): bool
     {
         if ($absolute === '' || $root === '') {
             return false;
         }
 
-        $root = rtrim($root, '/\\');
+        $absolute = self::comparablePath($absolute, $separator);
+        $root     = rtrim(self::comparablePath($root, $separator), '/\\');
 
         return $absolute === $root || str_starts_with($absolute, $root . '/');
+    }
+
+    /**
+     * A path a prefix test can compare: on Windows, backslashes become slashes.
+     *
+     * Only where the separator is a backslash. Elsewhere a backslash is an
+     * ordinary character in a filename, and turning it into a slash would make
+     * `/var/www/root\x` look like a file inside `/var/www/root`.
+     *
+     * @param   string  $path       The path to compare.
+     * @param   string  $separator  The platform's directory separator.
+     *
+     * @return  string  The path, with forward slashes on Windows
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function comparablePath(string $path, string $separator = DIRECTORY_SEPARATOR): string
+    {
+        return $separator === '\\' ? str_replace('\\', '/', $path) : $path;
     }
 
     /**
