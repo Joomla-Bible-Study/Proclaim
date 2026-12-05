@@ -19,6 +19,32 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 10.7.11                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.11</version>
+        <date>2026-12-04</date>
+        <fix>
+            <item>Importing a template stops with its message when no file is chosen or the upload fails. A file with nothing to import says so, and the upload no longer stays in the temp folder.</item>
+            <item>Updating from before 10.1.0 no longer reports an update error for two update files that hold only comments.</item>
+            <item>The clean-up after a backup keeps as many backups as Number of backup files to keep says, and keeps the newer of two backups made on the same day.</item>
+            <item>The CSV import matches the Message Date, Message Type, Message Series and Message Notes columns to their own fields instead of Title.</item>
+            <item>Deleting a playlist also removes Proclaim's list of the videos on it. Media files and the playlist on YouTube are not touched.</item>
+            <item>Typing the name of a built-in topic, such as Prayer, uses that topic instead of creating a second one. The CSV import does the same.</item>
+            <item>The message links in the Control Panel's statistics open the message editor instead of an error page.</item>
+        </fix>
+        <change>
+            <item>The YouTube addon's Google API library is updated to 2.20.2, with no change in how the addon behaves.</item>
+            <item>The teacher form's phone number field uses intl-tel-input 29.5.13, and the Analytics charts use Chart.js 4.6.2.</item>
+        </change>
+        <language>
+            <item>Czech, German, Spanish, Hungarian, Dutch and Norwegian have the one string this release adds.</item>
+        </language>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.10                                                  -->
     <!-- ============================================================ -->
     <changelog>
