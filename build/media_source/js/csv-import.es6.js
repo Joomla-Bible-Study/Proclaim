@@ -156,25 +156,36 @@
 
     /**
      * Auto-detect column mapping from header row.
+     *
+     * A header that is a field's alias maps to that field; underscores and
+     * hyphens count as spaces. Otherwise it maps to the field of an alias it
+     * contains, leaving out any alias inside a longer one that also matched:
+     * "message type" outranks the "message" in it.
+     *
+     * @param {string[]} headers The header row.
+     *
+     * @returns {string[]} Each column's field, or 'ignore'.
      */
     function autoDetectMappings(headers) {
-        const mappings = [];
+        const fields = Object.entries(COLUMN_ALIASES);
 
-        for (const header of headers) {
-            const normalized = header.toLowerCase().trim();
-            let matched = 'ignore';
+        return headers.map((header) => {
+            const normalized = header.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
+            const exact = fields.find(([, aliases]) => aliases.includes(normalized));
 
-            for (const [field, aliases] of Object.entries(COLUMN_ALIASES)) {
-                if (aliases.some((alias) => normalized === alias || normalized.includes(alias))) {
-                    matched = field;
-                    break;
-                }
+            if (exact) {
+                return exact[0];
             }
 
-            mappings.push(matched);
-        }
+            const found = fields.flatMap(([field, aliases]) => aliases
+                .filter((alias) => normalized.includes(alias))
+                .map((alias) => ({ field, alias })));
+            const specific = found.find(({ alias }) => !found.some(
+                (other) => other.alias.length > alias.length && other.alias.includes(alias),
+            ));
 
-        return mappings;
+            return specific ? specific.field : 'ignore';
+        });
     }
 
     /**
@@ -712,6 +723,9 @@
             });
         }
     }
+
+    // Exposed so the tests call the shipped matcher, as ProclaimBackupRestore is.
+    window.ProclaimCsvImport = { autoDetectMappings };
 
     // Initialize when DOM is ready
     if (document.readyState === 'loading') {
