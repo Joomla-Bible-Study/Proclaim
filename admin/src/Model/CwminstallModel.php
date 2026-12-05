@@ -840,7 +840,7 @@ class CwminstallModel extends ListModel
      *
      * @param   string  $value  The File name.
      *
-     * @return bool
+     * @return  bool  False only when the update file can't be read
      *
      * @throws  \Exception
      * @since   7.1.4
@@ -857,12 +857,10 @@ class CwminstallModel extends ListModel
             return false;
         }
 
-        // Create an array of queries from the sql file
+        // A file whose statements all moved elsewhere holds only comments. That is
+        // nothing to run, not a failed version, and the version is still queued so
+        // its PHP steps are built and run.
         $queries = DatabaseDriver::splitSql($buffer);
-
-        if (\count($queries) === 0) {
-            return false;
-        }
 
         $this->totalSteps += \count($queries);
 
