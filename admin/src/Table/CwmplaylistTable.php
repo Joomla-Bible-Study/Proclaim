@@ -21,6 +21,7 @@ use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 
 /**
@@ -349,6 +350,39 @@ class CwmplaylistTable extends Table
         Cwmassets::stripEmptyAssetRow($this);
 
         return $result;
+    }
+
+    /**
+     * Delete a playlist and its items, the rows that list its videos. A media
+     * file an item links to stays.
+     *
+     * The items go only once the playlist has gone, so a delete that fails
+     * leaves both.
+     *
+     * @param   mixed  $pk  The playlist's ID, alone or keyed by id, or null for the loaded one
+     *
+     * @return  bool  True on success
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    public function delete($pk = null): bool
+    {
+        if (!parent::delete($pk)) {
+            return false;
+        }
+
+        // Table::delete() leaves the key set to the row it deleted, however $pk named it.
+        $id    = (int) $this->id;
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->delete($db->quoteName('#__bsms_playlist_items'))
+            ->where($db->quoteName('playlist_id') . ' = :playlistId')
+            ->bind(':playlistId', $id, ParameterType::INTEGER);
+
+        $db->setQuery($query)->execute();
+
+        return true;
     }
 
     /**

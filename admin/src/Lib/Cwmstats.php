@@ -38,6 +38,15 @@ use Joomla\Registry\Registry;
 class Cwmstats
 {
     /**
+     * The message editor's address, escaped for an href attribute. The message's
+     * ID goes on the end.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    private const string MESSAGE_EDIT_HREF = 'index.php?option=com_proclaim&amp;task=cwmmessage.edit&amp;id=';
+
+    /**
      * Static cache for query results within the same request.
      *
      * @var array<string, mixed>
@@ -280,7 +289,7 @@ class Cwmstats
 
             foreach ($rows as $row) {
                 $top_studies .= Text::sprintf('JBS_CMN_HITS', (int) $row->hits) .
-                    ' - <a href="index.php?option=com_proclaim&amp;task=message.edit&amp;id=' . (int) $row->id . '">' .
+                    ' - <a href="' . self::MESSAGE_EDIT_HREF . (int) $row->id . '">' .
                     htmlspecialchars($row->studytitle, ENT_QUOTES, 'UTF-8') . '</a> - ' . date('Y-m-d', strtotime($row->studydate)) . '<br>';
             }
 
@@ -354,7 +363,7 @@ class Cwmstats
             } else {
                 foreach ($rows as $row) {
                     $top_studies .= Text::sprintf('JBS_CMN_HITS', (int) $row->hits) .
-                        ' - <a href="index.php?option=com_proclaim&amp;task=message.edit&amp;id=' . (int) $row->id . '">' .
+                        ' - <a href="' . self::MESSAGE_EDIT_HREF . (int) $row->id . '">' .
                         htmlspecialchars($row->studytitle, ENT_QUOTES, 'UTF-8') . '</a> - ' . date('Y-m-d', strtotime($row->studydate)) . '<br>';
                 }
             }
@@ -427,7 +436,7 @@ class Cwmstats
 
             foreach ($rows as $row) {
                 $top_studies .=
-                    (int) $row->downloads . ' - <a href="index.php?option=com_proclaim&amp;task=message.edit&amp;id=' .
+                    (int) $row->downloads . ' - <a href="' . self::MESSAGE_EDIT_HREF .
                     (int) $row->sid . '">' . htmlspecialchars($row->stitle, ENT_QUOTES, 'UTF-8') . '</a> - ' . date('Y-m-d', strtotime($row->sdate)) .
                     '<br>';
             }
@@ -495,7 +504,7 @@ class Cwmstats
             } else {
                 foreach ($rows as $row) {
                     $top_studies .= Text::sprintf('JBS_CMN_DOWNLOADS', (int) $row->downloads) .
-                        ' - <a href="index.php?option=com_proclaim&amp;task=message.edit&amp;id=' . (int) $row->sid . '">' .
+                        ' - <a href="' . self::MESSAGE_EDIT_HREF . (int) $row->sid . '">' .
                         htmlspecialchars($row->stitle, ENT_QUOTES, 'UTF-8') . '</a> - ' . date('Y-m-d', strtotime($row->sdate)) . '<br>';
                 }
             }
@@ -611,7 +620,7 @@ class Cwmstats
                     default => (int) $row->added,
                 };
 
-                $link    = ' <a href="' . Route::_('index.php?option=com_proclaim&task=message.edit&id=' . (int) $row->id) . '">' .
+                $link    = ' <a href="' . self::MESSAGE_EDIT_HREF . (int) $row->id . '">' .
                     htmlspecialchars($row->studytitle, ENT_QUOTES, 'UTF-8') . '</a> ' . date('Y-m-d', strtotime($row->studydate)) . '<br>';
                 $final[] = ['total' => $total, 'link' => $link];
             }

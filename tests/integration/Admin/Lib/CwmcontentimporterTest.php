@@ -83,9 +83,28 @@ class CwmcontentimporterTest extends IntegrationTestCase
     private array $filesToClean = [];
 
     /**
+     * Factory::$language before setUp() gave the language a tag.
+     *
+     * @var    mixed
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private mixed $previousLanguage = null;
+
+    /**
+     * Whether setUp() gave the language a tag, for tearDown() to undo.
+     *
+     * @var    bool
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private bool $languageForced = false;
+
+    /**
      * Skip without a test database. Otherwise open a transaction, make a test user the
-     * current one for the saves' created_by, and build an MVC factory from the component's
-     * own service provider.
+     * current one for the saves' created_by, build an MVC factory from the component's
+     * own service provider, and give the language a tag: a topic the site lacks is looked
+     * for under each topic's shown name, which reads it.
      *
      * @return  void
      *
@@ -102,6 +121,9 @@ class CwmcontentimporterTest extends IntegrationTestCase
 
         $this->db = Factory::getContainer()->get(DatabaseDriver::class);
         $this->db->transactionStart(true);
+
+        $this->previousLanguage = $this->silenceDateLanguageWarnings();
+        $this->languageForced   = true;
 
         // prepareTable() (called from AdminModel::save()) reads getIdentity()
         // for created_by; the harness has no logged-in user by default.
@@ -125,7 +147,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
     /**
      * Delete the files the manifest records under each tag in filesToClean, and any folders
      * under images/ that the deletions leave empty, then roll back the transaction and, when
-     * setUp() saved a user, restore it.
+     * setUp() saved a user or gave the language a tag, restore them.
      *
      * @return  void
      *
@@ -165,6 +187,10 @@ class CwmcontentimporterTest extends IntegrationTestCase
 
         if ($this->savedIdentity !== null) {
             Factory::getApplication()->loadIdentity($this->savedIdentity);
+        }
+
+        if ($this->languageForced) {
+            Factory::$language = $this->previousLanguage;
         }
 
         parent::tearDown();

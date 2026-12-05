@@ -45,8 +45,25 @@ class CsvImportWritePathTest extends IntegrationTestCase
     private ?DatabaseDriver $db = null;
 
     /**
-     * Skip without a test database. Otherwise open a transaction and reset the importer's
-     * state.
+     * Factory::$language before setUp() gave the language a tag.
+     *
+     * @var    mixed
+     * @since  __DEPLOY_VERSION__
+     */
+    private mixed $previousLanguage = null;
+
+    /**
+     * Whether setUp() gave the language a tag, for tearDown() to undo.
+     *
+     * @var    bool
+     * @since  __DEPLOY_VERSION__
+     */
+    private bool $languageForced = false;
+
+    /**
+     * Skip without a test database. Otherwise open a transaction, reset the importer's
+     * state and give the language a tag: a topic lookup that misses compares each topic's
+     * shown name, which reads it.
      *
      * @return  void
      *
@@ -63,10 +80,14 @@ class CsvImportWritePathTest extends IntegrationTestCase
         $this->db = Factory::getContainer()->get(DatabaseDriver::class);
         $this->db->transactionStart(true);
         CwmcsvimportHelper::resetState();
+
+        $this->previousLanguage = $this->silenceDateLanguageWarnings();
+        $this->languageForced   = true;
     }
 
     /**
-     * Roll back the transaction setUp() opened and reset the importer's state.
+     * Roll back the transaction setUp() opened, reset the importer's state and restore
+     * the language.
      *
      * @return  void
      *
@@ -83,6 +104,10 @@ class CsvImportWritePathTest extends IntegrationTestCase
         }
 
         CwmcsvimportHelper::resetState();
+
+        if ($this->languageForced) {
+            Factory::$language = $this->previousLanguage;
+        }
 
         parent::tearDown();
     }

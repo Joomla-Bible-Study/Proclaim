@@ -13,6 +13,7 @@ namespace CWM\Component\Proclaim\Tests\Admin\Helper;
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmstudytopicHelper;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
+use Joomla\CMS\Factory;
 
 /**
  * Tests for the CwmstudytopicHelper class, extracted from
@@ -51,13 +52,25 @@ class CwmstudytopicHelperTest extends ProclaimTestCase
     /**
      * findTopicIdByText() returns 0 for text no topic has.
      *
+     * A miss compares each topic's shown name, which reads the language tag, and
+     * the test application's language has none, so the test gives it one.
+     *
      * @return  void
      *
      * @since   10.5.6
      */
     public function testFindTopicIdByTextReturnsZeroForUnknownText(): void
     {
-        $result = CwmstudytopicHelper::findTopicIdByText('a topic name that certainly does not exist ' . uniqid());
+        $language = Factory::getApplication()->getLanguage();
+        $metadata = $this->getProtectedProperty($language, 'metadata');
+        $this->setProtectedProperty($language, 'metadata', ['tag' => 'en-GB'] + (\is_array($metadata) ? $metadata : []));
+
+        try {
+            $result = CwmstudytopicHelper::findTopicIdByText('a topic name that certainly does not exist ' . uniqid());
+        } finally {
+            $this->setProtectedProperty($language, 'metadata', $metadata);
+        }
+
         $this->assertSame(0, $result);
     }
 

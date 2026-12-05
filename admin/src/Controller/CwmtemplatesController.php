@@ -58,14 +58,6 @@ class CwmtemplatesController extends AdminController
     protected string $actionlogTitleColumn = 'title';
 
     /**
-     * Import Template
-     *
-     * @return CwmtemplatesController|int
-     *
-     * @throws \Exception
-     * @since 8.0
-     */
-    /**
      * Whether the current user may write or read template code, by the section
      * permission that gates the template-code editor.
      *
@@ -99,6 +91,18 @@ class CwmtemplatesController extends AdminController
         return false;
     }
 
+    /**
+     * Import a template from an uploaded export.
+     *
+     * The upload is staged under a generated name in the configured temp
+     * directory, so the name the browser sent never reaches the filesystem,
+     * and the staged file is deleted however the import ends.
+     *
+     * @return  CwmtemplatesController|int  The controller once the upload is staged, otherwise 0
+     *
+     * @throws  \Exception
+     * @since   8.0
+     */
     public function templateImport(): CwmtemplatesController|int
     {
         // Check for request forgeries.
@@ -119,52 +123,87 @@ class CwmtemplatesController extends AdminController
         set_time_limit(300);
 
         $userfile = $this->input->files->get('template_import');
-        $app      = Factory::getApplication();
+        $problem  = self::uploadProblem($userfile, (bool) \ini_get('file_uploads'));
 
-        // Make sure that file uploads are enabled in php
-        if (!(bool)\ini_get('file_uploads')) {
-            $app->enqueueMessage(Text::_('JBS_CMN_UPLOADS_NOT_ENABLED'), 'warning');
-            $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates');
-        }
+        if ($problem !== null) {
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates', Text::_($problem), 'warning');
 
-        // If there is no uploaded file, we have a problem...
-        if (!\is_array($userfile)) {
-            $app->enqueueMessage(Text::_('JBS_CMN_NO_FILE_SELECTED'), 'warning');
-            $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates');
-        }
-
-        // Check if there was a problem uploading the file.
-        if ($userfile['error'] || $userfile['size'] < 1) {
-            $app->enqueueMessage(Text::_('JBS_CMN_WARN_INSTALL_UPLOAD_ERROR'), 'warning');
-            $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates');
-        }
-
-        // Build the appropriate paths
-        $tmp_dest = JPATH_SITE . '/tmp/' . $userfile['name'];
-
-        $tmp_src = $userfile['tmp_name'];
-
-        // Move uploaded file
-        move_uploaded_file($tmp_src, $tmp_dest);
-
-        $query   = file_get_contents(JPATH_SITE . '/tmp/' . $userfile['name']);
-        $queries = DatabaseDriver::splitSql($query);
-
-        if (\count($queries) === 0) {
-            // No queries to process
             return 0;
         }
 
-        $this->importTemplateQueries($queries);
+        $staged = self::importTempPath();
 
-        // Clean up the uploaded tmp file
-        if (is_file($tmp_dest)) {
-            File::delete($tmp_dest);
+        if (!move_uploaded_file((string) $userfile['tmp_name'], $staged)) {
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates', Text::_('JBS_CMN_WARN_INSTALL_UPLOAD_ERROR'), 'warning');
+
+            return 0;
         }
 
-        $message = Text::_('JBS_TPL_IMPORT_SUCCESS');
+        $this->importStagedFile($staged);
 
-        return $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates', $message);
+        return $this;
+    }
+
+    /**
+     * The language key for the first thing wrong with an upload, or null when
+     * it can be imported.
+     *
+     * @param   mixed  $file            The upload, as the request's files input returns it
+     * @param   bool   $uploadsEnabled  Whether PHP accepts file uploads
+     *
+     * @return  string|null  A language key, or null for a usable upload
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function uploadProblem(mixed $file, bool $uploadsEnabled): ?string
+    {
+        if (!$uploadsEnabled) {
+            return 'JBS_CMN_UPLOADS_NOT_ENABLED';
+        }
+
+        if (!\is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return 'JBS_CMN_NO_FILE_SELECTED';
+        }
+
+        if ((int) ($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK || (int) ($file['size'] ?? 0) < 1 || (string) ($file['tmp_name'] ?? '') === '') {
+            return 'JBS_CMN_WARN_INSTALL_UPLOAD_ERROR';
+        }
+
+        return null;
+    }
+
+    /**
+     * Import the template export staged at a path, set the message and the
+     * redirect back to Templates, and delete the staged file however it ends.
+     *
+     * @param   string  $staged  The staged export
+     *
+     * @return  int  The imported template's ID, or 0 when the file held none
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    private function importStagedFile(string $staged): int
+    {
+        try {
+            $queries = DatabaseDriver::splitSql((string) file_get_contents($staged));
+
+            if ($queries === []) {
+                $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates', Text::_('JBS_TPL_IMPORT_EMPTY'), 'warning');
+
+                return 0;
+            }
+
+            $templateId = $this->importTemplateQueries($queries);
+
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates', Text::_('JBS_TPL_IMPORT_SUCCESS'));
+
+            return $templateId;
+        } finally {
+            if (is_file($staged)) {
+                File::delete($staged);
+            }
+        }
     }
 
     /**
@@ -397,13 +436,48 @@ class CwmtemplatesController extends AdminController
      */
     public static function exportTempPath(): string
     {
+        return self::stagingPath('proclaim-template-export-');
+    }
+
+    /**
+     * Where an uploaded template export is staged before it is imported.
+     *
+     * Like {@see exportTempPath()}, it takes no arguments: the name the browser
+     * sent with the upload never reaches the filesystem, and a random name in
+     * the configured temp directory leaves nothing at a name a requester chose.
+     *
+     * @return  string  The staging path
+     *
+     * @throws  \Random\RandomException
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function importTempPath(): string
+    {
+        return self::stagingPath('proclaim-template-import-');
+    }
+
+    /**
+     * A random `.sql` path in the configured temp directory, falling back to
+     * the site's own `tmp` when none is configured.
+     *
+     * @param   string  $prefix  The start of the file name
+     *
+     * @return  string  The staging path
+     *
+     * @throws  \Random\RandomException
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function stagingPath(string $prefix): string
+    {
         $tmp = (string) Factory::getApplication()->get('tmp_path');
 
         if ($tmp === '') {
             $tmp = JPATH_ROOT . '/tmp';
         }
 
-        return rtrim($tmp, '/\\') . '/proclaim-template-export-' . bin2hex(random_bytes(8)) . '.sql';
+        return rtrim($tmp, '/\\') . '/' . $prefix . bin2hex(random_bytes(8)) . '.sql';
     }
 
     /**
