@@ -17,6 +17,7 @@ use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
 use Joomla\CMS\Extension\ComponentInterface;
 use Joomla\CMS\Extension\ExtensionHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Asset;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Database\ParameterType;
@@ -98,6 +99,14 @@ class CwmtemplatesImportTest extends IntegrationTestCase
     private array $before = [];
 
     /**
+     * Files the test staged for the import; tearDown() deletes any still there.
+     *
+     * @var    string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    private array $staged = [];
+
+    /**
      * Skip without a test database. Otherwise silence date language warnings,
      * register the real Proclaim component for the import's table lookups,
      * record every template, open a transaction, and add a template code the
@@ -148,6 +157,12 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      */
     protected function tearDown(): void
     {
+        foreach ($this->staged as $file) {
+            if (is_file($file)) {
+                unlink($file);
+            }
+        }
+
         if ($this->db !== null) {
             try {
                 $this->db->transactionRollback(true);
@@ -241,6 +256,79 @@ class CwmtemplatesImportTest extends IntegrationTestCase
     }
 
     /**
+     * A staged file with no statements gets a message and the redirect back to
+     * Templates, imports nothing, and is deleted.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('a file with no statements is reported, imports nothing, and is deleted')]
+    public function testAFileWithNoStatementsIsReportedAndDeleted(): void
+    {
+        $controller = $this->controller();
+        $staged     = $this->stage("-- An export with nothing in it\n/* still nothing */\n");
+
+        $this->assertSame(0, $this->importStaged($controller, $staged));
+        $this->assertFileDoesNotExist($staged);
+        $this->assertSame(
+            ['index.php?option=com_proclaim&view=cwmtemplates', Text::_('JBS_TPL_IMPORT_EMPTY'), 'warning'],
+            $this->redirectOf($controller)
+        );
+        $this->assertSame($this->before, $this->templates(), 'A file with no statements created or changed a template.');
+    }
+
+    /**
+     * A staged export is imported, reported as imported, and deleted.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('a staged export is imported, reported, and deleted')]
+    public function testAStagedExportIsImportedAndDeleted(): void
+    {
+        $sourceId   = $this->insertTemplate([]);
+        $controller = $this->controller();
+        $staged     = $this->stage($this->export($sourceId));
+        $copyId     = $this->importStaged($controller, $staged);
+
+        $this->assertGreaterThan($sourceId, $copyId);
+        $this->assertArrayHasKey($copyId, $this->templates([$copyId]));
+        $this->assertFileDoesNotExist($staged);
+        $this->assertSame(
+            ['index.php?option=com_proclaim&view=cwmtemplates', Text::_('JBS_TPL_IMPORT_SUCCESS'), 'message'],
+            $this->redirectOf($controller)
+        );
+    }
+
+    /**
+     * The staged file is deleted when the import fails part-way, here on an
+     * insert into a column that does not exist.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('the staged file is deleted when the import fails')]
+    public function testTheStagedFileIsDeletedWhenTheImportFails(): void
+    {
+        $staged = $this->stage("INSERT INTO `#__bsms_templatecode` (`no_such_column`) VALUES (1);\n");
+
+        try {
+            $this->importStaged($this->controller(), $staged);
+            $this->fail('An insert into a column that does not exist did not fail.');
+        } catch (\RuntimeException) {
+            // Expected: the database refuses the insert.
+        }
+
+        $this->assertFileDoesNotExist($staged);
+    }
+
+    /**
      * Export a template with the controller's writer, and run the export
      * through the import's statement runner.
      *
@@ -253,7 +341,24 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      */
     private function import(int $sourceId): int
     {
-        $controller = (new \ReflectionClass(CwmtemplatesController::class))->newInstanceWithoutConstructor();
+        $controller = $this->controller();
+
+        return (int) (new \ReflectionMethod($controller, 'importTemplateQueries'))->invoke($controller, DatabaseDriver::splitSql($this->export($sourceId)));
+    }
+
+    /**
+     * A template's export, written by the controller's own writer.
+     *
+     * @param   int  $sourceId  The template to export.
+     *
+     * @return  string  The export's SQL.
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    private function export(int $sourceId): string
+    {
+        $controller = $this->controller();
         $source     = $this->db->setQuery(
             $this->db->createQuery()
                 ->select($this->db->quoteName(['id', 'type', 'params', 'title']))
@@ -261,9 +366,78 @@ class CwmtemplatesImportTest extends IntegrationTestCase
                 ->where($this->db->quoteName('id') . ' = :id')
                 ->bind(':id', $sourceId, ParameterType::INTEGER)
         )->loadObject();
-        $export     = (string) (new \ReflectionMethod($controller, 'getExportSetting'))->invoke($controller, $source);
 
-        return (int) (new \ReflectionMethod($controller, 'importTemplateQueries'))->invoke($controller, DatabaseDriver::splitSql($export));
+        return (string) (new \ReflectionMethod($controller, 'getExportSetting'))->invoke($controller, $source);
+    }
+
+    /**
+     * A templates controller, made without the request its constructor needs.
+     *
+     * @return  CwmtemplatesController  A controller with no request.
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    private function controller(): CwmtemplatesController
+    {
+        return (new \ReflectionClass(CwmtemplatesController::class))->newInstanceWithoutConstructor();
+    }
+
+    /**
+     * Write SQL to a new file, as the import stages an upload.
+     *
+     * @param   string  $sql  The file's content.
+     *
+     * @return  string  The file's path.
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    private function stage(string $sql): string
+    {
+        $file = sys_get_temp_dir() . '/proclaim-import-test-' . bin2hex(random_bytes(6)) . '.sql';
+
+        file_put_contents($file, $sql);
+        $this->staged[] = $file;
+
+        return $file;
+    }
+
+    /**
+     * Run the import on a staged file.
+     *
+     * @param   CwmtemplatesController  $controller  The controller to run it on.
+     * @param   string                  $staged      The staged file.
+     *
+     * @return  int  The imported template's ID, or 0 when the file held none.
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    private function importStaged(CwmtemplatesController $controller, string $staged): int
+    {
+        return (int) (new \ReflectionMethod($controller, 'importStagedFile'))->invoke($controller, $staged);
+    }
+
+    /**
+     * The redirect a controller has set.
+     *
+     * @param   CwmtemplatesController  $controller  The controller.
+     *
+     * @return  array{0: mixed, 1: mixed, 2: mixed}  The URL, the message and the message type.
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    private function redirectOf(CwmtemplatesController $controller): array
+    {
+        $values = [];
+
+        foreach (['redirect', 'message', 'messageType'] as $name) {
+            $values[] = (new \ReflectionProperty($controller, $name))->getValue($controller);
+        }
+
+        return $values;
     }
 
     /**
