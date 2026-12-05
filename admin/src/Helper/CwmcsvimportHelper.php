@@ -693,6 +693,9 @@ class CwmcsvimportHelper
     /**
      * Resolve or auto-create a topic by name.
      *
+     * The name matches a topic's stored text or the name the topic is shown
+     * under, as CwmstudytopicHelper::findTopicIdByText() matches it.
+     *
      * TOCTOU race, same as resolveOrCreateSeries() above -- see its docblock.
      *
      * @param   string  $name        Topic name
@@ -716,16 +719,7 @@ class CwmcsvimportHelper
             return self::$cache['topic'][$cacheKey];
         }
 
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
-
-        $query = $db->createQuery()
-            ->select($db->quoteName('id'))
-            ->from($db->quoteName('#__bsms_topics'))
-            ->where('LOWER(' . $db->quoteName('topic_text') . ') = LOWER(:name)')
-            ->bind(':name', $name)
-            ->setLimit(1);
-        $db->setQuery($query);
-        $id = (int) $db->loadResult();
+        $id = CwmstudytopicHelper::findTopicIdByText($name);
 
         if ($id > 0) {
             self::$cache['topic'][$cacheKey] = $id;
@@ -736,6 +730,8 @@ class CwmcsvimportHelper
         if (!$autoCreate) {
             return 0;
         }
+
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
 
         $alias = OutputFilter::stringURLSafe($name);
 
