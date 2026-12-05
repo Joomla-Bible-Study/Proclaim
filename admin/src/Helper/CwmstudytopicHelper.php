@@ -41,6 +41,11 @@ class CwmstudytopicHelper
     /**
      * Look up an existing topic's ID by its text, case-insensitively.
      *
+     * The text is matched against each topic's stored text first, then against
+     * the name the topic is shown under. A default topic stores a language key
+     * such as JBS_TOP_PRAYER and is shown as "Prayer", and a topic can carry its
+     * own name per language. A topic matches whatever its published state.
+     *
      * @param   string  $text  Topic text to match.
      *
      * @return  int  The matching topic ID, or 0 if none found.
@@ -49,6 +54,12 @@ class CwmstudytopicHelper
      */
     public static function findTopicIdByText(string $text): int
     {
+        $wanted = mb_strtolower(trim($text));
+
+        if ($wanted === '') {
+            return 0;
+        }
+
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->createQuery()
             ->select($db->quoteName('id'))
@@ -58,7 +69,27 @@ class CwmstudytopicHelper
             ->setLimit(1);
         $db->setQuery($query);
 
-        return (int) $db->loadResult();
+        $id = (int) $db->loadResult();
+
+        if ($id > 0) {
+            return $id;
+        }
+
+        // getTopicItemTranslated() reads the per-language names from topic_params.
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'topic_text']))
+            ->select($db->quoteName('params', 'topic_params'))
+            ->from($db->quoteName('#__bsms_topics'))
+            ->order($db->quoteName('id'));
+        $db->setQuery($query);
+
+        foreach ($db->loadObjectList() as $topic) {
+            if (mb_strtolower(trim((string) Cwmtranslated::getTopicItemTranslated($topic))) === $wanted) {
+                return (int) $topic->id;
+            }
+        }
+
+        return 0;
     }
 
     /**
