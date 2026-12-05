@@ -33,7 +33,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * on a step that fails without changing anything, before the post-migration
  * work, which would otherwise change the database the test runs against.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.11
  */
 #[CoversClass(CwminstallModel::class)]
 class CwminstallEmptyUpdateFileTest extends IntegrationTestCase
@@ -43,7 +43,7 @@ class CwminstallEmptyUpdateFileTest extends IntegrationTestCase
      * this name.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private const string EMPTY_VERSION = '99.0.0-comments-only';
 
@@ -51,7 +51,7 @@ class CwminstallEmptyUpdateFileTest extends IntegrationTestCase
      * A version queued after the empty one, whose step fails and ends the run.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private const string FAILING_VERSION = '99.0.0-failing-step';
 
@@ -59,7 +59,7 @@ class CwminstallEmptyUpdateFileTest extends IntegrationTestCase
      * A step that fails without changing anything: its table doesn't exist.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private const string FAILING_STEP = 'SELECT 1 FROM #__bsms_migration_step_that_fails';
 
@@ -67,7 +67,7 @@ class CwminstallEmptyUpdateFileTest extends IntegrationTestCase
      * The temp directory holding the update file.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private string $dir = '';
 
@@ -76,7 +76,7 @@ class CwminstallEmptyUpdateFileTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -102,7 +102,7 @@ class CwminstallEmptyUpdateFileTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     protected function tearDown(): void
     {
@@ -120,7 +120,7 @@ class CwminstallEmptyUpdateFileTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \Exception
      */
     #[TestDox('a file with no statements is queued with nothing to run')]
@@ -140,7 +140,7 @@ class CwminstallEmptyUpdateFileTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \Exception
      */
     #[TestDox('the migration shows no error for a file with no statements')]
@@ -183,7 +183,7 @@ class CwminstallEmptyUpdateFileTest extends IntegrationTestCase
      *
      * @return  CwminstallModel  A model with no request state
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \Exception
      */
     private function installModel(): CwminstallModel

@@ -32,7 +32,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * asset, and tearDown() deletes them by ID. The CSV import is called with
  * creation off, so a lookup that fails can't leave a topic behind.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.11
  */
 #[CoversClass(CwmstudytopicHelper::class)]
 #[CoversClass(CwmcsvimportHelper::class)]
@@ -42,7 +42,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      * The database the topics are written to.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private ?DatabaseDriver $db = null;
 
@@ -50,7 +50,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      * The application's language, which the test key goes into.
      *
      * @var    Language|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private ?Language $language = null;
 
@@ -58,7 +58,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      * The language's strings before the test key went in.
      *
      * @var    array<string, string>|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private ?array $strings = null;
 
@@ -66,7 +66,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      * The language's debug setting before the test turned it off.
      *
      * @var    bool|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private ?bool $debug = null;
 
@@ -74,7 +74,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      * Whether setUp() pointed Factory::$language at the application's language.
      *
      * @var    bool
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private bool $languageForced = false;
 
@@ -82,7 +82,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      * Factory::$language before setUp() changed it.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private mixed $previousLanguage = null;
 
@@ -90,7 +90,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      * The language key the test adds, in the form of a default topic's.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private string $key = '';
 
@@ -98,7 +98,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      * The name the test key is shown as.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private string $shown = '';
 
@@ -106,7 +106,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      * The topics a test inserted, for tearDown() to delete.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private array $topicIds = [];
 
@@ -115,7 +115,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     protected function setUp(): void
     {
@@ -148,7 +148,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     protected function tearDown(): void
     {
@@ -183,7 +183,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('a topic stored as a language key is found by the name it is shown as, in any case')]
     public function testATopicStoredAsALanguageKeyIsFoundByItsShownName(): void
@@ -198,7 +198,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('a topic is found by its own name for the current language')]
     public function testATopicIsFoundByItsOwnNameForTheCurrentLanguage(): void
@@ -214,7 +214,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('a topic is still found by its stored text, a language key included')]
     public function testATopicIsStillFoundByItsStoredText(): void
@@ -233,7 +233,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('text no topic has, or no text, finds nothing')]
     public function testTextNoTopicHasFindsNothing(): void
@@ -251,7 +251,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('the CSV import reuses a topic stored as a language key')]
     public function testTheCsvImportReusesATopicStoredAsALanguageKey(): void
@@ -269,7 +269,7 @@ class CwmstudytopicFindByTextTest extends IntegrationTestCase
      *
      * @return  int  The topic's ID
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \JsonException
      */
     private function topic(string $text, array $names = []): int
