@@ -102,7 +102,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      * Files the test staged for the import; tearDown() deletes any still there.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private array $staged = [];
 
@@ -261,7 +261,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \Exception
      */
     #[TestDox('a file with no statements is reported, imports nothing, and is deleted')]
@@ -284,7 +284,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \Exception
      */
     #[TestDox('a staged export is imported, reported, and deleted')]
@@ -310,7 +310,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \Exception
      */
     #[TestDox('the staged file is deleted when the import fails')]
@@ -353,7 +353,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  string  The export's SQL.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \ReflectionException
      */
     private function export(int $sourceId): string
@@ -375,7 +375,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  CwmtemplatesController  A controller with no request.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \ReflectionException
      */
     private function controller(): CwmtemplatesController
@@ -390,7 +390,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  string  The file's path.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \Random\RandomException
      */
     private function stage(string $sql): string
@@ -411,7 +411,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  int  The imported template's ID, or 0 when the file held none.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \ReflectionException
      */
     private function importStaged(CwmtemplatesController $controller, string $staged): int
@@ -426,7 +426,7 @@ class CwmtemplatesImportTest extends IntegrationTestCase
      *
      * @return  array{0: mixed, 1: mixed, 2: mixed}  The URL, the message and the message type.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \ReflectionException
      */
     private function redirectOf(CwmtemplatesController $controller): array

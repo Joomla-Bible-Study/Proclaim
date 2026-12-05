@@ -363,7 +363,7 @@ class CwmplaylistTable extends Table
      *
      * @return  bool  True on success
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[\Override]
     public function delete($pk = null): bool

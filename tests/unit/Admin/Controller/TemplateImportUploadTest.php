@@ -24,7 +24,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * templateImport() is checked over the source here. What follows the move runs
  * against the database in CwmtemplatesImportTest.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.11
  */
 class TemplateImportUploadTest extends ProclaimTestCase
 {
@@ -35,7 +35,7 @@ class TemplateImportUploadTest extends ProclaimTestCase
      *
      * @return  string  The method's source, from the signature to the closing brace
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \ReflectionException
      */
     private static function methodBody(string $method): string
@@ -52,7 +52,7 @@ class TemplateImportUploadTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: mixed, 1: bool, 2: string|null}>  The upload, whether uploads are on, and the expected language key
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     public static function uploads(): array
     {
@@ -79,7 +79,7 @@ class TemplateImportUploadTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[DataProvider('uploads')]
     #[TestDox('an upload reports the first thing wrong with it')]
@@ -94,7 +94,7 @@ class TemplateImportUploadTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \Exception
      */
     #[TestDox('the upload is staged in the temp directory under a name of its own')]
@@ -115,7 +115,7 @@ class TemplateImportUploadTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \ReflectionException
      */
     #[TestDox('a failed upload check returns before the upload is staged')]
@@ -140,7 +140,7 @@ class TemplateImportUploadTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \ReflectionException
      */
     #[TestDox('the name the browser sent is never used')]
