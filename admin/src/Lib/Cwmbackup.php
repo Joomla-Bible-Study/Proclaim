@@ -36,6 +36,16 @@ use Joomla\Registry\Registry;
  */
 class Cwmbackup
 {
+    /**
+     * The name of a backup in the backup folder: a dump, zipped or not. The
+     * folder also holds the .htaccess and web.config that keep it off the web,
+     * and those are not backups.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    private const string BACKUP_FILE_PATTERN = '/\.(sql(\.zip)?|zip)$/i';
+
     /*
     **********************************************************************
     * File handling fields
@@ -267,7 +277,7 @@ class Cwmbackup
 
             if (
                 !is_file($file)
-                || !preg_match('/\.(sql(\.zip)?|zip)$/i', $name)
+                || !preg_match(self::BACKUP_FILE_PATTERN, $name)
                 || preg_match('/_[0-9a-f]{16}\.(sql(\.zip)?|zip)$/i', $name)
             ) {
                 continue;
@@ -1010,36 +1020,56 @@ class Cwmbackup
     }
 
     /**
-     * Update files
+     * Delete the oldest backups in the backup folder, keeping as many as the
+     * "files to keep" setting says.
      *
-     * @param  ?Registry  $params  Proclaim Params
+     * @param   ?Registry    $params  Proclaim's admin params
+     * @param   string|null  $folder  The backup folder; the site's own when null
      *
-     * @return void
+     * @return  void
      *
-     * @since 7.1.0
+     * @since   7.1.0
      */
-    public function updatefiles(?Registry $params): void
+    public function updatefiles(?Registry $params, ?string $folder = null): void
     {
-        $path = JPATH_SITE . '/media/com_proclaim/backup';
+        $path = $folder ?? JPATH_SITE . '/media/com_proclaim/backup';
 
         if (!is_dir($path)) {
             Folder::create($path);
         }
 
-        $exclude       = ['.git', '.svn', 'CVS', '.DS_Store', '__MACOSX', '.html'];
-        $excludefilter = ['^\..*', '.*~'];
-        $files         = Folder::files($path, '.', 'false', 'true', $exclude, $excludefilter);
-        arsort($files, SORT_STRING);
-        $parts       = [];
-        $numfiles    = \count($files);
-        $totalnumber = $params?->get('filestokeep', 5) ?? 5;
+        $keep = max(0, (int) ($params?->get('filestokeep', 5) ?? 5));
 
-        for ($counter = $numfiles; $counter > $totalnumber; $counter--) {
-            $parts[] = array_pop($files);
+        foreach (self::backupsBeyond($path, $keep) as $file) {
+            File::delete($file);
+        }
+    }
+
+    /**
+     * The backups in a folder beyond the newest few, newest first. Only backup
+     * files count, and age is the file's modification time: since names end in
+     * a random part, two backups from one day can't be ordered by name.
+     *
+     * @param   string  $folder  The folder to look in
+     * @param   int     $keep    How many of the newest backups to keep
+     *
+     * @return  string[]  The full paths of the backups to delete
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function backupsBeyond(string $folder, int $keep): array
+    {
+        $backups = [];
+
+        foreach (glob(rtrim($folder, '/\\') . '/*') ?: [] as $file) {
+            if (is_file($file) && preg_match(self::BACKUP_FILE_PATTERN, basename($file))) {
+                $backups[$file] = (int) filemtime($file);
+            }
         }
 
-        foreach ($parts as $part) {
-            File::delete($part);
-        }
+        // Newest first; a name settles a tie, so the order never depends on the listing.
+        uksort($backups, static fn (string $a, string $b): int => [$backups[$b], $b] <=> [$backups[$a], $a]);
+
+        return \array_slice(array_keys($backups), max(0, $keep));
     }
 }
