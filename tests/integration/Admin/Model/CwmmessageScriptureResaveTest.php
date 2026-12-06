@@ -14,7 +14,11 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmscriptureHelper;
 use CWM\Component\Proclaim\Administrator\Model\CwmmessageModel;
 use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\FormFactoryInterface;
+use Joomla\CMS\MVC\Factory\MVCFactory;
 use Joomla\Database\DatabaseDriver;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Event\DispatcherInterface;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /**
@@ -25,7 +29,9 @@ use PHPUnit\Framework\Attributes\TestDox;
  * typed in another language, such as "Johannes 3:16" from a German editor, doesn't
  * parse when an English editor saves the message. Unchanged text keeps the book,
  * chapter and verse it was saved with; changed text that doesn't parse is still
- * stored unresolved, so the editor can correct it.
+ * stored unresolved, so the editor can correct it. A reference stored with a book
+ * but no text shows its formatted text, or its book's name, so saving doesn't drop
+ * it; where that text doesn't parse, the save keeps the stored book for it.
  *
  * @since  __DEPLOY_VERSION__
  */
@@ -119,16 +125,17 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
     /**
      * Store one reference row for the fixture study, as an earlier save left it.
      *
-     * @param   int     $book     Book number, or 0 for an unresolved reference
-     * @param   int     $chapter  Chapter the reference begins and ends in
-     * @param   int     $verse    Verse the reference begins and ends at
-     * @param   string  $text     The reference text as typed
+     * @param   int     $book        Book number, or 0 for an unresolved reference
+     * @param   int     $chapter     Chapter the reference begins in
+     * @param   int     $verse       Verse the reference begins and ends at
+     * @param   string  $text        The reference text as typed
+     * @param   int     $chapterEnd  Chapter the reference ends in, or 0 for the one it begins in
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function storeReference(int $book, int $chapter, int $verse, string $text): void
+    private function storeReference(int $book, int $chapter, int $verse, string $text, int $chapterEnd = 0): void
     {
         $row = (object) [
             'study_id'       => $this->studyId,
@@ -136,7 +143,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
             'booknumber'     => $book,
             'chapter_begin'  => $chapter,
             'verse_begin'    => $verse,
-            'chapter_end'    => $chapter,
+            'chapter_end'    => $chapterEnd > 0 ? $chapterEnd : $chapter,
             'verse_end'      => $verse,
             'bible_version'  => '',
             'reference_text' => $text,
@@ -340,5 +347,146 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
 
         $this->assertCount(1, $rows);
         $this->assertSame([0, 'Johannes 3:16'], [$rows[0]['booknumber'], $rows[0]['reference_text']]);
+    }
+
+    /**
+     * Load the fixture study the way the edit form does, through a real model.
+     *
+     * @return  object  What getItem() returns
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    private function loadItem(): object
+    {
+        $container = Factory::getContainer();
+
+        $factory = new MVCFactory('CWM\\Component\\Proclaim');
+        $factory->setDatabase($container->get(DatabaseInterface::class));
+        $factory->setDispatcher($container->get(DispatcherInterface::class));
+        $factory->setFormFactory($container->get(FormFactoryInterface::class));
+
+        $model = $factory->createModel('Cwmmessage', 'Administrator', ['ignore_request' => true]);
+        $input = Factory::getApplication()->getInput();
+        $saved = $input->get('id');
+
+        // getItem() takes the id from the request, as the edit form's load does.
+        $input->set('id', $this->studyId);
+
+        try {
+            return $model->getItem();
+        } finally {
+            $input->set('id', $saved);
+        }
+    }
+
+    /**
+     * A reference stored with a book but no text shows its formatted text in the edit form.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('A reference stored without text shows its formatted text in the form')]
+    public function testAReferenceStoredWithoutTextShowsItsFormattedText(): void
+    {
+        $this->storeReference(101, 1, 1, '');
+
+        $expected = CwmscriptureHelper::formatReference(101, 1, 1, 1, 1);
+
+        $this->assertNotSame('', $expected, 'The library must name Genesis for this check to mean anything.');
+        $this->assertSame(
+            [['reference_text' => $expected, 'bible_version' => '']],
+            $this->loadItem()->scriptures,
+            'An empty row submits as empty, and saving drops empty rows.'
+        );
+    }
+
+    /**
+     * A reference stored with a book but no text survives saving the form the editor was shown.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('A reference stored without text survives a save')]
+    public function testAReferenceStoredWithoutTextSurvivesASave(): void
+    {
+        $this->storeReference(101, 1, 1, '');
+
+        $this->resave($this->loadItem()->scriptures);
+
+        $rows = $this->storedRows();
+
+        $this->assertCount(1, $rows, 'Saving the message must not delete the reference.');
+        $this->assertSame(
+            [101, 1, 1, CwmscriptureHelper::formatReference(101, 1, 1, 1, 1)],
+            [$rows[0]['booknumber'], $rows[0]['chapter_begin'], $rows[0]['verse_begin'], $rows[0]['reference_text']]
+        );
+    }
+
+    /**
+     * A book-only reference stored without text shows the book's name and survives a save.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('A book-only reference stored without text survives a save')]
+    public function testABookOnlyReferenceStoredWithoutTextSurvivesASave(): void
+    {
+        $this->storeReference(119, 0, 0, '');
+
+        $book  = CwmscriptureHelper::getBookName(119);
+        $shown = $this->loadItem()->scriptures;
+
+        $this->assertNotSame('', $book, 'The library must name Psalms for this check to mean anything.');
+        $this->assertSame([['reference_text' => $book, 'bible_version' => '']], $shown);
+
+        $this->resave($shown);
+
+        $rows = $this->storedRows();
+
+        $this->assertCount(1, $rows, 'Saving the message must not delete the reference.');
+        $this->assertSame(
+            [119, 0, $book],
+            [$rows[0]['booknumber'], $rows[0]['chapter_begin'], $rows[0]['reference_text']],
+            'A bare book name does not parse, so the save keeps the stored book for the text the form showed.'
+        );
+    }
+
+    /**
+     * A chapter range stored without text survives a save, although its formatted text doesn't parse.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('A chapter range stored without text survives a save')]
+    public function testAChapterRangeStoredWithoutTextSurvivesASave(): void
+    {
+        $this->storeReference(143, 3, 0, '', 4);
+
+        $shown = $this->loadItem()->scriptures;
+        $text  = $shown[0]['reference_text'];
+
+        $this->assertNull(
+            CwmscriptureHelper::parseReference($text),
+            'The test needs formatted text the parser cannot read, such as "John 3-4".'
+        );
+
+        $this->resave($shown);
+
+        $rows = $this->storedRows();
+
+        $this->assertCount(1, $rows);
+        $this->assertSame(
+            [143, 3, 4, $text],
+            [$rows[0]['booknumber'], $rows[0]['chapter_begin'], $rows[0]['chapter_end'], $rows[0]['reference_text']]
+        );
     }
 }

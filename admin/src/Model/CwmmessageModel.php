@@ -323,7 +323,7 @@ class CwmmessageModel extends AdminModel
 
             foreach ($refs as $ref) {
                 $subformData[] = [
-                    'reference_text' => $ref->referenceText,
+                    'reference_text' => self::formText($ref),
                     'bible_version'  => $ref->bibleVersion,
                 ];
             }
@@ -660,11 +660,11 @@ class CwmmessageModel extends AdminModel
     }
 
     /**
-     * The study's stored references that resolved to a book, keyed by their text.
+     * The study's stored references that resolved to a book, keyed by the text the form shows.
      *
      * @param   int  $studyId  The study whose references to read
      *
-     * @return  array<string, ScriptureReference>  Reference text => stored reference
+     * @return  array<string, ScriptureReference>  Form text => stored reference
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -673,7 +673,7 @@ class CwmmessageModel extends AdminModel
         $byText = [];
 
         foreach (CwmscriptureHelper::getScripturesForStudy($studyId) as $reference) {
-            $text = trim($reference->referenceText);
+            $text = trim(self::formText($reference));
 
             if ($reference->booknumber > 0 && $text !== '') {
                 $byText[$text] ??= $reference;
@@ -681,6 +681,36 @@ class CwmmessageModel extends AdminModel
         }
 
         return $byText;
+    }
+
+    /**
+     * The text the edit form shows for a stored reference.
+     *
+     * A reference that resolved to a book but was stored without text would submit as
+     * empty, and saving drops empty rows. It shows its formatted text instead, or the
+     * book's name when it has no chapter.
+     *
+     * @param   ScriptureReference  $reference  A stored reference
+     *
+     * @return  string  The stored text, or the text to show in its place
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function formText(ScriptureReference $reference): string
+    {
+        if ($reference->booknumber <= 0 || trim($reference->referenceText) !== '') {
+            return $reference->referenceText;
+        }
+
+        $formatted = CwmscriptureHelper::formatReference(
+            $reference->booknumber,
+            $reference->chapterBegin,
+            $reference->verseBegin,
+            $reference->chapterEnd,
+            $reference->verseEnd
+        );
+
+        return $formatted !== '' ? $formatted : CwmscriptureHelper::getBookName($reference->booknumber);
     }
 
     /**
