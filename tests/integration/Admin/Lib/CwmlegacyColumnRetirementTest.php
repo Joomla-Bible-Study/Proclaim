@@ -24,6 +24,7 @@
 
 namespace CWM\Component\Proclaim\Tests\Integration\Admin\Lib;
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmscriptureHelper;
 use CWM\Component\Proclaim\Administrator\Lib\CwmscriptureMigration;
 use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
 use Joomla\CMS\Factory;
@@ -86,6 +87,22 @@ class CwmlegacyColumnRetirementTest extends IntegrationTestCase
     private string $sqlMode = '';
 
     /**
+     * Factory::$language before setUp() gave the language a tag.
+     *
+     * @var    mixed
+     * @since  __DEPLOY_VERSION__
+     */
+    private mixed $previousLanguage = null;
+
+    /**
+     * Whether setUp() gave the language a tag, for tearDown() to undo.
+     *
+     * @var    bool
+     * @since  __DEPLOY_VERSION__
+     */
+    private bool $languageForced = false;
+
+    /**
      * Skip without a test database. Otherwise force strict mode, which a site
      * upgrading from 9.x very likely runs, and put the 9.x columns back on the table.
      *
@@ -102,6 +119,11 @@ class CwmlegacyColumnRetirementTest extends IntegrationTestCase
         }
 
         $this->db = Factory::getContainer()->get(DatabaseDriver::class);
+
+        // The retirement formats each moved reference's text, which reads the language
+        // tag, and the harness's language has none.
+        $this->previousLanguage = $this->silenceDateLanguageWarnings();
+        $this->languageForced   = true;
 
         // ⚠️ Force strict mode. A real site upgrading from 9.x is very likely
         // to have STRICT_TRANS_TABLES on, where CAST('' AS SIGNED) raises
@@ -142,6 +164,10 @@ class CwmlegacyColumnRetirementTest extends IntegrationTestCase
         $this->dropLegacyColumns();
 
         $this->db->setQuery('SET SESSION sql_mode = ' . $this->db->quote($this->sqlMode))->execute();
+
+        if ($this->languageForced) {
+            Factory::$language = $this->previousLanguage;
+        }
 
         parent::tearDown();
     }
@@ -221,9 +247,11 @@ class CwmlegacyColumnRetirementTest extends IntegrationTestCase
     {
         $this->db->setQuery(
             'INSERT INTO ' . $this->db->quoteName('#__bsms_studies')
-            . ' (' . $this->db->quoteName('studytitle') . ', ' . $this->db->quoteName('language') . ', '
-            . $this->db->quoteName('published') . ') VALUES ('
-            . $this->db->quote('cwm1623 9.x fixture') . ', ' . $this->db->quote('*') . ', 0)'
+            . ' (' . $this->db->quoteName('studytitle') . ', ' . $this->db->quoteName('alias') . ', '
+            . $this->db->quoteName('language') . ', ' . $this->db->quoteName('published') . ') VALUES ('
+            . $this->db->quote('cwm1623 9.x fixture') . ', '
+            . $this->db->quote($this->uniqueAlias('legacy-column-retirement-study')) . ', '
+            . $this->db->quote('*') . ', 0)'
         )->execute();
 
         $id               = (int) $this->db->insertid();
@@ -430,5 +458,94 @@ class CwmlegacyColumnRetirementTest extends IntegrationTestCase
             'Postflight, Backup, Restore and the control panel data fixes all call this.'
         );
         $this->assertSame($after, $this->junction($id));
+    }
+
+    /**
+     * A study's reference texts in the junction table.
+     *
+     * @param   int  $studyId  Study primary key
+     *
+     * @return  array<int, string>  reference_text by ordering
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function referenceTexts(int $studyId): array
+    {
+        return array_map(
+            'strval',
+            $this->db->setQuery(
+                $this->db->createQuery()
+                    ->select($this->db->quoteName('reference_text'))
+                    ->from($this->db->quoteName('#__bsms_study_scriptures'))
+                    ->where($this->db->quoteName('study_id') . ' = ' . $studyId)
+                    ->order($this->db->quoteName('ordering'))
+            )->loadColumn() ?: []
+        );
+    }
+
+    /**
+     * The references the retirement moves get their display text straight away.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('moved references get their display text')]
+    public function testMovedReferencesGetTheirText(): void
+    {
+        $id = $this->legacyStudy([
+            'booknumber'    => 143,
+            'chapter_begin' => 3,
+            'verse_begin'   => 16,
+            'chapter_end'   => 3,
+            'verse_end'     => 16,
+        ]);
+
+        CwmscriptureMigration::retireLegacyColumns();
+
+        $expected = CwmscriptureHelper::formatReference(143, 3, 16, 3, 16);
+
+        $this->assertNotSame('', $expected, 'The library must name John for this check to mean anything.');
+        $this->assertSame(
+            [$expected],
+            $this->referenceTexts($id),
+            'A moved reference with no text is an empty row in the edit form, and saving the message deletes '
+            . 'it. In an update, the task that fills text has already run by the time this moves it.'
+        );
+    }
+
+    /**
+     * Only the references the retirement moved get text; rows already in the junction are left alone.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('it fills text only for the references it moved')]
+    public function testItFillsTextOnlyForTheReferencesItMoved(): void
+    {
+        $older = $this->legacyStudy(['booknumber' => 0]);
+        $row   = (object) [
+            'study_id'       => $older,
+            'ordering'       => 0,
+            'booknumber'     => 101,
+            'chapter_begin'  => 1,
+            'verse_begin'    => 1,
+            'chapter_end'    => 1,
+            'verse_end'      => 1,
+            'bible_version'  => '',
+            'reference_text' => '',
+        ];
+        $this->db->insertObject('#__bsms_study_scriptures', $row);
+
+        $this->legacyStudy(['booknumber' => 143, 'chapter_begin' => 3, 'verse_begin' => 16]);
+
+        CwmscriptureMigration::retireLegacyColumns();
+
+        $this->assertSame(
+            [''],
+            $this->referenceTexts($older),
+            'Rows that were already in the junction are the update\'s own text fill to handle, not this step\'s.'
+        );
     }
 }

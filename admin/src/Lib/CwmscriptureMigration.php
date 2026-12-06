@@ -74,11 +74,34 @@ class CwmscriptureMigration
             return 0;
         }
 
+        $filled = self::fillMissingText($db, 0);
+
+        if ($filled > 0) {
+            Log::add('Scripture references given display text: ' . $filled, Log::INFO, 'com_proclaim');
+        }
+
+        return $filled;
+    }
+
+    /**
+     * Give each reference with a book but no display text one, among the rows after an id.
+     *
+     * @param   DatabaseInterface  $db       Database driver
+     * @param   int                $afterId  Only rows with a greater id, or 0 for every row
+     *
+     * @return  int  Number of references filled in
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function fillMissingText(DatabaseInterface $db, int $afterId): int
+    {
         $query = $db->createQuery()
             ->select($db->quoteName(['id', 'booknumber', 'chapter_begin', 'verse_begin', 'chapter_end', 'verse_end']))
             ->from($db->quoteName('#__bsms_study_scriptures'))
             ->where($db->quoteName('reference_text') . " = ''")
             ->where($db->quoteName('booknumber') . ' > 0')
+            ->where($db->quoteName('id') . ' > :afterId')
+            ->bind(':afterId', $afterId, ParameterType::INTEGER)
             ->setLimit(self::BATCH_SIZE);
 
         $filled = 0;
@@ -113,10 +136,6 @@ class CwmscriptureMigration
             // A reference the library cannot name keeps an empty text and would
             // be selected again forever, so stop once a batch fills nothing.
         } while ($rows !== [] && $filled > 0 && \count($rows) === self::BATCH_SIZE);
-
-        if ($filled > 0) {
-            Log::add('Scripture references given display text: ' . $filled, Log::INFO, 'com_proclaim');
-        }
 
         return $filled;
     }
@@ -207,7 +226,8 @@ class CwmscriptureMigration
     }
 
     /**
-     * Copy the flat pair into the junction, for studies it does not know yet.
+     * Copy the flat pair into the junction, for studies it does not know yet, and
+     * give the copied references their display text.
      *
      * ⚠️ The secondary columns are VARCHAR and really do hold '' and '-1', so
      * every read of them is REGEXP-guarded: CAST('' AS SIGNED) raises
@@ -234,6 +254,13 @@ class CwmscriptureMigration
         $unseen  = 'NOT EXISTS (SELECT 1 FROM ' . $junc . ' AS j WHERE j.study_id = s.id)';
         $numeric = static fn (string $c): string => "CASE WHEN s.`$c` REGEXP '^[0-9]+$' THEN CAST(s.`$c` AS SIGNED) ELSE 0 END";
 
+        // New rows get ids above this, so the text fill below touches only them.
+        $lastId = (int) $db->setQuery(
+            $db->createQuery()
+                ->select('MAX(' . $db->quoteName('id') . ')')
+                ->from($junc)
+        )->loadResult();
+
         $db->setQuery(
             'INSERT INTO ' . $junc . ' (`study_id`, `ordering`, `booknumber`, `chapter_begin`, `verse_begin`,'
             . ' `chapter_end`, `verse_end`, `bible_version`, `reference_text`) SELECT * FROM ('
@@ -250,7 +277,15 @@ class CwmscriptureMigration
         );
         $db->execute();
 
-        return (int) $db->getAffectedRows();
+        $moved = (int) $db->getAffectedRows();
+
+        // Inserted with empty text, which the edit form would submit as empty and the
+        // save would drop. In an update, the task that fills text has already run.
+        if ($moved > 0) {
+            self::fillMissingText($db, $lastId);
+        }
+
+        return $moved;
     }
 
     /**

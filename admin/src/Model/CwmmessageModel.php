@@ -322,8 +322,22 @@ class CwmmessageModel extends AdminModel
             $subformData = [];
 
             foreach ($refs as $ref) {
+                $text = $ref->referenceText;
+
+                // An empty row submits as empty and saving drops it, so a reference that
+                // resolved to a book but was stored without text shows its formatted text.
+                if ($ref->booknumber > 0 && trim($text) === '') {
+                    $text = CwmscriptureHelper::formatReference(
+                        $ref->booknumber,
+                        $ref->chapterBegin,
+                        $ref->verseBegin,
+                        $ref->chapterEnd,
+                        $ref->verseEnd
+                    );
+                }
+
                 $subformData[] = [
-                    'reference_text' => $ref->referenceText,
+                    'reference_text' => $text,
                     'bible_version'  => $ref->bibleVersion,
                 ];
             }
