@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The tests work in a folder of their own under the system's temp directory,
  * which tearDown() removes.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.11
  */
 class CwmbackupRotationTest extends ProclaimTestCase
 {
@@ -33,7 +33,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      * The files that sit in the backup folder and are not backups.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private const array NOT_BACKUPS = ['.htaccess', 'web.config', 'index.html', 'notes.txt'];
 
@@ -41,7 +41,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      * The test's own backup folder.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private string $folder = '';
 
@@ -51,7 +51,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -74,7 +74,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     protected function tearDown(): void
     {
@@ -100,7 +100,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('only backups count towards the number kept')]
     public function testOnlyBackupsCountTowardsTheNumberKept(): void
@@ -116,7 +116,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('the oldest backup goes, whatever its name')]
     public function testTheOldestBackupGoesWhateverItsName(): void
@@ -134,7 +134,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('zipped backups count')]
     public function testZippedBackupsCount(): void
@@ -151,7 +151,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('keeping more backups than there are deletes none')]
     public function testKeepingMoreBackupsThanThereAreDeletesNone(): void
@@ -167,7 +167,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \ReflectionException
      */
     #[TestDox('the clean-up deletes the oldest backups and nothing else')]
@@ -195,7 +195,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      *
      * @return  string[]  Their paths, oldest first
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     private function backups(int $count): array
     {
@@ -216,7 +216,7 @@ class CwmbackupRotationTest extends ProclaimTestCase
      *
      * @return  string  The file's path
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     private function write(string $name, int $hoursAgo): string
     {

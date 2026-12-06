@@ -42,7 +42,7 @@ class Cwmstats
      * ID goes on the end.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private const string MESSAGE_EDIT_HREF = 'index.php?option=com_proclaim&amp;task=cwmmessage.edit&amp;id=';
 

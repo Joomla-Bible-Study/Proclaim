@@ -34,7 +34,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * of Cwmstats' caches are cleared before and after each test, so none reads
  * another's result, and tearDown() deletes the rows by ID.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.11
  */
 #[CoversClass(Cwmstats::class)]
 class CwmstatsEditLinkTest extends IntegrationTestCase
@@ -43,7 +43,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      * The database the message and media file are written to.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private ?DatabaseDriver $db = null;
 
@@ -51,7 +51,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      * The message the test inserted.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private int $studyId = 0;
 
@@ -59,7 +59,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      * The media file the test inserted.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private int $mediaId = 0;
 
@@ -67,7 +67,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      * Whether setUp() replaced the application's identity.
      *
      * @var    bool
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private bool $identitySwapped = false;
 
@@ -75,7 +75,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      * The application's identity before setUp() replaced it.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private mixed $previousIdentity = null;
 
@@ -84,7 +84,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      *
      * @return  array<string, array{string}>  Each one's method, by a readable name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     public static function statistics(): array
     {
@@ -102,7 +102,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \ReflectionException
      */
     protected function setUp(): void
@@ -159,7 +159,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      * @throws  \ReflectionException
      */
     protected function tearDown(): void
@@ -185,7 +185,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[DataProvider('statistics')]
     #[TestDox('$method links its message to the message editor')]
@@ -205,7 +205,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     private function clearCaches(): void
     {
@@ -225,7 +225,7 @@ class CwmstatsEditLinkTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     private function deleteRow(string $table, int $id): void
     {
