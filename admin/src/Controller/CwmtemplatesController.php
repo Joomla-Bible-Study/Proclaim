@@ -153,7 +153,7 @@ class CwmtemplatesController extends AdminController
      *
      * @return  string|null  A language key, or null for a usable upload
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     public static function uploadProblem(mixed $file, bool $uploadsEnabled): ?string
     {
@@ -181,7 +181,7 @@ class CwmtemplatesController extends AdminController
      * @return  int  The imported template's ID, or 0 when the file held none
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     private function importStagedFile(string $staged): int
     {
@@ -450,7 +450,7 @@ class CwmtemplatesController extends AdminController
      *
      * @throws  \Random\RandomException
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     public static function importTempPath(): string
     {
@@ -467,7 +467,7 @@ class CwmtemplatesController extends AdminController
      *
      * @throws  \Random\RandomException
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     private static function stagingPath(string $prefix): string
     {

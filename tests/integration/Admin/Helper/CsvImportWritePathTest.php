@@ -48,7 +48,7 @@ class CsvImportWritePathTest extends IntegrationTestCase
      * Factory::$language before setUp() gave the language a tag.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private mixed $previousLanguage = null;
 
@@ -56,7 +56,7 @@ class CsvImportWritePathTest extends IntegrationTestCase
      * Whether setUp() gave the language a tag, for tearDown() to undo.
      *
      * @var    bool
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private bool $languageForced = false;
 

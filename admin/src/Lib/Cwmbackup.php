@@ -42,7 +42,7 @@ class Cwmbackup
      * and those are not backups.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private const string BACKUP_FILE_PATTERN = '/\.(sql(\.zip)?|zip)$/i';
 
@@ -1055,7 +1055,7 @@ class Cwmbackup
      *
      * @return  string[]  The full paths of the backups to delete
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     public static function backupsBeyond(string $folder, int $keep): array
     {

@@ -9,7 +9,7 @@
  * window.ProclaimCsvImport, rather than a copy of its rules.
  *
  * @package  Proclaim.Tests
- * @since    __DEPLOY_VERSION__
+ * @since    10.7.11
  */
 
 require('./setup');

@@ -28,7 +28,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * so deleting one doesn't lock the asset table, which would commit an open
  * transaction. tearDown() deletes every row a test made, by ID.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.11
  */
 #[CoversClass(CwmplaylistTable::class)]
 class CwmplaylistTableDeleteTest extends IntegrationTestCase
@@ -37,7 +37,7 @@ class CwmplaylistTableDeleteTest extends IntegrationTestCase
      * The database the playlists are written to.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private ?DatabaseDriver $db = null;
 
@@ -45,7 +45,7 @@ class CwmplaylistTableDeleteTest extends IntegrationTestCase
      * The playlists a test made, for tearDown() to delete with their items.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.11
      */
     private array $playlistIds = [];
 
@@ -54,7 +54,7 @@ class CwmplaylistTableDeleteTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     protected function setUp(): void
     {
@@ -72,7 +72,7 @@ class CwmplaylistTableDeleteTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     protected function tearDown(): void
     {
@@ -98,7 +98,7 @@ class CwmplaylistTableDeleteTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox("deleting a playlist by its ID deletes its items, and no other playlist's")]
     public function testDeletingAPlaylistDeletesItsItemsAndNoOthers(): void
@@ -118,7 +118,7 @@ class CwmplaylistTableDeleteTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('deleting a playlist named in a key array deletes its items')]
     public function testDeletingAPlaylistNamedInAKeyArrayDeletesItsItems(): void
@@ -135,7 +135,7 @@ class CwmplaylistTableDeleteTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     #[TestDox('deleting the loaded playlist deletes its items')]
     public function testDeletingTheLoadedPlaylistDeletesItsItems(): void
@@ -154,7 +154,7 @@ class CwmplaylistTableDeleteTest extends IntegrationTestCase
      *
      * @return  CwmplaylistTable  The table
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     private function table(): CwmplaylistTable
     {
@@ -170,7 +170,7 @@ class CwmplaylistTableDeleteTest extends IntegrationTestCase
      *
      * @return  int  The playlist's ID
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     private function playlist(array $videos): int
     {
@@ -211,7 +211,7 @@ class CwmplaylistTableDeleteTest extends IntegrationTestCase
      *
      * @return  int  The number of rows
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.11
      */
     private function rows(string $table, string $column, int $id): int
     {
