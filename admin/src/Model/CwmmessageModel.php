@@ -590,6 +590,9 @@ class CwmmessageModel extends AdminModel
     /**
      * Process and save scripture references from the subform data.
      *
+     * A text that doesn't parse but matches a stored reference's text exactly keeps
+     * the book, chapter and verse that reference was saved with.
+     *
      * @param   ?array  $scripturesData  Subform array of ['reference_text' => ..., 'bible_version' => ...],
      *                                   or null when the form did not submit the field at all.
      *
@@ -612,6 +615,9 @@ class CwmmessageModel extends AdminModel
             return;
         }
 
+        // Read before the rows are replaced below.
+        $stored = $this->resolvedReferencesByText($studyId);
+
         $scriptures = [];
 
         $ordering = 0;
@@ -625,6 +631,12 @@ class CwmmessageModel extends AdminModel
             }
 
             $parsed = CwmscriptureHelper::parseReference($text);
+
+            // The parser knows English and the editor's language only, so a text typed
+            // in another language, or with a since-renamed book, keeps its saved book.
+            if ($parsed === null && isset($stored[$text])) {
+                $parsed = clone $stored[$text];
+            }
 
             if ($parsed !== null) {
                 $parsed->bibleVersion  = $version;
@@ -645,6 +657,30 @@ class CwmmessageModel extends AdminModel
         }
 
         CwmscriptureHelper::saveScriptures($studyId, $scriptures);
+    }
+
+    /**
+     * The study's stored references that resolved to a book, keyed by their text.
+     *
+     * @param   int  $studyId  The study whose references to read
+     *
+     * @return  array<string, ScriptureReference>  Reference text => stored reference
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function resolvedReferencesByText(int $studyId): array
+    {
+        $byText = [];
+
+        foreach (CwmscriptureHelper::getScripturesForStudy($studyId) as $reference) {
+            $text = trim($reference->referenceText);
+
+            if ($reference->booknumber > 0 && $text !== '') {
+                $byText[$text] ??= $reference;
+            }
+        }
+
+        return $byText;
     }
 
     /**

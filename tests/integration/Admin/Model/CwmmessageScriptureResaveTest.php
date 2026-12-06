@@ -1,0 +1,344 @@
+<?php
+
+/**
+ * Part of Proclaim Package
+ *
+ * @package    Proclaim.UnitTest
+ * @copyright  (C) 2026 CWM Team All rights reserved
+ * @license    GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace CWM\Component\Proclaim\Tests\Integration\Admin\Model;
+
+use CWM\Component\Proclaim\Administrator\Helper\CwmscriptureHelper;
+use CWM\Component\Proclaim\Administrator\Model\CwmmessageModel;
+use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
+use Joomla\CMS\Factory;
+use Joomla\Database\DatabaseDriver;
+use PHPUnit\Framework\Attributes\TestDox;
+
+/**
+ * Saving a message again keeps the book of a reference whose text no longer parses.
+ *
+ * The edit form reloads each reference's stored text, and the save parses it again.
+ * The parser knows English names and the editor's own language only, so a reference
+ * typed in another language, such as "Johannes 3:16" from a German editor, doesn't
+ * parse when an English editor saves the message. Unchanged text keeps the book,
+ * chapter and verse it was saved with; changed text that doesn't parse is still
+ * stored unresolved, so the editor can correct it.
+ *
+ * @since  __DEPLOY_VERSION__
+ */
+class CwmmessageScriptureResaveTest extends IntegrationTestCase
+{
+    /**
+     * The database, inside a transaction each test rolls back.
+     *
+     * @var    DatabaseDriver|null
+     * @since  __DEPLOY_VERSION__
+     */
+    private ?DatabaseDriver $db = null;
+
+    /**
+     * The id of the fixture study.
+     *
+     * @var    int
+     * @since  __DEPLOY_VERSION__
+     */
+    private int $studyId = 0;
+
+    /**
+     * Factory::$language before setUp() forced a language tag.
+     *
+     * @var    mixed
+     * @since  __DEPLOY_VERSION__
+     */
+    private mixed $previousLanguage = null;
+
+    /**
+     * Skip without a test database. Otherwise force en-GB, open a transaction and insert the fixture study.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (!\defined('PROCLAIM_TEST_DB_AVAILABLE') || !PROCLAIM_TEST_DB_AVAILABLE) {
+            $this->markTestSkipped('Database not available for integration tests');
+        }
+
+        $this->previousLanguage = $this->silenceDateLanguageWarnings();
+
+        $this->db = Factory::getContainer()->get(DatabaseDriver::class);
+        $this->db->transactionStart(true);
+
+        $study = (object) [
+            'published'  => 0,
+            'studytitle' => 'scripture re-save fixture',
+            'alias'      => $this->uniqueAlias('cwmmessagescriptureresave-study'),
+            'language'   => '*',
+        ];
+        $this->db->insertObject('#__bsms_studies', $study, 'id');
+        $this->studyId = (int) $this->db->insertid();
+    }
+
+    /**
+     * Roll back, delete the fixture rows by id, and restore the language.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function tearDown(): void
+    {
+        if ($this->db !== null) {
+            $this->db->transactionRollback(true);
+
+            if ($this->studyId > 0) {
+                $this->db->setQuery(
+                    $this->db->createQuery()
+                        ->delete($this->db->quoteName('#__bsms_study_scriptures'))
+                        ->where($this->db->quoteName('study_id') . ' = ' . $this->studyId)
+                )->execute();
+                $this->db->setQuery(
+                    $this->db->createQuery()
+                        ->delete($this->db->quoteName('#__bsms_studies'))
+                        ->where($this->db->quoteName('id') . ' = ' . $this->studyId)
+                )->execute();
+            }
+
+            Factory::$language = $this->previousLanguage;
+        }
+
+        parent::tearDown();
+    }
+
+    /**
+     * Store one reference row for the fixture study, as an earlier save left it.
+     *
+     * @param   int     $book     Book number, or 0 for an unresolved reference
+     * @param   int     $chapter  Chapter the reference begins and ends in
+     * @param   int     $verse    Verse the reference begins and ends at
+     * @param   string  $text     The reference text as typed
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function storeReference(int $book, int $chapter, int $verse, string $text): void
+    {
+        $row = (object) [
+            'study_id'       => $this->studyId,
+            'ordering'       => 0,
+            'booknumber'     => $book,
+            'chapter_begin'  => $chapter,
+            'verse_begin'    => $verse,
+            'chapter_end'    => $chapter,
+            'verse_end'      => $verse,
+            'bible_version'  => '',
+            'reference_text' => $text,
+        ];
+        $this->db->insertObject('#__bsms_study_scriptures', $row);
+    }
+
+    /**
+     * Save the scripture subform the way save() does, with the study id in state.
+     *
+     * @param   array<int, array<string, string>>  $entries  Subform rows of ['reference_text' => ..., 'bible_version' => ...]
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    private function resave(array $entries): void
+    {
+        // No mock: the model only carries the state saveScriptures() reads. save()
+        // has populated that state by the time it gets here, so mark it as set.
+        $model = (new \ReflectionClass(CwmmessageModel::class))->newInstanceWithoutConstructor();
+        $model->setState('cwmmessage.id', $this->studyId);
+        (new \ReflectionProperty($model, '__state_set'))->setValue($model, true);
+
+        (new \ReflectionMethod(CwmmessageModel::class, 'saveScriptures'))->invokeArgs($model, [$entries]);
+    }
+
+    /**
+     * The fixture study's reference rows, in order.
+     *
+     * @return  array<int, array<string, int|string>>  One row per reference
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function storedRows(): array
+    {
+        $rows = $this->db->setQuery(
+            $this->db->createQuery()
+                ->select($this->db->quoteName([
+                    'ordering', 'booknumber', 'chapter_begin', 'verse_begin',
+                    'chapter_end', 'verse_end', 'bible_version', 'reference_text',
+                ]))
+                ->from($this->db->quoteName('#__bsms_study_scriptures'))
+                ->where($this->db->quoteName('study_id') . ' = ' . $this->studyId)
+                ->order($this->db->quoteName('ordering') . ' ASC')
+        )->loadAssocList();
+
+        return array_map(
+            static fn (array $row): array => [
+                'ordering'       => (int) $row['ordering'],
+                'booknumber'     => (int) $row['booknumber'],
+                'chapter_begin'  => (int) $row['chapter_begin'],
+                'verse_begin'    => (int) $row['verse_begin'],
+                'chapter_end'    => (int) $row['chapter_end'],
+                'verse_end'      => (int) $row['verse_end'],
+                'bible_version'  => (string) $row['bible_version'],
+                'reference_text' => (string) $row['reference_text'],
+            ],
+            $rows
+        );
+    }
+
+    /**
+     * An unchanged text that doesn't parse keeps the book, chapter and verse it was saved with.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('An unchanged text that no longer parses keeps its book')]
+    public function testUnchangedTextThatNoLongerParsesKeepsItsBook(): void
+    {
+        $this->assertNull(
+            CwmscriptureHelper::parseReference('Johannes 3:16'),
+            'The test needs a language that does not parse the German name.'
+        );
+
+        $this->storeReference(143, 3, 16, 'Johannes 3:16');
+
+        $this->resave([['reference_text' => 'Johannes 3:16', 'bible_version' => '']]);
+
+        $this->assertSame(
+            [[
+                'ordering'       => 0,
+                'booknumber'     => 143,
+                'chapter_begin'  => 3,
+                'verse_begin'    => 16,
+                'chapter_end'    => 3,
+                'verse_end'      => 16,
+                'bible_version'  => '',
+                'reference_text' => 'Johannes 3:16',
+            ]],
+            $this->storedRows(),
+            'Saving the message again must not turn John 3:16 into an unresolved reference.'
+        );
+    }
+
+    /**
+     * The kept reference takes its position and Bible version from the submitted form.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('A kept reference takes its ordering and version from the form')]
+    public function testOrderingAndVersionComeFromTheSubmission(): void
+    {
+        $this->storeReference(143, 3, 16, 'Johannes 3:16');
+
+        $this->resave([
+            ['reference_text' => 'Genesis 1:1', 'bible_version' => ''],
+            ['reference_text' => 'Johannes 3:16', 'bible_version' => 'kjv'],
+        ]);
+
+        $rows = $this->storedRows();
+
+        $this->assertCount(2, $rows);
+        $this->assertSame([0, 101], [$rows[0]['ordering'], $rows[0]['booknumber']]);
+        $this->assertSame(
+            [1, 143, 3, 16, 'kjv', 'Johannes 3:16'],
+            [
+                $rows[1]['ordering'],
+                $rows[1]['booknumber'],
+                $rows[1]['chapter_begin'],
+                $rows[1]['verse_begin'],
+                $rows[1]['bible_version'],
+                $rows[1]['reference_text'],
+            ]
+        );
+    }
+
+    /**
+     * A changed text that doesn't parse is stored unresolved, so the editor can correct it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('An edited text that does not parse is stored unresolved')]
+    public function testEditedTextThatDoesNotParseIsStoredUnresolved(): void
+    {
+        $this->storeReference(143, 3, 16, 'Johannes 3:16');
+
+        $this->resave([['reference_text' => 'Johannes 3:17', 'bible_version' => '']]);
+
+        $rows = $this->storedRows();
+
+        $this->assertCount(1, $rows);
+        $this->assertSame(
+            [0, 0, 'Johannes 3:17'],
+            [$rows[0]['booknumber'], $rows[0]['chapter_begin'], $rows[0]['reference_text']],
+            'Only the exact stored text may borrow the stored book; anything else is the editor\'s new input.'
+        );
+    }
+
+    /**
+     * A text that parses is stored as parsed, even where the stored row says otherwise.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('A text that parses is stored as parsed, not as stored')]
+    public function testTextThatParsesIsStoredAsParsed(): void
+    {
+        $this->storeReference(101, 1, 1, 'John 3:16');
+
+        $this->resave([['reference_text' => 'John 3:16', 'bible_version' => '']]);
+
+        $rows = $this->storedRows();
+
+        $this->assertCount(1, $rows);
+        $this->assertSame(
+            [143, 3, 16],
+            [$rows[0]['booknumber'], $rows[0]['chapter_begin'], $rows[0]['verse_begin']],
+            'The stored row is only a fallback for text the parser cannot read.'
+        );
+    }
+
+    /**
+     * A reference that was already unresolved stays unresolved.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('A stored unresolved reference stays unresolved')]
+    public function testStoredUnresolvedReferenceStaysUnresolved(): void
+    {
+        $this->storeReference(0, 0, 0, 'Johannes 3:16');
+
+        $this->resave([['reference_text' => 'Johannes 3:16', 'bible_version' => '']]);
+
+        $rows = $this->storedRows();
+
+        $this->assertCount(1, $rows);
+        $this->assertSame([0, 'Johannes 3:16'], [$rows[0]['booknumber'], $rows[0]['reference_text']]);
+    }
+}
