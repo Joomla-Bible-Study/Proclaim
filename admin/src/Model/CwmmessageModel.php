@@ -33,6 +33,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmyoutubeFileCache;
 use CWM\Component\Proclaim\Administrator\Table\CwmmessageTable;
 use CWM\Library\Scripture\Helper\ScriptureReference;
 use Joomla\CMS\Application\ApplicationHelper;
+use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
@@ -89,6 +90,30 @@ class CwmmessageModel extends AdminModel
      * @since 10.5.8
      */
     protected string $batchTeacherMode = 'a';
+
+    /**
+     * Where Joomla records the messages this session may edit.
+     *
+     * FormController adds a message's id here only after allowEdit() passes,
+     * and keeps it until the edit ends.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    private const string HELD_EDIT_CONTEXT = 'com_proclaim.edit.cwmmessage';
+
+    /**
+     * The message a Save as Copy copies, when this session holds it for editing.
+     *
+     * A new copy has no stored references for an unchanged text to fall back on,
+     * so the original's stand in. It is 0 when the save isn't a copy or the
+     * original isn't held: the id comes from the request, so it must not open a
+     * message the editor couldn't.
+     *
+     * @var    int
+     * @since  __DEPLOY_VERSION__
+     */
+    private int $copySourceId = 0;
 
     /**
      * Runs a batch operation, capturing the teacher mode on the way through.
@@ -384,6 +409,8 @@ class CwmmessageModel extends AdminModel
         $params = Cwmparams::getAdmin()->params;
         $input  = $app->getInput();
 
+        $this->copySourceId = 0;
+
         // Extract subform data before table binding strips it.
         //
         // Null means the form never submitted the field, which is not the same
@@ -434,6 +461,11 @@ class CwmmessageModel extends AdminModel
         if ($input->get('task') === 'save2copy') {
             $original = $this->getTable();
             $original->load($app->isClient('site') ? $input->getInt('a_id') : $input->getInt('id'));
+
+            $this->copySourceId = self::heldCopySource(
+                (int) $original->id,
+                $app instanceof CMSWebApplicationInterface ? (array) $app->getUserState(self::HELD_EDIT_CONTEXT . '.id') : []
+            );
 
             [$data['studytitle'], $data['alias']] = Cwmalias::forCopy(
                 $this->getDatabase(),
@@ -591,7 +623,8 @@ class CwmmessageModel extends AdminModel
      * Process and save scripture references from the subform data.
      *
      * A text that doesn't parse but matches a stored reference's text exactly keeps
-     * the book, chapter and verse that reference was saved with.
+     * the book, chapter and verse that reference was saved with. For a copy of a
+     * message this session holds for editing, the original's references count.
      *
      * @param   ?array  $scripturesData  Subform array of ['reference_text' => ..., 'bible_version' => ...],
      *                                   or null when the form did not submit the field at all.
@@ -617,6 +650,11 @@ class CwmmessageModel extends AdminModel
 
         // Read before the rows are replaced below.
         $stored = $this->resolvedReferencesByText($studyId);
+
+        // A copy has no references of its own yet, so the original's stand in.
+        if ($this->copySourceId > 0) {
+            $stored += $this->resolvedReferencesByText($this->copySourceId);
+        }
 
         $scriptures = [];
 
@@ -658,6 +696,21 @@ class CwmmessageModel extends AdminModel
         }
 
         CwmscriptureHelper::saveScriptures($studyId, $scriptures);
+    }
+
+    /**
+     * The original of a copy, if this session holds it for editing.
+     *
+     * @param   int    $originalId  The loaded original's id, or 0 when none loaded
+     * @param   array  $heldIds     The message ids this session holds for editing
+     *
+     * @return  int  The original's id, or 0 when it isn't held
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function heldCopySource(int $originalId, array $heldIds): int
+    {
+        return $originalId > 0 && \in_array($originalId, array_map('intval', $heldIds), true) ? $originalId : 0;
     }
 
     /**
