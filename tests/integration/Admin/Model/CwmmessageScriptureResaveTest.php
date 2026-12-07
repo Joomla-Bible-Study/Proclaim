@@ -459,7 +459,8 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
     }
 
     /**
-     * A chapter range stored without text survives a save, although its formatted text doesn't parse.
+     * A chapter range stored without text survives a save, and its formatted text
+     * parses back to the same chapters.
      *
      * @return  void
      *
@@ -471,13 +472,12 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
     {
         $this->storeReference(143, 3, 0, '', 4);
 
-        $shown = $this->loadItem()->scriptures;
-        $text  = $shown[0]['reference_text'];
+        $shown  = $this->loadItem()->scriptures;
+        $text   = $shown[0]['reference_text'];
+        $parsed = CwmscriptureHelper::parseReference($text);
 
-        $this->assertNull(
-            CwmscriptureHelper::parseReference($text),
-            'The test needs formatted text the parser cannot read, such as "John 3-4".'
-        );
+        $this->assertNotNull($parsed, 'The library reads a chapter range such as "John 3-4" since 1.1.30.');
+        $this->assertSame([143, 3, 4], [$parsed->booknumber, $parsed->chapterBegin, $parsed->chapterEnd]);
 
         $this->resave($shown);
 
