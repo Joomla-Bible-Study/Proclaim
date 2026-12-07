@@ -454,7 +454,35 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
         $this->assertSame(
             [119, 0, $book],
             [$rows[0]['booknumber'], $rows[0]['chapter_begin'], $rows[0]['reference_text']],
-            'A bare book name does not parse, so the save keeps the stored book for the text the form showed.'
+            'The book name the form showed parses back as the whole book.'
+        );
+    }
+
+    /**
+     * A bare book name typed into the form is stored as the whole book.
+     *
+     * It used to be stored unresolved, with book 0, and so dropped out of the book
+     * filter and the books landing page.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('A bare book name typed into the form is stored as the whole book')]
+    public function testATypedBareBookNameIsStoredAsTheWholeBook(): void
+    {
+        $this->resave([['reference_text' => 'Psalms', 'bible_version' => '']]);
+
+        $rows = $this->storedRows();
+
+        $this->assertCount(1, $rows);
+        $this->assertSame(
+            [119, 0, 0, 0, 0, 'Psalms'],
+            [
+                $rows[0]['booknumber'], $rows[0]['chapter_begin'], $rows[0]['verse_begin'],
+                $rows[0]['chapter_end'], $rows[0]['verse_end'], $rows[0]['reference_text'],
+            ]
         );
     }
 
