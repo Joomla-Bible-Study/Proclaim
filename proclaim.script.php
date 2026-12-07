@@ -370,6 +370,13 @@ class com_proclaimInstallerScript extends InstallerScript
         // other view in 9.0.0). They call render helpers that no longer exist.
         '/components/com_proclaim/tmpl/cwmseriesdisplays/default_custom.php',
         '/components/com_proclaim/tmpl/cwmseriesdisplay/default_custom.php',
+
+        // copyLanguageFiles() put these under no-NO, which no Joomla language pack
+        // uses; Norwegian is now nb-NO. Other extensions may keep files there too.
+        '/administrator/language/no-NO/no-NO.com_proclaim.ini',
+        '/administrator/language/no-NO/no-NO.com_proclaim.sys.ini',
+        '/administrator/language/no-NO/no-NO.guidedtours.com_proclaim_getting_started.ini',
+        '/administrator/language/no-NO/no-NO.guidedtours.com_proclaim_whats_new_10_1.ini',
     ];
 
     /**
@@ -441,6 +448,31 @@ class com_proclaimInstallerScript extends InstallerScript
         '/components/com_proclaim/src/Bible/Provider',
         '/components/com_proclaim/src/Bible',
         '/administrator/components/com_proclaim/src/Bible',
+        // Norwegian sat under no-NO, which no Joomla language pack uses; it ships as nb-NO.
+        '/administrator/components/com_proclaim/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Article/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Dailymotion/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Direct/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Docman/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Embed/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Facebook/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Googledrive/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Legacy/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Local/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Resi/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Rumble/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Soundcloud/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Vimeo/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Virtuemart/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Wistia/language/no-NO',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Youtube/language/no-NO',
+        '/administrator/modules/mod_proclaimicon/language/no-NO',
+        '/modules/mod_proclaim/language/no-NO',
+        '/modules/mod_proclaim_podcast/language/no-NO',
+        '/modules/mod_proclaim_youtube/language/no-NO',
+        '/plugins/finder/proclaim/language/no-NO',
+        '/plugins/system/proclaim/language/no-NO',
+        '/plugins/task/proclaim/language/no-NO',
     ];
 
     /**
