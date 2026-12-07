@@ -630,7 +630,8 @@ class CwmmessageModel extends AdminModel
                 continue;
             }
 
-            $parsed = CwmscriptureHelper::parseReference($text);
+            // A bare book name is the whole book: the book filter and landing page work by book.
+            $parsed = CwmscriptureHelper::parseReference($text, allowBookOnly: true);
 
             // The parser knows English and the editor's language only, so a text typed
             // in another language, or with a since-renamed book, keeps its saved book.

@@ -763,6 +763,9 @@ class CwmcsvimportHelper
     /**
      * Parse semicolon-separated scripture references.
      *
+     * A bare book name, such as "Psalms", is the whole book. A part that names
+     * no reference at all is left out.
+     *
      * @param   string  $text  Scripture text (e.g. "Luke 7:36-38; Genesis 1:1")
      *
      * @return  ScriptureReference[]
@@ -787,7 +790,7 @@ class CwmcsvimportHelper
                 continue;
             }
 
-            $ref = CwmscriptureHelper::parseReference($part);
+            $ref = CwmscriptureHelper::parseReference($part, allowBookOnly: true);
 
             if ($ref !== null) {
                 $scriptures[] = $ref;
