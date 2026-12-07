@@ -14,6 +14,7 @@
         <folder plugin="proclaim">services</folder>
         <folder>src</folder>
         <folder>forms</folder>
+        <folder>language</folder>
     </files>
     <languages>
         <language tag="en-GB">language/en-GB/plg_schemaorg_proclaim.ini</language>
