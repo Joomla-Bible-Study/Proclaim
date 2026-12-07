@@ -54,6 +54,14 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
     private int $studyId = 0;
 
     /**
+     * The ids of the copy studies a test inserted, for tearDown() to delete.
+     *
+     * @var    int[]
+     * @since  __DEPLOY_VERSION__
+     */
+    private array $copyIds = [];
+
+    /**
      * Factory::$language before setUp() forced a language tag.
      *
      * @var    mixed
@@ -103,16 +111,16 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
         if ($this->db !== null) {
             $this->db->transactionRollback(true);
 
-            if ($this->studyId > 0) {
+            foreach (array_filter([$this->studyId, ...$this->copyIds]) as $id) {
                 $this->db->setQuery(
                     $this->db->createQuery()
                         ->delete($this->db->quoteName('#__bsms_study_scriptures'))
-                        ->where($this->db->quoteName('study_id') . ' = ' . $this->studyId)
+                        ->where($this->db->quoteName('study_id') . ' = ' . (int) $id)
                 )->execute();
                 $this->db->setQuery(
                     $this->db->createQuery()
                         ->delete($this->db->quoteName('#__bsms_studies'))
-                        ->where($this->db->quoteName('id') . ' = ' . $this->studyId)
+                        ->where($this->db->quoteName('id') . ' = ' . (int) $id)
                 )->execute();
             }
 
@@ -181,6 +189,20 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      */
     private function storedRows(): array
     {
+        return $this->storedRowsFor($this->studyId);
+    }
+
+    /**
+     * A study's reference rows, in order.
+     *
+     * @param   int  $studyId  The study whose rows to read
+     *
+     * @return  array<int, array<string, int|string>>  One row per reference
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function storedRowsFor(int $studyId): array
+    {
         $rows = $this->db->setQuery(
             $this->db->createQuery()
                 ->select($this->db->quoteName([
@@ -188,7 +210,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
                     'chapter_end', 'verse_end', 'bible_version', 'reference_text',
                 ]))
                 ->from($this->db->quoteName('#__bsms_study_scriptures'))
-                ->where($this->db->quoteName('study_id') . ' = ' . $this->studyId)
+                ->where($this->db->quoteName('study_id') . ' = ' . $studyId)
                 ->order($this->db->quoteName('ordering') . ' ASC')
         )->loadAssocList();
 
@@ -516,5 +538,102 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
             [143, 3, 4, $text],
             [$rows[0]['booknumber'], $rows[0]['chapter_begin'], $rows[0]['chapter_end'], $rows[0]['reference_text']]
         );
+    }
+
+    /**
+     * Insert a second study to stand for a copy, and remember it for tearDown().
+     *
+     * @return  int  The copy's id
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function insertCopyStudy(): int
+    {
+        $study = (object) [
+            'published'  => 0,
+            'studytitle' => 'scripture re-save fixture (copy)',
+            'alias'      => $this->uniqueAlias('cwmmessagescriptureresave-copy'),
+            'language'   => '*',
+        ];
+
+        $this->db->insertObject('#__bsms_studies', $study, 'id');
+
+        return $this->copyIds[] = (int) $this->db->insertid();
+    }
+
+    /**
+     * Save the scripture subform into a copy, as save() does after a Save as Copy.
+     *
+     * @param   int                                $copyId        The copy's id
+     * @param   int                                $copySourceId  The original save() let stand in, or 0 for none
+     * @param   array<int, array<string, string>>  $entries       Subform rows of ['reference_text' => ..., 'bible_version' => ...]
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    private function saveCopy(int $copyId, int $copySourceId, array $entries): void
+    {
+        $model = (new \ReflectionClass(CwmmessageModel::class))->newInstanceWithoutConstructor();
+        $model->setState('cwmmessage.id', $copyId);
+        (new \ReflectionProperty($model, '__state_set'))->setValue($model, true);
+        (new \ReflectionProperty($model, 'copySourceId'))->setValue($model, $copySourceId);
+
+        (new \ReflectionMethod(CwmmessageModel::class, 'saveScriptures'))->invokeArgs($model, [$entries]);
+    }
+
+    /**
+     * A copy keeps the book of a text that doesn't parse, from the original it copies.
+     *
+     * The copy has no stored references of its own, so without the original's the
+     * German name an English editor can't parse would be stored unresolved.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('A copy keeps the book of text that does not parse, from its original')]
+    public function testACopyKeepsTheBookOfTextThatDoesNotParse(): void
+    {
+        $this->assertNull(
+            CwmscriptureHelper::parseReference('Johannes 3:16', allowBookOnly: true),
+            'The test needs a language that does not parse the German name.'
+        );
+
+        $this->storeReference(143, 3, 16, 'Johannes 3:16');
+        $original = $this->storedRows();
+        $copyId   = $this->insertCopyStudy();
+
+        $this->saveCopy($copyId, $this->studyId, [['reference_text' => 'Johannes 3:16', 'bible_version' => '']]);
+
+        $this->assertSame($original, $this->storedRowsFor($copyId), 'The copy carries the original\'s reference.');
+        $this->assertSame($original, $this->storedRows(), 'The original\'s rows are untouched.');
+    }
+
+    /**
+     * Without an original to stand in, a copy stores such a text unresolved.
+     *
+     * save() leaves the source at 0 when the original isn't held for editing in
+     * this session, so a copy request naming another message reads nothing of it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('A copy without a held original stores such text unresolved')]
+    public function testACopyWithoutAHeldOriginalStoresTheTextUnresolved(): void
+    {
+        $this->storeReference(143, 3, 16, 'Johannes 3:16');
+        $copyId = $this->insertCopyStudy();
+
+        $this->saveCopy($copyId, 0, [['reference_text' => 'Johannes 3:16', 'bible_version' => '']]);
+
+        $rows = $this->storedRowsFor($copyId);
+
+        $this->assertCount(1, $rows);
+        $this->assertSame([0, 'Johannes 3:16'], [$rows[0]['booknumber'], $rows[0]['reference_text']]);
     }
 }
