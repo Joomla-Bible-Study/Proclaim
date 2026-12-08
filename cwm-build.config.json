@@ -143,9 +143,13 @@
             ]
         }
     },
-    "_languages_comment": "cwm-sync-languages keeps each protected term as written in every language: it masks the term before translation and rejects a translation that drops it. Machine translation had renamed Proclaim to Verkündet, Proclamar and Proklamer, in plugin titles and in the component's own name. Needs a cwm-build-tools with protectedTerms; older versions ignore the key.",
+    "_languages_comment": "cwm-sync-languages keeps each protected term as written in every language: it masks the term before translation and rejects a translation that drops it. Machine translation had renamed Proclaim to Verkündet, Proclamar and Proklamer, in plugin titles and in the component's own name. Other products' names are listed too, but not ones a translation declines (Joomla, Vimeo, Wistia: Czech \"Joomly\", \"Vimea\"), which the check can't tell from a lost name, nor Google Drive, whose Czech name is \"Disk Google\". Needs a cwm-build-tools with protectedTerms; older versions ignore the key.",
     "languages": {
-        "protectedTerms": ["Proclaim", "CWM", "ScriptureLinks", "Scripture Links"]
+        "protectedTerms": [
+            "Proclaim", "CWM", "ScriptureLinks", "Scripture Links", "Christian Web Ministries",
+            "Sermon Speaker", "SermonSpeaker", "PreachIt", "PreachIT", "AddToAny", "Podcast Index", "podcastindex.org",
+            "Apple Podcasts", "TuneIn", "FontAwesome", "VirtueMart", "BibleGateway", "Schema.org", "API.Bible"
+        ]
     },
     "gitignore": {
         "_comment": "Override the auto-derived media paths because pkg_proclaim is a package wrapper around com_proclaim, which DOES own /media/. Without this, sync-configs skips media patterns (package wrappers don't usually own a media dir). Paths align with package.json OUTPUT_DIR settings.",
