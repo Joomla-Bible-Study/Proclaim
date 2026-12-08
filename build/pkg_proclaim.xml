@@ -41,7 +41,13 @@
     </files>
 
     <languages folder="language">
+        <language tag="cs-CZ">cs-CZ/cs-CZ.pkg_proclaim.sys.ini</language>
+        <language tag="de-DE">de-DE/de-DE.pkg_proclaim.sys.ini</language>
         <language tag="en-GB">en-GB/en-GB.pkg_proclaim.sys.ini</language>
+        <language tag="es-ES">es-ES/es-ES.pkg_proclaim.sys.ini</language>
+        <language tag="hu-HU">hu-HU/hu-HU.pkg_proclaim.sys.ini</language>
+        <language tag="nb-NO">nb-NO/nb-NO.pkg_proclaim.sys.ini</language>
+        <language tag="nl-NL">nl-NL/nl-NL.pkg_proclaim.sys.ini</language>
     </languages>
 
     <updateservers>

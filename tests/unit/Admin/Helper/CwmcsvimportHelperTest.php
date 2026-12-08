@@ -13,6 +13,7 @@ namespace CWM\Component\Proclaim\Tests\Admin\Helper;
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmcsvimportHelper;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
+use Joomla\CMS\Factory;
 
 /**
  * Regression tests for #1539, found during a Helper-folder-wide bug-hunting
@@ -195,5 +196,92 @@ class CwmcsvimportHelperTest extends ProclaimTestCase
             $body,
             'must go through processLocation() so the access-control check applies -- see #1539'
         );
+    }
+
+    /**
+     * A bare book name in the scripture column is imported as the whole book.
+     *
+     * It used to be dropped, because only the parts that parse are kept.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testParseScripturesReadsABareBookNameAsTheWholeBook(): void
+    {
+        $refs = CwmcsvimportHelper::parseScriptures('Psalms');
+
+        $this->assertCount(1, $refs);
+        $this->assertSame(
+            [119, 0, 0, 0, 0],
+            [$refs[0]->booknumber, $refs[0]->chapterBegin, $refs[0]->verseBegin, $refs[0]->chapterEnd, $refs[0]->verseEnd]
+        );
+    }
+
+    /**
+     * Every reference in a cell is kept, whatever its shape.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testParseScripturesKeepsEachReferenceInACell(): void
+    {
+        $refs = CwmcsvimportHelper::parseScriptures('Psalms; John 3:16; John 3-4');
+
+        $this->assertSame(
+            [[119, 0, 0, 0], [143, 3, 16, 3], [143, 3, 0, 4]],
+            array_map(
+                static fn ($ref): array => [$ref->booknumber, $ref->chapterBegin, $ref->verseBegin, $ref->chapterEnd],
+                $refs
+            )
+        );
+    }
+
+    /**
+     * A part that names no reference is still left out.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    public function testParseScripturesLeavesOutTextThatNamesNoBook(): void
+    {
+        $this->withLanguageTag(function (): void {
+            $this->assertSame([], CwmcsvimportHelper::parseScriptures('Sermon on the Mount'));
+            $this->assertCount(1, CwmcsvimportHelper::parseScriptures('Sermon on the Mount; Matthew 5'));
+        });
+    }
+
+    /**
+     * Run a callback while the application language reports a tag.
+     *
+     * A name the English table doesn't know is looked up among the active
+     * language's book names, which reads the language's tag. The test
+     * application's language has no metadata, so that read would print
+     * warnings. The metadata is restored afterwards, so no later test sees it.
+     *
+     * @param   callable  $callback  The assertions to run with the tag set
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     * @throws  \ReflectionException
+     */
+    private function withLanguageTag(callable $callback): void
+    {
+        $language = Factory::getApplication()->getLanguage();
+        $property = new \ReflectionProperty($language, 'metadata');
+        $metadata = $property->getValue($language);
+
+        $property->setValue($language, array_merge(\is_array($metadata) ? $metadata : [], ['tag' => 'en-GB']));
+
+        try {
+            $callback();
+        } finally {
+            $property->setValue($language, $metadata);
+        }
     }
 }
