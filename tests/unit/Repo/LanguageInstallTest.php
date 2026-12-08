@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * so no site ever loaded it. The package itself zipped and installed only its
  * en-GB file.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.12
  */
 class LanguageInstallTest extends ProclaimTestCase
 {
@@ -37,7 +37,7 @@ class LanguageInstallTest extends ProclaimTestCase
      * Tags no Joomla language pack uses, each with the tag that pack does use.
      *
      * @var    array<string, string>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private const array UNPUBLISHED_TAGS = [
         'no-NO' => 'nb-NO',
@@ -48,7 +48,7 @@ class LanguageInstallTest extends ProclaimTestCase
      * when looking for language folders.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private const array SKIP = [
         '/.git/',
@@ -64,7 +64,7 @@ class LanguageInstallTest extends ProclaimTestCase
      *
      * @return  string  Absolute path, without a trailing slash
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private static function root(): string
     {
@@ -78,7 +78,7 @@ class LanguageInstallTest extends ProclaimTestCase
      *
      * @return  string  The same path without `.` segments or empty segments
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private static function normalise(string $path): string
     {
@@ -97,7 +97,7 @@ class LanguageInstallTest extends ProclaimTestCase
      *                                                      must install, both repository-relative,
      *                                                      keyed by the manifest path
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     public static function manifestProvider(): array
     {
@@ -132,7 +132,7 @@ class LanguageInstallTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  Tag folder, repository-relative, keyed by itself
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     public static function languageFolderProvider(): array
     {
@@ -184,7 +184,7 @@ class LanguageInstallTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     #[DataProvider('manifestProvider')]
     #[TestDox('$manifest installs every file in its language folder')]
@@ -239,7 +239,7 @@ class LanguageInstallTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \JsonException
      */
     #[TestDox('The package zips and installs every file in build/language')]
@@ -290,7 +290,7 @@ class LanguageInstallTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     #[DataProvider('languageFolderProvider')]
     #[TestDox('$folder is named for a tag Joomla installs')]
@@ -316,7 +316,7 @@ class LanguageInstallTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     #[DataProvider('languageFolderProvider')]
     #[TestDox('Prefixed files in $folder carry its tag')]

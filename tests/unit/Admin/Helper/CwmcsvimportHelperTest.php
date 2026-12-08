@@ -205,7 +205,7 @@ class CwmcsvimportHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     public function testParseScripturesReadsABareBookNameAsTheWholeBook(): void
     {
@@ -223,7 +223,7 @@ class CwmcsvimportHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     public function testParseScripturesKeepsEachReferenceInACell(): void
     {
@@ -243,7 +243,7 @@ class CwmcsvimportHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \Exception
      */
     public function testParseScripturesLeavesOutTextThatNamesNoBook(): void
@@ -266,7 +266,7 @@ class CwmcsvimportHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \Exception
      * @throws  \ReflectionException
      */

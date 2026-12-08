@@ -33,7 +33,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * but no text shows its formatted text, or its book's name, so saving doesn't drop
  * it; where that text doesn't parse, the save keeps the stored book for it.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.12
  */
 class CwmmessageScriptureResaveTest extends IntegrationTestCase
 {
@@ -41,7 +41,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private ?DatabaseDriver $db = null;
 
@@ -49,7 +49,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      * The id of the fixture study.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private int $studyId = 0;
 
@@ -57,7 +57,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      * The ids of the copy studies a test inserted, for tearDown() to delete.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private array $copyIds = [];
 
@@ -65,7 +65,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      * Factory::$language before setUp() forced a language tag.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private mixed $previousLanguage = null;
 
@@ -74,7 +74,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     protected function setUp(): void
     {
@@ -104,7 +104,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     protected function tearDown(): void
     {
@@ -141,7 +141,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private function storeReference(int $book, int $chapter, int $verse, string $text, int $chapterEnd = 0): void
     {
@@ -166,7 +166,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     private function resave(array $entries): void
@@ -185,7 +185,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  array<int, array<string, int|string>>  One row per reference
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private function storedRows(): array
     {
@@ -199,7 +199,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  array<int, array<string, int|string>>  One row per reference
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private function storedRowsFor(int $studyId): array
     {
@@ -234,7 +234,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('An unchanged text that no longer parses keeps its book')]
@@ -270,7 +270,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('A kept reference takes its ordering and version from the form')]
@@ -305,7 +305,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('An edited text that does not parse is stored unresolved')]
@@ -330,7 +330,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('A text that parses is stored as parsed, not as stored')]
@@ -355,7 +355,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('A stored unresolved reference stays unresolved')]
@@ -376,7 +376,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  object  What getItem() returns
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \Exception
      */
     private function loadItem(): object
@@ -407,7 +407,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \Exception
      */
     #[TestDox('A reference stored without text shows its formatted text in the form')]
@@ -430,7 +430,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \Exception
      */
     #[TestDox('A reference stored without text survives a save')]
@@ -454,7 +454,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \Exception
      */
     #[TestDox('A book-only reference stored without text survives a save')]
@@ -488,7 +488,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('A bare book name typed into the form is stored as the whole book')]
@@ -514,7 +514,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \Exception
      */
     #[TestDox('A chapter range stored without text survives a save')]
@@ -545,7 +545,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  int  The copy's id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private function insertCopyStudy(): int
     {
@@ -570,7 +570,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     private function saveCopy(int $copyId, int $copySourceId, array $entries): void
@@ -591,7 +591,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('A copy keeps the book of text that does not parse, from its original')]
@@ -620,7 +620,7 @@ class CwmmessageScriptureResaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('A copy without a held original stores such text unresolved')]

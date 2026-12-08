@@ -90,7 +90,7 @@ class CwmlegacyColumnRetirementTest extends IntegrationTestCase
      * Factory::$language before setUp() gave the language a tag.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private mixed $previousLanguage = null;
 
@@ -98,7 +98,7 @@ class CwmlegacyColumnRetirementTest extends IntegrationTestCase
      * Whether setUp() gave the language a tag, for tearDown() to undo.
      *
      * @var    bool
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private bool $languageForced = false;
 
@@ -467,7 +467,7 @@ class CwmlegacyColumnRetirementTest extends IntegrationTestCase
      *
      * @return  array<int, string>  reference_text by ordering
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private function referenceTexts(int $studyId): array
     {
@@ -488,7 +488,7 @@ class CwmlegacyColumnRetirementTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     #[TestDox('moved references get their display text')]
     public function testMovedReferencesGetTheirText(): void
@@ -519,7 +519,7 @@ class CwmlegacyColumnRetirementTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     #[TestDox('it fills text only for the references it moved')]
     public function testItFillsTextOnlyForTheReferencesItMoved(): void

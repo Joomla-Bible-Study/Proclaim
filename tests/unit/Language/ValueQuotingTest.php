@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * of the value and translated it, so 22 translations showed text such as
  * `"Nastavit oprávnění" ; recenze`.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.12
  */
 class ValueQuotingTest extends TestCase
 {
@@ -31,7 +31,7 @@ class ValueQuotingTest extends TestCase
      * Trees that are other repositories, dependencies or build output.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private const array SKIP = ['/libraries/', '/vendor/', '/node_modules/', '/build/dist/', '/plugins/content/scripturelinks/'];
 
@@ -39,7 +39,7 @@ class ValueQuotingTest extends TestCase
      * A key line whose quoted value is followed by a comment.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private const string TRAILING_COMMENT = '/^\s*[A-Z0-9_]+\s*=\s*".*"\s*;/';
 
@@ -48,7 +48,7 @@ class ValueQuotingTest extends TestCase
      *
      * @return  array<string, array{0: string}>  Absolute path, keyed by the repository-relative path
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     public static function languageFileProvider(): array
     {
@@ -87,7 +87,7 @@ class ValueQuotingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     #[DataProvider('languageFileProvider')]
     #[TestDox('$path has no value that begins with a stray quote')]
@@ -115,7 +115,7 @@ class ValueQuotingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     #[DataProvider('languageFileProvider')]
     #[TestDox('$path has no comment after a value')]
