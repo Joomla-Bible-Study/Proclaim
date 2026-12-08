@@ -98,7 +98,7 @@ class CwmmessageModel extends AdminModel
      * and keeps it until the edit ends.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private const string HELD_EDIT_CONTEXT = 'com_proclaim.edit.cwmmessage';
 
@@ -111,7 +111,7 @@ class CwmmessageModel extends AdminModel
      * message the editor couldn't.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private int $copySourceId = 0;
 
@@ -706,7 +706,7 @@ class CwmmessageModel extends AdminModel
      *
      * @return  int  The original's id, or 0 when it isn't held
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private static function heldCopySource(int $originalId, array $heldIds): int
     {
@@ -720,7 +720,7 @@ class CwmmessageModel extends AdminModel
      *
      * @return  array<string, ScriptureReference>  Form text => stored reference
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private function resolvedReferencesByText(int $studyId): array
     {
@@ -748,7 +748,7 @@ class CwmmessageModel extends AdminModel
      *
      * @return  string  The stored text, or the text to show in its place
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private static function formText(ScriptureReference $reference): string
     {

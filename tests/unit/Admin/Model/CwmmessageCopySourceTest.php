@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * stored references only when the id is among those FormController held after
  * allowEdit() passed.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.12
  */
 class CwmmessageCopySourceTest extends ProclaimTestCase
 {
@@ -37,7 +37,7 @@ class CwmmessageCopySourceTest extends ProclaimTestCase
      *
      * @return  int  What the gate returns
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     private static function gate(int $originalId, array $heldIds): int
@@ -50,7 +50,7 @@ class CwmmessageCopySourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('A held original is the source')]
@@ -65,7 +65,7 @@ class CwmmessageCopySourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('An original that is not held is not the source')]
@@ -80,7 +80,7 @@ class CwmmessageCopySourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('An original that did not load is not the source')]
@@ -98,7 +98,7 @@ class CwmmessageCopySourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      * @throws  \ReflectionException
      */
     #[TestDox('The model reads the context the message controller holds ids in')]
