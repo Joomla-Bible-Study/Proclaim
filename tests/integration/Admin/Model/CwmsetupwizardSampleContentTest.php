@@ -15,6 +15,7 @@
 
 namespace CWM\Component\Proclaim\Tests\Integration\Admin\Model;
 
+use CWM\Component\Proclaim\Administrator\Lib\Cwmimportremover;
 use CWM\Component\Proclaim\Administrator\Model\CwmsetupwizardModel;
 use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
 use Joomla\CMS\Factory;
@@ -56,8 +57,6 @@ class CwmsetupwizardSampleContentTest extends IntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
-
-        $this->markTestSkipped('The setup wizard on 11.0.0-dev does not credit the sample message to its teacher yet: the port is pending (#2183).');
 
         if (!\defined('PROCLAIM_TEST_DB_AVAILABLE') || !PROCLAIM_TEST_DB_AVAILABLE) {
             $this->markTestSkipped('Database not available for integration tests');
@@ -128,6 +127,36 @@ class CwmsetupwizardSampleContentTest extends IntegrationTestCase
 
         $this->assertGreaterThan(0, $ids['teacher_id'], 'The wizard should have picked a published teacher');
         $this->assertSame([$ids['teacher_id']], $this->creditedTeachers($ids['message_id']));
+    }
+
+    /**
+     * Crediting the teacher leaves the sample content removable.
+     *
+     * The remover keeps a row whose modified_by is set, reading it as edited
+     * since the wizard created it, so writing the credit must not touch the
+     * message row.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('Crediting the teacher leaves the sample content removable')]
+    public function testTheSampleContentStaysRemovable(): void
+    {
+        $ids  = $this->createSampleContent(['teacher_id' => $this->seedTeacher()]);
+        $tag  = (new \ReflectionClassConstant(CwmsetupwizardModel::class, 'SAMPLE_CONTENT_TAG'))->getValue();
+        $plan = (new Cwmimportremover())->plan($tag);
+
+        foreach (['#__bsms_studies' => $ids['message_id'], '#__bsms_series' => $ids['series_id']] as $table => $id) {
+            $decisions = array_values(array_filter(
+                $plan,
+                static fn (array $decision): bool => $decision['table'] === $table && $decision['id'] === $id
+            ));
+
+            $this->assertCount(1, $decisions, "The removal plan decides $table row $id once.");
+            $this->assertSame('delete', $decisions[0]['action'], "$table row $id is kept: " . ($decisions[0]['reason'] ?? ''));
+        }
     }
 
     /**
