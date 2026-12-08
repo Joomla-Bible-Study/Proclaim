@@ -104,8 +104,20 @@
         "innerLayout":  "packages-prefix",
         "installer":    "build/script.install.php",
         "languageFiles": [
+            { "from": "build/language/cs-CZ/cs-CZ.pkg_proclaim.sys.ini",
+              "to":   "language/cs-CZ/cs-CZ.pkg_proclaim.sys.ini" },
+            { "from": "build/language/de-DE/de-DE.pkg_proclaim.sys.ini",
+              "to":   "language/de-DE/de-DE.pkg_proclaim.sys.ini" },
             { "from": "build/language/en-GB/en-GB.pkg_proclaim.sys.ini",
-              "to":   "language/en-GB/en-GB.pkg_proclaim.sys.ini" }
+              "to":   "language/en-GB/en-GB.pkg_proclaim.sys.ini" },
+            { "from": "build/language/es-ES/es-ES.pkg_proclaim.sys.ini",
+              "to":   "language/es-ES/es-ES.pkg_proclaim.sys.ini" },
+            { "from": "build/language/hu-HU/hu-HU.pkg_proclaim.sys.ini",
+              "to":   "language/hu-HU/hu-HU.pkg_proclaim.sys.ini" },
+            { "from": "build/language/nb-NO/nb-NO.pkg_proclaim.sys.ini",
+              "to":   "language/nb-NO/nb-NO.pkg_proclaim.sys.ini" },
+            { "from": "build/language/nl-NL/nl-NL.pkg_proclaim.sys.ini",
+              "to":   "language/nl-NL/nl-NL.pkg_proclaim.sys.ini" }
         ],
         "_includes_comment": "The scripture stack ships as pkg_cwmscripture but is deliberately NOT a child of pkg_proclaim — build/pkg_proclaim.xml does not list it. A package removes exactly what its <files> declares, by element+type lookup and without consulting package_id, so listing it would make uninstalling Proclaim remove a stack that ScriptureLinks or Living Word may still be using (#1675). It rides along in packages/ and script.install.php's preflight installs it. `includes` decides what goes INTO the zip; <files> decides what Joomla installs and removes — the two lists are independent, which is what makes this possible. Built via `subBuild`, which runs the ScriptureLinks package build itself. It used to be a `prebuilt` artifact relying on build/build-subpackages.sh having run first — but cwm-release invokes `build.command` (plain cwm-package), never that script, so releases bundled whatever pkg_cwmscripture zip was newest on disk rather than the pinned submodule (#1757).",
         "includes": [
@@ -130,6 +142,10 @@
                 "packages/com_proclaim.zip"
             ]
         }
+    },
+    "_languages_comment": "cwm-sync-languages keeps each protected term as written in every language: it masks the term before translation and rejects a translation that drops it. Machine translation had renamed Proclaim to Verkündet, Proclamar and Proklamer, in plugin titles and in the component's own name. Needs a cwm-build-tools with protectedTerms; older versions ignore the key.",
+    "languages": {
+        "protectedTerms": ["Proclaim", "CWM", "ScriptureLinks", "Scripture Links"]
     },
     "gitignore": {
         "_comment": "Override the auto-derived media paths because pkg_proclaim is a package wrapper around com_proclaim, which DOES own /media/. Without this, sync-configs skips media patterns (package wrappers don't usually own a media dir). Paths align with package.json OUTPUT_DIR settings.",

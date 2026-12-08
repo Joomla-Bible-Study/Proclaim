@@ -26,7 +26,8 @@ use PHPUnit\Framework\Attributes\TestDox;
  * languages were packed and never installed.
  *
  * Norwegian sat under no-NO, while Joomla's Norwegian (Bokmål) pack is nb-NO,
- * so no site ever loaded it.
+ * so no site ever loaded it. The package itself zipped and installed only its
+ * en-GB file.
  *
  * @since  __DEPLOY_VERSION__
  */
@@ -227,6 +228,59 @@ class LanguageInstallTest extends ProclaimTestCase
             $manifest . ' neither copies ' . $languageDir . ' nor names these files in its languages list, '
             . 'so no site ever gets them.'
         );
+    }
+
+    /**
+     * The package zips and installs every file in build/language.
+     *
+     * `package.languageFiles` in cwm-build.config.json puts each file into the
+     * zip, and the package manifest's languages list installs it from there.
+     * Both named only en-GB, so the package's other translations reached no site.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \JsonException
+     */
+    #[TestDox('The package zips and installs every file in build/language')]
+    public function testPackageShipsEveryLanguageFile(): void
+    {
+        $root    = self::root();
+        $config  = json_decode((string) file_get_contents($root . '/cwm-build.config.json'), true, 512, JSON_THROW_ON_ERROR);
+        $shipped = array_map(
+            static fn (string $file): string => substr($file, \strlen($root . '/build/')),
+            glob($root . '/build/language/*/*.ini') ?: []
+        );
+
+        $zipped = [];
+
+        foreach ($config['package']['languageFiles'] ?? [] as $entry) {
+            $this->assertSame('build/' . $entry['to'], $entry['from'], $entry['from'] . ' is zipped to another path.');
+            $zipped[] = $entry['to'];
+        }
+
+        $xml = simplexml_load_string((string) file_get_contents($root . '/' . $config['package']['manifest']));
+
+        $this->assertNotFalse($xml, $config['package']['manifest'] . ' must be valid XML.');
+
+        $installed = [];
+
+        foreach ($xml->xpath('/extension/languages') ?: [] as $languages) {
+            foreach ($languages->language as $file) {
+                $path = self::normalise($languages['folder'] . '/' . $file);
+
+                $this->assertSame(basename(\dirname($path)), (string) $file['tag'], $path . ' is installed under another tag.');
+                $installed[] = $path;
+            }
+        }
+
+        sort($shipped);
+        sort($zipped);
+        sort($installed);
+
+        $this->assertNotSame([], $shipped, 'build/language holds no language files.');
+        $this->assertSame($shipped, $zipped, 'package.languageFiles must zip exactly the files in build/language.');
+        $this->assertSame($shipped, $installed, 'The package manifest must install exactly the files in build/language.');
     }
 
     /**
