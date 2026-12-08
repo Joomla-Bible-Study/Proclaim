@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmalias;
 use CWM\Component\Proclaim\Administrator\Helper\CwmDebug;
 use CWM\Component\Proclaim\Administrator\Helper\CwmsetupwizardHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmstudyteacherHelper;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmdemocontentfetcher;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmimportmanifest;
 use Joomla\CMS\Date\Date;
@@ -662,17 +663,6 @@ class CwmsetupwizardModel extends BaseDatabaseModel
 
         // Create sample message using the default teacher.
         //
-        // Neither 'teacher_id' nor 'booknumber' is a column on
-        // #__bsms_studies — the teacher credit lives in the
-        // #__bsms_study_teachers junction table instead, which this method
-        // does not populate, so the sample message currently shows no
-        // teacher. insertObject() silently drops properties that don't match
-        // a real column (verified: this does not fatal), which is what let
-        // both sit here unnoticed. Left as dead, not wired up — properly
-        // crediting the teacher means writing the junction row, which is a
-        // separate, deliberate change, not a side effect of this method's
-        // other cleanup.
-        //
         // 'modified'/'modified_by' are omitted for the same reason as the
         // series above — see that comment.
         $locationId = $defaults['location_id'] ?? 0;
@@ -697,6 +687,10 @@ class CwmsetupwizardModel extends BaseDatabaseModel
         $db->insertObject('#__bsms_studies', $message);
         $ids['message_id'] = (int) $db->insertid();
         Cwmimportmanifest::recordRow(self::SAMPLE_CONTENT_TAG, '#__bsms_studies', $ids['message_id']);
+
+        // A message's teacher is a junction row, written as a real save writes it.
+        // It needs no manifest record: deleting the message deletes it too.
+        CwmstudyteacherHelper::saveTeachers($ids['message_id'], [['teacher_id' => $teacherId]]);
 
         return $ids;
     }
