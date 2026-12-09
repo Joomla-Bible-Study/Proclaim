@@ -76,7 +76,8 @@
             "plugins/content/scripturelinks"
         ],
         "excludeExtensions": ["map"],
-        "excludePaths": ["media/backup/*.sql"],
+        "_excludePaths_comment": "A development site writes into media/ at runtime, and the build packs media/ from disk. So backups (.sql or .sql.zip) and the YouTube cache stay out. The .htaccess and web.config that keep media/backup off the web still ship.",
+        "excludePaths": ["media/backup/*.sql", "media/backup/*.zip", "media/youtube_cache/*"],
         "vendorPrune": true,
         "includeRoots": ["admin/", "api/", "media/", "modules/", "plugins/", "site/", "libraries/"],
         "includeRootExtensions": ["php", "xml", "txt", "md"],
