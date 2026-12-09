@@ -109,7 +109,7 @@ The glossary governs values.
 - **Spacing:** `KEY = "Value"` with spaces. Currently 4,080 spaced against 1,375 tight — the spaced
   form is the house style; do not convert existing tight lines wholesale, but write new keys spaced.
 - **Values are always double-quoted.** Joomla's parser requires it.
-- **No apostrophe escaping needed** inside double quotes, but a literal `"` must be written `"_QQ_"`.
+- **No apostrophe escaping needed** inside double quotes. Write a literal `"` as `\"`: Joomla turns `\"` into `"` and nothing else, and `_QQ_` has shown as typed since Joomla 4. `composer lint:language` checks this.
 - **Placeholders:** `%s` (246 uses) and `%d` (152). Use positional forms `%1$s` / `%2$d` whenever a
   string has more than one placeholder, so translators can reorder them — 18 keys already do.
   The count and type of placeholders must match the `Text::sprintf()` call site exactly.
