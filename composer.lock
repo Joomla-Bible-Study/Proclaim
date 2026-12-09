@@ -492,16 +492,16 @@
         },
         {
             "name": "cwm/build-tools",
-            "version": "v1.49.0",
+            "version": "v1.50.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Joomla-Bible-Study/cwm-build-tools.git",
-                "reference": "e2c67577fb27ba63925a79e987c6ba12fffc15f7"
+                "reference": "05b0b3c11d3ff5bc0b37b752311275c5a20356f8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Joomla-Bible-Study/cwm-build-tools/zipball/e2c67577fb27ba63925a79e987c6ba12fffc15f7",
-                "reference": "e2c67577fb27ba63925a79e987c6ba12fffc15f7",
+                "url": "https://api.github.com/repos/Joomla-Bible-Study/cwm-build-tools/zipball/05b0b3c11d3ff5bc0b37b752311275c5a20356f8",
+                "reference": "05b0b3c11d3ff5bc0b37b752311275c5a20356f8",
                 "shasum": ""
             },
             "require": {
@@ -613,10 +613,10 @@
                 "release"
             ],
             "support": {
-                "source": "https://github.com/Joomla-Bible-Study/cwm-build-tools/tree/v1.49.0",
+                "source": "https://github.com/Joomla-Bible-Study/cwm-build-tools/tree/v1.50.0",
                 "issues": "https://github.com/Joomla-Bible-Study/cwm-build-tools/issues"
             },
-            "time": "2026-12-09T01:34:39+00:00"
+            "time": "2026-12-09T02:14:06+00:00"
         },
         {
             "name": "danog/advanced-json-rpc",

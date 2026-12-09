@@ -165,6 +165,12 @@
         { "npm": "intl-tel-input", "label": "intl-tel-input", "notes": "https://github.com/jackocnr/intl-tel-input/releases" },
         { "npm": "sortablejs",     "label": "sortablejs",     "notes": "https://github.com/SortableJS/Sortable/releases" }
     ],
+    "vendorCheck": {
+        "hold": {
+            "phpmd/phpmd": "Kept on 2.x by decision (2026-12-04): PhpStorm's Mess Detector inspection runs libraries/vendor/bin/phpmd. Nothing in the build or CI runs it.",
+            "pdepend/pdepend": "Kept on 2.x with phpmd 2, which requires it."
+        }
+    },
     "_testSite_comment": "Consumed by cwm-reset-testsite, which replaced build/reset-testsite.php. Every clause below is carried across verbatim from that script — the family, the bsms_ prefix, module instances, update sites, action logs, the twenty install directories and the twelve globs. lib_cwmscripture is INSIDE the family: the shared tool can retain it, and the upstream issue claimed this script did, but it never did, and retaining it would turn the clean-install phase into an upgrade.",
     "testSite": {
         "reset": {
