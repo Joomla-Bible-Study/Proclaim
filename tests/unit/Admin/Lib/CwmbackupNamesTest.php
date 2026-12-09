@@ -229,4 +229,76 @@ class CwmbackupNamesTest extends ProclaimTestCase
         $this->assertStringContainsString("JPATH_SITE . '/media/com_proclaim/backup'", $block);
         $this->assertStringContainsString("get('tmp_path')", $block);
     }
+
+    /**
+     * The seed backup that releases shipped, and each renamed copy of it, are
+     * deleted. A site's own backups, names that only look like it, and the
+     * files that keep the folder off the web all stay.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('the shipped seed backup and its renamed copies are deleted, and nothing else')]
+    public function testTheShippedSeedBackupAndItsCopiesAreDeletedAndNothingElse(): void
+    {
+        $shipped = [
+            'proclaim-backup_seed-j6_2026-10-02_v10.7.2.sql.zip',
+            'proclaim-backup_seed-j6_2026-10-02_v10.7.2_0123456789abcdef.sql.zip',
+            'proclaim-backup_seed-j6_2026-10-02_v10.7.2_fedcba9876543210.sql.zip',
+        ];
+        $kept = [
+            self::RANDOM_NAME,
+            'proclaim-backup_seed-j6_2026-10-03_v10.7.2.sql.zip',
+            'proclaim-backup_seed-j6_2026-10-02_v10.7.2_0123.sql.zip',
+            'proclaim-backup_seed-j6_2026-10-02_v10.7.2.sql',
+            '.htaccess',
+            'web.config',
+        ];
+
+        foreach ([...$shipped, ...$kept] as $name) {
+            file_put_contents($this->root . '/backup/' . $name, 'x');
+        }
+
+        $this->assertSame(3, Cwmbackup::removeShippedSeedBackups($this->root . '/backup'));
+
+        foreach ($shipped as $name) {
+            $this->assertFileDoesNotExist($this->root . '/backup/' . $name);
+        }
+
+        foreach ($kept as $name) {
+            $this->assertFileExists($this->root . '/backup/' . $name);
+        }
+    }
+
+    /**
+     * An update deletes the shipped seed backup from the site's backup folder,
+     * before the rename gives it a new name. Read from the install script,
+     * which a unit test can't run.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('an update deletes the shipped seed backup before renaming backups')]
+    public function testAnUpdateDeletesTheShippedSeedBackupBeforeRenaming(): void
+    {
+        $script     = (string) file_get_contents(\dirname(__DIR__, 4) . '/proclaim.script.php');
+        $postflight = strpos($script, 'public function postflight(');
+
+        $this->assertNotFalse($postflight, 'postflight() was not found.');
+
+        $update = strpos($script, "if (\$type === 'update') {", $postflight);
+
+        $this->assertNotFalse($update, "postflight()'s update-only block was not found.");
+
+        $block  = substr($script, $update, (int) strpos($script, "\n        }\n", $update) - $update);
+        $remove = strpos($block, 'Cwmbackup::removeShippedSeedBackups(');
+        $rename = strpos($block, 'Cwmbackup::renameGuessableBackups(');
+
+        $this->assertNotFalse($remove, 'The update does not delete the shipped seed backup.');
+        $this->assertNotFalse($rename, 'The update no longer renames backups.');
+        $this->assertLessThan($rename, $remove, 'The seed backup is deleted before the rename.');
+        $this->assertStringContainsString("removeShippedSeedBackups(\n                JPATH_SITE . '/media/com_proclaim/backup'", $block);
+    }
 }

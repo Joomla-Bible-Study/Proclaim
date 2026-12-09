@@ -46,6 +46,16 @@ class Cwmbackup
      */
     private const string BACKUP_FILE_PATTERN = '/\.(sql(\.zip)?|zip)$/i';
 
+    /**
+     * The development site's seed backup that 10.7.x releases up to 10.7.12
+     * shipped by mistake: under its own name, or with the random part an
+     * update gives a backup.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    private const string SHIPPED_SEED_BACKUP = '/^proclaim-backup_seed-j6_2026-10-02_v10\.7\.2(_[0-9a-f]{16})?\.sql\.zip$/';
+
     /*
     **********************************************************************
     * File handling fields
@@ -306,6 +316,48 @@ class Cwmbackup
         }
 
         return $renamed;
+    }
+
+    /**
+     * Delete the seed backup that releases shipped by mistake, and each copy
+     * an update made of it.
+     *
+     * It was a development site's backup, packed with the component's media.
+     * Sites offered it for restore, and each update since 10.7.10 added a copy
+     * under a new random name. A site's own backups are named after the site,
+     * so none of them matches.
+     *
+     * @param   string  $backupFolder  The folder saved backups are kept in
+     *
+     * @return  int  How many copies were deleted
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \RuntimeException  When a copy can't be deleted; the others still are
+     */
+    public static function removeShippedSeedBackups(string $backupFolder): int
+    {
+        $removed = 0;
+        $failed  = [];
+
+        foreach (glob($backupFolder . '/proclaim-backup_seed-j6_*') ?: [] as $file) {
+            $name = basename($file);
+
+            if (!is_file($file) || !preg_match(self::SHIPPED_SEED_BACKUP, $name)) {
+                continue;
+            }
+
+            if (@unlink($file)) {
+                $removed++;
+            } else {
+                $failed[] = $name;
+            }
+        }
+
+        if ($failed !== []) {
+            throw new \RuntimeException('Could not delete these copies of the shipped seed backup: ' . implode(', ', $failed));
+        }
+
+        return $removed;
     }
 
     /**
