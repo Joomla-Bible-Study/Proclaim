@@ -422,7 +422,7 @@ function removeSeeded(mysqli $db, string $p): array
 $options = getopt('', ['site:', 'demo', 'remove', 'list']);
 
 if (!isset($options['site'])) {
-    fwrite(STDERR, "Usage: php build/seed-dev-data.php --site=<j5-dev|j6-dev|j62-dev|j70-dev> "
+    fwrite(STDERR, "Usage: php build/seed-dev-data.php --site=<j5-dev|j6-dev|j70-dev> "
         . "[--demo|--remove|--list]\n");
     exit(1);
 }
