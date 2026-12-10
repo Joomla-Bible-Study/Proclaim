@@ -51,6 +51,7 @@
         ]
     },
     "build": {
+        "verifyManifestEntries": true,
         "command":    "cwm-package",
         "outputGlob": "build/dist/pkg_proclaim-*.zip",
         "outputDir":  "build/dist",
@@ -135,6 +136,7 @@
             }
         ],
         "verify": {
+            "manifestEntries": true,
             "expectedEntries": [
                 "pkg_proclaim.xml",
                 "script.install.php",
