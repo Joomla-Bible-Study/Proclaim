@@ -52,7 +52,7 @@ class Cwmbackup
      * update gives a backup.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.13
      */
     private const string SHIPPED_SEED_BACKUP = '/^proclaim-backup_seed-j6_2026-10-02_v10\.7\.2(_[0-9a-f]{16})?\.sql\.zip$/';
 
@@ -331,7 +331,7 @@ class Cwmbackup
      *
      * @return  int  How many copies were deleted
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.13
      * @throws  \RuntimeException  When a copy can't be deleted; the others still are
      */
     public static function removeShippedSeedBackups(string $backupFolder): int
