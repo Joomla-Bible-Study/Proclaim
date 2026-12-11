@@ -19,6 +19,28 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 10.7.13                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.13</version>
+        <date>2026-12-10</date>
+        <fix>
+            <item>Updating removes a sample backup that 10.7.x releases shipped by mistake. It appeared in the list of backups to restore, and it made the Recent Backup health check pass.</item>
+            <item>With ScriptureLinks set to link references automatically, pages with content no longer fail with an error, and book names in the site's language are found.</item>
+            <item>Turning off the ScriptureLinks content plugin no longer turns off translation management in the Admin Center, and System Health warns if the CWM Scripture Protection plugin is disabled.</item>
+        </fix>
+        <language>
+            <item>The task plugin's description in the Plugins manager no longer runs on into the next line, and the Landing Page option for the more button shows its quotes.</item>
+        </language>
+        <change>
+            <item>Proclaim bundles CWM Scripture 1.2.29 with library 1.1.33.</item>
+            <item>The analytics charts use Chart.js 4.6.3.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.12                                                  -->
     <!-- ============================================================ -->
     <changelog>
