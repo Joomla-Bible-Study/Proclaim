@@ -19,6 +19,20 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 10.7.14                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.14</version>
+        <date>2026-12-11</date>
+        <security>
+            <item>The YouTube integration's bundled Guzzle HTTP library is updated to 7.18.0, which fixes five advisories, two of them rated medium.</item>
+            <item>Two of the libraries Guzzle relies on move to guzzlehttp/psr7 2.13.7 and guzzlehttp/promises 2.6.2. The psr7 update also fixes a medium-rated advisory.</item>
+        </security>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.13                                                  -->
     <!-- ============================================================ -->
     <changelog>
