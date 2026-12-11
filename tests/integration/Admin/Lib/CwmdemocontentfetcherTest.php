@@ -296,16 +296,38 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
     }
 
     /**
-     * With no release passed in and none pinned in the package, no release is
-     * available.
+     * With no release passed in, the fetcher uses the release pinned in the
+     * package, and that release is available.
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      */
-    public function testIsReleaseAvailableIsFalseWithNoPin(): void
+    public function testThePinnedReleaseIsAvailable(): void
     {
-        $this->assertFalse((new Cwmdemocontentfetcher())->isReleaseAvailable());
+        $this->assertTrue((new Cwmdemocontentfetcher())->isReleaseAvailable());
+    }
+
+    /**
+     * The pinned release is an archive attached to a proclaim-demo-content
+     * GitHub release, named for the same version as the release's tag, with a
+     * lowercase sha256.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testThePinnedReleaseIsAProclaimDemoContentAsset(): void
+    {
+        $pin = (new \ReflectionClassConstant(Cwmdemocontentfetcher::class, 'PINNED_RELEASE'))->getValue();
+
+        $this->assertIsArray($pin);
+        $this->assertSame(['url', 'sha256'], array_keys($pin));
+        $this->assertMatchesRegularExpression(
+            '#^https://github\.com/Joomla-Bible-Study/proclaim-demo-content/releases/download/v(\d+\.\d+\.\d+)/proclaim-demo-content-\1\.zip$#',
+            $pin['url']
+        );
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $pin['sha256']);
     }
 
     /**
@@ -335,19 +357,24 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
     }
 
     /**
-     * With no release passed in and none pinned in the package, the import is
-     * skipped as no_release_pinned.
+     * A release whose sha256 is not a hex digest counts as no release: the
+     * import is skipped as no_release_pinned, without a single request.
      *
      * @return  void
      *
      * @since   __DEPLOY_VERSION__
      * @throws  \Random\RandomException
      */
-    public function testFetchAndImportSkipsWhenNoReleaseIsPinned(): void
+    public function testFetchAndImportSkipsAnUnusableReleaseWithoutTouchingTheNetwork(): void
     {
-        $result = (new Cwmdemocontentfetcher())->fetchAndImport($this->tag());
+        $release = ['url' => 'https://example.invalid/x.zip', 'sha256' => 'not-a-hash'];
+        $spy     = $this->httpSpy();
+        $fetcher = new Cwmdemocontentfetcher($release, null, $this->fakeHttp($this->responseWithBody(''), $spy));
+
+        $result = $fetcher->fetchAndImport($this->tag());
 
         $this->assertSame(['status' => 'skipped', 'reason' => 'no_release_pinned'], $result);
+        $this->assertSame(0, $spy->calls);
     }
 
     /**

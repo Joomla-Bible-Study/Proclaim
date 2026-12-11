@@ -59,17 +59,13 @@ final class Cwmdemocontentfetcher
 {
     /**
      * The one known-good `proclaim-demo-content` release this package
-     * understands: `{url, sha256}`, or `null` when none has been cut yet.
+     * understands: `{url, sha256}`, or `null` when none is pinned.
      *
-     * Deliberately `null` on this release — `proclaim-demo-content`
-     * (https://github.com/Joomla-Bible-Study/proclaim-demo-content) has no
-     * published archive yet. A future release process updates this constant
-     * exactly the way a submodule pin is bumped: to
-     *
-     *     private const ?array PINNED_RELEASE = [
-     *         'url'    => 'https://github.com/Joomla-Bible-Study/proclaim-demo-content/releases/download/vX.Y.Z/proclaim-demo-content-X.Y.Z.zip',
-     *         'sha256' => '<64 lowercase hex characters, published alongside the release>',
-     *     ];
+     * The archive is a GitHub release asset of
+     * https://github.com/Joomla-Bible-Study/proclaim-demo-content, and the
+     * sha256 is the one published with that release. A newer content release
+     * reaches sites only when a Proclaim release updates this pin, the way a
+     * submodule pin is bumped.
      *
      * No version or schema key belongs here or in the archive's own
      * `manifest.json` — a pin shipped inside this package already matches
@@ -80,7 +76,10 @@ final class Cwmdemocontentfetcher
      * @var  array{url: string, sha256: string}|null
      * @since  __DEPLOY_VERSION__
      */
-    private const ?array PINNED_RELEASE = null;
+    private const ?array PINNED_RELEASE = [
+        'url'    => 'https://github.com/Joomla-Bible-Study/proclaim-demo-content/releases/download/v1.0.0/proclaim-demo-content-1.0.0.zip',
+        'sha256' => '02b94ad14035aeadde288d1319efff335e42ca08ec1588b5450ce13a92b3ee0d',
+    ];
 
     /**
      * @since  __DEPLOY_VERSION__
