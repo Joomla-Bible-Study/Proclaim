@@ -48,6 +48,7 @@ declare(strict_types=1);
  */
 
 use CWM\BuildTools\Dev\ExtensionQuery;
+use CWM\BuildTools\Dev\JoomlaCli;
 use CWM\BuildTools\Dev\PropertiesReader;
 use CWM\BuildTools\Dev\TestSite;
 
@@ -115,7 +116,7 @@ foreach ($installs as $install) {
     }
 
     try {
-        $site = TestSite::fromPath($install->path);
+        $site = TestSite::fromInstall($install);
         $pdo  = $site->db();
     } catch (\RuntimeException $e) {
         fwrite(STDERR, '  FAIL ' . $e->getMessage() . "\n");
@@ -154,11 +155,25 @@ foreach ($installs as $install) {
      *
      * @return array{version: ?string, checked: bool}
      */
-    $discover = static function () use ($cli, $install, $pdo, $updates, $sites): array {
+    $discover = static function () use ($install, $pdo, $updates, $sites): array {
         // findUpdates() purges #__updates and zeroes every timestamp first, so
         // a row afterwards was written by this run and cannot be a leftover.
-        exec('cd ' . escapeshellarg($install->path) . ' && php ' . escapeshellarg($cli)
-            . ' update:extensions:check 2>&1', $out, $code);
+        // For a DDEV site the console runs inside the container, where the
+        // database host resolves.
+        $console = proc_open(
+            (new JoomlaCli($install->path))->command(['update:extensions:check']),
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            $install->path
+        );
+
+        if (\is_resource($console)) {
+            stream_get_contents($pipes[1]);
+            stream_get_contents($pipes[2]);
+            fclose($pipes[1]);
+            fclose($pipes[2]);
+            proc_close($console);
+        }
 
         $version = $pdo
             ->query("SELECT version FROM {$updates} WHERE element = 'com_proclaim' LIMIT 1")
