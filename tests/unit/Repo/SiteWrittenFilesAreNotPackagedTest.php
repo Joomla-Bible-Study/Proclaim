@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * Checked with build-tools' own include rules and this repository's build
  * config, so a change to either is caught.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.13
  */
 class SiteWrittenFilesAreNotPackagedTest extends TestCase
 {
@@ -35,7 +35,7 @@ class SiteWrittenFilesAreNotPackagedTest extends TestCase
      *
      * @return  array<string, array{0: string, 1: bool}>  The path, and whether it is packaged
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.13
      */
     public static function mediaFiles(): array
     {
@@ -59,7 +59,7 @@ class SiteWrittenFilesAreNotPackagedTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.13
      * @throws  \JsonException
      * @throws  \ReflectionException
      */

@@ -237,7 +237,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.13
      */
     #[TestDox('the shipped seed backup and its renamed copies are deleted, and nothing else')]
     public function testTheShippedSeedBackupAndItsCopiesAreDeletedAndNothingElse(): void
@@ -278,7 +278,7 @@ class CwmbackupNamesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.13
      */
     #[TestDox('an update deletes the shipped seed backup before renaming backups')]
     public function testAnUpdateDeletesTheShippedSeedBackupBeforeRenaming(): void
