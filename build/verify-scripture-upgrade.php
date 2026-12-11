@@ -96,7 +96,7 @@ foreach ($installs as $install) {
     }
 
     try {
-        $site = TestSite::fromPath($install->path);
+        $site = TestSite::fromInstall($install);
         $db   = $site->db();
     } catch (\RuntimeException $e) {
         fwrite(STDERR, '  FAIL ' . $e->getMessage() . "\n");

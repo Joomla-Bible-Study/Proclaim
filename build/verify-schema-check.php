@@ -27,8 +27,12 @@
  * `<schemapath>` and both appear on that screen.
  *
  * Usage:
- *   php build/verify-schema-check.php              # every role=test install
- *   php build/verify-schema-check.php <site-path>  # one site (used internally)
+ *   php build/verify-schema-check.php                        # every role=test install
+ *   php build/verify-schema-check.php <site-path> [<db-host>] # one site (used internally)
+ *
+ * <db-host> is the address the site's database is reached at from here. It
+ * differs from the site's own when the site runs in a container, whose
+ * configuration.php names a host (`db`) only the container resolves.
  *
  * SAFETY: only installs marked `role = test` in build.properties are visited,
  * and nothing here writes — ChangeSet::check() only reads.
@@ -43,12 +47,13 @@
 declare(strict_types=1);
 
 use CWM\BuildTools\Dev\PropertiesReader;
+use CWM\BuildTools\Dev\TestSite;
 
 $root = \dirname(__DIR__);
 
 // Child mode: one site, whose CMS this process is about to load.
 if (isset($argv[1]) && $argv[1] !== '') {
-    exit(checkSite((string) $argv[1]));
+    exit(checkSite((string) $argv[1], (string) ($argv[2] ?? '')));
 }
 
 require $root . '/libraries/vendor/autoload.php';
@@ -82,16 +87,28 @@ foreach ($installs as $install) {
         continue;
     }
 
+    // The address the database is reached at from here: the site's own, or the
+    // db_host build.properties records when the site's host does not resolve.
+    try {
+        $host = TestSite::fromInstall($install)->host();
+    } catch (\RuntimeException $e) {
+        fwrite(STDERR, '  ' . $e->getMessage() . "\n");
+        $failures++;
+
+        continue;
+    }
+
     // Each install needs its own JPATH_* constants and its own copy of the CMS,
     // so the work happens in a subprocess. Defining those once in this process
     // would pin every later install to the first one's paths.
     $status = 0;
     passthru(
         \sprintf(
-            '%s %s %s',
+            '%s %s %s %s',
             escapeshellarg(PHP_BINARY),
             escapeshellarg(__FILE__),
-            escapeshellarg($install->path)
+            escapeshellarg($install->path),
+            escapeshellarg($host)
         ),
         $status
     );
@@ -115,12 +132,13 @@ echo "Schema OK — Joomla reports no database errors.\n";
  * Load one site's CMS and run ChangeSet over each schema folder it ships.
  *
  * @param   string  $site  Absolute path to the Joomla root
+ * @param   string  $host  Database host to connect to; empty uses the site's own
  *
  * @return  int  0 when Joomla reports no errors, 1 otherwise
  *
  * @since 10.5.8
  */
-function checkSite(string $site): int
+function checkSite(string $site, string $host = ''): int
 {
     \define('_JEXEC', 1);
     \define('JPATH_BASE', $site);
@@ -139,7 +157,7 @@ function checkSite(string $site): int
     require $site . '/configuration.php';
 
     $cfg  = new \JConfig();
-    $host = $cfg->host;
+    $host = $host !== '' ? $host : $cfg->host;
 
     $db = (new \Joomla\Database\DatabaseFactory())->getDriver(
         $cfg->dbtype === 'mysql' ? 'mysqli' : $cfg->dbtype,

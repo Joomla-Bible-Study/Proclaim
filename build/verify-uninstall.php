@@ -30,6 +30,7 @@
  * @since      10.6.0
  */
 
+use CWM\BuildTools\Dev\ExtensionInstaller;
 use CWM\BuildTools\Dev\PropertiesReader;
 use CWM\BuildTools\Dev\TestSite;
 
@@ -80,7 +81,7 @@ foreach ($installs as $install) {
     echo "\n=== {$install->id} ({$install->path}) ===\n";
 
     try {
-        $site = TestSite::fromPath($install->path);
+        $site = TestSite::fromInstall($install);
         $pdo  = $site->db();
     } catch (\RuntimeException $e) {
         echo "{$red}FAIL{$reset} DB connection: " . $e->getMessage() . "\n";
@@ -185,18 +186,15 @@ foreach ($installs as $install) {
     // fake $_SERVER for the Uri, then wire the session aliases that
     // administrator/includes/app.php registers, and then still failed to
     // autoload the extension plugins the installer dispatches events to.
-    // cli/joomla.php is the supported path and gets all of that right.
-    $command = \sprintf(
-        'cd %s && php cli/joomla.php extension:remove %d --no-interaction 2>&1',
-        escapeshellarg($install->path),
-        $extensionId
-    );
+    // cli/joomla.php is the supported path and gets all of that right. For a
+    // DDEV site it runs inside the container, where the database host resolves.
+    $removal = (new ExtensionInstaller())->uninstall($extensionId, $install->path);
+    $status  = $removal->exitCode;
 
-    $output = [];
-    exec($command, $output, $status);
-
-    foreach ($output as $line) {
-        echo '  | ' . $line . "\n";
+    foreach (preg_split('/\R/', trim($removal->stdout . "\n" . $removal->stderr)) ?: [] as $line) {
+        if ($line !== '') {
+            echo '  | ' . $line . "\n";
+        }
     }
 
     if ($status !== 0) {

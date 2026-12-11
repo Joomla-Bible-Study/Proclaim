@@ -58,6 +58,7 @@
 
 declare(strict_types=1);
 
+use CWM\BuildTools\Dev\JoomlaCli;
 use CWM\BuildTools\Dev\PropertiesReader;
 
 $root = \dirname(__DIR__);
@@ -149,6 +150,9 @@ function registeredStepVersions(string $scriptFile): array
  * — a missing file being read as a failure to log is the one wrong answer this
  * check must not give.
  *
+ * A site in a DDEV container records the path as the container sees it, under
+ * /var/www/html. Read from this machine, that part is the site root.
+ *
  * @param   string  $installPath  Site root
  *
  * @return  string  Absolute path to the log directory
@@ -174,6 +178,15 @@ function logPathFor(string $installPath): string
 
     if ($configured === '') {
         return $installPath . '/administrator/logs';
+    }
+
+    $container = JoomlaCli::CONTAINER_ROOT;
+
+    if (
+        (new JoomlaCli($installPath))->inContainer()
+        && ($configured === $container || str_starts_with($configured, $container . '/'))
+    ) {
+        return $installPath . substr($configured, \strlen($container));
     }
 
     // Joomla stores this absolute, but a hand-edited configuration.php may not.
