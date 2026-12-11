@@ -62,6 +62,9 @@ function installIds(props) {
 /**
  * Connection details for one named install.
  *
+ * A site that cwm-build-tools' site-create recorded keeps its Super User login
+ * as admin_user and admin_pass, so those are read too.
+ *
  * @param {object} props
  * @param {string} id
  * @returns {{id: string, role: string, url: string, username: string, password: string}}
@@ -71,8 +74,10 @@ function installById(props, id) {
         id,
         role: props[`builder.${id}.role`] || '',
         url: props[`builder.${id}.url`] || '',
-        username: props[`builder.${id}.username`] || props['builder.joomla_username'] || '',
-        password: props[`builder.${id}.password`] || props['builder.joomla_password'] || '',
+        username: props[`builder.${id}.username`] || props[`builder.${id}.admin_user`]
+            || props['builder.joomla_username'] || '',
+        password: props[`builder.${id}.password`] || props[`builder.${id}.admin_pass`]
+            || props['builder.joomla_password'] || '',
     };
 }
 
