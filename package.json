@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@fancyapps/ui": "^6.1.15",
-    "chart.js": "^4.6.2"
+    "chart.js": "^4.6.3"
   },
   "overrides": {
     "serialize-javascript": "^7.0.3",
