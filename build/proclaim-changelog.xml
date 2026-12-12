@@ -19,6 +19,21 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 10.7.15                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.15</version>
+        <date>2026-12-12</date>
+        <fix>
+            <item>AI Assist has two minutes to generate content instead of 20 seconds, so generating the Study Text no longer fails with "Operation timed out after 20002 milliseconds".</item>
+            <item>On servers that run PHP-FPM or LiteSpeed, AI Assist generates in the background while the message edit screen checks back for the result, so a long generation no longer depends on one browser request.</item>
+            <item>When the AI provider takes too long or the server stops the request, AI Assist says what happened and what to try.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.14                                                  -->
     <!-- ============================================================ -->
     <changelog>
