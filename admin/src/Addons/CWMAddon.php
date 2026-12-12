@@ -708,6 +708,48 @@ abstract class CWMAddon
     }
 
     /**
+     * The credentials this server has filled in, for the Servers list.
+     *
+     * Each entry is a language key naming one credential that is set, such as
+     * an API key. A missing credential is not reported, and neither is any
+     * value. Addons with nothing to set up -- Local, Direct, Embed and the
+     * rest -- report nothing.
+     *
+     * @param   array  $params  The server's stored params.
+     *
+     * @return  string[]  Language keys, one per credential that is filled in
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getConnectionBadges(array $params): array
+    {
+        return [];
+    }
+
+    /**
+     * Whether every named param holds a value, counting blank text as none.
+     *
+     * @param   array   $params   The server's stored params.
+     * @param   string  ...$keys  The params that must all be filled in.
+     *
+     * @return  bool  True when each named param holds a value
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected static function paramsFilled(array $params, string ...$keys): bool
+    {
+        foreach ($keys as $key) {
+            $value = $params[$key] ?? null;
+
+            if (\is_string($value) ? trim($value) === '' : empty($value)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Whether this addon supports fetching external platform statistics.
      * Override in child class and return true to enable stats sync.
      *

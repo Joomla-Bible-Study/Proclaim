@@ -36,7 +36,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 $archived  = $this->state->get('filter.published') == 2;
 $trashed   = $this->state->get('filter.published') == -2;
 $locationEnabled = CwmlocationHelper::isEnabled();
-$columns         = $locationEnabled ? 6 : 5;
+$columns         = $locationEnabled ? 7 : 6;
 
 $sortFields = $this->getSortFields();
 ?>
@@ -89,6 +89,9 @@ echo Route::_('index.php?option=com_proclaim&view=cwmservers'); ?>" method="post
                             </th>
                             <th scope="col" class="w-10 d-none d-md-table-cell">
                                 <?php echo Text::_('JBS_CMN_SERVER_TYPE'); ?>
+                            </th>
+                            <th scope="col" class="w-10 d-none d-md-table-cell">
+                                <?php echo Text::_('JBS_SVR_CONNECTION'); ?>
                             </th>
                             <?php if ($locationEnabled) : ?>
                             <th scope="col" class="w-10 d-none d-md-table-cell">
@@ -190,6 +193,12 @@ echo Route::_('index.php?option=com_proclaim&view=cwmservers'); ?>" method="post
                                     <?php else : ?>
                                         <?php echo $this->escape($typeName); ?>
                                     <?php endif; ?>
+                                </td>
+                                <td class="small d-none d-md-table-cell">
+                                    <?php // Only credentials that are filled in, by name; never a value. ?>
+                                    <?php foreach ($this->connections[(int) $item->id] ?? [] as $badgeKey) : ?>
+                                        <span class="badge bg-success"><?php echo Text::_($badgeKey); ?></span>
+                                    <?php endforeach; ?>
                                 </td>
                                 <?php if ($locationEnabled) : ?>
                                 <td class="small d-none d-md-table-cell">

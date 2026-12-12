@@ -2341,9 +2341,50 @@ class CWMAddonYoutube extends CWMAddon
      */
     public function isOAuthConnected(int $serverId): bool
     {
-        $config = $this->getServerConfig($serverId);
+        return self::hasOAuthToken($this->getServerConfig($serverId));
+    }
 
-        return !empty($config['oauth_token']);
+    /**
+     * Whether stored server params hold an OAuth token.
+     *
+     * The one test of a YouTube connection, on the token saveOAuthTokens()
+     * stores and disconnectOAuth() removes.
+     *
+     * @param   array  $params  The server's stored params.
+     *
+     * @return  bool  True when a token is stored
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function hasOAuthToken(array $params): bool
+    {
+        return !empty($params['oauth_token']);
+    }
+
+    /**
+     * The credentials this server has filled in, for the Servers list: its API
+     * key, and its OAuth connection once a token is stored.
+     *
+     * @param   array  $params  The server's stored params.
+     *
+     * @return  string[]  Language keys, one per credential that is filled in
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    public function getConnectionBadges(array $params): array
+    {
+        $badges = [];
+
+        if (static::paramsFilled($params, 'api_key')) {
+            $badges[] = 'JBS_SVR_CONNECTION_API_KEY';
+        }
+
+        if (self::hasOAuthToken($params)) {
+            $badges[] = 'JBS_SVR_CONNECTION_OAUTH';
+        }
+
+        return $badges;
     }
 
     /**

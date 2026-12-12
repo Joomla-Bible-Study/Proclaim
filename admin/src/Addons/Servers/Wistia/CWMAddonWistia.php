@@ -644,6 +644,22 @@ class CWMAddonWistia extends CWMAddon
     }
 
     /**
+     * The credentials this server has filled in, for the Servers list: its
+     * API token.
+     *
+     * @param   array  $params  The server's stored params.
+     *
+     * @return  string[]  Language keys, one per credential that is filled in
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    public function getConnectionBadges(array $params): array
+    {
+        return static::paramsFilled($params, 'api_token') ? ['JBS_SVR_CONNECTION_API_TOKEN'] : [];
+    }
+
+    /**
      * Handle testApi AJAX action
      *
      * Tests the Wistia API connection using the configured API token
