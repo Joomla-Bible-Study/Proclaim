@@ -264,6 +264,124 @@ describe('message-ai-assist', () => {
         });
     });
 
+    describe('AI Assist background jobs', () => {
+        const JOB = 'a'.repeat(32);
+
+        /**
+         * A fetch mock that answers each call with the next reply in the list.
+         *
+         * @param {Array<Object>} replies  JSON bodies, in call order
+         * @returns {Function}  The mock
+         */
+        function replying(replies) {
+            return fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(replies.shift()) }));
+        }
+
+        test('polls a background job until its content arrives', async () => {
+            global.fetch = replying([
+                { job: JOB, poll: 1, deadline: 5000 },
+                { pending: true },
+                { topics: ['Grace'], studyintro: 'Intro', studytext: 'Background study text', chapters: [] },
+            ]);
+
+            loadModuleWithConfig();
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            assert.strictEqual(document.getElementById('ai-studytext').value, 'Background study text');
+            assert.strictEqual(global.fetch.mock.callCount(), 3);
+
+            const pollUrl = String(global.fetch.mock.calls[1].arguments[0]);
+            includes(pollUrl, 'task=cwmmessage.aiAssistStatus');
+            includes(pollUrl, `job=${JOB}`);
+        });
+
+        test('shows the error a background job reports', async () => {
+            global.fetch = replying([
+                { job: JOB, poll: 1, deadline: 5000 },
+                { error: 'The AI provider did not answer within 120 seconds.' },
+            ]);
+
+            loadModuleWithConfig();
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const errEl = document.getElementById('ai-error');
+            assert.strictEqual(errEl.style.display, 'block');
+            assert.strictEqual(errEl.textContent, 'The AI provider did not answer within 120 seconds.');
+        });
+
+        test('stops polling at the deadline and says the job did not finish', async () => {
+            global.fetch = fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ pending: true }) }));
+            global.fetch.mock.mockImplementationOnce(
+                () => Promise.resolve({ ok: true, json: () => Promise.resolve({ job: JOB, poll: 1, deadline: 30 }) }),
+            );
+
+            loadModuleWithConfig();
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 150));
+
+            const errEl = document.getElementById('ai-error');
+            assert.strictEqual(errEl.style.display, 'block');
+            includes(errEl.textContent, 'AI Assist did not finish');
+        });
+
+        test('explains a reply the server cut off instead of failing to parse it', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: false,
+                    status: 504,
+                    json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+                }),
+            );
+
+            loadModuleWithConfig();
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const errEl = document.getElementById('ai-error');
+            includes(errEl.textContent, 'The server ended the request before AI Assist finished');
+            includes(errEl.textContent, 'HTTP 504');
+            excludes(errEl.textContent, 'Unexpected token');
+        });
+
+        test('explains a successful status whose body is not JSON', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({ ok: true, json: () => Promise.reject(new SyntaxError('Unexpected token <')) }),
+            );
+
+            loadModuleWithConfig();
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            includes(document.getElementById('ai-error').textContent, 'The server ended the request');
+        });
+
+        test('keeps the AI Assist button disabled while a job runs', async () => {
+            global.fetch = replying([
+                { job: JOB, poll: 20, deadline: 5000 },
+                { pending: true },
+                { topics: [], studyintro: '', studytext: 'Done', chapters: [] },
+            ]);
+
+            loadModuleWithConfig();
+
+            const btn = document.getElementById('btn-ai-assist');
+            btn.click();
+            await new Promise((r) => setTimeout(r, 10));
+            assert.strictEqual(btn.disabled, true);
+
+            await new Promise((r) => setTimeout(r, 120));
+            assert.strictEqual(btn.disabled, false);
+            assert.strictEqual(document.getElementById('ai-studytext').value, 'Done');
+        });
+    });
+
     describe('apply actions', () => {
         test('apply intro button sets editor value', async () => {
             global.fetch = fn(() =>

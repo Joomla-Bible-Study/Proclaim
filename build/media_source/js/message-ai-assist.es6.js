@@ -593,6 +593,68 @@
         };
     }
 
+    /**
+     * Read the JSON reply to an AI Assist request.
+     *
+     * A web server or proxy that gives up on a request answers with an HTML
+     * error page rather than JSON, so a failed status or an unreadable body
+     * becomes a message that says so instead of a JSON parse error.
+     *
+     * @param {Response} response  The fetch response
+     * @returns {Promise<Object>}  The parsed reply
+     */
+    async function readAiJson(response) {
+        const ended = t(
+            'JBS_CMN_AI_SERVER_ENDED',
+            'The server ended the request before AI Assist finished. Try again, or generate fewer fields at once.',
+        );
+
+        if (!response.ok) {
+            throw new Error(`${ended} (HTTP ${response.status})`);
+        }
+
+        try {
+            return await response.json();
+        } catch {
+            throw new Error(ended);
+        }
+    }
+
+    /**
+     * Wait for a background AI Assist job by polling its status.
+     *
+     * Each poll is a short request, so the wait can't run into a browser,
+     * server or proxy limit. The server reports a job whose process stopped
+     * without a trace as stalled; this deadline covers losing touch with the
+     * server altogether.
+     *
+     * @param {{job: string, poll: number, deadline: number}} start  The reply that started the job
+     * @returns {Promise<Object>}  The generated content, or an object with an error
+     */
+    async function waitForAiJob(start) {
+        const interval = Math.max(Number(start.poll) || 2000, 1);
+        const stopAt   = Date.now() + (Number(start.deadline) || 180000);
+        const url      = `${ajaxBase}&task=cwmmessage.aiAssistStatus&job=${encodeURIComponent(start.job)}`;
+
+        while (Date.now() < stopAt) {
+            await new Promise((resolve) => { setTimeout(resolve, interval); });
+
+            const data = await readAiJson(await fetch(url, { cache: 'no-store' }));
+
+            if (!data.pending) {
+                return data;
+            }
+        }
+
+        return {
+            error: t(
+                'JBS_CMN_AI_JOB_STALLED',
+                'AI Assist did not finish, probably because the server stopped the request. '
+                    + 'Try again, choose a faster model, or generate fewer fields at once.',
+            ),
+        };
+    }
+
     const btnAiAssist = document.getElementById('btn-ai-assist');
 
     if (btnAiAssist) {
@@ -662,12 +724,20 @@
             const hiddenTopics = document.getElementById('jform_topics_input');
             formData.append('topics', hiddenTopics ? hiddenTopics.value : '');
 
+            btnAiAssist.disabled = true;
+
             try {
                 const response = await fetch(`${ajaxBase}&task=cwmmessage.aiAssist`, {
                     method: 'POST',
                     body: formData,
                 });
-                const data = await response.json();
+                let data = await readAiJson(response);
+
+                // Where the server can, it answers with a job and generates after the
+                // reply, so no single request runs into a browser or proxy limit.
+                if (data.job) {
+                    data = await waitForAiJob(data);
+                }
 
                 stopProgress();
                 aiLoad.style.display = 'none';
@@ -751,6 +821,8 @@
                 aiLoad.style.display = 'none';
                 aiErr.textContent    = err.message || 'Request failed';
                 aiErr.style.display  = 'block';
+            } finally {
+                btnAiAssist.disabled = false;
             }
         });
 

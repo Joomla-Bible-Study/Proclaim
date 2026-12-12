@@ -21,6 +21,7 @@ use CWM\Component\Proclaim\Administrator\Controller\Trait\MultiCampusAccessTrait
 use CWM\Component\Proclaim\Administrator\Controller\Trait\SectionAccessTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmactionlogHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmaiJobHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmtopicSuggestionHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -248,22 +249,140 @@ class CwmmessageController extends FormController
             $context['teacher_name'] = (string) $db->loadResult();
         }
 
-        // Attempt to get video metadata from attached media file
+        // Video metadata from the attached media file is fetched with the content,
+        // since the lookup makes an HTTP call of its own.
         $mediaFileId = $input->post->getInt('media_file_id', 0);
+        $app         = Factory::getApplication();
+        $finish      = self::finishRequestFunction();
 
-        if ($mediaFileId > 0) {
-            $videoContext = CwmaiHelper::getVideoContext($mediaFileId);
-            $context      = array_merge($context, $videoContext);
+        // Without a way to keep PHP running after the reply, generate within this
+        // request, as AI Assist always did.
+        if ($finish === null) {
+            try {
+                if ($mediaFileId > 0) {
+                    $context = array_merge($context, CwmaiHelper::getVideoContext($mediaFileId));
+                }
+
+                echo json_encode(CwmaiHelper::generateSermonContent($context));
+            } catch (\Exception $e) {
+                echo json_encode(['error' => $e->getMessage()]);
+            }
+
+            $app->close();
+
+            return;
         }
+
+        $jobs = CwmaiJobHelper::create();
 
         try {
-            $result = CwmaiHelper::generateSermonContent($context);
-            echo json_encode($result);
+            $job = $jobs->start(
+                (int) $app->getIdentity()->id,
+                CwmaiHelper::requestKey($context + ['media_file_id' => $mediaFileId])
+            );
         } catch (\Exception $e) {
             echo json_encode(['error' => $e->getMessage()]);
+            $app->close();
+
+            return;
         }
 
-        Factory::getApplication()->close();
+        $reply = json_encode([
+            'job'      => $job['id'],
+            'poll'     => CwmaiJobHelper::POLL_INTERVAL_MS,
+            'deadline' => CwmaiJobHelper::STALLED_AFTER * 1000,
+        ]);
+
+        // The same request is running or has just finished: the browser polls that
+        // job rather than starting another.
+        if (!$job['isNew']) {
+            echo $reply;
+            $app->close();
+
+            return;
+        }
+
+        // Answer now, then generate. The session closes before the reply goes: once
+        // the headers are out it can't be read or written, and a late write would
+        // undo whatever the user's other requests changed in the meantime.
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        echo $reply;
+        $app->getSession()->close();
+        ignore_user_abort(true);
+
+        if (\function_exists('set_time_limit')) {
+            set_time_limit(CwmaiJobHelper::STALLED_AFTER);
+        }
+
+        $finish();
+
+        try {
+            if ($mediaFileId > 0) {
+                $context = array_merge($context, CwmaiHelper::getVideoContext($mediaFileId));
+            }
+
+            $jobs->complete($job['id'], CwmaiHelper::generateSermonContentUncached($context));
+        } catch (\Throwable $e) {
+            // Nothing printed now reaches anyone, so the job carries the error.
+            try {
+                $jobs->fail($job['id'], $e->getMessage());
+            } catch (\Throwable) {
+                // The store itself failed; the browser's poll reports the job as stalled.
+            }
+        }
+
+        $app->close();
+    }
+
+    /**
+     * AJAX endpoint: report on an AI Assist job started by aiAssist()
+     *
+     * Answers ['pending' => true] while the job runs, then the generated content
+     * or ['error' => string]. Only the user who started a job can read it.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    public function aiAssistStatus(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+
+        $app = Factory::getApplication();
+
+        if (!Session::checkToken('get') && !Session::checkToken('post')) {
+            echo json_encode(['error' => Text::_('JINVALID_TOKEN')]);
+            $app->close();
+
+            return;
+        }
+
+        echo json_encode(CwmaiJobHelper::create()->status($this->input->getCmd('job', ''), (int) $app->getIdentity()->id));
+        $app->close();
+    }
+
+    /**
+     * The function that sends the reply and lets PHP carry on, when the server
+     * has one: PHP-FPM's fastcgi_finish_request() or LiteSpeed's equivalent.
+     *
+     * @return  ?string  The function's name, or null when neither is available
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function finishRequestFunction(): ?string
+    {
+        foreach (['fastcgi_finish_request', 'litespeed_finish_request'] as $function) {
+            if (\function_exists($function)) {
+                return $function;
+            }
+        }
+
+        return null;
     }
 
     /**
