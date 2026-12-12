@@ -22,7 +22,7 @@
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  *
- * @since __DEPLOY_VERSION__
+ * @since 10.7.15
  */
 
 declare(strict_types=1);
@@ -79,7 +79,7 @@ exit(\is_resource($process) ? proc_close($process) : 1);
  *
  * @return  int  The console's exit code
  *
- * @since   __DEPLOY_VERSION__
+ * @since   10.7.15
  */
 function report(InstallResult $result): int
 {
