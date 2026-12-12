@@ -164,8 +164,8 @@ class CwmaiHelper
      * @return  array  Generated content: ['topics' => string[], 'studyintro' => string, 'studytext' => string,
      *                 'chapters' => array]
      *
-     * @throws  \RuntimeException|\Exception  If the API call fails or AI Assist is not configured
      * @since   __DEPLOY_VERSION__
+     * @throws  \RuntimeException|\Exception  If the API call fails or AI Assist is not configured
      */
     public static function generateSermonContentUncached(array $context): array
     {

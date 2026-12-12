@@ -345,8 +345,8 @@ class CwmmessageController extends FormController
      *
      * @return  void
      *
-     * @throws  \Exception
      * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
      */
     public function aiAssistStatus(): void
     {

@@ -126,9 +126,10 @@ final class CwmaiJobHelper
      *
      * @return  array{id: string, isNew: bool}  The job's id, and whether the caller must run it
      *
+     * @since   __DEPLOY_VERSION__
      * @throws  \RuntimeException  When the user has a different request still running
      * @throws  \Random\RandomException  When no random id can be made
-     * @since   __DEPLOY_VERSION__
+     * @throws  \JsonException  When the new record cannot be encoded
      */
     public function start(int $userId, string $requestKey): array
     {
@@ -166,8 +167,8 @@ final class CwmaiJobHelper
      *
      * @return  void
      *
-     * @throws  \JsonException  When the content cannot be encoded
      * @since   __DEPLOY_VERSION__
+     * @throws  \JsonException  When the content cannot be encoded
      */
     public function complete(string $id, array $result): void
     {
@@ -186,8 +187,8 @@ final class CwmaiJobHelper
      *
      * @return  void
      *
-     * @throws  \JsonException  When the message cannot be encoded
      * @since   __DEPLOY_VERSION__
+     * @throws  \JsonException  When the message cannot be encoded
      */
     public function fail(string $id, string $message): void
     {
@@ -262,8 +263,8 @@ final class CwmaiJobHelper
      *
      * @return  void
      *
-     * @throws  \JsonException  When the record cannot be encoded
      * @since   __DEPLOY_VERSION__
+     * @throws  \JsonException  When the record cannot be encoded
      */
     private function save(string $id, array $job): void
     {
