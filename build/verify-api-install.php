@@ -78,7 +78,7 @@ foreach ($installs as $install) {
     // broken query raises instead of returning false and reading as "not
     // installed".
     try {
-        $site = TestSite::fromPath($install->path);
+        $site = TestSite::fromInstall($install);
         $db   = $site->db();
     } catch (\RuntimeException $e) {
         fwrite(STDERR, '  FAIL ' . $e->getMessage() . "\n");

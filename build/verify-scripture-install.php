@@ -70,7 +70,7 @@ foreach ($installs as $install) {
     // site's PHP and defines JConfig here, and PDO raises on a broken query
     // instead of returning false and reading as "not installed".
     try {
-        $site   = TestSite::fromPath($install->path);
+        $site   = TestSite::fromInstall($install);
         $db     = $site->db();
         $prefix = $site->prefix();
     } catch (\RuntimeException $e) {

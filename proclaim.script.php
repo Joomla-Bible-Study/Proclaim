@@ -2697,6 +2697,13 @@ class com_proclaimInstallerScript extends InstallerScript
             $this->task('Rename legacy folders', fn () => $this->renameLegacyFolders());
             $this->task('Remove obsolete files', fn () => $this->removeObsoleteFiles());
 
+            // 10.7.x releases up to 10.7.12 shipped a development site's seed
+            // backup, which sites then offered to restore. Before the rename,
+            // so it isn't renamed only to be deleted.
+            $this->task('Shipped seed backup', static fn () => Cwmbackup::removeShippedSeedBackups(
+                JPATH_SITE . '/media/com_proclaim/backup'
+            ));
+
             // Backups were named from the site name, date and version alone,
             // which can be guessed, in folders some servers serve.
             $this->task('Backup names', static fn () => Cwmbackup::renameGuessableBackups(

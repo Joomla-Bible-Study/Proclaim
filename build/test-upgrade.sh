@@ -313,7 +313,7 @@ if [ -n "$OTHER_CONSUMERS" ]; then
     echo "   clearing other scripture consumers before the uninstall phases:"
 
     for CID in $OTHER_CONSUMERS; do
-        if php "$JCLI" extension:remove -n "$CID" >/dev/null 2>&1; then
+        if php build/joomla-cli.php "$SITE" extension:remove -n "$CID" >/dev/null 2>&1; then
             echo "     removed extension id ${CID}"
         else
             echo "ERROR: could not remove scripture consumer id ${CID}." >&2
@@ -362,7 +362,7 @@ if [ -n "$OTHER_CONSUMERS" ]; then
             exit 1
         fi
 
-        if ! php "$JCLI" extension:install --path="$SCRIPTUREZIP" >/dev/null 2>&1; then
+        if ! php build/joomla-cli.php "$SITE" extension:install --path="$SCRIPTUREZIP" >/dev/null 2>&1; then
             echo "ERROR: could not reinstall ${SCRIPTUREZIP}." >&2
             exit 1
         fi
@@ -422,7 +422,7 @@ echo "-- [11/17] STILL NEEDED: removing the library alone must be refused"
 LIBID="$(php build/verify-scripture-uninstall.php ext-id library cwmscripture | tail -n1)"
 require_ext_id "$LIBID"
 
-if php "$JCLI" extension:remove -n "$LIBID" >/dev/null 2>&1; then
+if php build/joomla-cli.php "$SITE" extension:remove -n "$LIBID" >/dev/null 2>&1; then
     echo "ERROR: extension:remove reported success for lib_cwmscripture." >&2
     echo "       preflight() should have refused it while com_proclaim is installed." >&2
     exit 1
@@ -448,7 +448,7 @@ PKGID="$(php build/verify-scripture-uninstall.php ext-id package pkg_proclaim | 
 # No `|| true`. A removal that failed and a removal that succeeded then left
 # everything alone look identical in the assertions below, and that ambiguity is
 # what turned correct behaviour into a filed bug once already.
-if ! php "$JCLI" extension:remove -n "$PKGID"; then
+if ! php build/joomla-cli.php "$SITE" extension:remove -n "$PKGID"; then
     echo "ERROR: extension:remove failed for pkg_proclaim (id ${PKGID})." >&2
     echo "       The assertions below would be meaningless, so stopping here." >&2
     exit 1
@@ -476,7 +476,7 @@ php build/verify-scripture-uninstall.php seed-translation
 LIBID="$(php build/verify-scripture-uninstall.php ext-id library cwmscripture | tail -n1)"
 require_ext_id "$LIBID"
 
-if php "$JCLI" extension:remove -n "$LIBID" >/dev/null 2>&1; then
+if php build/joomla-cli.php "$SITE" extension:remove -n "$LIBID" >/dev/null 2>&1; then
     echo "ERROR: the library was removed while a registered consumer was present." >&2
     exit 1
 fi
@@ -559,7 +559,7 @@ php build/verify-scripture-uninstall.php seed-translation
 # The update under test. Verified to exit 0 on a working site, so a failure here
 # is real and must stop the phase: phase 16's assertion is "the data survived",
 # which an install that never ran satisfies for free.
-if ! php "$JCLI" extension:install -n --path="$(pwd)/${LIBZIP}" >/dev/null 2>&1; then
+if ! php build/joomla-cli.php "$SITE" extension:install -n --path="$(pwd)/${LIBZIP}" >/dev/null 2>&1; then
     echo "ERROR: the library-only update failed, so this phase proves nothing." >&2
     exit 1
 fi
@@ -574,7 +574,7 @@ php build/verify-scripture-uninstall.php assert-sql-armed
 php build/verify-scripture-uninstall.php seed-translation
 php build/verify-scripture-uninstall.php disarm
 php build/verify-scripture-uninstall.php assert-sql-disarmed
-if ! php "$JCLI" extension:install -n --path="$(pwd)/${LIBZIP}" >/dev/null 2>&1; then
+if ! php build/joomla-cli.php "$SITE" extension:install -n --path="$(pwd)/${LIBZIP}" >/dev/null 2>&1; then
     echo "ERROR: the library-only update failed, so 'the data survived' is vacuous." >&2
     exit 1
 fi
@@ -592,7 +592,7 @@ php build/verify-scripture-uninstall.php resume-system-disarm
 php build/verify-scripture-uninstall.php arm
 php build/verify-scripture-uninstall.php assert-sql-armed
 php build/verify-scripture-uninstall.php seed-translation
-if ! php "$JCLI" extension:install -n --path="$(pwd)/${LIBZIP}" >/dev/null 2>&1; then
+if ! php build/joomla-cli.php "$SITE" extension:install -n --path="$(pwd)/${LIBZIP}" >/dev/null 2>&1; then
     echo "ERROR: the library-only update failed, so 'the data survived' is vacuous." >&2
     exit 1
 fi

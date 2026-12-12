@@ -72,7 +72,7 @@ foreach ($installs as $install) {
     echo "=== installed version on {$install->id} ({$install->path}) ===\n";
 
     try {
-        $site = TestSite::fromPath($install->path);
+        $site = TestSite::fromInstall($install);
         $site->db();
     } catch (\RuntimeException $e) {
         fwrite(STDERR, '  FAIL ' . $e->getMessage() . "\n");

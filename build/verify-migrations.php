@@ -407,7 +407,7 @@ foreach ($installs as $install) {
     }
 
     try {
-        $site = TestSite::fromPath($install->path);
+        $site = TestSite::fromInstall($install);
         $site->db();
     } catch (\RuntimeException $e) {
         echo "{$red}FAIL{$reset} DB connection: " . $e->getMessage() . "\n";

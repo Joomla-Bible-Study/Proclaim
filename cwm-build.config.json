@@ -51,6 +51,7 @@
         ]
     },
     "build": {
+        "verifyManifestEntries": true,
         "command":    "cwm-package",
         "outputGlob": "build/dist/pkg_proclaim-*.zip",
         "outputDir":  "build/dist",
@@ -76,7 +77,8 @@
             "plugins/content/scripturelinks"
         ],
         "excludeExtensions": ["map"],
-        "excludePaths": ["media/backup/*.sql"],
+        "_excludePaths_comment": "A development site writes into media/ at runtime, and the build packs media/ from disk. So backups (.sql or .sql.zip) and the YouTube cache stay out. The .htaccess and web.config that keep media/backup off the web still ship.",
+        "excludePaths": ["media/backup/*.sql", "media/backup/*.zip", "media/youtube_cache/*"],
         "vendorPrune": true,
         "includeRoots": ["admin/", "api/", "media/", "modules/", "plugins/", "site/", "libraries/"],
         "includeRootExtensions": ["php", "xml", "txt", "md"],
@@ -134,6 +136,7 @@
             }
         ],
         "verify": {
+            "manifestEntries": true,
             "expectedEntries": [
                 "pkg_proclaim.xml",
                 "script.install.php",
@@ -151,6 +154,10 @@
             "Apple Podcasts", "TuneIn", "FontAwesome", "VirtueMart", "BibleGateway", "Schema.org", "API.Bible"
         ]
     },
+    "_lint_comment": "cwm-lint-language skips the scripturelinks submodule: it is a separate repository that checks its own language files, as build/lint-queries.sh and build/lint-comments.php already treat it. The lib_cwmscripture copy under libraries/ is skipped by default.",
+    "lint": {
+        "excludeDirs": ["scripturelinks"]
+    },
     "gitignore": {
         "_comment": "Override the auto-derived media paths because pkg_proclaim is a package wrapper around com_proclaim, which DOES own /media/. Without this, sync-configs skips media patterns (package wrappers don't usually own a media dir). Paths align with package.json OUTPUT_DIR settings.",
         "mediaPaths": [
@@ -165,6 +172,12 @@
         { "npm": "intl-tel-input", "label": "intl-tel-input", "notes": "https://github.com/jackocnr/intl-tel-input/releases" },
         { "npm": "sortablejs",     "label": "sortablejs",     "notes": "https://github.com/SortableJS/Sortable/releases" }
     ],
+    "vendorCheck": {
+        "hold": {
+            "phpmd/phpmd": "Kept on 2.x by decision (2026-12-04): PhpStorm's Mess Detector inspection runs libraries/vendor/bin/phpmd. Nothing in the build or CI runs it.",
+            "pdepend/pdepend": "Kept on 2.x with phpmd 2, which requires it."
+        }
+    },
     "_testSite_comment": "Consumed by cwm-reset-testsite, which replaced build/reset-testsite.php. Every clause below is carried across verbatim from that script — the family, the bsms_ prefix, module instances, update sites, action logs, the twenty install directories and the twelve globs. lib_cwmscripture is INSIDE the family: the shared tool can retain it, and the upstream issue claimed this script did, but it never did, and retaining it would turn the clean-install phase into an upgrade.",
     "testSite": {
         "reset": {
@@ -286,6 +299,7 @@
     },
     "ars": {
         "endpoint": "https://www.christianwebministries.org",
+        "timezone": "America/Chicago",
         "categoryId": 1,
         "updateStreamId": 1,
         "_environments_comment": "ARS environment ids driving the update XML: 45 = Joomla 5, 46 = Joomla 6, 49 = PHP 8.4, 50 = PHP 8.5. ARS takes the lowest PHP environment as php_minimum, so 49 is the floor. Publishing with NO environments makes ARS emit php_minimum 8.5 / Joomla 6.1+ requirements that block every real site (bit us for 10.3.4-10.4.0).",

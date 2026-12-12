@@ -91,7 +91,7 @@ class CwmscriptureMigration
      *
      * @return  int  Number of references filled in
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private static function fillMissingText(DatabaseInterface $db, int $afterId): int
     {

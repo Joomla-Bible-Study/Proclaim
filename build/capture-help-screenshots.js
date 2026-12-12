@@ -13,11 +13,14 @@
  * names, real contact details, real server credentials -- and these images are
  * published to a public wiki.
  *
+ * The site is j70-dev, the clean linked dev site. It runs Joomla 7, so the
+ * images show Joomla 7's admin.
+ *
  * Usage:
- *   php build/seed-dev-data.php --site=j62-dev --demo
+ *   php build/seed-dev-data.php --site=j70-dev --demo
  *   node build/capture-help-screenshots.js
  *   node build/capture-help-screenshots.js --only=messages,message
- *   php build/seed-dev-data.php --site=j62-dev --remove
+ *   php build/seed-dev-data.php --site=j70-dev --remove
  *
  * @package    Proclaim.Build
  * @copyright  (C) 2026 CWM Team All rights reserved
@@ -33,7 +36,7 @@ const { loadProps } = require('../tests/e2e/helpers/properties');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.resolve(ROOT, '../Proclaim.wiki/images');
-const SITE = 'j62dev';
+const SITE = 'j70dev';
 
 /**
  * Which screens to capture, and what to call the resulting file.
@@ -98,7 +101,7 @@ async function login(page, baseUrl, user, pass) {
     }
 
     if (await page.locator('#mod-login-username').count()) {
-        throw new Error('login did not take -- check builder.j62dev.username/password');
+        throw new Error(`login did not take -- check builder.${SITE}.username/password`);
     }
 }
 
