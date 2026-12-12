@@ -146,7 +146,7 @@ class CwmHttpTimeoutTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     #[TestDox('AI Assist keeps 20 seconds for lookups and gives generation two minutes')]
     public function testAiAssistLimitsMatchTheirJobs(): void

@@ -548,7 +548,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     #[DataProvider('timeoutCaseProvider')]
     public function testIsTimeoutJudgesByElapsedTime(float $elapsed, bool $expected): void
@@ -561,7 +561,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: float, 1: bool}>  Each case: seconds the request ran, then whether it timed out
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     public static function timeoutCaseProvider(): array
     {

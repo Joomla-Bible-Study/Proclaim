@@ -24,7 +24,7 @@ use Joomla\CMS\Language\Text;
  * content, its error, or a job that stopped without a trace. An in-memory
  * store and a fake clock stand in for Joomla's cache and the time.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.15
  */
 class CwmaiJobHelperTest extends ProclaimTestCase
 {
@@ -32,7 +32,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      * The in-memory store the jobs are written to, by key.
      *
      * @var    array<string, string>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.15
      */
     private array $store = [];
 
@@ -40,7 +40,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      * The fake clock's current Unix time.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.15
      */
     private int $now = 1_000_000;
 
@@ -49,7 +49,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  CwmaiJobHelper  A store whose reads, writes and clock are this test's
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     private function jobs(): CwmaiJobHelper
     {
@@ -67,7 +67,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \Random\RandomException
      */
     public function testAFirstRequestStartsAPendingJob(): void
@@ -85,7 +85,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \Random\RandomException
      */
     public function testTheSameRequestWhileRunningGetsTheRunningJob(): void
@@ -105,7 +105,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \Random\RandomException
      */
     public function testADifferentRequestWhileOneRunsIsRefused(): void
@@ -123,7 +123,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \Random\RandomException
      */
     public function testAnotherUsersJobDoesNotBlock(): void
@@ -139,7 +139,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \Random\RandomException
      */
     public function testAJobPendingPastTheLimitIsStalled(): void
@@ -158,7 +158,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \Random\RandomException|\JsonException
      */
     public function testAFinishedJobIsReusedForFiveMinutes(): void
@@ -184,7 +184,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \Random\RandomException|\JsonException
      */
     public function testAFailedJobReportsItsErrorAndIsNotReused(): void
@@ -206,7 +206,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \Random\RandomException|\JsonException
      */
     public function testAJobIsReadableOnlyByItsOwner(): void
@@ -224,7 +224,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     public function testAMalformedIdIsTurnedAwayUnread(): void
     {
@@ -249,7 +249,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     public function testAnUnreadableRecordCountsAsMissing(): void
     {
@@ -265,7 +265,7 @@ class CwmaiJobHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     public function testTheStallLimitCoversTheLookupAndGeneration(): void
     {

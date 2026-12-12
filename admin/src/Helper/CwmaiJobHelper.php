@@ -31,14 +31,14 @@ use Joomla\CMS\Language\Text;
  * the meantime.
  *
  * @package  Proclaim.Admin
- * @since    __DEPLOY_VERSION__
+ * @since    10.7.15
  */
 final class CwmaiJobHelper
 {
     /**
      * How often the browser asks about a running job, in milliseconds.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.15
      */
     public const int POLL_INTERVAL_MS = 2000;
 
@@ -50,7 +50,7 @@ final class CwmaiJobHelper
      * background PHP process without a trace, by a wall-clock limit for
      * example, and its job would otherwise stay pending for good.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.15
      */
     public const int STALLED_AFTER = 180;
 
@@ -58,14 +58,14 @@ final class CwmaiJobHelper
      * Seconds a finished job's result is handed back for the same request, as
      * the session cache does for the synchronous path.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.15
      */
     private const int REUSE_WINDOW = 300;
 
     /**
      * The cache group the jobs live in.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.15
      */
     private const string CACHE_GROUP = 'com_proclaim_ai_jobs';
 
@@ -76,7 +76,7 @@ final class CwmaiJobHelper
      * @param   \Closure  $write  Stores a value: fn (string $key, string $value): void
      * @param   \Closure  $clock  The current Unix time: fn (): int
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     public function __construct(
         private readonly \Closure $read,
@@ -92,7 +92,7 @@ final class CwmaiJobHelper
      *
      * @return  self
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     public static function create(): self
     {
@@ -126,7 +126,7 @@ final class CwmaiJobHelper
      *
      * @return  array{id: string, isNew: bool}  The job's id, and whether the caller must run it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \RuntimeException  When the user has a different request still running
      * @throws  \Random\RandomException  When no random id can be made
      * @throws  \JsonException  When the new record cannot be encoded
@@ -167,7 +167,7 @@ final class CwmaiJobHelper
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \JsonException  When the content cannot be encoded
      */
     public function complete(string $id, array $result): void
@@ -187,7 +187,7 @@ final class CwmaiJobHelper
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \JsonException  When the message cannot be encoded
      */
     public function fail(string $id, string $message): void
@@ -210,7 +210,7 @@ final class CwmaiJobHelper
      *
      * @return  array  ['pending' => true], the generated content, or ['error' => string]
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     public function status(string $id, int $userId): array
     {
@@ -236,7 +236,7 @@ final class CwmaiJobHelper
      *
      * @return  ?array  The record, or null when there is none or it cannot be read
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     private function load(string $id): ?array
     {
@@ -263,7 +263,7 @@ final class CwmaiJobHelper
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \JsonException  When the record cannot be encoded
      */
     private function save(string $id, array $job): void

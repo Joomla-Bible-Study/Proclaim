@@ -72,7 +72,7 @@ class CwmaiHelper
      * makes the call after its reply to the browser where the server allows
      * that (see CwmaiJobHelper), so the browser's own requests stay short.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.15
      */
     public const int GENERATION_TIMEOUT = 120;
 
@@ -142,7 +142,7 @@ class CwmaiHelper
      *
      * @return  string  A 32-character hex key
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     public static function requestKey(array $context): string
     {
@@ -164,7 +164,7 @@ class CwmaiHelper
      * @return  array  Generated content: ['topics' => string[], 'studyintro' => string, 'studytext' => string,
      *                 'chapters' => array]
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \RuntimeException|\Exception  If the API call fails or AI Assist is not configured
      */
     public static function generateSermonContentUncached(array $context): array
@@ -722,7 +722,7 @@ class CwmaiHelper
      *
      * @return  bool  True when the request used up its time
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     public static function isTimeout(float $elapsedSeconds, int $limitSeconds): bool
     {

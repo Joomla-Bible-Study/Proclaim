@@ -345,7 +345,7 @@ class CwmmessageController extends FormController
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      * @throws  \Exception
      */
     public function aiAssistStatus(): void
@@ -372,7 +372,7 @@ class CwmmessageController extends FormController
      *
      * @return  ?string  The function's name, or null when neither is available
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.15
      */
     private static function finishRequestFunction(): ?string
     {
