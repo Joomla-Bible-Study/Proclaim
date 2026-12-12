@@ -2279,7 +2279,7 @@ class CWMAddonYoutube extends CWMAddon
             $params->set('oauth_token', $tokenData);
         }
 
-        // Set a simple flag for the status field to detect connection
+        // The media edit form reads this flag to tell whether OAuth is connected
         $params->set('access_token', $tokenData['access_token'] ?? '1');
 
         $paramsJson = $params->toString();
