@@ -15,6 +15,7 @@ namespace CWM\Component\Proclaim\Administrator\Addons\Servers\Youtube\Field;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Addons\Servers\Youtube\CWMAddonYoutube;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Language\Text;
@@ -38,6 +39,25 @@ class YoutubeOAuthStatusField extends FormField
     protected $type = 'YoutubeOAuthStatus';
 
     /**
+     * Whether the server being edited has a connected YouTube account.
+     *
+     * Asks the add-on, which reads the stored server record. The bound form
+     * can't tell: Form::bindLevel() drops params keys that have no matching
+     * field definition, and the OAuth token has none.
+     *
+     * @return  bool  True when the stored record holds an OAuth token
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    public function isServerConnected(): bool
+    {
+        $serverId = Factory::getApplication()->getInput()->getInt('id', 0);
+
+        return $serverId > 0 && (new CWMAddonYoutube())->isOAuthConnected($serverId);
+    }
+
+    /**
      * Method to get the field input markup.
      *
      * @return  string  The field input markup.
@@ -53,9 +73,8 @@ class YoutubeOAuthStatusField extends FormField
         $html   = [];
         $html[] = '<div id="youtube-oauth-status-container">';
 
-        // Check if we have an access token in the form data
         $form           = $this->form;
-        $hasToken       = !empty($form->getValue('access_token', 'params'));
+        $hasToken       = $this->isServerConnected();
         $hasCredentials = !empty($form->getValue('client_id', 'params'))
             && !empty($form->getValue('client_secret', 'params'));
 
