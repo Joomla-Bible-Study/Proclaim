@@ -50,15 +50,31 @@ class CwmaiHelper
     private const int CACHE_TTL = 300;
 
     /**
-     * Timeout in seconds for every outbound HTTP call in this class.
+     * Timeout in seconds for the quick outbound calls in this class: the
+     * providers' model lists and the video metadata lookups.
      *
-     * Bounded because AI Assist runs as a synchronous AJAX request: without a
-     * timeout a slow or hung provider ties up the PHP worker for up to
-     * max_execution_time, or longer depending on SAPI and transport.
+     * Bounded because those run inside a request the user is waiting on:
+     * without a timeout a slow or hung provider ties up the PHP worker for up
+     * to max_execution_time, or longer depending on SAPI and transport.
+     * Generation has a longer limit of its own, GENERATION_TIMEOUT.
      *
      * @since 10.5.6
      */
     private const int HTTP_TIMEOUT = 20;
+
+    /**
+     * Timeout in seconds for one generation call.
+     *
+     * A single call writes the topics, the description, the chapters and an
+     * 800-1500 word study text, and the provider sends nothing until it has
+     * finished, so the request is silent for most of its run. The AI Assist
+     * screen tells users the study text may take one to two minutes. AI Assist
+     * makes the call after its reply to the browser where the server allows
+     * that (see CwmaiJobHelper), so the browser's own requests stay short.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const int GENERATION_TIMEOUT = 120;
 
     /**
      * Generate sermon content (topics, description, study text) using AI
@@ -83,17 +99,12 @@ class CwmaiHelper
      */
     public static function generateSermonContent(array $context): array
     {
-        $params   = Cwmparams::getAdmin()->params;
-        $provider = $params->get('ai_provider', self::PROVIDER_CLAUDE);
-        $apiKey   = $params->get('ai_api_key', '');
-        $model    = $params->get('ai_model', '');
-
-        if (empty($apiKey)) {
+        if (empty(Cwmparams::getAdmin()->params->get('ai_api_key', ''))) {
             throw new \RuntimeException(Text::_('JBS_CMN_AI_NO_API_KEY'));
         }
 
         // Check session cache for recent result with the same context
-        $cacheKey = 'cwm_ai_' . md5(json_encode($context) . $provider . $model);
+        $cacheKey = 'cwm_ai_' . self::requestKey($context);
         $session  = Factory::getApplication()->getSession();
         $cached   = $session->get($cacheKey);
 
@@ -109,6 +120,62 @@ class CwmaiHelper
 
                 return $cached;
             }
+        }
+
+        $result = self::generateSermonContentUncached($context);
+
+        // Cache the result in the session
+        $result['_ts'] = time();
+        $session->set($cacheKey, json_encode($result));
+        unset($result['_ts']);
+
+        return $result;
+    }
+
+    /**
+     * A key naming one AI Assist request: its context, provider and model.
+     *
+     * The session cache and the background job store both use it, so the same
+     * request made twice within a few minutes is answered once.
+     *
+     * @param   array  $context  Sermon context, as passed to generateSermonContent()
+     *
+     * @return  string  A 32-character hex key
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function requestKey(array $context): string
+    {
+        $params = Cwmparams::getAdmin()->params;
+
+        return md5(json_encode($context) . $params->get('ai_provider', self::PROVIDER_CLAUDE) . $params->get('ai_model', ''));
+    }
+
+    /**
+     * Generate sermon content without touching the session.
+     *
+     * AI Assist's background job calls this after its reply to the browser has
+     * gone. By then the session is closed, and Joomla's session restarts itself
+     * on any read or write, which fails once the reply's headers are out. The
+     * job store keeps the result instead.
+     *
+     * @param   array  $context  Sermon context, as for generateSermonContent()
+     *
+     * @return  array  Generated content: ['topics' => string[], 'studyintro' => string, 'studytext' => string,
+     *                 'chapters' => array]
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \RuntimeException|\Exception  If the API call fails or AI Assist is not configured
+     */
+    public static function generateSermonContentUncached(array $context): array
+    {
+        $params   = Cwmparams::getAdmin()->params;
+        $provider = $params->get('ai_provider', self::PROVIDER_CLAUDE);
+        $apiKey   = $params->get('ai_api_key', '');
+        $model    = $params->get('ai_model', '');
+
+        if (empty($apiKey)) {
+            throw new \RuntimeException(Text::_('JBS_CMN_AI_NO_API_KEY'));
         }
 
         // Determine which fields to generate
@@ -129,18 +196,11 @@ class CwmaiHelper
         $systemPrompt = self::buildSystemPrompt($fields, $hasChapters, $suggestChapters, $voice, $teacherName);
         $userMessage  = self::buildUserMessage($context);
 
-        $result = match ($provider) {
+        return match ($provider) {
             self::PROVIDER_GEMINI => self::callGemini($apiKey, $model ?: 'gemini-2.0-flash', $systemPrompt, $userMessage),
             self::PROVIDER_OPENAI => self::callOpenAI($apiKey, $model ?: 'gpt-4o-mini', $systemPrompt, $userMessage),
             default               => self::callClaude($apiKey, $model ?: 'claude-haiku-4-5-20251001', $systemPrompt, $userMessage),
         };
-
-        // Cache the result in the session
-        $result['_ts'] = time();
-        $session->set($cacheKey, json_encode($result));
-        unset($result['_ts']);
-
-        return $result;
     }
 
     /**
@@ -613,7 +673,8 @@ class CwmaiHelper
      * Centralises the HTTP client creation for the provider calls and records
      * the request (method, URL, status, elapsed) via CwmDebug when JBSMDEBUG is
      * on. Transport-level failures are logged via CwmDebug::error (which always
-     * writes) before being re-thrown. Zero overhead when debug is off.
+     * writes) before being re-thrown, and a request that ran out of time is
+     * re-thrown with a message the user can act on.
      *
      * @param   string  $provider  Provider label for debug output (claude/gemini/openai)
      * @param   string  $url       Endpoint URL
@@ -629,20 +690,43 @@ class CwmaiHelper
     {
         $http    = (new HttpFactory())->getHttp();
         $label   = 'ai.' . $provider;
-        $startNs = CwmDebug::isEnabled() ? hrtime(true) : null;
+        $startNs = hrtime(true);
 
         try {
-            $response = $http->post($url, $payload, $headers, self::HTTP_TIMEOUT);
+            $response = $http->post($url, $payload, $headers, self::GENERATION_TIMEOUT);
         } catch (\Exception $e) {
             CwmDebug::error($provider . ' API request failed', $e, 'ai');
+
+            if (self::isTimeout((hrtime(true) - $startNs) / 1_000_000_000, self::GENERATION_TIMEOUT)) {
+                throw new \RuntimeException(Text::sprintf('JBS_CMN_AI_TIMEOUT', self::GENERATION_TIMEOUT), 0, $e);
+            }
 
             throw $e;
         }
 
-        $elapsed = $startNs !== null ? (hrtime(true) - $startNs) / 1_000_000 : 0.0;
-        CwmDebug::logApi($label, 'POST', $url, $response->getStatusCode(), $elapsed);
+        CwmDebug::logApi($label, 'POST', $url, $response->getStatusCode(), (hrtime(true) - $startNs) / 1_000_000);
 
         return $response;
+    }
+
+    /**
+     * Whether a failed request ran out of time rather than failing outright.
+     *
+     * Joomla's curl transport reports a timeout as a plain RuntimeException
+     * carrying curl's English message and no error code, so how long the
+     * request ran is the dependable signal. A second of slack covers timer
+     * granularity.
+     *
+     * @param   float  $elapsedSeconds  How long the failed request ran, in seconds
+     * @param   int    $limitSeconds    The timeout the request was given, in seconds
+     *
+     * @return  bool  True when the request used up its time
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isTimeout(float $elapsedSeconds, int $limitSeconds): bool
+    {
+        return $elapsedSeconds >= $limitSeconds - 1;
     }
 
     /**

@@ -138,6 +138,26 @@ class CwmHttpTimeoutTest extends ProclaimTestCase
     }
 
     /**
+     * AI Assist's two limits. Its quick lookups keep the ordinary 20 seconds,
+     * and generation gets the one to two minutes the AI Assist screen promises.
+     * Generation runs after the reply to the browser where the server allows
+     * it, which is why it may exceed the one-minute ceiling for synchronous
+     * requests above.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('AI Assist keeps 20 seconds for lookups and gives generation two minutes')]
+    public function testAiAssistLimitsMatchTheirJobs(): void
+    {
+        $source = (string) file_get_contents(\dirname(__DIR__, 4) . '/admin/src/Helper/CwmaiHelper.php');
+
+        $this->assertMatchesRegularExpression('/const int HTTP_TIMEOUT = 20;/', $source);
+        $this->assertMatchesRegularExpression('/const int GENERATION_TIMEOUT = 120;/', $source);
+    }
+
+    /**
      * The addon helper is shared, so a caller with a slower provider needs to
      * be able to raise the bound without abandoning it.
      *

@@ -508,18 +508,20 @@ class CwmaiHelperTest extends ProclaimTestCase
 
     /**
      * Every outbound HTTP call in this class previously had no timeout, so
-     * a slow/hung provider could tie up the PHP worker handling the
-     * synchronous AI-Assist AJAX request indefinitely. Checked
-     * structurally across every method that calls the HTTP client.
+     * a slow/hung provider could tie up a PHP worker indefinitely. The quick
+     * lookups pass the shared HTTP_TIMEOUT. Generation passes its own, longer
+     * GENERATION_TIMEOUT: under the 20-second lookup limit a long study text
+     * was cut off before the provider sent anything. Checked structurally
+     * across every method that calls the HTTP client.
      *
      * @return  void
      *
      * @since   10.5.6
      * @throws  \ReflectionException
      */
-    public function testEveryHttpCallPassesTheSharedTimeoutConstant(): void
+    public function testEveryHttpCallPassesATimeoutConstant(): void
     {
-        foreach (['fetchClaudeModels', 'fetchOpenAIModels', 'fetchGeminiModels', 'postJson', 'fetchYouTubeMetadata', 'fetchVimeoMetadata'] as $method) {
+        foreach (['fetchClaudeModels', 'fetchOpenAIModels', 'fetchGeminiModels', 'fetchYouTubeMetadata', 'fetchVimeoMetadata'] as $method) {
             $body = self::methodBody($method);
 
             $this->assertStringContainsString(
@@ -528,5 +530,47 @@ class CwmaiHelperTest extends ProclaimTestCase
                 $method . '() must pass a timeout to its HTTP call -- see #1550'
             );
         }
+
+        $generation = self::methodBody('postJson');
+
+        $this->assertStringContainsString('self::GENERATION_TIMEOUT', $generation, 'postJson() must pass the generation timeout');
+        $this->assertStringNotContainsString('self::HTTP_TIMEOUT', $generation, 'Generation must not run under the lookup limit');
+        $this->assertStringContainsString("'JBS_CMN_AI_TIMEOUT'", $generation, 'A timeout must reach the user as a plain message');
+    }
+
+    /**
+     * A failed request counts as a timeout when it used up its time, give or
+     * take a second. Joomla's curl transport reports a timeout with curl's
+     * English text and no error code, so elapsed time is the signal.
+     *
+     * @param   float  $elapsed   Seconds the failed request ran
+     * @param   bool   $expected  Whether that counts as a timeout
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('timeoutCaseProvider')]
+    public function testIsTimeoutJudgesByElapsedTime(float $elapsed, bool $expected): void
+    {
+        $this->assertSame($expected, CwmaiHelper::isTimeout($elapsed, 120));
+    }
+
+    /**
+     * Elapsed times either side of a 120-second limit.
+     *
+     * @return  array<string, array{0: float, 1: bool}>  Each case: seconds the request ran, then whether it timed out
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function timeoutCaseProvider(): array
+    {
+        return [
+            'refused at once'           => [0.2, false],
+            'failed partway'            => [61.0, false],
+            'just short of the slack'   => [118.9, false],
+            'within the slack'          => [119.0, true],
+            'curl stopped at the limit' => [120.002, true],
+        ];
     }
 }
