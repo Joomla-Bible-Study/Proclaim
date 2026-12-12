@@ -830,6 +830,22 @@ class CWMAddonVimeo extends CWMAddon
     }
 
     /**
+     * The credentials this server has filled in, for the Servers list: its
+     * access token.
+     *
+     * @param   array  $params  The server's stored params.
+     *
+     * @return  string[]  Language keys, one per credential that is filled in
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    public function getConnectionBadges(array $params): array
+    {
+        return static::paramsFilled($params, 'access_token') ? ['JBS_SVR_CONNECTION_ACCESS_TOKEN'] : [];
+    }
+
+    /**
      * Handle testApi AJAX action
      *
      * Tests the Vimeo API connection using the configured access token

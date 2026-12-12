@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
@@ -126,6 +127,77 @@ class CwmserversModel extends ListModel
         }
 
         return $this->rlu_type;
+    }
+
+    /**
+     * The credential badges for each listed server.
+     *
+     * Reads the stored params of the given rows in one query and asks each
+     * server's addon which credentials are filled in. The params stay here:
+     * only language keys come back, so no key, secret or token reaches the
+     * page. A server whose type has no addon, or with nothing filled in, gets
+     * no entry.
+     *
+     * @param   array  $items  The list rows, each with an id and a type.
+     *
+     * @return  array<int, string[]>  Language keys by server id
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getConnectionBadges(array $items): array
+    {
+        $types = [];
+
+        foreach ($items as $item) {
+            $type = strtolower($item->type ?? '');
+
+            if ($type !== '') {
+                $types[(int) $item->id] = $type;
+            }
+        }
+
+        if ($types === []) {
+            return [];
+        }
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select([$db->quoteName('id'), $db->quoteName('params')])
+            ->from($db->quoteName('#__bsms_servers'))
+            ->whereIn($db->quoteName('id'), array_keys($types));
+        $stored = $db->setQuery($query)->loadAssocList('id', 'params');
+
+        $addons = [];
+        $badges = [];
+
+        foreach ($types as $id => $type) {
+            if (!\array_key_exists($type, $addons)) {
+                try {
+                    $addons[$type] = CWMAddon::getInstance($type);
+                } catch (\RuntimeException) {
+                    $addons[$type] = null;
+                }
+            }
+
+            if ($addons[$type] === null) {
+                continue;
+            }
+
+            try {
+                $params = json_decode((string) ($stored[$id] ?? ''), true, 512, JSON_THROW_ON_ERROR);
+            } catch (\JsonException) {
+                // Unreadable params hold no credentials to report.
+                $params = [];
+            }
+
+            $keys = $addons[$type]->getConnectionBadges(\is_array($params) ? $params : []);
+
+            if ($keys !== []) {
+                $badges[$id] = $keys;
+            }
+        }
+
+        return $badges;
     }
 
     /**

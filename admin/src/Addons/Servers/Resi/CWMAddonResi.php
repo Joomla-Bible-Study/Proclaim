@@ -386,6 +386,24 @@ class CWMAddonResi extends CWMAddon
     }
 
     /**
+     * The credentials this server has filled in, for the Servers list: its
+     * client ID and secret, which count only together.
+     *
+     * @param   array  $params  The server's stored params.
+     *
+     * @return  string[]  Language keys, one per credential that is filled in
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    public function getConnectionBadges(array $params): array
+    {
+        return static::paramsFilled($params, 'client_id', 'client_secret')
+            ? ['JBS_SVR_CONNECTION_CLIENT_CREDENTIALS']
+            : [];
+    }
+
+    /**
      * @inheritDoc
      *
      * @since  10.6.0
