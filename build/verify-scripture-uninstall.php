@@ -159,7 +159,7 @@ if ($installs === []) {
  */
 $connect = static function (object $install): array {
     try {
-        $site = TestSite::fromPath($install->path);
+        $site = TestSite::fromInstall($install);
         $site->db();
     } catch (\RuntimeException $e) {
         return [null, ''];

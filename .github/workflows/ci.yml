@@ -219,6 +219,10 @@ jobs:
       - name: Check comments for issue references
         run: composer lint:comments
 
+      # Checked once too: a language file reads the same on every PHP version.
+      - name: Check language files the way Joomla reads them
+        run: composer lint:language
+
       # CLAUDE.md requires PSR-12 and says all code must pass PHP CS Fixer before
       # committing, but nothing enforced it, so the standard held only as far as
       # each contributor remembered to run it. Checked once here rather than in

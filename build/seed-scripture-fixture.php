@@ -233,7 +233,7 @@ foreach ($installs as $install) {
     echo "=== seed scripture fixture on {$install->id} ({$install->path}) ===\n";
 
     try {
-        $site = TestSite::fromPath($install->path);
+        $site = TestSite::fromInstall($install);
         $db   = $site->db();
     } catch (\RuntimeException $e) {
         fwrite(STDERR, '  FAIL ' . $e->getMessage() . "\n");

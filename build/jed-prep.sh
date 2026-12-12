@@ -1,12 +1,14 @@
 #!/bin/bash
 #
-# Generate JED (Joomla Extensions Directory) submission text.
+# Print what to enter in Proclaim's JED (Joomla Extensions Directory) listing
+# for a release.
 #
-# Outputs formatted text ready to paste into the JED update form,
-# including version, compatibility, changelog, and description.
+# Each release changes only the listing's Version field; the rest is printed
+# for a fuller edit. The minimum versions and the update server are read from
+# the code, so they can't drift from what ships.
 #
 # Usage: composer jed-prep [-- version]
-#   version: e.g. "10.2.2" (optional, reads from proclaim.xml if omitted)
+#   version: e.g. "10.7.14" (optional, reads from proclaim.xml if omitted)
 #
 # @since 10.2.2
 
@@ -16,11 +18,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_DIR"
 
+LISTING_URL="https://extensions.joomla.org/extension/proclaim/"
+EDIT_URL="https://extensions.joomla.org/add-an-extension/extension/living/religion/proclaim/edit/"
+RELEASES_URL="https://github.com/Joomla-Bible-Study/Proclaim/releases"
+
 # --- Resolve version ---
 if [ -n "${1:-}" ]; then
     VERSION="$1"
 else
-    VERSION=$(sed -n 's/.*<version>\([^<]*\)<.*/\1/p' proclaim.xml 2>/dev/null || echo "")
+    VERSION=$(sed -n 's/.*<version>\([^<]*\)<.*/\1/p' proclaim.xml 2>/dev/null | head -n 1)
     if [ -z "$VERSION" ]; then
         echo "Error: Could not determine version."
         exit 1
@@ -29,31 +35,53 @@ fi
 
 TAG="v${VERSION}"
 
-# --- Get release notes from GitHub ---
-RELEASE_NOTES=$(gh release view "$TAG" --repo Joomla-Bible-Study/Proclaim --json body --jq '.body' 2>/dev/null || echo "No release notes found for ${TAG}")
+# --- Read the minimums and the update server from the code ---
+MIN_JOOMLA=$(sed -n "s/.*\$minimumJoomla = '\([^']*\)'.*/\1/p" proclaim.script.php | head -n 1)
+MIN_PHP=$(sed -n "s/.*\$minimumPhp = '\([^']*\)'.*/\1/p" proclaim.script.php | head -n 1)
+# shellcheck disable=SC2016 # The single quotes keep PHP's variables away from the shell.
+UPDATE_URL=$(php -r '$x = simplexml_load_file("build/pkg_proclaim.xml"); echo trim((string) ($x->updateservers->server[0] ?? ""));')
 
-# --- Get release date ---
-RELEASE_DATE=$(gh release view "$TAG" --repo Joomla-Bible-Study/Proclaim --json publishedAt --jq '.publishedAt' 2>/dev/null | cut -d'T' -f1 || date +%Y-%m-%d)
+if [ -z "$MIN_JOOMLA" ] || [ -z "$MIN_PHP" ] || [ -z "$UPDATE_URL" ]; then
+    echo "Error: Could not read the minimum Joomla or PHP version, or the update server."
+    exit 1
+fi
+
+# --- Get release notes and date from GitHub ---
+RELEASE_NOTES=$(gh release view "$TAG" --repo Joomla-Bible-Study/Proclaim --json body --jq '.body' 2>/dev/null || echo "No release notes found for ${TAG}")
+RELEASE_DATE=$(gh release view "$TAG" --repo Joomla-Bible-Study/Proclaim --json publishedAt --jq '.publishedAt' 2>/dev/null | cut -d'T' -f1 || true)
+RELEASE_DATE=${RELEASE_DATE:-$(date +%Y-%m-%d)}
 
 # --- Output ---
 cat << JEDEOF
 
 ================================================================================
-  JED SUBMISSION — Proclaim ${VERSION}
+  JED UPDATE — Proclaim ${VERSION}
 ================================================================================
 
---- VERSION INFO (paste into JED version field) ---
+--- EACH RELEASE ---
+
+Change only the Version field, to: ${VERSION}
+
+  Edit:    ${EDIT_URL}
+  Listing: ${LISTING_URL}
+
+The listing's download button points at ${RELEASES_URL},
+so it needs no change. JED's form asks for the latest package to be attached;
+to replace it, use build/dist/pkg_proclaim-${VERSION}.zip, the same bytes as
+the GitHub release asset.
+
+--- VERSION INFO ---
 
 Version: ${VERSION}
 Release Date: ${RELEASE_DATE}
-Joomla Compatibility: 5.1, 5.2, 5.3, 6.0
-PHP Compatibility: 8.3, 8.4, 8.5
+Joomla Compatibility: ${MIN_JOOMLA}+ and 6.x
+PHP Compatibility: ${MIN_PHP}+
 
---- DOWNLOAD URL ---
+--- DOWNLOAD URL (this release's package) ---
 
-https://github.com/Joomla-Bible-Study/Proclaim/releases/download/${TAG}/com_proclaim-${VERSION}.zip
+https://github.com/Joomla-Bible-Study/Proclaim/releases/download/${TAG}/pkg_proclaim-${VERSION}.zip
 
---- CHANGELOG (paste into JED changelog field) ---
+--- CHANGELOG (from the GitHub release) ---
 
 ${RELEASE_NOTES}
 
@@ -81,20 +109,16 @@ Features:
 - Joomla 5.x and 6.x native support (no backward compatibility layer needed)
 
 Requirements:
-- Joomla 5.1.0+ or Joomla 6.x
-- PHP 8.4+
+- Joomla ${MIN_JOOMLA}+ or Joomla 6.x
+- PHP ${MIN_PHP}+
 
 Documentation: https://github.com/Joomla-Bible-Study/Proclaim/wiki
 Support: https://github.com/Joomla-Bible-Study/Proclaim/issues
 Downloads: https://www.christianwebministries.org/downloads/proclaim.html
 
---- UPDATE XML URL (for JED auto-update configuration) ---
+--- UPDATE SERVER (from build/pkg_proclaim.xml) ---
 
-https://www.christianwebministries.org/index.php?option=com_ars&view=update&type=components&id=2
+${UPDATE_URL}
 
 ================================================================================
-  Copy the sections above into the JED update form.
-  JED: https://extensions.joomla.org/manage/
-================================================================================
-
 JEDEOF

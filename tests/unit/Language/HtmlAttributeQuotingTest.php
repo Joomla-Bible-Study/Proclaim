@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * empty href followed by a junk attribute, and the link led nowhere. German
  * wrote `href="%s""`, which only worked because the stray quote came last.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.12
  */
 class HtmlAttributeQuotingTest extends TestCase
 {
@@ -33,7 +33,7 @@ class HtmlAttributeQuotingTest extends TestCase
      * such as `alt=""` is left alone.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private const string DOUBLED = '/<[a-z][^>]*?\s([a-z][a-z-]*)=(?:""[^"\s>]|"[^"]*"")/i';
 
@@ -41,7 +41,7 @@ class HtmlAttributeQuotingTest extends TestCase
      * Trees that are other repositories, dependencies or build output.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.12
      */
     private const array SKIP = ['/libraries/', '/vendor/', '/node_modules/', '/build/dist/', '/plugins/content/scripturelinks/'];
 
@@ -50,7 +50,7 @@ class HtmlAttributeQuotingTest extends TestCase
      *
      * @return  array<string, array{0: string}>  Absolute path, keyed by the repository-relative path
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     public static function languageFileProvider(): array
     {
@@ -89,7 +89,7 @@ class HtmlAttributeQuotingTest extends TestCase
      *
      * @return  string[]  The attribute names, in order
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     private static function doubledAttributes(string $value): array
     {
@@ -103,7 +103,7 @@ class HtmlAttributeQuotingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     #[TestDox('A doubled-quote attribute is caught, and an empty one is not')]
     public function testTheDetector(): void
@@ -122,7 +122,7 @@ class HtmlAttributeQuotingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.12
      */
     #[DataProvider('languageFileProvider')]
     #[TestDox('$path writes no HTML attribute with doubled quotes')]

@@ -1,6 +1,6 @@
 {
   "name": "com_proclaim",
-  "version": "10.7.11",
+  "version": "10.7.14",
   "description": "CWM Proclaim - A Joomla! Extension for Church Media Management",
   "license": "GPL-2.0-or-later",
   "repository": {
@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@fancyapps/ui": "^6.1.15",
-    "chart.js": "^4.6.2"
+    "chart.js": "^4.6.3"
   },
   "overrides": {
     "serialize-javascript": "^7.0.3",

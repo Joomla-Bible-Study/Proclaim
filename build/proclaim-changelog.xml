@@ -19,6 +19,69 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 10.7.14                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.14</version>
+        <date>2026-12-11</date>
+        <security>
+            <item>The YouTube integration's bundled Guzzle HTTP library is updated to 7.18.0, which fixes five advisories, two of them rated medium.</item>
+            <item>Two of the libraries Guzzle relies on move to guzzlehttp/psr7 2.13.7 and guzzlehttp/promises 2.6.2. The psr7 update also fixes a medium-rated advisory.</item>
+        </security>
+    </changelog>
+
+    <!-- ============================================================ -->
+    <!-- 10.7.13                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.13</version>
+        <date>2026-12-10</date>
+        <fix>
+            <item>Updating removes a sample backup that 10.7.x releases shipped by mistake. It appeared in the list of backups to restore, and it made the Recent Backup health check pass.</item>
+            <item>With ScriptureLinks set to link references automatically, pages with content no longer fail with an error, and book names in the site's language are found.</item>
+            <item>Turning off the ScriptureLinks content plugin no longer turns off translation management in the Admin Center, and System Health warns if the CWM Scripture Protection plugin is disabled.</item>
+        </fix>
+        <language>
+            <item>The task plugin's description in the Plugins manager no longer runs on into the next line, and the Landing Page option for the more button shows its quotes.</item>
+        </language>
+        <change>
+            <item>Proclaim bundles CWM Scripture 1.2.29 with library 1.1.33.</item>
+            <item>The analytics charts use Chart.js 4.6.3.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
+    <!-- 10.7.12                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.12</version>
+        <date>2026-12-07</date>
+        <fix>
+            <item>Saving a message again keeps the book of a scripture reference typed in another language, and Save as Copy keeps it too.</item>
+            <item>Saving a message no longer deletes a scripture reference stored without its text. Such references get their text when the update moves them.</item>
+            <item>A range of whole chapters, such as John 3-4, is recognized as chapters 3 to 4, and a book's name on its own, such as Psalms, is saved as the whole book.</item>
+            <item>The warning shown on sites that still have 9.x data links to the Admin Center again.</item>
+        </fix>
+        <language>
+            <item>Norwegian sites see Proclaim in Norwegian: the translation ships under nb-NO, the tag Joomla's Norwegian pack uses, and the update removes the old no-NO copies.</item>
+            <item>The Schema.org, Web Services and ScriptureLinks plugins and the package itself install their Czech, German, Spanish, Hungarian, Dutch and Norwegian translations.</item>
+            <item>Translations keep Proclaim's name, and the names of the services and extensions it works with, such as Apple Podcasts and Sermon Speaker, as written.</item>
+            <item>Translations say series where they showed the English word Theme, and several translated labels no longer show stray quotes.</item>
+            <item>French, Italian, Brazilian Portuguese, Russian, Japanese, Korean and Simplified Chinese sites show the Bible book names in their own language.</item>
+        </language>
+        <change>
+            <item>Proclaim bundles CWM Scripture 1.2.26 with library 1.1.31.</item>
+            <item>The task plugin is now called Task - Proclaim, as Joomla's own task plugins are named.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.11                                                  -->
     <!-- ============================================================ -->
     <changelog>
