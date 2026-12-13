@@ -197,6 +197,14 @@ class HtmlView extends BaseHtmlView
             }
         }
 
+        // Renumber the selected series' episodes. It opens a preview, and the
+        // apply checks each message's edit permission.
+        if ($user->authorise('core.edit', 'com_proclaim.message') || $user->authorise('core.edit.own', 'com_proclaim.message')) {
+            $childBar->standardButton('renumber', 'JBS_EPA_RENUMBER', 'cwmepisodeaudit.preview')
+                ->icon('icon-sort')
+                ->listCheck(true);
+        }
+
         if ($this->state->get('filter.published') == -2 && $canDo->get('core.delete')) {
             $toolbar->delete('cwmseries.delete')
                 ->text('JTOOLBAR_EMPTY_TRASH')
