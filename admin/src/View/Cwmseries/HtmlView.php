@@ -199,7 +199,9 @@ class HtmlView extends BaseHtmlView
 
         // Renumber the selected series' episodes. It opens a preview, and the
         // apply checks each message's edit permission.
-        if ($user->authorise('core.edit', 'com_proclaim.message') || $user->authorise('core.edit.own', 'com_proclaim.message')) {
+        $messageActions = Cwmassets::sectionActions('message');
+
+        if ($messageActions->get('core.edit') || $messageActions->get('core.edit.own')) {
             $childBar->standardButton('renumber', 'JBS_EPA_RENUMBER', 'cwmepisodeaudit.preview')
                 ->icon('icon-sort')
                 ->listCheck(true);

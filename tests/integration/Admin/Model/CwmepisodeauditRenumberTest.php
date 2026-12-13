@@ -268,6 +268,13 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
         $result  = $model->renumber([$series], [], [$series => $preview[$series]['fingerprint']]);
 
         $this->assertNotSame([], $preview[$series]['blockers'], 'The preview says why it can\'t be applied');
+
+        $messages = $model->getSeriesMessages($series);
+        $this->assertSame(
+            ['checkedout'],
+            array_keys($model->getRenumberBlockers($series, $messages, CwmepisodenumberHelper::planRenumber($messages, []))),
+            'Refused for the checkout alone'
+        );
         $this->assertSame([], $result['renumbered']);
         $this->assertSame([$open => '2', $other => '1'], $this->numbers($series));
     }
@@ -287,6 +294,14 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
         $first  = $this->message($series, '2026-08-01 09:00:00', '2');
         $second = $this->message($series, '2026-08-08 09:00:00', '1');
         $model  = $this->model($this->user(2));
+
+        $messages = $model->getSeriesMessages($series);
+        $plan     = CwmepisodenumberHelper::planRenumber($messages, []);
+        $this->assertSame(
+            ['edit'],
+            array_keys($model->getRenumberBlockers($series, $messages, $plan)),
+            'Refused for the edit permission alone, not for access or a checkout'
+        );
 
         $preview = $model->getRenumberPreview([$series], []);
         $result  = $model->renumber([$series], [], [$series => $preview[$series]['fingerprint']]);
