@@ -451,6 +451,38 @@ class CwmaiHelperTest extends ProclaimTestCase
     }
 
     /**
+     * The Gemini model list asks for the largest page the API serves. Its
+     * default page holds 50 models, which left newer models off the dropdown.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testTheGeminiModelListAsksForEveryModel(): void
+    {
+        $this->assertStringContainsString('/v1beta/models?pageSize=1000', self::methodBody('fetchGeminiModels'));
+    }
+
+    /**
+     * With no model chosen, Gemini gets an alias that follows Google's newest
+     * model, not a fixed version that drops out of the list as the old
+     * gemini-2.0-flash default did, and generation uses it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testTheGeminiDefaultModelCannotGoStale(): void
+    {
+        $default = (new \ReflectionClassConstant(CwmaiHelper::class, 'GEMINI_DEFAULT_MODEL'))->getValue();
+
+        $this->assertStringEndsWith('-latest', $default);
+        $this->assertStringContainsString('self::GEMINI_DEFAULT_MODEL', self::methodBody('generateSermonContentUncached'));
+    }
+
+    /**
      * A prompt-level safety block returns HTTP 200 with a
      * promptFeedback.blockReason field and no 'candidates' key at all --
      * an architecturally different rejection path from a per-candidate

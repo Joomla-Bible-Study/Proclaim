@@ -24,7 +24,7 @@
 
     const token      = config.dataset.token || '';
     const savedModel = config.dataset.savedModel || '';
-    const baseUrl    = `index.php?option=com_proclaim&format=raw&${token}=1`;
+    const baseUrl    = 'index.php?option=com_proclaim&format=raw';
 
     /** Cache TTL: 1 hour in milliseconds */
     const CACHE_TTL = 60 * 60 * 1000;
@@ -187,10 +187,14 @@
         // further than the component parameter the key is stored in. It also
         // reached browser history and any intermediate proxy. Nothing about
         // the request needs to be in the URL, so none of it is.
+        //
+        // The CSRF token goes in the body too: the task checks it with
+        // Session::checkToken('post'), which never reads the query string.
         const url    = `${baseUrl}&task=cwmadmin.fetchAiModelsXHR`;
         const params = new URLSearchParams();
         params.append('provider', provider);
         params.append('api_key', apiKey);
+        params.append(token, '1');
 
         try {
             const data = await window.ProclaimFetch.fetchJson(
@@ -227,12 +231,15 @@
         fetchBtn.addEventListener('click', () => fetchModels(true));
     }
 
-    // Auto-restore models on page load from cache or API
-    if (savedModel && getApiKey()) {
+    // Restore the model list on page load, from the cache or the API, whenever
+    // a key is set. "Provider Default" needs the list as much as a saved model
+    // does; restoring only for a saved model left the dropdown empty.
+    if (getApiKey()) {
         fetchModels(false);
     }
 
-    // Reset model dropdown and clear cache when provider changes
+    // Reset the model dropdown when the provider changes. Each provider keeps
+    // its own cached list, so no cache is cleared.
     providerSel.addEventListener('change', () => {
         const defaultOpt = modelSel.querySelector('option[value=""]');
 

@@ -43,6 +43,15 @@ class CwmaiHelper
     private const string PROVIDER_OPENAI  = 'openai';
 
     /**
+     * The Gemini model used when the site picks none: Google's alias for its
+     * newest Flash model. A fixed version goes stale; gemini-2.0-flash, the
+     * earlier default, dropped out of the model list.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    private const string GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';
+
+    /**
      * Cache TTL in seconds (5 minutes)
      *
      * @since 10.1.0
@@ -225,7 +234,7 @@ class CwmaiHelper
         $userMessage  = self::buildUserMessage($context);
 
         return match ($provider) {
-            self::PROVIDER_GEMINI => self::callGemini($apiKey, $model ?: 'gemini-2.0-flash', $systemPrompt, $userMessage),
+            self::PROVIDER_GEMINI => self::callGemini($apiKey, $model ?: self::GEMINI_DEFAULT_MODEL, $systemPrompt, $userMessage),
             self::PROVIDER_OPENAI => self::callOpenAI($apiKey, $model ?: 'gpt-4o-mini', $systemPrompt, $userMessage),
             default               => self::callClaude($apiKey, $model ?: 'claude-haiku-4-5-20251001', $systemPrompt, $userMessage),
         };
@@ -467,8 +476,11 @@ class CwmaiHelper
         // (Joomla's Stream transport builds those from the failing URL) and
         // gets echoed straight back to the browser by both AJAX callers on
         // error, plus into the debug log whenever JBSMDEBUG is on.
+        //
+        // The list is paged, 50 models by default, which left newer models
+        // off the dropdown. 1000 is the most one page can hold.
         $response = $http->get(
-            'https://generativelanguage.googleapis.com/v1beta/models',
+            'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',
             ['x-goog-api-key' => $apiKey],
             self::HTTP_TIMEOUT
         );
