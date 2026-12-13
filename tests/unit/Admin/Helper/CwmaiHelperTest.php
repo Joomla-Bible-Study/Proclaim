@@ -13,6 +13,7 @@ namespace CWM\Component\Proclaim\Tests\Admin\Helper;
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
+use Joomla\Registry\Registry;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -572,5 +573,67 @@ class CwmaiHelperTest extends ProclaimTestCase
             'within the slack'          => [119.0, true],
             'curl stopped at the limit' => [120.002, true],
         ];
+    }
+
+    /**
+     * A changed voice, provider or model gives a new request key, and a
+     * changed API key does not, so a cached answer never outlives a setting
+     * that shaped it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testTheRequestKeyFollowsEverySettingThatShapesTheAnswer(): void
+    {
+        $context  = ['title' => 'Grace', 'generate_text' => true];
+        $settings = ['ai_provider' => 'claude', 'ai_model' => 'm1', 'ai_voice' => 'third_person', 'ai_api_key' => 'k1'];
+        $key      = static fn (array $changes, array $for = []): string => CwmaiHelper::requestKeyFor(
+            $for + $context,
+            new Registry(array_merge($settings, $changes))
+        );
+
+        $this->assertSame($key([]), $key([]), 'The same request under the same settings');
+        $this->assertNotSame($key([]), $key(['ai_voice' => 'first_person']), 'The voice changes the instructions');
+        $this->assertNotSame($key([]), $key(['ai_provider' => 'openai']), 'The provider changes who answers');
+        $this->assertNotSame($key([]), $key(['ai_model' => 'm2']), 'The model changes who answers');
+        $this->assertNotSame($key([]), $key([], ['title' => 'Hope']), 'The request itself');
+        $this->assertSame($key([]), $key(['ai_api_key' => 'k2']), 'The API key changes who pays, not the answer');
+    }
+
+    /**
+     * A site that never chose a voice gets the same key as one that chose the
+     * default, since both get the same instructions.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testAnUnsetVoiceKeysLikeTheDefault(): void
+    {
+        $context = ['title' => 'Grace'];
+
+        $this->assertSame(
+            CwmaiHelper::requestKeyFor($context, new Registry(['ai_provider' => 'claude'])),
+            CwmaiHelper::requestKeyFor($context, new Registry(['ai_provider' => 'claude', 'ai_voice' => 'third_person']))
+        );
+    }
+
+    /**
+     * Text that isn't valid UTF-8 still gives a key of its own, rather than
+     * the one key every failed encoding would share.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testInvalidUtf8StillGetsItsOwnKey(): void
+    {
+        $settings = new Registry(['ai_provider' => 'claude']);
+
+        $this->assertNotSame(
+            CwmaiHelper::requestKeyFor(['title' => "Grace \xB1"], $settings),
+            CwmaiHelper::requestKeyFor(['title' => "Hope \xB1"], $settings)
+        );
     }
 }
