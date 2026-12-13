@@ -255,6 +255,99 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
     }
 
     /**
+     * An empty JSON object asks to apply the defaults, with no fingerprint.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testAnEmptyObjectAppliesTheDefaults(): void
+    {
+        $this->assertSame(
+            ['preview' => false, 'fingerprint' => null, 'options' => ['order' => 'date', 'start' => 1, 'states' => [1, 0, 2]]],
+            CwmepisodenumberHelper::parseRenumberRequest('{}')
+        );
+    }
+
+    /**
+     * Every key is read, and the states come back in the planner's order.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \JsonException
+     */
+    public function testEveryKeyIsRead(): void
+    {
+        $fingerprint = str_repeat('0a', 32);
+
+        $this->assertSame(
+            ['preview' => true, 'fingerprint' => $fingerprint, 'options' => ['order' => 'ordering', 'start' => 5, 'states' => [1, 2]]],
+            CwmepisodenumberHelper::parseRenumberRequest(json_encode([
+                'preview'     => true,
+                'fingerprint' => $fingerprint,
+                'order'       => 'ordering',
+                'start'       => 5,
+                'states'      => [2, 1],
+            ], JSON_THROW_ON_ERROR))
+        );
+    }
+
+    /**
+     * A request that isn't valid is refused, saying why, rather than read as
+     * something else.
+     *
+     * @param   string  $body      The request body.
+     * @param   string  $expected  Part of the message it should be refused with.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('invalidRequestCases')]
+    public function testAnInvalidRequestIsRefused(string $body, string $expected): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage($expected);
+
+        CwmepisodenumberHelper::parseRenumberRequest($body);
+    }
+
+    /**
+     * Request bodies the parser must refuse, with what it should say.
+     *
+     * @return  array<string, array{string, string}>  Cases by description: the body, then part of the message
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function invalidRequestCases(): array
+    {
+        $object = 'must be a JSON object';
+
+        return [
+            'an empty body'              => ['', $object],
+            'not JSON'                   => ['preview', $object],
+            'a list'                     => ['[]', $object],
+            'a string'                   => ['"preview"', $object],
+            'a misspelled key'           => ['{"preveiw": true}', 'Unknown key preveiw.'],
+            'two unknown keys'           => ['{"a": 1, "b": 2}', 'Unknown keys a, b.'],
+            'preview as a string'        => ['{"preview": "yes"}', 'preview must be true or false'],
+            'preview as a number'        => ['{"preview": 1}', 'preview must be true or false'],
+            'a short fingerprint'        => ['{"fingerprint": "abc"}', 'fingerprint must be'],
+            'an upper-case fingerprint'  => ['{"fingerprint": "' . str_repeat('A', 64) . '"}', 'fingerprint must be'],
+            'an unknown order'           => ['{"order": "title"}', 'order must be'],
+            'start of zero'              => ['{"start": 0}', 'start must be'],
+            'start as a string'          => ['{"start": "3"}', 'start must be'],
+            'a fractional start'         => ['{"start": 1.5}', 'start must be'],
+            'no states'                  => ['{"states": []}', 'states must be'],
+            'the trashed state'          => ['{"states": [-2]}', 'states must be'],
+            'a state as a string'        => ['{"states": ["1"]}', 'states must be'],
+            'states as an object'        => ['{"states": {"a": 1}}', 'states must be'],
+            'a single state, not a list' => ['{"states": 1}', 'states must be'],
+        ];
+    }
+
+    /**
      * A message row as the model loads it.
      *
      * @param   int      $id           The message id.

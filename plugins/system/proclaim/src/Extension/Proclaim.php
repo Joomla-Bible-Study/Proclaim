@@ -74,6 +74,14 @@ final class Proclaim extends CMSPlugin implements SubscriberInterface
     ];
 
     /**
+     * The tasks Proclaim's API routes give the read and write verbs. Any other
+     * task is an action, which a refusal's log entry names instead.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    private const array CRUD_TASKS = ['displaylist', 'displayitem', 'add', 'edit', 'delete'];
+
+    /**
      * Default maximum POST submissions per window.
      *
      * @var int
@@ -621,9 +629,18 @@ final class Proclaim extends CMSPlugin implements SubscriberInterface
     {
         $method   = strtoupper($input->getMethod());
         $resource = $input->getCmd('controller', '') ?: 'resource';
-        $id       = $input->getInt('id', 0);
+        $task     = strtolower($input->getCmd('task', ''));
 
-        return [self::API_VERBS[$method] ?? strtolower($method), $id > 0 ? $resource . ' #' . $id : $resource];
+        // A POST route's variables, such as the id, are in the POST input.
+        $id = $input->getInt('id', 0) ?: $input->post->getInt('id', 0);
+
+        // An action route such as series.renumber names its own verb; the
+        // read and write routes are described by their HTTP method.
+        $verb = $task === '' || \in_array($task, self::CRUD_TASKS, true)
+            ? self::API_VERBS[$method] ?? strtolower($method)
+            : $task;
+
+        return [$verb, $id > 0 ? $resource . ' #' . $id : $resource];
     }
 
     /**

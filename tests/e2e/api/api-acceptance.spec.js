@@ -460,6 +460,105 @@ test.describe.serial('REST API acceptance (package install) @api', () => {
         expect(body, 'the refusal should say the server type is the reason').toMatch(/legacy type/i);
     });
 
+    test('series renumber: preview, refusals, apply and confirm (#2572)', async ({ request }) => {
+        expect(apiToken, 'The token test did not run, so this proves nothing').not.toBe('');
+
+        const headers = { 'X-Joomla-Token': apiToken };
+        const stamp = Date.now();
+        const messageIds = [];
+        let seriesId = 0;
+
+        const missing = await request.post(`${API_SERIES}/2147483647/renumber`, { headers, data: { preview: true } });
+        expect(missing.status(), await missing.text()).toBe(404);
+
+        try {
+            const seriesResponse = await request.post(API_SERIES, {
+                headers,
+                data: { series_text: `zz e2e renumber ${stamp}`, published: 1, language: '*', access: 1 },
+            });
+            expect(seriesResponse.status(), await seriesResponse.text()).toBe(200);
+            seriesId = Number((await seriesResponse.json()).data?.id);
+            expect(seriesId, 'POST series did not return an id').toBeGreaterThan(0);
+
+            // Numbered out of step with their dates: by date they read 1, 2, 3.
+            for (const [day, number] of [['04', 3], ['11', 1], ['18', 2]]) {
+                const response = await request.post(API_SERMONS, {
+                    headers,
+                    data: {
+                        studytitle: `zz e2e renumber ${stamp} ${day}`,
+                        studydate: `2026-01-${day} 10:00:00`,
+                        series_id: seriesId,
+                        studynumber: number,
+                        published: 1,
+                        language: '*',
+                        access: 1,
+                    },
+                });
+                expect(response.status(), await response.text()).toBe(200);
+                messageIds.push(Number((await response.json()).data?.id));
+            }
+
+            const url = `${API_SERIES}/${seriesId}/renumber`;
+            const renumber = (data) => request.post(url, { headers, data });
+            const numbers = (body) => Object.fromEntries(
+                (body.data?.attributes?.messages ?? []).map((row) => [row.id, [row.old, row.new]]),
+            );
+            const [first, second, third] = messageIds;
+
+            const anonymous = await request.post(url, { data: { preview: true } });
+            expect(anonymous.status(), 'The renumber route must need a token').toBe(401);
+
+            const bare = await request.post(url, { headers });
+            expect(bare.status(), 'A POST with no body must not renumber with the defaults').toBe(400);
+
+            const misspelled = await renumber({ preveiw: true });
+            expect(misspelled.status(), await misspelled.text()).toBe(400);
+
+            const previewResponse = await renumber({ preview: true });
+            const previewText = await previewResponse.text();
+            expect(previewResponse.status(), previewText).toBe(200);
+            expect(previewText, 'An untranslated language key reached the response').not.toMatch(/JBS_/);
+
+            const preview = JSON.parse(previewText);
+            const planned = preview.data?.attributes ?? {};
+            expect(planned).toMatchObject({ preview: true, changes: 3, renumbered: 0 });
+            expect(planned.fingerprint).toMatch(/^[0-9a-f]{64}$/);
+            expect(numbers(preview)).toEqual({ [first]: ['3', '1'], [second]: ['1', '2'], [third]: ['2', '3'] });
+
+            const previewedAgain = await (await renumber({ preview: true })).json();
+            expect(previewedAgain.data?.attributes?.fingerprint, 'A preview must write nothing').toBe(planned.fingerprint);
+
+            const stale = await renumber({ fingerprint: '0'.repeat(64) });
+            expect(stale.status(), await stale.text()).toBe(409);
+
+            const applied = await renumber({ fingerprint: planned.fingerprint });
+            const appliedText = await applied.text();
+            expect(applied.status(), appliedText).toBe(200);
+            expect(JSON.parse(appliedText).data?.attributes).toMatchObject({ preview: false, renumbered: 3 });
+
+            // Read back through a fresh preview: the numbers now follow the dates.
+            const after = await (await renumber({ preview: true })).json();
+            expect(after.data?.attributes?.changes).toBe(0);
+            expect(numbers(after)).toEqual({ [first]: ['1', '1'], [second]: ['2', '2'], [third]: ['3', '3'] });
+
+            const repeated = await renumber({});
+            expect(repeated.status(), 'Applying again with no fingerprint').toBe(200);
+            expect((await repeated.json()).data?.attributes?.renumbered).toBe(0);
+        } finally {
+            // Trash, then delete. A successful delete's 204 can carry a body a
+            // strict client fails to parse (#2167), so its outcome is ignored.
+            for (const id of messageIds) {
+                await request.patch(`${API_SERMONS}/${id}`, { headers, data: { published: '-2' } }).catch(() => {});
+                await request.delete(`${API_SERMONS}/${id}`, { headers }).catch(() => {});
+            }
+
+            if (seriesId > 0) {
+                await request.patch(`${API_SERIES}/${seriesId}`, { headers, data: { published: '-2' } }).catch(() => {});
+                await request.delete(`${API_SERIES}/${seriesId}`, { headers }).catch(() => {});
+            }
+        }
+    });
+
     test('the fixture server is removed', async ({ page }) => {
         const find = encodeURIComponent(FIXTURE_SERVER);
 

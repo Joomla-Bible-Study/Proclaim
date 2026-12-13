@@ -260,6 +260,51 @@ class ApiRefusalLoggingTest extends ProclaimTestCase
     }
 
     /**
+     * An action route's refusal is recorded with the action's own name, while
+     * the read and write routes keep the verb of their HTTP method.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testAnActionRouteIsDescribedByItsTask(): void
+    {
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+
+        $describe = new \ReflectionMethod(SystemPlugin::class, 'describeApiRequest');
+
+        $this->assertSame(
+            ['renumber', 'series #59'],
+            $describe->invoke(null, new Input(['controller' => 'series', 'task' => 'renumber', 'id' => 59]))
+        );
+        $this->assertSame(
+            ['create', 'series'],
+            $describe->invoke(null, new Input(['controller' => 'series', 'task' => 'add']))
+        );
+    }
+
+    /**
+     * A POST route's id is read from the POST input, where Joomla's API
+     * application puts a POST route's variables.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testAPostRoutesIdIsReadFromThePostInput(): void
+    {
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+
+        $describe = new \ReflectionMethod(SystemPlugin::class, 'describeApiRequest');
+        $input    = new Input(['controller' => 'series', 'task' => 'renumber']);
+        $input->post->set('id', 59);
+
+        $this->assertSame(['renumber', 'series #59'], $describe->invoke(null, $input));
+    }
+
+    /**
      * An authenticated caller that Joomla refused before any Proclaim controller
      * ran is recorded.
      *

@@ -26,6 +26,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\User\User;
 use Joomla\Database\ParameterType;
+use Joomla\Database\QueryInterface;
 
 /**
  * Episode number audit and renumbering model.
@@ -35,6 +36,48 @@ use Joomla\Database\ParameterType;
  */
 class CwmepisodeauditModel extends BaseDatabaseModel
 {
+    /**
+     * renumberSeries() status: the changed numbers were written.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const string RENUMBERED = 'renumbered';
+
+    /**
+     * renumberSeries() status: the series is already numbered this way.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const string UNCHANGED = 'unchanged';
+
+    /**
+     * renumberSeries() status: the plan no longer matches the fingerprint.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const string CHANGED = 'changed';
+
+    /**
+     * renumberSeries() status: a blocker stops the user; see its blockers.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const string BLOCKED = 'blocked';
+
+    /**
+     * renumberSeries() status: the write failed and was rolled back.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const string FAILED = 'failed';
+
+    /**
+     * renumberSeries() status: there is no series with that id.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const string MISSING = 'missing';
+
     /**
      * Every series with more than one message sharing the same episode number.
      *
@@ -48,7 +91,11 @@ class CwmepisodeauditModel extends BaseDatabaseModel
     }
 
     /**
-     * The titles of the given series, skipping ids that aren't a series.
+     * The titles of the given series, skipping ids that aren't a series the
+     * current user can see.
+     *
+     * Every renumber, previewed or applied, starts here, so a series the user
+     * can't see in the Series list is treated as one that doesn't exist.
      *
      * @param   array  $seriesIds  Series ids, as the request gave them.
      *
@@ -66,12 +113,59 @@ class CwmepisodeauditModel extends BaseDatabaseModel
 
         $db    = $this->getDatabase();
         $query = $db->createQuery()
-            ->select($db->quoteName(['id', 'series_text']))
-            ->from($db->quoteName('#__bsms_series'))
-            ->whereIn($db->quoteName('id'), $ids)
-            ->order($db->quoteName('series_text') . ' ASC');
+            ->select($db->quoteName(['series.id', 'series.series_text'], ['id', 'series_text']))
+            ->from($db->quoteName('#__bsms_series', 'series'))
+            ->whereIn($db->quoteName('series.id'), $ids)
+            ->order($db->quoteName('series.series_text') . ' ASC');
+
+        $this->restrictToVisibleSeries($query);
 
         return array_map('strval', $db->setQuery($query)->loadAssocList('id', 'series_text') ?: []);
+    }
+
+    /**
+     * Limit a query on `series` to the series the current user can see, by
+     * the rule the Series list applies.
+     *
+     * - Administrators see every series.
+     * - With the location system on, a user sees series with no location or
+     *   with one of their locations.
+     * - Otherwise, a user sees series at one of their view levels.
+     *
+     * @param   QueryInterface  $query  A query selecting from #__bsms_series as `series`.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function restrictToVisibleSeries(QueryInterface $query): void
+    {
+        $user = $this->getCurrentUser();
+
+        if ($user->authorise('core.admin')) {
+            return;
+        }
+
+        $db = $this->getDatabase();
+
+        if (!CwmlocationHelper::isEnabled()) {
+            $query->whereIn($db->quoteName('series.access'), $user->getAuthorisedViewLevels());
+
+            return;
+        }
+
+        $locations = array_map('intval', CwmlocationHelper::getUserLocations((int) $user->id));
+
+        if ($locations === []) {
+            $query->where($db->quoteName('series.location_id') . ' IS NULL');
+
+            return;
+        }
+
+        $query->where(
+            '(' . $db->quoteName('series.location_id') . ' IS NULL'
+            . ' OR ' . $db->quoteName('series.location_id') . ' IN (' . implode(',', $locations) . '))'
+        );
     }
 
     /**
@@ -103,12 +197,13 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      * What renumbering the given series would do.
      *
      * A series that holds messages the user can't see is shown without its
-     * messages, so the preview never lists titles the user can't open.
+     * messages, plan or fingerprint, so the preview never lists titles the
+     * user can't open.
      *
      * @param   array  $seriesIds  The series to renumber.
      * @param   array  $options    Options from CwmepisodenumberHelper::renumberOptions().
      *
-     * @return  array<int, array{title: string, messages: array, plan: array, fingerprint: string, changes: int, blockers: string[]}>  Per series, by id
+     * @return  array<int, array{title: string, messages: array, plan: array, fingerprint: string, changes: int, blockers: array<string, string>}>  Per series, by id; blockers are keyed by kind as getRenumberBlockers() gives them
      *
      * @since   __DEPLOY_VERSION__
      * @throws  \JsonException  When a plan cannot be fingerprinted
@@ -127,9 +222,9 @@ class CwmepisodeauditModel extends BaseDatabaseModel
                 'title'       => $title,
                 'messages'    => $hidden ? [] : $messages,
                 'plan'        => $hidden ? [] : $plan,
-                'fingerprint' => CwmepisodenumberHelper::planFingerprint($plan),
+                'fingerprint' => $hidden ? '' : CwmepisodenumberHelper::planFingerprint($plan),
                 'changes'     => $hidden ? 0 : \count(self::changingSteps($plan)),
-                'blockers'    => array_values($blockers),
+                'blockers'    => $blockers,
             ];
         }
 
@@ -216,43 +311,28 @@ class CwmepisodeauditModel extends BaseDatabaseModel
         $result = ['renumbered' => [], 'unchanged' => [], 'refused' => []];
 
         foreach ($this->getSeriesTitles($seriesIds) as $seriesId => $title) {
-            $messages  = $this->getSeriesMessages($seriesId);
-            $plan      = CwmepisodenumberHelper::planRenumber($messages, $options);
-            $previewed = (string) ($fingerprints[$seriesId] ?? '');
+            $outcome = $this->applyRenumber($seriesId, $title, $options, (string) ($fingerprints[$seriesId] ?? ''));
 
-            if (!hash_equals(CwmepisodenumberHelper::planFingerprint($plan), $previewed)) {
-                $result['refused'][] = Text::sprintf('JBS_EPA_RENUMBER_CHANGED', $title);
+            switch ($outcome['status']) {
+                case self::RENUMBERED:
+                    $result['renumbered'][$seriesId] = $outcome['count'];
+                    break;
 
-                continue;
+                case self::UNCHANGED:
+                    $result['unchanged'][] = $title;
+                    break;
+
+                case self::CHANGED:
+                    $result['refused'][] = Text::sprintf('JBS_EPA_RENUMBER_CHANGED', $title);
+                    break;
+
+                case self::BLOCKED:
+                    $result['refused'][] = Text::sprintf('JBS_EPA_RENUMBER_REFUSED', $title, implode(' ', $outcome['blockers']));
+                    break;
+
+                default:
+                    $result['refused'][] = Text::sprintf('JBS_EPA_RENUMBER_FAILED', $title);
             }
-
-            $blockers = $this->getRenumberBlockers($seriesId, $messages, $plan);
-
-            if ($blockers !== []) {
-                $result['refused'][] = Text::sprintf('JBS_EPA_RENUMBER_REFUSED', $title, implode(' ', $blockers));
-
-                continue;
-            }
-
-            $steps = self::changingSteps($plan);
-
-            if ($steps === []) {
-                $result['unchanged'][] = $title;
-
-                continue;
-            }
-
-            try {
-                $this->applySteps($seriesId, $steps);
-            } catch (\RuntimeException $e) {
-                CwmDebug::error('Renumbering series ' . $seriesId . ' failed and was rolled back', $e, 'renumber');
-                $result['refused'][] = Text::sprintf('JBS_EPA_RENUMBER_FAILED', $title);
-
-                continue;
-            }
-
-            CwmactionlogHelper::log('COM_PROCLAIM_ACTION_LOG_SERIES_RENUMBERED', $title, 'serie', $seriesId, ['count' => \count($steps)]);
-            $result['renumbered'][$seriesId] = \count($steps);
         }
 
         if ($result['renumbered'] !== []) {
@@ -260,6 +340,91 @@ class CwmepisodeauditModel extends BaseDatabaseModel
         }
 
         return $result;
+    }
+
+    /**
+     * Renumber one series as its preview showed, and say what happened.
+     *
+     * The same steps as renumber() takes for each series, with the outcome
+     * given as a status instead of a message, for the REST API. The caches are
+     * cleaned when numbers were written.
+     *
+     * @param   int     $seriesId     The series.
+     * @param   array   $options      Options from CwmepisodenumberHelper::renumberOptions().
+     * @param   string  $fingerprint  The previewed plan's fingerprint.
+     *
+     * @return  array{status: string, title: string, count: int, blockers: array<string, string>, plan: array, messages: array}  The status (one of this class's status constants), the series title, how many numbers were written, what stopped the user, and the plan and messages it was decided on
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \JsonException  When a plan cannot be fingerprinted
+     */
+    public function renumberSeries(int $seriesId, array $options, string $fingerprint): array
+    {
+        $title = $this->getSeriesTitles([$seriesId])[$seriesId] ?? null;
+
+        if ($title === null) {
+            return ['status' => self::MISSING, 'title' => '', 'count' => 0, 'blockers' => [], 'plan' => [], 'messages' => []];
+        }
+
+        $outcome = $this->applyRenumber($seriesId, $title, $options, $fingerprint);
+
+        if ($outcome['status'] === self::RENUMBERED) {
+            $this->cleanCache();
+        }
+
+        return $outcome;
+    }
+
+    /**
+     * Plan one series again, then write its changed numbers when the plan
+     * still matches the previewed fingerprint and nothing stops the user.
+     *
+     * Logs each series it renumbers. Leaves cleaning the caches to its caller,
+     * so a batch cleans them once.
+     *
+     * @param   int     $seriesId     The series.
+     * @param   string  $title        Its title, for the action log.
+     * @param   array   $options      Options from CwmepisodenumberHelper::renumberOptions().
+     * @param   string  $fingerprint  The previewed plan's fingerprint.
+     *
+     * @return  array{status: string, title: string, count: int, blockers: array<string, string>, plan: array, messages: array}  As renumberSeries() gives it
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \JsonException  When a plan cannot be fingerprinted
+     */
+    private function applyRenumber(int $seriesId, string $title, array $options, string $fingerprint): array
+    {
+        $messages = $this->getSeriesMessages($seriesId);
+        $plan     = CwmepisodenumberHelper::planRenumber($messages, $options);
+        $outcome  = ['title' => $title, 'count' => 0, 'blockers' => [], 'plan' => $plan, 'messages' => $messages];
+
+        if (!hash_equals(CwmepisodenumberHelper::planFingerprint($plan), $fingerprint)) {
+            return ['status' => self::CHANGED] + $outcome;
+        }
+
+        $blockers = $this->getRenumberBlockers($seriesId, $messages, $plan);
+
+        if ($blockers !== []) {
+            return ['status' => self::BLOCKED, 'blockers' => $blockers] + $outcome;
+        }
+
+        $steps = self::changingSteps($plan);
+
+        if ($steps === []) {
+            return ['status' => self::UNCHANGED] + $outcome;
+        }
+
+        try {
+            $this->applySteps($seriesId, $steps);
+        } catch (\RuntimeException $e) {
+            CwmDebug::error('Renumbering series ' . $seriesId . ' failed and was rolled back', $e, 'renumber');
+
+            return ['status' => self::FAILED] + $outcome;
+        }
+
+        CwmactionlogHelper::log('COM_PROCLAIM_ACTION_LOG_SERIES_RENUMBERED', $title, 'serie', $seriesId, ['count' => \count($steps)]);
+
+        return ['status' => self::RENUMBERED, 'count' => \count($steps)] + $outcome;
     }
 
     /**

@@ -368,6 +368,154 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
     }
 
     /**
+     * renumberSeries() writes the previewed plan, reports the plan it decided
+     * on, and asks for the caches to be cleaned.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[Test]
+    public function renumberSeriesReportsARenumber(): void
+    {
+        $series = $this->series('Single');
+        $first  = $this->message($series, '2026-11-01 09:00:00', '3');
+        $second = $this->message($series, '2026-11-08 09:00:00', '1');
+        $model  = $this->model($this->user(8));
+
+        $preview = $model->getRenumberPreview([$series], []);
+        $outcome = $model->renumberSeries($series, [], $preview[$series]['fingerprint']);
+
+        $this->assertSame(CwmepisodeauditModel::RENUMBERED, $outcome['status']);
+        $this->assertSame(2, $outcome['count']);
+        $this->assertSame('Renumber Test Single', $outcome['title']);
+        $this->assertSame([], $outcome['blockers']);
+        $this->assertSame($preview[$series]['plan'], $outcome['plan'], 'Decided on the plan the preview showed');
+        $this->assertSame([$first => '1', $second => '2'], $this->numbers($series));
+        $this->assertTrue($model->cacheCleaned);
+    }
+
+    /**
+     * renumberSeries() gives each refusal its own status and writes nothing:
+     * a stale fingerprint, a series that doesn't exist, and a blocker, which
+     * it reports by kind.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[Test]
+    public function renumberSeriesReportsEachRefusal(): void
+    {
+        $series = $this->series('Refusals');
+        $open   = $this->message($series, '2026-12-01 09:00:00', '2', 1, 99);
+        $other  = $this->message($series, '2026-12-08 09:00:00', '1');
+        $model  = $this->model($this->user(8));
+
+        $fingerprint = $model->getRenumberPreview([$series], [])[$series]['fingerprint'];
+        $blocked     = $model->renumberSeries($series, [], $fingerprint);
+
+        $this->assertSame(CwmepisodeauditModel::CHANGED, $model->renumberSeries($series, [], str_repeat('0', 64))['status']);
+        $this->assertSame(CwmepisodeauditModel::MISSING, $model->renumberSeries(2147483647, [], $fingerprint)['status']);
+        $this->assertSame(CwmepisodeauditModel::BLOCKED, $blocked['status']);
+        $this->assertSame(['checkedout'], array_keys($blocked['blockers']));
+        $this->assertSame([$open => '2', $other => '1'], $this->numbers($series), 'Nothing was written');
+        $this->assertFalse($model->cacheCleaned);
+    }
+
+    /**
+     * renumberSeries() reports a series already numbered this way as
+     * unchanged, and a write that fails as failed, rolled back whole. Neither
+     * asks for the caches to be cleaned.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[Test]
+    public function renumberSeriesReportsAnUnchangedOrFailedSeries(): void
+    {
+        $done = $this->series('Done');
+        $this->message($done, '2027-01-01 09:00:00', '1');
+        $failing = $this->series('Failing');
+        $first   = $this->message($failing, '2027-01-01 09:00:00', '2');
+        $last    = $this->message($failing, '2027-01-08 09:00:00', '1');
+        $model   = $this->model($this->user(8), $failing);
+
+        $preview   = $model->getRenumberPreview([$done, $failing], []);
+        $unchanged = $model->renumberSeries($done, [], $preview[$done]['fingerprint']);
+        $failed    = $model->renumberSeries($failing, [], $preview[$failing]['fingerprint']);
+
+        $this->assertSame([CwmepisodeauditModel::UNCHANGED, 0], [$unchanged['status'], $unchanged['count']]);
+        $this->assertSame(CwmepisodeauditModel::FAILED, $failed['status']);
+        $this->assertSame([$first => '2', $last => '1'], $this->numbers($failing), 'The failed series is rolled back whole');
+        $this->assertFalse($model->cacheCleaned);
+    }
+
+    /**
+     * A preview for a user who can't see every message in a series lists none
+     * of them and gives no plan or fingerprint, only the reason.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[Test]
+    public function aPreviewHidesASeriesTheUserCantFullySee(): void
+    {
+        $user   = $this->user(2);
+        $series = $this->series('Hidden');
+        $this->message($series, '2027-02-01 09:00:00', '2');
+        $this->message($series, '2027-02-08 09:00:00', '1', 1, 0, $this->viewLevelOutside($user));
+        $model = $this->model($user);
+
+        $preview = $model->getRenumberPreview([$series], [])[$series];
+
+        $this->assertSame(['access'], array_keys($preview['blockers']));
+        $this->assertSame([], $preview['messages']);
+        $this->assertSame([], $preview['plan']);
+        $this->assertSame('', $preview['fingerprint'], 'No fingerprint of a plan the user may not see');
+        $this->assertSame(0, $preview['changes']);
+    }
+
+    /**
+     * A series the user can't see in the Series list doesn't exist for them:
+     * no title, no preview, nothing renumbered. A Super User still sees it.
+     *
+     * Hidden by view level and by location, so it stays hidden whether or not
+     * the location system is on.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[Test]
+    public function aSeriesTheUserCantSeeDoesNotExistForThem(): void
+    {
+        $user   = $this->user(2);
+        $series = $this->series('Invisible', $this->viewLevelOutside($user), 2147483647);
+        $first  = $this->message($series, '2027-03-01 09:00:00', '2');
+        $second = $this->message($series, '2027-03-08 09:00:00', '1');
+        $model  = $this->model($user);
+
+        $this->assertSame([], $model->getSeriesTitles([$series]));
+        $this->assertSame([], $model->getRenumberPreview([$series], []));
+        $this->assertSame(CwmepisodeauditModel::MISSING, $model->renumberSeries($series, [], str_repeat('0', 64))['status']);
+        $this->assertSame([], $model->renumber([$series], [], [])['renumbered']);
+        $this->assertSame([$first => '2', $second => '1'], $this->numbers($series));
+        $this->assertSame(
+            [$series => 'Renumber Test Invisible'],
+            $this->model($this->user(8))->getSeriesTitles([$series]),
+            'The series exists, so only the visibility rule hid it'
+        );
+    }
+
+    /**
      * The model under test, as the given user. It records cache clearing
      * instead of clearing, and can fail the writes of one series after its
      * first number is set.
@@ -487,24 +635,55 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
     /**
      * A published series with the given title.
      *
-     * @param   string  $title  The title, after a "Renumber Test" prefix.
+     * @param   string    $title       The title, after a "Renumber Test" prefix.
+     * @param   int       $access      Its view level.
+     * @param   int|null  $locationId  Its location, or null for none.
      *
      * @return  int  The series id
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function series(string $title): int
+    private function series(string $title, int $access = 1, ?int $locationId = null): int
     {
         $row = (object) [
             'series_text' => 'Renumber Test ' . $title,
             'alias'       => 'renumber-test-' . bin2hex(random_bytes(6)),
             'published'   => 1,
-            'access'      => 1,
+            'access'      => $access,
+            'location_id' => $locationId,
         ];
 
         $this->db->insertObject('#__bsms_series', $row);
 
         return (int) $this->db->insertid();
+    }
+
+    /**
+     * A view level the given user doesn't have, read from the site's own
+     * levels, since their ids differ from site to site.
+     *
+     * @param   User  $user  The user.
+     *
+     * @return  int  The view level id
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function viewLevelOutside(User $user): int
+    {
+        $query = $this->db->createQuery()
+            ->select($this->db->quoteName('id'))
+            ->from($this->db->quoteName('#__viewlevels'))
+            ->whereNotIn($this->db->quoteName('id'), $user->getAuthorisedViewLevels())
+            ->order($this->db->quoteName('id') . ' ASC')
+            ->setLimit(1);
+
+        $level = (int) $this->db->setQuery($query)->loadResult();
+
+        if ($level === 0) {
+            $this->markTestSkipped('Every view level is open to a Registered user on this site, so nothing can be hidden.');
+        }
+
+        return $level;
     }
 
     /**
@@ -515,12 +694,13 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      * @param   string  $number      The episode number.
      * @param   int     $published   The state.
      * @param   int     $checkedOut  The user who has it checked out, or 0.
+     * @param   int     $access      Its view level.
      *
      * @return  int  The message id
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function message(int $seriesId, string $date, string $number, int $published = 1, int $checkedOut = 0): int
+    private function message(int $seriesId, string $date, string $number, int $published = 1, int $checkedOut = 0, int $access = 1): int
     {
         $row = (object) [
             'studytitle'  => 'Renumber Test ' . $date,
@@ -529,7 +709,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
             'series_id'   => $seriesId,
             'studynumber' => $number,
             'published'   => $published,
-            'access'      => 1,
+            'access'      => $access,
             'checked_out' => $checkedOut,
             'publish_up'  => '2026-01-02 03:04:05',
             'modified'    => '2026-01-02 03:04:05',

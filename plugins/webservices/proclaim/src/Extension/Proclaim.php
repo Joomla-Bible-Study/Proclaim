@@ -52,6 +52,10 @@ use Joomla\Router\Route;
  * a database resource:
  *   GET  /api/index.php/v1/proclaim/info — installed Proclaim version
  *
+ * One action endpoint, on a resource that is already writable:
+ *   POST /api/index.php/v1/proclaim/series/:id/renumber — renumber a series'
+ *        episodes, or preview it (see SeriesController::renumber())
+ *
  * @since  10.3.0
  */
 class Proclaim extends CMSPlugin implements SubscriberInterface
@@ -144,6 +148,10 @@ class Proclaim extends CMSPlugin implements SubscriberInterface
         }
 
         $this->createInfoRoute($router);
+
+        if (self::RESOURCES['series']) {
+            $this->createRenumberRoute($router);
+        }
 
         $this->explainUnroutableRequest();
     }
@@ -301,6 +309,29 @@ class Proclaim extends CMSPlugin implements SubscriberInterface
     {
         $router->addRoutes([
             new Route(['GET'], 'v1/proclaim/info', 'info.displayItem', [], [
+                'component' => 'com_proclaim',
+                'public'    => false,
+            ]),
+        ]);
+    }
+
+    /**
+     * Register the series renumber route.
+     *
+     * One POST action, previewing or applying a renumber of a series' episode
+     * numbers, so a script needs no PATCH per message. It writes, so it is
+     * registered only while series are writable.
+     *
+     * @param   ApiRouter  $router  The API router
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function createRenumberRoute(ApiRouter $router): void
+    {
+        $router->addRoutes([
+            new Route(['POST'], 'v1/proclaim/series/:id/renumber', 'series.renumber', ['id' => '(\d+)'], [
                 'component' => 'com_proclaim',
                 'public'    => false,
             ]),
