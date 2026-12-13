@@ -49,6 +49,11 @@ use Joomla\CMS\Router\Route;
                                 <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmserie.edit&id=' . (int) $row->series_id); ?>">
                                     <?php echo $this->escape($row->series_text); ?>
                                 </a>
+                                <a class="btn btn-sm btn-outline-primary ms-2"
+                                   href="<?php echo Route::_('index.php?option=com_proclaim&view=cwmepisodeaudit&layout=renumber&' . http_build_query(['series' => [(int) $row->series_id]])); ?>">
+                                    <?php echo Text::_('JBS_EPA_RENUMBER'); ?>
+                                    <span class="visually-hidden">: <?php echo $this->escape($row->series_text); ?></span>
+                                </a>
                             </td>
                             <td><?php echo $this->escape($row->studynumber); ?></td>
                             <td>
