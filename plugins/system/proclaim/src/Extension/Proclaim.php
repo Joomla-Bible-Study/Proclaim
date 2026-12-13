@@ -629,8 +629,10 @@ final class Proclaim extends CMSPlugin implements SubscriberInterface
     {
         $method   = strtoupper($input->getMethod());
         $resource = $input->getCmd('controller', '') ?: 'resource';
-        $id       = $input->getInt('id', 0);
         $task     = strtolower($input->getCmd('task', ''));
+
+        // A POST route's variables, such as the id, are in the POST input.
+        $id = $input->getInt('id', 0) ?: $input->post->getInt('id', 0);
 
         // An action route such as series.renumber names its own verb; the
         // read and write routes are described by their HTTP method.

@@ -232,7 +232,9 @@ class SeriesController extends AbstractWritableController
             throw new InvalidParameterException($e->getMessage(), 0, $e);
         }
 
-        $seriesId = $this->input->getInt('id', 0);
+        // Joomla's API application puts a POST route's variables in the POST
+        // input; the request input reads only the JSON body.
+        $seriesId = $this->input->post->getInt('id', 0) ?: $this->input->getInt('id', 0);
 
         /** @var CwmepisodeauditModel $model */
         $model   = $this->getModel('Cwmepisodeaudit', '', ['ignore_request' => true]);

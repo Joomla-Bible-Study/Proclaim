@@ -285,6 +285,26 @@ class ApiRefusalLoggingTest extends ProclaimTestCase
     }
 
     /**
+     * A POST route's id is read from the POST input, where Joomla's API
+     * application puts a POST route's variables.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testAPostRoutesIdIsReadFromThePostInput(): void
+    {
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+
+        $describe = new \ReflectionMethod(SystemPlugin::class, 'describeApiRequest');
+        $input    = new Input(['controller' => 'series', 'task' => 'renumber']);
+        $input->post->set('id', 59);
+
+        $this->assertSame(['renumber', 'series #59'], $describe->invoke(null, $input));
+    }
+
+    /**
      * An authenticated caller that Joomla refused before any Proclaim controller
      * ran is recorded.
      *
