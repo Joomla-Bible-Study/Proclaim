@@ -129,6 +129,35 @@ describe('admin-ai-models', () => {
         includes(url, 'task=cwmadmin.fetchAiModelsXHR');
     });
 
+    test('with Provider Default saved, the cached list is restored on load without a request', async () => {
+        localStorage.setItem('cwm_ai_models_claude', JSON.stringify({
+            ts: Date.now(),
+            models: [{ id: 'claude-cached', name: 'Claude Cached' }],
+        }));
+
+        loadModule('');
+        await new Promise((resolve) => { setTimeout(resolve, 0); });
+
+        const options = Array.from(document.getElementById('jform_params_ai_model').options)
+            .map((o) => o.value);
+
+        assert.deepStrictEqual(options, ['', 'claude-cached']);
+        assert.strictEqual(document.getElementById('jform_params_ai_model').value, '');
+        assert.strictEqual(fetchJson.mock.callCount(), 0);
+    });
+
+    test('with Provider Default saved and nothing cached, the list is fetched on load', async () => {
+        loadModule('');
+        await new Promise((resolve) => { setTimeout(resolve, 0); });
+
+        const options = Array.from(document.getElementById('jform_params_ai_model').options)
+            .map((o) => o.value);
+
+        assert.strictEqual(fetchJson.mock.callCount(), 1);
+        includes(options, 'claude-opus-5');
+        assert.strictEqual(document.getElementById('jform_params_ai_model').value, '');
+    });
+
     /**
      * ⚠️ The task checks the token with Session::checkToken('post'), which reads
      * the POST body and the X-CSRF-Token header, never the query string. A

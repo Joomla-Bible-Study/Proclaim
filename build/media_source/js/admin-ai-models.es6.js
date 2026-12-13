@@ -231,12 +231,15 @@
         fetchBtn.addEventListener('click', () => fetchModels(true));
     }
 
-    // Auto-restore models on page load from cache or API
-    if (savedModel && getApiKey()) {
+    // Restore the model list on page load, from the cache or the API, whenever
+    // a key is set. "Provider Default" needs the list as much as a saved model
+    // does; restoring only for a saved model left the dropdown empty.
+    if (getApiKey()) {
         fetchModels(false);
     }
 
-    // Reset model dropdown and clear cache when provider changes
+    // Reset the model dropdown when the provider changes. Each provider keeps
+    // its own cached list, so no cache is cleared.
     providerSel.addEventListener('change', () => {
         const defaultOpt = modelSel.querySelector('option[value=""]');
 
