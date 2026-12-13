@@ -133,10 +133,12 @@ class CwmaiHelper
     }
 
     /**
-     * A key naming one AI Assist request: its context, provider and model.
+     * A key naming one AI Assist request under the site's current settings.
      *
      * The session cache and the background job store both use it, so the same
-     * request made twice within a few minutes is answered once.
+     * request made twice within a few minutes is answered once, and a request
+     * made after one of the settings that shape the answer changed is answered
+     * afresh.
      *
      * @param   array  $context  Sermon context, as passed to generateSermonContent()
      *
@@ -146,9 +148,35 @@ class CwmaiHelper
      */
     public static function requestKey(array $context): string
     {
-        $params = Cwmparams::getAdmin()->params;
+        return self::requestKeyFor($context, Cwmparams::getAdmin()->params);
+    }
 
-        return md5(json_encode($context) . $params->get('ai_provider', self::PROVIDER_CLAUDE) . $params->get('ai_model', ''));
+    /**
+     * The request key for a context under the given admin settings.
+     *
+     * It covers the provider and the model, which decide who answers, and the
+     * voice, which changes the instructions. The API key is left out: it
+     * decides who pays, not what comes back.
+     *
+     * @param   array     $context  Sermon context, as passed to generateSermonContent()
+     * @param   Registry  $params   The admin settings.
+     *
+     * @return  string  A 32-character hex key
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function requestKeyFor(array $context, Registry $params): string
+    {
+        $parts = [
+            $context,
+            $params->get('ai_provider', self::PROVIDER_CLAUDE),
+            $params->get('ai_model', ''),
+            $params->get('ai_voice', 'third_person'),
+        ];
+
+        // A key must always come out: invalid UTF-8 is replaced rather than
+        // failing, which would give every failing request the same key.
+        return md5((string) json_encode($parts, JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR));
     }
 
     /**
