@@ -127,6 +127,20 @@ describe('admin-ai-models', () => {
         const [url] = fetchJson.mock.calls[0].arguments;
 
         includes(url, 'task=cwmadmin.fetchAiModelsXHR');
-        includes(url, 'csrf123=1');
+    });
+
+    /**
+     * ⚠️ The task checks the token with Session::checkToken('post'), which reads
+     * the POST body and the X-CSRF-Token header, never the query string. A
+     * token sent only in the URL is refused as invalid, so no models ever load.
+     */
+    test('the CSRF token travels in the POST body, where the task checks it', async () => {
+        loadModule();
+        await clickFetch();
+
+        const [url, options] = fetchJson.mock.calls[0].arguments;
+
+        assert.strictEqual(options.body.get('csrf123'), '1');
+        excludes(url, 'csrf123');
     });
 });

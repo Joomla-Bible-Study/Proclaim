@@ -451,6 +451,20 @@ class CwmaiHelperTest extends ProclaimTestCase
     }
 
     /**
+     * The Gemini model list asks for the largest page the API serves. Its
+     * default page holds 50 models, which left newer models off the dropdown.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testTheGeminiModelListAsksForEveryModel(): void
+    {
+        $this->assertStringContainsString('/v1beta/models?pageSize=1000', self::methodBody('fetchGeminiModels'));
+    }
+
+    /**
      * A prompt-level safety block returns HTTP 200 with a
      * promptFeedback.blockReason field and no 'candidates' key at all --
      * an architecturally different rejection path from a per-candidate

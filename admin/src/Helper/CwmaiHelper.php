@@ -467,8 +467,11 @@ class CwmaiHelper
         // (Joomla's Stream transport builds those from the failing URL) and
         // gets echoed straight back to the browser by both AJAX callers on
         // error, plus into the debug log whenever JBSMDEBUG is on.
+        //
+        // The list is paged, 50 models by default, which left newer models
+        // off the dropdown. 1000 is the most one page can hold.
         $response = $http->get(
-            'https://generativelanguage.googleapis.com/v1beta/models',
+            'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',
             ['x-goog-api-key' => $apiKey],
             self::HTTP_TIMEOUT
         );
