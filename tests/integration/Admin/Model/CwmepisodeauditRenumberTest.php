@@ -483,6 +483,39 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
     }
 
     /**
+     * A series the user can't see in the Series list doesn't exist for them:
+     * no title, no preview, nothing renumbered. A Super User still sees it.
+     *
+     * Hidden by view level and by location, so it stays hidden whether or not
+     * the location system is on.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[Test]
+    public function aSeriesTheUserCantSeeDoesNotExistForThem(): void
+    {
+        $user   = $this->user(2);
+        $series = $this->series('Invisible', $this->viewLevelOutside($user), 2147483647);
+        $first  = $this->message($series, '2027-03-01 09:00:00', '2');
+        $second = $this->message($series, '2027-03-08 09:00:00', '1');
+        $model  = $this->model($user);
+
+        $this->assertSame([], $model->getSeriesTitles([$series]));
+        $this->assertSame([], $model->getRenumberPreview([$series], []));
+        $this->assertSame(CwmepisodeauditModel::MISSING, $model->renumberSeries($series, [], str_repeat('0', 64))['status']);
+        $this->assertSame([], $model->renumber([$series], [], [])['renumbered']);
+        $this->assertSame([$first => '2', $second => '1'], $this->numbers($series));
+        $this->assertSame(
+            [$series => 'Renumber Test Invisible'],
+            $this->model($this->user(8))->getSeriesTitles([$series]),
+            'The series exists, so only the visibility rule hid it'
+        );
+    }
+
+    /**
      * The model under test, as the given user. It records cache clearing
      * instead of clearing, and can fail the writes of one series after its
      * first number is set.
@@ -602,19 +635,22 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
     /**
      * A published series with the given title.
      *
-     * @param   string  $title  The title, after a "Renumber Test" prefix.
+     * @param   string    $title       The title, after a "Renumber Test" prefix.
+     * @param   int       $access      Its view level.
+     * @param   int|null  $locationId  Its location, or null for none.
      *
      * @return  int  The series id
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function series(string $title): int
+    private function series(string $title, int $access = 1, ?int $locationId = null): int
     {
         $row = (object) [
             'series_text' => 'Renumber Test ' . $title,
             'alias'       => 'renumber-test-' . bin2hex(random_bytes(6)),
             'published'   => 1,
-            'access'      => 1,
+            'access'      => $access,
+            'location_id' => $locationId,
         ];
 
         $this->db->insertObject('#__bsms_series', $row);

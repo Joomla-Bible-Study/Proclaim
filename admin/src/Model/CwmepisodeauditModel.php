@@ -26,6 +26,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\User\User;
 use Joomla\Database\ParameterType;
+use Joomla\Database\QueryInterface;
 
 /**
  * Episode number audit and renumbering model.
@@ -90,7 +91,11 @@ class CwmepisodeauditModel extends BaseDatabaseModel
     }
 
     /**
-     * The titles of the given series, skipping ids that aren't a series.
+     * The titles of the given series, skipping ids that aren't a series the
+     * current user can see.
+     *
+     * Every renumber, previewed or applied, starts here, so a series the user
+     * can't see in the Series list is treated as one that doesn't exist.
      *
      * @param   array  $seriesIds  Series ids, as the request gave them.
      *
@@ -108,12 +113,59 @@ class CwmepisodeauditModel extends BaseDatabaseModel
 
         $db    = $this->getDatabase();
         $query = $db->createQuery()
-            ->select($db->quoteName(['id', 'series_text']))
-            ->from($db->quoteName('#__bsms_series'))
-            ->whereIn($db->quoteName('id'), $ids)
-            ->order($db->quoteName('series_text') . ' ASC');
+            ->select($db->quoteName(['series.id', 'series.series_text'], ['id', 'series_text']))
+            ->from($db->quoteName('#__bsms_series', 'series'))
+            ->whereIn($db->quoteName('series.id'), $ids)
+            ->order($db->quoteName('series.series_text') . ' ASC');
+
+        $this->restrictToVisibleSeries($query);
 
         return array_map('strval', $db->setQuery($query)->loadAssocList('id', 'series_text') ?: []);
+    }
+
+    /**
+     * Limit a query on `series` to the series the current user can see, by
+     * the rule the Series list applies.
+     *
+     * - Administrators see every series.
+     * - With the location system on, a user sees series with no location or
+     *   with one of their locations.
+     * - Otherwise, a user sees series at one of their view levels.
+     *
+     * @param   QueryInterface  $query  A query selecting from #__bsms_series as `series`.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function restrictToVisibleSeries(QueryInterface $query): void
+    {
+        $user = $this->getCurrentUser();
+
+        if ($user->authorise('core.admin')) {
+            return;
+        }
+
+        $db = $this->getDatabase();
+
+        if (!CwmlocationHelper::isEnabled()) {
+            $query->whereIn($db->quoteName('series.access'), $user->getAuthorisedViewLevels());
+
+            return;
+        }
+
+        $locations = array_map('intval', CwmlocationHelper::getUserLocations((int) $user->id));
+
+        if ($locations === []) {
+            $query->where($db->quoteName('series.location_id') . ' IS NULL');
+
+            return;
+        }
+
+        $query->where(
+            '(' . $db->quoteName('series.location_id') . ' IS NULL'
+            . ' OR ' . $db->quoteName('series.location_id') . ' IN (' . implode(',', $locations) . '))'
+        );
     }
 
     /**

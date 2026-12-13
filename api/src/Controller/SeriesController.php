@@ -242,6 +242,12 @@ class SeriesController extends AbstractWritableController
             throw new ResourceNotFound(\sprintf('There is no series with id %d.', $seriesId), 404);
         }
 
+        // A series holding messages the caller can't see has nothing to
+        // preview: the plan is withheld either way, so say why, as apply does.
+        if (isset($preview['blockers']['access'])) {
+            throw new NotAllowed($preview['blockers']['access'], 403);
+        }
+
         if ($request['preview']) {
             return $this->renderRenumber($model, self::renumberItem(
                 $seriesId,
