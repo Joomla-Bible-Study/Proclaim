@@ -184,6 +184,102 @@ class CwmepisodenumberHelper
     }
 
     /**
+     * The keys a REST API renumber request may carry.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const array RENUMBER_REQUEST_KEYS = ['preview', 'fingerprint', 'order', 'start', 'states'];
+
+    /**
+     * A REST API renumber request, checked and turned into options.
+     *
+     * The body must be a JSON object, even an empty one. An empty or malformed
+     * body is refused rather than read as "apply the defaults", because a
+     * renumber can't be undone. Values are checked strictly, not made safe as
+     * renumberOptions() does for the admin screen's form, so a client's mistake
+     * is reported instead of renumbering some other way.
+     *
+     * - preview:      true plans without writing; default false.
+     * - fingerprint:  a preview's fingerprint; optional. A preview ignores it.
+     * - order:        "date" (default) or "ordering".
+     * - start:        the first number, a whole number of 1 or more; default 1.
+     * - states:       a non-empty list drawn from RENUMBER_STATES; default all of them.
+     *
+     * @param   string  $raw  The request body.
+     *
+     * @return  array{preview: bool, fingerprint: ?string, options: array{order: string, start: int, states: int[]}}  What the request asked for
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \InvalidArgumentException  When the body or a value in it isn't valid, saying which
+     */
+    public static function parseRenumberRequest(string $raw): array
+    {
+        $objectOnly = 'The request body must be a JSON object, such as {"preview": true}, or {} to renumber with the defaults.';
+
+        try {
+            $body = json_decode($raw, false, 16, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            throw new \InvalidArgumentException($objectOnly);
+        }
+
+        if (!$body instanceof \stdClass) {
+            throw new \InvalidArgumentException($objectOnly);
+        }
+
+        $body    = get_object_vars($body);
+        $unknown = array_values(array_diff(array_keys($body), self::RENUMBER_REQUEST_KEYS));
+
+        if ($unknown !== []) {
+            throw new \InvalidArgumentException(\sprintf(
+                '%s %s. A renumber request takes %s.',
+                \count($unknown) === 1 ? 'Unknown key' : 'Unknown keys',
+                implode(', ', $unknown),
+                implode(', ', self::RENUMBER_REQUEST_KEYS)
+            ));
+        }
+
+        $preview = $body['preview'] ?? false;
+
+        if (!\is_bool($preview)) {
+            throw new \InvalidArgumentException('preview must be true or false.');
+        }
+
+        $fingerprint = $body['fingerprint'] ?? null;
+
+        if ($fingerprint !== null && (!\is_string($fingerprint) || preg_match('/^[0-9a-f]{64}$/', $fingerprint) !== 1)) {
+            throw new \InvalidArgumentException('fingerprint must be the 64-character fingerprint a preview returned.');
+        }
+
+        $order = $body['order'] ?? 'date';
+
+        if (!\in_array($order, ['date', 'ordering'], true)) {
+            throw new \InvalidArgumentException('order must be "date" or "ordering".');
+        }
+
+        $start = $body['start'] ?? 1;
+
+        if (!\is_int($start) || $start < 1) {
+            throw new \InvalidArgumentException('start must be a whole number of 1 or more.');
+        }
+
+        $states = $body['states'] ?? self::RENUMBER_STATES;
+        $valid  = static fn (mixed $state): bool => \in_array($state, self::RENUMBER_STATES, true);
+
+        if (!\is_array($states) || $states === [] || !array_is_list($states) || \count(array_filter($states, $valid)) !== \count($states)) {
+            throw new \InvalidArgumentException(\sprintf(
+                'states must be a non-empty list drawn from %s: 1 published, 0 unpublished, 2 archived.',
+                implode(', ', self::RENUMBER_STATES)
+            ));
+        }
+
+        return [
+            'preview'     => $preview,
+            'fingerprint' => $fingerprint,
+            'options'     => self::renumberOptions($order, $start, $states),
+        ];
+    }
+
+    /**
      * Plan a renumber of one series, without touching the database.
      *
      * The messages whose state is in the options' states are numbered from

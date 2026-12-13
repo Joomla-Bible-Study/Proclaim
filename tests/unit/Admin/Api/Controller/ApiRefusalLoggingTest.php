@@ -260,6 +260,31 @@ class ApiRefusalLoggingTest extends ProclaimTestCase
     }
 
     /**
+     * An action route's refusal is recorded with the action's own name, while
+     * the read and write routes keep the verb of their HTTP method.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testAnActionRouteIsDescribedByItsTask(): void
+    {
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+
+        $describe = new \ReflectionMethod(SystemPlugin::class, 'describeApiRequest');
+
+        $this->assertSame(
+            ['renumber', 'series #59'],
+            $describe->invoke(null, new Input(['controller' => 'series', 'task' => 'renumber', 'id' => 59]))
+        );
+        $this->assertSame(
+            ['create', 'series'],
+            $describe->invoke(null, new Input(['controller' => 'series', 'task' => 'add']))
+        );
+    }
+
+    /**
      * An authenticated caller that Joomla refused before any Proclaim controller
      * ran is recorded.
      *

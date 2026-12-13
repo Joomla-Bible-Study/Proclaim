@@ -61,6 +61,10 @@ class JsonapiViewFieldsTest extends ProclaimTestCase
         // Info is a synthetic singleton — it reports the installed version and
         // reads no table at all.
         'Info' => '',
+
+        // Renumber renders a result SeriesController::renumber() builds, the
+        // plan for one series, rather than rows of a table.
+        'Renumber' => '',
     ];
 
     /**
