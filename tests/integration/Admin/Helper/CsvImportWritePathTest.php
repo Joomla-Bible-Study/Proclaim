@@ -304,6 +304,49 @@ class CsvImportWritePathTest extends IntegrationTestCase
     }
 
     /**
+     * An update that leaves the number and series as they were imports even when
+     * another message already overlaps that number, as re-saving it on the form does.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('an update keeping its number imports beside an overlap that already exists')]
+    public function testAnUpdateKeepingItsNumberImportsBesideAnExistingOverlap(): void
+    {
+        $settings = ['auto_create' => true, 'default_published' => 0];
+
+        CwmcsvimportHelper::importRow(self::row(), $settings);
+
+        $seriesId = (int) $this->db->setQuery(
+            $this->db->createQuery()
+                ->select($this->db->quoteName('series_id'))
+                ->from($this->db->quoteName('#__bsms_studies'))
+                ->where($this->db->quoteName('studydate') . ' = ' . $this->db->quote('2030-07-04 00:00:00'))
+        )->loadResult();
+
+        // Saved before overlaps were refused, so it skips every check.
+        $overlap = (object) [
+            'studytitle'  => 'Earlier overlapping message',
+            'alias'       => 'earlier-overlapping-message-' . bin2hex(random_bytes(4)),
+            'studydate'   => '2030-07-11 00:00:00',
+            'series_id'   => $seriesId,
+            'studynumber' => '41+42',
+            'published'   => 0,
+            'access'      => 1,
+            'language'    => '*',
+        ];
+        $this->db->insertObject('#__bsms_studies', $overlap);
+
+        $update               = self::row();
+        $update['studyintro'] = 'Intro updated, number unchanged';
+
+        $result = CwmcsvimportHelper::importRow($update, $settings + ['duplicate_handling' => 'update']);
+
+        $this->assertSame('imported', $result['status'] ?? '', json_encode($result));
+    }
+
+    /**
      * How many messages carry the given title.
      *
      * @param   string  $title  The title.

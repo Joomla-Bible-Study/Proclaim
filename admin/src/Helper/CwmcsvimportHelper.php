@@ -350,6 +350,7 @@ class CwmcsvimportHelper
         }
 
         // Check the number the message will end up with, in the series it will end up in.
+        // As on the edit form, a number and series left as they were aren't checked again.
         if (!empty($rowData['studynumber']) || $seriesId > 0) {
             $current = $db->setQuery(
                 $db->createQuery()
@@ -358,12 +359,16 @@ class CwmcsvimportHelper
                     ->where($db->quoteName('id') . ' = ' . $studyId)
             )->loadObject();
 
-            $conflict = self::episodeConflict(
-                $db,
-                $seriesId > 0 ? $seriesId : (int) ($current->series_id ?? 0),
-                !empty($rowData['studynumber']) ? (string) $rowData['studynumber'] : (string) ($current->studynumber ?? ''),
-                $studyId
-            );
+            $targetSeries = $seriesId > 0 ? $seriesId : (int) ($current->series_id ?? 0);
+            $targetNumber = !empty($rowData['studynumber'])
+                ? (string) $rowData['studynumber']
+                : (string) ($current->studynumber ?? '');
+
+            $changed = $current === null
+                || $targetSeries !== (int) $current->series_id
+                || $targetNumber !== (string) $current->studynumber;
+
+            $conflict = $changed ? self::episodeConflict($db, $targetSeries, $targetNumber, $studyId) : null;
 
             if ($conflict !== null) {
                 return $conflict;
