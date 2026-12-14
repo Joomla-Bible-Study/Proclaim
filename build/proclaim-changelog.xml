@@ -19,6 +19,35 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 10.7.16                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.16</version>
+        <date>2026-12-14</date>
+        <security>
+            <item>A REST API read of one record answers 404 for a record that the same resource's list hides from the caller, such as one in a view level or campus they can't see.</item>
+            <item>Each server add-on action, such as disconnecting YouTube or downloading a caption, checks the permission it needs before it runs.</item>
+        </security>
+        <addition>
+            <item>Renumber a series' episodes in one step from the Series list or the Episode Number Audit, after a preview, or over the REST API.</item>
+            <item>Fix Image File Names, in the Admin Center's Image Tools, renames images whose file name doesn't match their type and updates the records that use them.</item>
+            <item>AI Assist can be told the church's faith tradition, the beliefs to keep to and the other sources it may cite, and takes your own instructions and a Short study text option.</item>
+            <item>Sync from YouTube, a Fill missing durations button on the Media Files list and the Platform Stats Sync task fill in YouTube media files' missing durations.</item>
+            <item>A Connection column on the Servers list shows which credentials each server has filled in.</item>
+        </addition>
+        <fix>
+            <item>Saving a message, series or teacher keeps the image it already has when that image fails validation, instead of removing it.</item>
+            <item>Save as Copy leaves the original record's image file in place.</item>
+            <item>An episode number that overlaps another in its series, such as 5 beside 5+6, is refused on save and on CSV import, and the next number and the Episode Number Audit count combined numbers.</item>
+            <item>Fetch models works again on the AI settings, Gemini lists all its models, and a new AI Assist voice takes effect at once.</item>
+            <item>AI Assist's suggested chapters fit the video and follow YouTube's rules, and chapters on newer Gemini models no longer cut the response off.</item>
+            <item>The YouTube server form shows Connected after a successful OAuth connection.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.15                                                  -->
     <!-- ============================================================ -->
     <changelog>
