@@ -14,6 +14,7 @@ namespace CWM\Component\Proclaim\Tests\Integration\Admin\Helper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmcsvimportHelper;
 use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseDriver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -228,5 +229,139 @@ class CsvImportWritePathTest extends IntegrationTestCase
             $found = CwmcsvimportHelper::$method($name, false);
             $this->assertSame($created, $found, "$method did not find the row it just created.");
         }
+    }
+
+    /**
+     * A new row whose episode number overlaps another message's in the same
+     * series fails with the conflict named, as the message form refuses it,
+     * and nothing is written for it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('a new row overlapping another episode number is refused')]
+    public function testANewRowOverlappingAnEpisodeIsRefused(): void
+    {
+        CwmcsvimportHelper::importRow(self::row(), ['auto_create' => true, 'default_published' => 0]);
+
+        $second                = self::row();
+        $second['studytitle']  = 'Second fixture message';
+        $second['studydate']   = '2030-07-11';
+        $second['studynumber'] = '41+42';
+
+        $result = CwmcsvimportHelper::importRow($second, ['auto_create' => true, 'default_published' => 0]);
+
+        $this->assertSame('error', $result['status'] ?? '', json_encode($result));
+        $this->assertSame('studynumber', $result['field'] ?? '');
+        $this->assertSame(
+            Text::sprintf('JBS_CSV_EPISODE_CONFLICT', '41+42', self::row()['studytitle'], '42'),
+            $result['message'] ?? ''
+        );
+        $this->assertSame(0, $this->countTitled('Second fixture message'), 'The refused row was written.');
+    }
+
+    /**
+     * Updating a row to a number another message in its series covers fails
+     * the same way, and leaves the stored number alone.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('an update overlapping another episode number is refused')]
+    public function testAnUpdateOverlappingAnEpisodeIsRefused(): void
+    {
+        $settings = ['auto_create' => true, 'default_published' => 0];
+
+        CwmcsvimportHelper::importRow(self::row(), $settings);
+
+        $other                = self::row();
+        $other['studytitle']  = 'Neighbouring fixture message';
+        $other['studydate']   = '2030-07-18';
+        $other['studynumber'] = '44';
+        CwmcsvimportHelper::importRow($other, $settings);
+
+        $update                = self::row();
+        $update['studynumber'] = '43+44';
+
+        $result = CwmcsvimportHelper::importRow($update, $settings + ['duplicate_handling' => 'update']);
+
+        $this->assertSame('error', $result['status'] ?? '', json_encode($result));
+        $this->assertSame(
+            Text::sprintf('JBS_CSV_EPISODE_CONFLICT', '43+44', 'Neighbouring fixture message', '44'),
+            $result['message'] ?? ''
+        );
+
+        $stored = $this->db->setQuery(
+            $this->db->createQuery()
+                ->select($this->db->quoteName('studynumber'))
+                ->from($this->db->quoteName('#__bsms_studies'))
+                ->where($this->db->quoteName('studydate') . ' = ' . $this->db->quote('2030-07-04 00:00:00'))
+        )->loadResult();
+
+        $this->assertSame('42', $stored, 'The refused update changed the stored number.');
+    }
+
+    /**
+     * An update that leaves the number and series as they were imports even when
+     * another message already overlaps that number, as re-saving it on the form does.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('an update keeping its number imports beside an overlap that already exists')]
+    public function testAnUpdateKeepingItsNumberImportsBesideAnExistingOverlap(): void
+    {
+        $settings = ['auto_create' => true, 'default_published' => 0];
+
+        CwmcsvimportHelper::importRow(self::row(), $settings);
+
+        $seriesId = (int) $this->db->setQuery(
+            $this->db->createQuery()
+                ->select($this->db->quoteName('series_id'))
+                ->from($this->db->quoteName('#__bsms_studies'))
+                ->where($this->db->quoteName('studydate') . ' = ' . $this->db->quote('2030-07-04 00:00:00'))
+        )->loadResult();
+
+        // Saved before overlaps were refused, so it skips every check.
+        $overlap = (object) [
+            'studytitle'  => 'Earlier overlapping message',
+            'alias'       => 'earlier-overlapping-message-' . bin2hex(random_bytes(4)),
+            'studydate'   => '2030-07-11 00:00:00',
+            'series_id'   => $seriesId,
+            'studynumber' => '41+42',
+            'published'   => 0,
+            'access'      => 1,
+            'language'    => '*',
+        ];
+        $this->db->insertObject('#__bsms_studies', $overlap);
+
+        $update               = self::row();
+        $update['studyintro'] = 'Intro updated, number unchanged';
+
+        $result = CwmcsvimportHelper::importRow($update, $settings + ['duplicate_handling' => 'update']);
+
+        $this->assertSame('imported', $result['status'] ?? '', json_encode($result));
+    }
+
+    /**
+     * How many messages carry the given title.
+     *
+     * @param   string  $title  The title.
+     *
+     * @return  int  The count
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function countTitled(string $title): int
+    {
+        return (int) $this->db->setQuery(
+            $this->db->createQuery()
+                ->select('COUNT(*)')
+                ->from($this->db->quoteName('#__bsms_studies'))
+                ->where($this->db->quoteName('studytitle') . ' = ' . $this->db->quote($title))
+        )->loadResult();
     }
 }

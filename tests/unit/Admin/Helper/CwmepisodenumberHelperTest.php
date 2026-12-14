@@ -256,6 +256,67 @@ class CwmepisodenumberHelperTest extends ProclaimTestCase
     }
 
     /**
+     * A number overlapping another in the series conflicts with it: 5 and 6+7
+     * with 5+6, and 4+5 with the 4 that comes first. 01 is episode 1.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testFindDuplicateFindsAnOverlappingNumber(): void
+    {
+        $combined = $this->insertSermon('Episodes 5 and 6', $this->seriesId, '5+6');
+
+        foreach (['5', '6', '6+7', ' 5 + 6 '] as $number) {
+            $conflict = CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, $number);
+
+            $this->assertNotNull($conflict, $number);
+            $this->assertSame($combined, (int) $conflict->id, $number);
+            $this->assertSame('5+6', $conflict->studynumber, $number);
+        }
+
+        $this->assertSame($this->uniqueId, (int) CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, '4+5')->id);
+        $this->assertSame($this->tiedIds[0], (int) CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, '01')->id);
+        $this->assertNull(CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, '7'));
+        $this->assertNull(CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, '5', $combined), 'Itself');
+    }
+
+    /**
+     * A number that covers no episode conflicts only with the same number as
+     * written, never with a numbered one.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testAnUnnumberedNumberConflictsOnlyAsWritten(): void
+    {
+        $intro = $this->insertSermon('Series introduction', $this->seriesId, 'Intro');
+
+        $this->assertSame($intro, (int) CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, 'Intro')->id);
+        $this->assertNull(CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, 'Intro 2'));
+        $this->assertNull(CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, '3'));
+    }
+
+    /**
+     * Two numbers are the same when they cover the same episodes, or, when
+     * they cover none, read the same apart from case and spaces.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testSameNumberComparesTheEpisodesCovered(): void
+    {
+        $this->assertTrue(CwmepisodenumberHelper::sameNumber('5+6', ' 6 + 5'));
+        $this->assertTrue(CwmepisodenumberHelper::sameNumber('05', '5'));
+        $this->assertTrue(CwmepisodenumberHelper::sameNumber('Intro', ' intro '));
+        $this->assertFalse(CwmepisodenumberHelper::sameNumber('5', '5+6'));
+        $this->assertFalse(CwmepisodenumberHelper::sameNumber('5', 'Five'));
+        $this->assertFalse(CwmepisodenumberHelper::sameNumber('Intro', 'Outro'));
+    }
+
+    /**
      * findAllDuplicates() exists to surface groups created before #1579 added
      * the unique constraint, and its filters -- series_id > 0 and a non-empty
      * studynumber -- match that constraint exactly.
