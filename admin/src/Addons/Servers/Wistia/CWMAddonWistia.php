@@ -601,6 +601,26 @@ class CWMAddonWistia extends CWMAddon
     }
 
     /**
+     * The permission each AJAX action needs; see CWMAddon::getAjaxActionScopes().
+     *
+     * The server form tests the token, and the media file form browses the
+     * account.
+     *
+     * @return  array<string, string>  Scope by action name
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAjaxActionScopes(): array
+    {
+        return [
+            'testApi'       => 'server',
+            'getMetadata'   => 'content',
+            'fetchVideos'   => 'content',
+            'fetchProjects' => 'content',
+        ];
+    }
+
+    /**
      * Get the Wistia API token for a server by ID
      *
      * @param   int  $serverId  The server record ID

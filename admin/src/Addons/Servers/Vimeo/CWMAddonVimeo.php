@@ -623,6 +623,28 @@ class CWMAddonVimeo extends CWMAddon
     }
 
     /**
+     * The permission each AJAX action needs; see CWMAddon::getAjaxActionScopes().
+     *
+     * The server form tests the token, and the media file and playlist
+     * forms browse the account.
+     *
+     * @return  array<string, string>  Scope by action name
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAjaxActionScopes(): array
+    {
+        return [
+            'testApi'                  => 'server',
+            'getMetadata'              => 'content',
+            'fetchVideos'              => 'content',
+            'fetchFolders'             => 'content',
+            'fetchRemotePlaylists'     => 'content',
+            'fetchRemotePlaylistItems' => 'content',
+        ];
+    }
+
+    /**
      * Vimeo supports the playlist system via showcases (albums).
      *
      * @return  bool

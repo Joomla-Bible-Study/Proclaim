@@ -964,6 +964,37 @@ class CWMAddonYoutube extends CWMAddon
     }
 
     /**
+     * The permission each AJAX action needs; see CWMAddon::getAjaxActionScopes().
+     *
+     * The server form tests the key and disconnects OAuth, the media file form
+     * reads captions and chapters, and the browsers list the channel.
+     *
+     * @return  array<string, string>  Scope by action name
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAjaxActionScopes(): array
+    {
+        return [
+            'testApi'                  => 'server',
+            'disconnectOAuth'          => 'server',
+            'importChapters'           => 'media',
+            'listCaptions'             => 'media',
+            'downloadCaption'          => 'media',
+            'fetchUpcoming'            => 'content',
+            'fetchChannelVideos'       => 'content',
+            'searchChannelVideos'      => 'content',
+            'fetchChannelPlaylists'    => 'content',
+            'fetchPlaylistVideos'      => 'content',
+            'fetchRemotePlaylists'     => 'content',
+            'fetchRemotePlaylistItems' => 'content',
+            'fetchLiveVideos'          => 'content',
+            // No screen calls it.
+            'getVideoStatus' => 'admin',
+        ];
+    }
+
+    /**
      * Handle testApi AJAX action
      *
      * @return  array  Response data

@@ -22,6 +22,7 @@ use CWM\Component\Proclaim\Administrator\Helper\Cwmmime;
 use CWM\Component\Proclaim\Site\Helper\Cwmpodcast;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\Path;
@@ -340,8 +341,9 @@ abstract class CWMAddon
      * createLiveEvent()/cancelLiveEvent() -- with no permission check.
      *
      * Returning an empty list here means an addon exposes nothing: an addon
-     * must opt each handler in explicitly. This mirrors getAjaxActions(),
-     * which already guards the other (handleAjaxAction) dispatch path.
+     * must opt each handler in explicitly. getAjaxActions() does the same for
+     * the handleAjaxAction() path, where getAjaxActionScopes() also sets the
+     * permission each action needs.
      *
      * Only list handlers a UI actually calls through xhr(). Methods invoked
      * server-side -- createLiveEvent() from CwmmediafileModel, cancelLiveEvent()
@@ -373,6 +375,28 @@ abstract class CWMAddon
     }
 
     /**
+     * What each AJAX action works on, which decides the permission it needs:
+     *
+     * - `server`: the server in `server_id`. The user must be allowed to edit
+     *   it, or to create servers when no id is sent, as the server form asks.
+     * - `media`: the media file in `media_id`, in the same way.
+     * - `content`: creating or editing Proclaim content, which is what
+     *   CwmmediafileController::xhr() asks of the same browsers.
+     * - `admin`: Super Users only.
+     *
+     * An action without a scope runs for Super Users only, so a new action
+     * stays closed until it declares one.
+     *
+     * @return  array<string, string>  Scope by action name
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAjaxActionScopes(): array
+    {
+        return [];
+    }
+
+    /**
      * Handle an AJAX action request
      *
      * This method dispatches to the appropriate handler method based on the action name.
@@ -388,6 +412,10 @@ abstract class CWMAddon
      */
     public function handleAjaxAction(string $action): array
     {
+        if (!$this->mayRunAjaxAction($action)) {
+            return ['success' => false, 'error' => Text::_('JERROR_ALERTNOAUTHOR')];
+        }
+
         // Base class handles fetchStats for all stats-capable addons
         if ($action === 'fetchStats') {
             if (!$this->supportsStats()) {
@@ -428,6 +456,90 @@ abstract class CWMAddon
         }
 
         return $this->$methodName();
+    }
+
+    /**
+     * Whether the current user may run an AJAX action, by the scope it
+     * declares in getAjaxActionScopes().
+     *
+     * The statistics sync is the base class's own action. It counts as
+     * content work, like the browsers that read the same platform.
+     *
+     * @param   string  $action  The action name.
+     *
+     * @return  bool  True when the user may run it
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    protected function mayRunAjaxAction(string $action): bool
+    {
+        $app  = Factory::getApplication();
+        $user = $app->getIdentity();
+
+        if ($user === null) {
+            return false;
+        }
+
+        $scope = $action === 'fetchStats' ? 'content' : ($this->getAjaxActionScopes()[$action] ?? 'admin');
+        $input = $app->getInput();
+
+        return match ($scope) {
+            'server'  => self::mayWorkOnRecord($user, 'server', '#__bsms_servers', $input->getInt('server_id', 0)),
+            'media'   => self::mayWorkOnRecord($user, 'mediafile', '#__bsms_mediafiles', $input->getInt('media_id', 0)),
+            'content' => $user->authorise('core.create', 'com_proclaim') || $user->authorise('core.edit', 'com_proclaim'),
+            default   => $user->authorise('core.admin'),
+        };
+    }
+
+    /**
+     * Whether a user may work on a record: edit it when an id is given, by the
+     * rule its controller's allowEdit() applies, or create one in its section
+     * when not.
+     *
+     * Editing needs the record's view level, unless the user is a Super User,
+     * and edit on the record's own asset when it has one, else on its section.
+     *
+     * @param   User    $user     The user.
+     * @param   string  $section  The permission section, such as server or mediafile.
+     * @param   string  $table    The record's table.
+     * @param   int     $id       The record id, or 0 for none.
+     *
+     * @return  bool  True when the user may
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected static function mayWorkOnRecord(User $user, string $section, string $table, int $id): bool
+    {
+        if ($id <= 0) {
+            return $user->authorise('core.create', 'com_proclaim.' . $section);
+        }
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName(['access', 'asset_id']))
+            ->from($db->quoteName($table))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $row = $db->setQuery($query)->loadObject();
+
+        if (!$row) {
+            return false;
+        }
+
+        $access = (int) $row->access;
+
+        if (
+            $access > 0
+            && !$user->authorise('core.admin')
+            && !\in_array($access, array_map('intval', $user->getAuthorisedViewLevels()), true)
+        ) {
+            return false;
+        }
+
+        $asset = (int) $row->asset_id > 0 ? 'com_proclaim.' . $section . '.' . $id : 'com_proclaim.' . $section;
+
+        return $user->authorise('core.edit', $asset);
     }
 
     /**

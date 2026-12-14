@@ -88,8 +88,9 @@ class YoutubeTestApiField extends FormField
      */
     protected function getJavaScript(): string
     {
-        $token   = Factory::getApplication()->getSession()->getFormToken();
-        $baseUrl = Uri::base() . 'index.php?option=com_proclaim&task=cwmserver.addonAjax&addon=youtube&action=testApi&format=raw&' . $token . '=1';
+        $token    = Factory::getApplication()->getSession()->getFormToken();
+        $baseUrl  = Uri::base() . 'index.php?option=com_proclaim&task=cwmserver.addonAjax&addon=youtube&action=testApi&format=raw&' . $token . '=1';
+        $serverId = Factory::getApplication()->getInput()->getInt('id', 0);
 
         // Pre-escape all language strings for use in JavaScript
         $noApiKey     = $this->escapeJs(Text::_('JBS_ADDON_YOUTUBE_NO_API_KEY'));
@@ -166,6 +167,8 @@ class YoutubeTestApiField extends FormField
         const body = new URLSearchParams();
         body.append('api_key', apiKey);
         body.append('channel_id', channelId);
+        // The server being edited, or 0 for a new one: the permission check.
+        body.append('server_id', '{$serverId}');
 
         fetch(baseUrl, {
             method: 'POST',
