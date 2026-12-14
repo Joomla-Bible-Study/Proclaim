@@ -106,6 +106,28 @@ class CwmaiHelper
     public const array MINISTRY_MAX = ['tradition' => 100, 'beliefs' => 2000, 'sources' => 500];
 
     /**
+     * The faith traditions the Admin Center suggests, each with the language
+     * key of its usual writings beyond the Bible, '' for none.
+     *
+     * @var    array<string, string>
+     * @since  __DEPLOY_VERSION__
+     */
+    private const array TRADITIONS = [
+        'JBS_ADM_AI_TRADITION_ANGLICAN'     => 'JBS_ADM_AI_SOURCES_ANGLICAN',
+        'JBS_ADM_AI_TRADITION_AOG'          => 'JBS_ADM_AI_SOURCES_AOG',
+        'JBS_ADM_AI_TRADITION_BAPTIST'      => 'JBS_ADM_AI_SOURCES_BAPTIST',
+        'JBS_ADM_AI_TRADITION_CATHOLIC'     => 'JBS_ADM_AI_SOURCES_CATHOLIC',
+        'JBS_ADM_AI_TRADITION_LUTHERAN'     => 'JBS_ADM_AI_SOURCES_LUTHERAN',
+        'JBS_ADM_AI_TRADITION_METHODIST'    => 'JBS_ADM_AI_SOURCES_METHODIST',
+        'JBS_ADM_AI_TRADITION_NAZARENE'     => 'JBS_ADM_AI_SOURCES_NAZARENE',
+        'JBS_ADM_AI_TRADITION_NONDENOM'     => '',
+        'JBS_ADM_AI_TRADITION_ORTHODOX'     => 'JBS_ADM_AI_SOURCES_ORTHODOX',
+        'JBS_ADM_AI_TRADITION_PRESBYTERIAN' => 'JBS_ADM_AI_SOURCES_PRESBYTERIAN',
+        'JBS_ADM_AI_TRADITION_REFORMED'     => 'JBS_ADM_AI_SOURCES_REFORMED',
+        'JBS_ADM_AI_TRADITION_SDA'          => 'JBS_ADM_AI_SOURCES_SDA',
+    ];
+
+    /**
      * Generate sermon content (topics, description, study text) using AI
      *
      * Results are cached for 5 minutes per unique context to avoid redundant
@@ -498,6 +520,28 @@ class CwmaiHelper
         }
 
         return $profile;
+    }
+
+    /**
+     * The faith traditions to suggest for the Faith tradition setting, in the
+     * current language and sorted by name, each with its usual writings
+     * beyond the Bible.
+     *
+     * @return  array<int, array{name: string, sources: string}>  sources is '' for a tradition without any
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function traditions(): array
+    {
+        $traditions = [];
+
+        foreach (self::TRADITIONS as $nameKey => $sourcesKey) {
+            $traditions[] = ['name' => Text::_($nameKey), 'sources' => $sourcesKey !== '' ? Text::_($sourcesKey) : ''];
+        }
+
+        usort($traditions, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+
+        return $traditions;
     }
 
     /**

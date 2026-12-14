@@ -172,4 +172,65 @@ describe('admin-ai-models', () => {
         assert.strictEqual(options.body.get('csrf123'), '1');
         excludes(url, 'csrf123');
     });
+
+    describe('faith tradition suggestions', () => {
+        /**
+         * Build the tradition and sources fields, with the suggestions the
+         * page passes, and load the module.
+         *
+         * @param   {string}  sources  What the sources box already holds
+         *
+         * @returns {void}
+         */
+        function loadTraditions(sources = '') {
+            global.Joomla.getOptions = (key) => (key === 'com_proclaim.aiTraditions' ? [
+                { name: 'Lutheran', sources: 'the Book of Concord' },
+                { name: 'Non-denominational', sources: '' },
+            ] : null);
+
+            document.body.innerHTML = `
+                <input id="jform_params_ai_tradition" value="">
+                <textarea id="jform_params_ai_sources">${sources}</textarea>
+            `;
+
+            isolateModules(() => {
+                require('../../build/media_source/js/admin-ai-models.es6.js');
+            });
+        }
+
+        /**
+         * Type a tradition the way picking a suggestion does.
+         *
+         * @param   {string}  value  The tradition
+         *
+         * @returns {string}  What the sources box holds afterwards
+         */
+        function pick(value) {
+            const tradition = document.getElementById('jform_params_ai_tradition');
+
+            tradition.value = value;
+            tradition.dispatchEvent(new Event('input'));
+
+            return document.getElementById('jform_params_ai_sources').value;
+        }
+
+        test('picking a tradition fills an empty sources box with its usual writings', () => {
+            loadTraditions();
+
+            assert.strictEqual(pick(' lutheran '), 'the Book of Concord');
+        });
+
+        test('sources already filled in are left alone', () => {
+            loadTraditions('Our own confession');
+
+            assert.strictEqual(pick('Lutheran'), 'Our own confession');
+        });
+
+        test('a typed tradition, or one without usual writings, fills nothing', () => {
+            loadTraditions();
+
+            assert.strictEqual(pick('Lutheran Church'), '');
+            assert.strictEqual(pick('Non-denominational'), '');
+        });
+    });
 });

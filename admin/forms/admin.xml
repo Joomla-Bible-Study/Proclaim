@@ -319,7 +319,8 @@
                filter="string"/>
         <field name="ai_model" type="list" default=""
                label="JBS_ADM_AI_MODEL"
-               description="JBS_ADM_AI_MODEL_DESC">
+               description="JBS_ADM_AI_MODEL_DESC"
+               showon="ai_api_key!:">
             <option value="">JBS_ADM_AI_MODEL_DEFAULT</option>
         </field>
         <field name="ai_voice" type="list" default="third_person"
@@ -336,7 +337,7 @@
             <option value="standard">JBS_ADM_AI_LENGTH_STANDARD</option>
             <option value="short">JBS_ADM_AI_LENGTH_SHORT</option>
         </field>
-        <field name="ai_tradition" type="text" default=""
+        <field name="ai_tradition" type="AiTradition" default=""
                label="JBS_ADM_AI_TRADITION"
                description="JBS_ADM_AI_TRADITION_DESC"
                hint="JBS_ADM_AI_TRADITION_HINT"

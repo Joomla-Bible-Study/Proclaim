@@ -11,6 +11,7 @@
 
 namespace CWM\Component\Proclaim\Tests\Admin\Helper;
 
+use CWM\Component\Proclaim\Administrator\Field\AiTraditionField;
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmdurationHelper;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
@@ -939,7 +940,7 @@ class CwmaiHelperTest extends ProclaimTestCase
         $order = [
             'Work only from the details you are given',
             "This ministry's faith tradition is Seventh-day Adventist. Write within it, and never present another tradition's teaching as this ministry's.",
-            "Beliefs this ministry holds.",
+            'Beliefs this ministry holds.',
             'The seventh-day Sabbath.',
             "Writings beyond the Bible this ministry draws on: Ellen G. White's writings.",
             'Bible translation: King James Version. When you quote a short phrase of scripture, quote it from this translation.',
@@ -968,7 +969,7 @@ class CwmaiHelperTest extends ProclaimTestCase
     {
         $prompt = self::systemPrompt(['tradition' => '  ', 'beliefs' => '', 'sources' => '', 'translation' => '']);
 
-        foreach (["faith tradition", 'Beliefs this ministry holds', 'Writings beyond the Bible', 'Bible translation:'] as $text) {
+        foreach (['faith tradition', 'Beliefs this ministry holds', 'Writings beyond the Bible', 'Bible translation:'] as $text) {
             $this->assertStringNotContainsString($text, $prompt);
         }
     }
@@ -1025,6 +1026,75 @@ class CwmaiHelperTest extends ProclaimTestCase
         foreach (CwmaiHelper::MINISTRY_MAX as $name => $max) {
             $this->assertSame($max, mb_strlen($profile[$name]), $name);
         }
+    }
+
+    /**
+     * The suggested traditions come sorted by name, and every one but
+     * Non-denominational brings its usual writings.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testTheSuggestedTraditionsAreSortedAndBringTheirWritings(): void
+    {
+        $traditions = CwmaiHelper::traditions();
+        $names      = array_column($traditions, 'name');
+        $sorted     = $names;
+
+        usort($sorted, 'strcasecmp');
+
+        $this->assertCount(12, $traditions);
+        $this->assertSame($sorted, $names);
+
+        foreach ($traditions as $tradition) {
+            $without = \in_array($tradition['name'], ['Non-denominational', 'JBS_ADM_AI_TRADITION_NONDENOM'], true);
+
+            $this->assertSame($without, $tradition['sources'] === '', $tradition['name']);
+        }
+    }
+
+    /**
+     * Every suggested tradition and its writings have an en-GB string, so a
+     * mistyped key can't reach the Admin Center as a raw key.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testEveryTraditionKeyHasAnEnglishString(): void
+    {
+        $strings = parse_ini_file(\dirname(__DIR__, 4) . '/admin/language/en-GB/en-GB.com_proclaim.ini', false, INI_SCANNER_RAW);
+        $keys    = (new \ReflectionClassConstant(CwmaiHelper::class, 'TRADITIONS'))->getValue();
+
+        foreach ($keys as $nameKey => $sourcesKey) {
+            $this->assertNotEmpty($strings[$nameKey] ?? '', $nameKey);
+
+            if ($sourcesKey !== '') {
+                $this->assertNotEmpty($strings[$sourcesKey] ?? '', $sourcesKey);
+            }
+        }
+    }
+
+    /**
+     * The tradition field suggests every tradition, escaped, because Joomla's
+     * text layout prints its datalist values as given.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testTheTraditionFieldSuggestsEveryTraditionEscaped(): void
+    {
+        $options = (new \ReflectionMethod(AiTraditionField::class, 'getOptions'))->invoke(new AiTraditionField());
+        $names   = array_map(
+            static fn (array $t): string => htmlspecialchars($t['name'], ENT_QUOTES, 'UTF-8'),
+            CwmaiHelper::traditions()
+        );
+
+        $this->assertSame($names, array_column($options, 'value'));
+        $this->assertSame($names, array_column($options, 'text'));
     }
 
     /**

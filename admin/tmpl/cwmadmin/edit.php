@@ -18,6 +18,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmlangHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
 use CWM\Library\Scripture\Field\TranslationsmanagerField;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -292,10 +293,15 @@ echo Route::_('index.php?option=com_proclaim&view=cwmadmin'); ?>"
                     <?php echo $this->form->renderField('org_name', 'params'); ?>
                 </div>
                     <?php // Simple Mode: AI Assist is hidden on the message form.
-                    if (!$simple->mode) : ?>
+                    if (!$simple->mode) :
+                        // The model and the writing settings show once an API key is entered.
+                        $wa->useScript('showon');
+                        $aiKeyShowon = ' data-showon=\''
+                            . json_encode(FormHelper::parseShowOnConditions('ai_api_key!:', 'jform', 'params'), JSON_HEX_APOS | JSON_HEX_AMP)
+                            . '\'';
+                        ?>
                 <div class="cwmadmin-panel mb-4">
                     <h3 class="tab-description"><?php echo Text::_('JBS_ADM_AI_PROVIDER'); ?></h3>
-                    <p class="text-body-secondary"><?php echo Text::_('JBS_ADM_AI_API_KEY_DESC'); ?></p>
                     <?php echo $this->form->renderField('ai_provider', 'params'); ?>
                     <?php echo $this->form->renderField('ai_api_key', 'params'); ?>
                     <?php
@@ -312,7 +318,7 @@ echo Route::_('index.php?option=com_proclaim&view=cwmadmin'); ?>"
                     }
                     ?>
                     <?php echo $this->form->renderField('ai_model', 'params'); ?>
-                    <div class="control-group">
+                    <div class="control-group"<?php echo $aiKeyShowon; ?>>
                         <div class="controls">
                             <button type="button" id="btn-fetch-ai-models" class="btn btn-sm btn-outline-secondary">
                                 <span class="icon-refresh" aria-hidden="true"></span>
@@ -321,6 +327,10 @@ echo Route::_('index.php?option=com_proclaim&view=cwmadmin'); ?>"
                             <span id="ai-models-status" class="ms-2 small text-body-secondary"></span>
                         </div>
                     </div>
+                </div>
+                <div class="cwmadmin-panel mb-4"<?php echo $aiKeyShowon; ?>>
+                    <h3 class="tab-description"><?php echo Text::_('JBS_ADM_AI_WRITING'); ?></h3>
+                    <p class="text-body-secondary"><?php echo Text::_('JBS_ADM_AI_WRITING_DESC'); ?></p>
                     <?php echo $this->form->renderField('ai_voice', 'params'); ?>
                     <?php echo $this->form->renderField('ai_length', 'params'); ?>
                     <?php echo $this->form->renderField('ai_tradition', 'params'); ?>

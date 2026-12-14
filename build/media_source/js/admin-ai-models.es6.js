@@ -12,6 +12,27 @@
 (() => {
     'use strict';
 
+    // Picking a suggested faith tradition fills "Other sources it may cite"
+    // with that tradition's usual writings, when the box is empty.
+    const traditionEl = document.getElementById('jform_params_ai_tradition');
+    const sourcesEl   = document.getElementById('jform_params_ai_sources');
+    const traditions  = (window.Joomla && typeof Joomla.getOptions === 'function'
+        && Joomla.getOptions('com_proclaim.aiTraditions')) || [];
+
+    if (traditionEl && sourcesEl && traditions.length) {
+        const fillSources = () => {
+            const name   = traditionEl.value.trim().toLowerCase();
+            const picked = traditions.find((tradition) => tradition.name.toLowerCase() === name);
+
+            if (picked && picked.sources && sourcesEl.value.trim() === '') {
+                sourcesEl.value = picked.sources;
+            }
+        };
+
+        traditionEl.addEventListener('input', fillSources);
+        traditionEl.addEventListener('change', fillSources);
+    }
+
     const config       = document.getElementById('ai-models-config');
     const providerSel  = document.getElementById('jform_params_ai_provider');
     const modelSel     = document.getElementById('jform_params_ai_model');
