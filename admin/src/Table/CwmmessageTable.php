@@ -431,8 +431,8 @@ class CwmmessageTable extends Table
             $this->location_id = null;
         }
 
-        // Reject a newly-introduced duplicate episode number within a series.
-        // Only re-validates when series_id or studynumber actually changed on
+        // Reject a newly-introduced episode number that duplicates or overlaps
+        // another in its series. Only re-validates when series_id or studynumber actually changed on
         // this save — pre-existing duplicates stay editable for unrelated
         // field changes (title, date, etc.);
         if ((int) $this->series_id > 0 && trim((string) $this->studynumber) !== '') {
@@ -462,8 +462,21 @@ class CwmmessageTable extends Table
 
                 if ($duplicate !== null) {
                     $link = 'index.php?option=com_proclaim&task=cwmmessage.edit&id=' . (int) $duplicate->id;
+
+                    if (CwmepisodenumberHelper::sameNumber((string) $this->studynumber, (string) $duplicate->studynumber)) {
+                        throw new \UnexpectedValueException(
+                            Text::sprintf('JBS_STY_DUPLICATE_EPISODE_LINK', $this->studynumber, $duplicate->studytitle, $link)
+                        );
+                    }
+
                     throw new \UnexpectedValueException(
-                        Text::sprintf('JBS_STY_DUPLICATE_EPISODE_LINK', $this->studynumber, $duplicate->studytitle, $link)
+                        Text::sprintf(
+                            'JBS_STY_OVERLAPPING_EPISODE_LINK',
+                            $this->studynumber,
+                            $duplicate->studynumber,
+                            $duplicate->studytitle,
+                            $link
+                        )
                     );
                 }
             }

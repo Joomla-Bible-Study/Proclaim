@@ -202,6 +202,12 @@ class CwmcsvimportHelper
         $thumbnail = (string) ($rowData['thumbnailm'] ?? '');
         $byAlias   = (string) ($rowData['created_by_alias'] ?? '');
 
+        $conflict = self::episodeConflict($db, (int) $seriesId, $number);
+
+        if ($conflict !== null) {
+            return $conflict;
+        }
+
         $values = [
             ':title',
             ':alias',
@@ -267,6 +273,38 @@ class CwmcsvimportHelper
     }
 
     /**
+     * The row error for an episode number that another message in the series
+     * already has or overlaps, as the message form refuses it.
+     *
+     * @param   DatabaseInterface  $db         The database.
+     * @param   int                $seriesId   The series the message will be in, 0 for none.
+     * @param   string             $number     The episode number it will have.
+     * @param   int|null           $excludeId  The message being updated, if any.
+     *
+     * @return  array|null  The error result, or null when the number is free
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function episodeConflict(DatabaseInterface $db, int $seriesId, string $number, ?int $excludeId = null): ?array
+    {
+        if ($seriesId <= 0 || trim($number) === '') {
+            return null;
+        }
+
+        $conflict = CwmepisodenumberHelper::findDuplicate($db, $seriesId, $number, $excludeId);
+
+        if ($conflict === null) {
+            return null;
+        }
+
+        return [
+            'status'  => 'error',
+            'field'   => 'studynumber',
+            'message' => Text::sprintf('JBS_CSV_EPISODE_CONFLICT', $number, $conflict->studytitle, $conflict->studynumber),
+        ];
+    }
+
+    /**
      * Update an existing study row with CSV data.
      *
      * @param   int    $studyId   Existing study ID
@@ -301,11 +339,34 @@ class CwmcsvimportHelper
             $bindings[':studynumber'] = (string) $rowData['studynumber'];
         }
 
+        $seriesId = 0;
+
         if (!empty($rowData['series'])) {
             $seriesId = self::resolveOrCreateSeries($rowData['series'], $autoCreate);
 
             if ($seriesId > 0) {
                 $fields[] = $db->quoteName('series_id') . ' = ' . $seriesId;
+            }
+        }
+
+        // Check the number the message will end up with, in the series it will end up in.
+        if (!empty($rowData['studynumber']) || $seriesId > 0) {
+            $current = $db->setQuery(
+                $db->createQuery()
+                    ->select($db->quoteName(['series_id', 'studynumber']))
+                    ->from($db->quoteName('#__bsms_studies'))
+                    ->where($db->quoteName('id') . ' = ' . $studyId)
+            )->loadObject();
+
+            $conflict = self::episodeConflict(
+                $db,
+                $seriesId > 0 ? $seriesId : (int) ($current->series_id ?? 0),
+                !empty($rowData['studynumber']) ? (string) $rowData['studynumber'] : (string) ($current->studynumber ?? ''),
+                $studyId
+            );
+
+            if ($conflict !== null) {
+                return $conflict;
             }
         }
 

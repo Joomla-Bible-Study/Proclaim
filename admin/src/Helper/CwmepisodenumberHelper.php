@@ -89,34 +89,78 @@ class CwmepisodenumberHelper
     }
 
     /**
-     * Find another message in the same series already using the given
-     * episode number.
+     * Find another message in the same series whose episode number is the
+     * same as the given one or overlaps it.
+     *
+     * Numbers overlap when they cover a common episode, so "5" conflicts with
+     * "5+6", and "4+5" with "5+6". A number that covers no episode conflicts
+     * only with the same number as written.
      *
      * @param   DatabaseInterface  $db          Database driver
      * @param   int                $seriesId    The series to check within
      * @param   string             $studynumber The episode number to check
      * @param   int|null           $excludeId   A message id to exclude (the record being saved)
      *
-     * @return  \stdClass|null  The conflicting row ({id, studytitle}), or null if none
+     * @return  \stdClass|null  The conflicting row ({id, studytitle, studynumber}), or null if none
      *
      * @since   10.5.6
      */
     public static function findDuplicate(DatabaseInterface $db, int $seriesId, string $studynumber, ?int $excludeId = null): ?\stdClass
     {
-        $query = $db->createQuery()
-            ->select($db->quoteName(['id', 'studytitle']))
+        $episodes = self::episodes($studynumber);
+        $query    = $db->createQuery()
+            ->select($db->quoteName(['id', 'studytitle', 'studynumber']))
             ->from($db->quoteName('#__bsms_studies'))
             ->where($db->quoteName('series_id') . ' = ' . $seriesId)
-            ->where($db->quoteName('studynumber') . ' = :studynumber')
-            ->bind(':studynumber', $studynumber, ParameterType::STRING);
+            ->order($db->quoteName('id'));
 
         if ($excludeId !== null) {
             $query->where($db->quoteName('id') . ' != ' . $excludeId);
         }
 
-        $db->setQuery($query);
+        if ($episodes === []) {
+            $query->where($db->quoteName('studynumber') . ' = :studynumber')
+                ->bind(':studynumber', $studynumber, ParameterType::STRING);
 
-        return $db->loadObject() ?: null;
+            return $db->setQuery($query)->loadObject() ?: null;
+        }
+
+        $query->where($db->quoteName('studynumber') . " != ''");
+
+        foreach ($db->setQuery($query)->loadObjectList() ?: [] as $row) {
+            if (array_intersect($episodes, self::episodes((string) $row->studynumber)) !== []) {
+                return $row;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether two episode numbers cover exactly the same episodes, as "5+6"
+     * and "6 + 5" do. Numbers that cover none are compared as written,
+     * ignoring case and surrounding spaces.
+     *
+     * @param   string  $a  One number.
+     * @param   string  $b  The other.
+     *
+     * @return  bool  True when they're the same number
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function sameNumber(string $a, string $b): bool
+    {
+        $first  = self::episodes($a);
+        $second = self::episodes($b);
+
+        if ($first === [] || $second === []) {
+            return $first === $second && strcasecmp(trim($a), trim($b)) === 0;
+        }
+
+        sort($first);
+        sort($second);
+
+        return $first === $second;
     }
 
     /**
