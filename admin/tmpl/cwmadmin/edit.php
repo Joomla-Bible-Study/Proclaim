@@ -653,6 +653,20 @@ $piInstalled = strpos($this->pi, 'href=') !== false;
                     </button>
                 </div>
             </div>
+            <div class="col-12 col-lg-6">
+                <div class="cwmadmin-panel mb-4">
+                    <h3 class="tab-description"><?php echo Text::_('JBS_ADM_IMAGE_TYPES'); ?></h3>
+                    <p><?php echo Text::_('JBS_ADM_IMAGE_TYPES_DESC'); ?></p>
+                    <div id="image-types-counts" class="mb-3">
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        <?php echo Text::_('JBS_ADM_LOADING'); ?>
+                    </div>
+                    <div id="image-types-result" class="mb-3" aria-live="polite"></div>
+                    <button type="button" class="btn btn-primary" id="btn-start-image-types" disabled>
+                        <i class="icon-wrench" aria-hidden="true"></i> <?php echo Text::_('JBS_ADM_IMAGE_TYPES_BTN'); ?>
+                    </button>
+                </div>
+            </div>
         </div>
 
         <!-- Advanced Tools (collapsible) -->
