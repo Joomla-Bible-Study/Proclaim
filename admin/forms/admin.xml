@@ -336,6 +336,21 @@
             <option value="standard">JBS_ADM_AI_LENGTH_STANDARD</option>
             <option value="short">JBS_ADM_AI_LENGTH_SHORT</option>
         </field>
+        <field name="ai_tradition" type="text" default=""
+               label="JBS_ADM_AI_TRADITION"
+               description="JBS_ADM_AI_TRADITION_DESC"
+               hint="JBS_ADM_AI_TRADITION_HINT"
+               maxlength="100" filter="string"/>
+        <field name="ai_beliefs" type="textarea" default=""
+               label="JBS_ADM_AI_BELIEFS"
+               description="JBS_ADM_AI_BELIEFS_DESC"
+               hint="JBS_ADM_AI_BELIEFS_HINT"
+               rows="5" maxlength="2000" filter="string"/>
+        <field name="ai_sources" type="textarea" default=""
+               label="JBS_ADM_AI_SOURCES"
+               description="JBS_ADM_AI_SOURCES_DESC"
+               hint="JBS_ADM_AI_SOURCES_HINT"
+               rows="2" maxlength="500" filter="string"/>
         <field name="ai_instructions" type="textarea" default=""
                label="JBS_ADM_AI_INSTRUCTIONS"
                description="JBS_ADM_AI_INSTRUCTIONS_DESC"

@@ -237,6 +237,54 @@ describe('message-ai-assist', () => {
             assert.strictEqual(document.getElementById('ai-chapters-section').style.display, 'none');
         });
 
+        test('sends the references and the first reference\'s Bible version separately', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () => Promise.resolve({ topics: [], studyintro: '', studytext: '', chapters: [] }),
+                }),
+            );
+
+            loadModuleWithConfig({}, `
+                <input id="jform_scriptures__scriptures0__reference_text" value="  ">
+                <select id="jform_scriptures__scriptures0__bible_version"><option value="web" selected>WEB</option></select>
+                <input id="jform_scriptures__scriptures1__reference_text" value="John 3:16">
+                <select id="jform_scriptures__scriptures1__bible_version"><option value="kjv" selected>KJV</option></select>
+                <input id="jform_scriptures__scriptures2__reference_text" value="Romans 8:28">
+                <select id="jform_scriptures__scriptures2__bible_version"><option value="esv" selected>ESV</option></select>
+            `);
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const [, options] = global.fetch.mock.calls[0].arguments;
+
+            assert.strictEqual(options.body.get('scripture'), 'John 3:16; Romans 8:28');
+            assert.strictEqual(options.body.get('bible_version'), 'kjv');
+        });
+
+        test('sends no scripture or version when the only row has no reference', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () => Promise.resolve({ topics: [], studyintro: '', studytext: '', chapters: [] }),
+                }),
+            );
+
+            loadModuleWithConfig({}, `
+                <input id="jform_scriptures__scriptures0__reference_text" value="">
+                <select id="jform_scriptures__scriptures0__bible_version"><option value="kjv" selected>KJV</option></select>
+            `);
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const [, options] = global.fetch.mock.calls[0].arguments;
+
+            assert.strictEqual(options.body.get('scripture'), '');
+            assert.strictEqual(options.body.get('bible_version'), '');
+        });
+
         test('keeps the skipped-chapters note hidden when chapters came back', async () => {
             global.fetch = fn(() =>
                 Promise.resolve({

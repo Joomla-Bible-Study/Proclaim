@@ -323,6 +323,9 @@ echo Route::_('index.php?option=com_proclaim&view=cwmadmin'); ?>"
                     </div>
                     <?php echo $this->form->renderField('ai_voice', 'params'); ?>
                     <?php echo $this->form->renderField('ai_length', 'params'); ?>
+                    <?php echo $this->form->renderField('ai_tradition', 'params'); ?>
+                    <?php echo $this->form->renderField('ai_beliefs', 'params'); ?>
+                    <?php echo $this->form->renderField('ai_sources', 'params'); ?>
                     <?php echo $this->form->renderField('ai_instructions', 'params'); ?>
                 </div>
                     <?php endif; ?>

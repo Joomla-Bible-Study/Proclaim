@@ -916,6 +916,118 @@ class CwmaiHelperTest extends ProclaimTestCase
     }
 
     /**
+     * The ministry's tradition, beliefs, other sources and Bible translation
+     * each get a section of their own, in that order, after the built-in
+     * guidance and before the site's additional instructions and the reply
+     * format.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testTheMinistrySectionsComeBeforeTheAdditionalInstructions(): void
+    {
+        $prompt = self::systemPrompt([
+            'tradition'    => 'Seventh-day Adventist',
+            'beliefs'      => 'The seventh-day Sabbath.',
+            'sources'      => "Ellen G. White's writings",
+            'translation'  => 'King James Version',
+            'instructions' => 'Keep paragraphs short.',
+        ]);
+
+        $order = [
+            'Work only from the details you are given',
+            "This ministry's faith tradition is Seventh-day Adventist. Write within it, and never present another tradition's teaching as this ministry's.",
+            "Beliefs this ministry holds.",
+            'The seventh-day Sabbath.',
+            "Writings beyond the Bible this ministry draws on: Ellen G. White's writings.",
+            'Bible translation: King James Version. When you quote a short phrase of scripture, quote it from this translation.',
+            'Additional instructions from this site.',
+            'Respond ONLY with valid JSON',
+        ];
+        $last = -1;
+
+        foreach ($order as $text) {
+            $at = strpos($prompt, $text);
+            $this->assertNotFalse($at, $text);
+            $this->assertGreaterThan($last, $at, 'Out of order: ' . $text);
+            $last = $at;
+        }
+    }
+
+    /**
+     * Settings left empty add nothing to the prompt.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testEmptyMinistrySettingsAddNothing(): void
+    {
+        $prompt = self::systemPrompt(['tradition' => '  ', 'beliefs' => '', 'sources' => '', 'translation' => '']);
+
+        foreach (["faith tradition", 'Beliefs this ministry holds', 'Writings beyond the Bible', 'Bible translation:'] as $text) {
+            $this->assertStringNotContainsString($text, $prompt);
+        }
+    }
+
+    /**
+     * Beliefs shape the AI's own explanations but never license claims about
+     * what the teacher said, and other sources are never quoted unless the
+     * details hold the quotation.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testBeliefsAndSourcesKeepTheNoInventionRule(): void
+    {
+        $prompt = self::systemPrompt(['beliefs' => 'Grace.', 'sources' => 'A catechism']);
+
+        $this->assertStringContainsString(
+            "Keep your own explanations and applications consistent with them, and never contradict them. They don't let "
+            . "you attribute anything to the teacher that the details don't contain:\nGrace.",
+            $prompt
+        );
+        $this->assertStringContainsString(
+            'Quote one only when the details contain the quotation, and never make one up.',
+            $prompt
+        );
+    }
+
+    /**
+     * Each ministry setting is part of the request key, blank keys like unset,
+     * and each is capped at its field's length.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testTheMinistrySettingsKeyTheRequestAndAreCapped(): void
+    {
+        $context = ['title' => 'Grace'];
+        $base    = CwmaiHelper::requestKeyFor($context, new Registry([]));
+
+        foreach (['ai_tradition' => 'Baptist', 'ai_beliefs' => 'Grace.', 'ai_sources' => 'A confession'] as $name => $value) {
+            $this->assertNotSame($base, CwmaiHelper::requestKeyFor($context, new Registry([$name => $value])), $name);
+            $this->assertSame($base, CwmaiHelper::requestKeyFor($context, new Registry([$name => " \n "])), $name . ' blank');
+        }
+
+        $profile = CwmaiHelper::ministryProfile(new Registry([
+            'ai_tradition' => str_repeat('é', 300),
+            'ai_beliefs'   => str_repeat('é', 3000),
+            'ai_sources'   => str_repeat('é', 900),
+        ]));
+
+        foreach (CwmaiHelper::MINISTRY_MAX as $name => $max) {
+            $this->assertSame($max, mb_strlen($profile[$name]), $name);
+        }
+    }
+
+    /**
      * The system prompt for the given options, with every field requested
      * unless others are given.
      *

@@ -97,6 +97,15 @@ class CwmaiHelper
     public const int INSTRUCTIONS_MAX = 2000;
 
     /**
+     * The most characters of each ministry setting sent to the model, matching
+     * the form fields' limits.
+     *
+     * @var    array<string, int>
+     * @since  __DEPLOY_VERSION__
+     */
+    public const array MINISTRY_MAX = ['tradition' => 100, 'beliefs' => 2000, 'sources' => 500];
+
+    /**
      * Generate sermon content (topics, description, study text) using AI
      *
      * Results are cached for 5 minutes per unique context to avoid redundant
@@ -179,6 +188,11 @@ class CwmaiHelper
             $context['stored_duration'] = self::storedDuration($mediaFileId);
         }
 
+        // Without a version of its own, the message is written to the site's default translation.
+        if (trim((string) ($context['bible_version'] ?? '')) === '') {
+            $context['default_version'] = CwmbibleVersionHelper::getDefaultVersion();
+        }
+
         return self::requestKeyFor($context, Cwmparams::getAdmin()->params);
     }
 
@@ -206,6 +220,7 @@ class CwmaiHelper
             $params->get('ai_voice', 'third_person'),
             $params->get('ai_length', 'standard'),
             self::additionalInstructions($params),
+            self::ministryProfile($params),
         ];
 
         // A key must always come out: invalid UTF-8 is replaced rather than
@@ -271,7 +286,8 @@ class CwmaiHelper
             'length'           => $params->get('ai_length', 'standard'),
             'language'         => self::languageInstruction((string) ($context['language'] ?? '')),
             'instructions'     => self::additionalInstructions($params),
-        ]);
+            'translation'      => self::translationName((string) ($context['bible_version'] ?? '')),
+        ] + self::ministryProfile($params));
         $userMessage = self::buildUserMessage($context);
 
         $result = match ($provider) {
@@ -461,6 +477,44 @@ class CwmaiHelper
     public static function additionalInstructions(Registry $params): string
     {
         return mb_substr(trim((string) $params->get('ai_instructions', '')), 0, self::INSTRUCTIONS_MAX);
+    }
+
+    /**
+     * The site's faith tradition, the beliefs it keeps to and the other
+     * sources it draws on, each trimmed and capped at its field's length.
+     *
+     * @param   Registry  $params  The admin settings.
+     *
+     * @return  array{tradition: string, beliefs: string, sources: string}  '' for any left empty
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function ministryProfile(Registry $params): array
+    {
+        $profile = [];
+
+        foreach (self::MINISTRY_MAX as $name => $max) {
+            $profile[$name] = mb_substr(trim((string) $params->get('ai_' . $name, '')), 0, $max);
+        }
+
+        return $profile;
+    }
+
+    /**
+     * The full name of the translation AI Assist writes to: the message's own
+     * Bible version, or the site's default translation when it has none.
+     *
+     * @param   string  $version  The message's Bible version code, '' for none.
+     *
+     * @return  string  The name, such as King James Version
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function translationName(string $version): string
+    {
+        $version = trim($version);
+
+        return CwmbibleVersionHelper::versionName($version !== '' ? $version : CwmbibleVersionHelper::getDefaultVersion());
     }
 
     /**
@@ -818,7 +872,9 @@ class CwmaiHelper
      * @param   array  $fields   Which fields to generate: ['topics' => bool, 'intro' => bool, 'text' => bool]
      * @param   array  $options  has_chapters and suggest_chapters (bool), duration (seconds, 0 when unknown),
      *                           voice, teacher, length ('standard' or 'short'), language (an instruction
-     *                           sentence) and instructions (the site's additional instructions)
+     *                           sentence), tradition, beliefs and sources (the ministry's), translation
+     *                           (the Bible translation's name) and instructions (the site's additional
+     *                           instructions)
      *
      * @return  string
      *
@@ -836,6 +892,10 @@ class CwmaiHelper
         $short            = ($options['length'] ?? 'standard') === 'short';
         $language         = trim((string) ($options['language'] ?? ''));
         $siteInstructions = trim((string) ($options['instructions'] ?? ''));
+        $tradition        = trim((string) ($options['tradition'] ?? ''));
+        $beliefs          = trim((string) ($options['beliefs'] ?? ''));
+        $sources          = trim((string) ($options['sources'] ?? ''));
+        $translation      = trim((string) ($options['translation'] ?? ''));
 
         $instructions = [];
         $jsonKeys     = [];
@@ -943,6 +1003,28 @@ class CwmaiHelper
 
         if (!$suggestChapters) {
             $jsonKeys[] = '"chapters":[]';
+        }
+
+        if ($tradition !== '') {
+            $instructions[] = 'This ministry\'s faith tradition is ' . $tradition . '. Write within it, and never present '
+                . 'another tradition\'s teaching as this ministry\'s.';
+        }
+
+        if ($beliefs !== '') {
+            $instructions[] = 'Beliefs this ministry holds. Keep your own explanations and applications consistent with '
+                . 'them, and never contradict them. They don\'t let you attribute anything to the teacher that the '
+                . "details don't contain:\n" . $beliefs;
+        }
+
+        if ($sources !== '') {
+            $instructions[] = 'Writings beyond the Bible this ministry draws on: ' . $sources . '. You may mention them by '
+                . 'name where they support a point. Quote one only when the details contain the quotation, and never '
+                . 'make one up.';
+        }
+
+        if ($translation !== '') {
+            $instructions[] = 'Bible translation: ' . $translation . '. When you quote a short phrase of scripture, quote '
+                . 'it from this translation.';
         }
 
         if ($siteInstructions !== '') {
