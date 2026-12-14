@@ -528,6 +528,9 @@ echo Route::_(
                                 </button>
                             </div>
                         </div>
+                        <p id="ai-chapters-skipped" class="alert alert-warning small mb-3" role="status" style="display:none;">
+                            <?php echo Text::_('JBS_CMN_AI_CHAPTERS_SKIPPED'); ?>
+                        </p>
                     </div>
                 </div>
                 <div class="modal-footer">
