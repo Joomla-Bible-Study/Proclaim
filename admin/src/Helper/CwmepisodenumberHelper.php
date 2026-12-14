@@ -27,11 +27,12 @@ use Joomla\Database\ParameterType;
 class CwmepisodenumberHelper
 {
     /**
-     * Compute the next episode number within a series.
+     * Compute the next episode number within a series: one past the highest
+     * episode any of its messages covers.
      *
-     * Only considers existing studynumber values that are plain non-negative
-     * integers — legacy/non-numeric values are ignored rather than breaking
-     * the computation.
+     * A combined number counts by its highest part, so after "5+6" comes 7.
+     * Numbers that aren't episodes (see episodes()) are ignored rather than
+     * breaking the computation.
      *
      * @param   DatabaseInterface  $db         Database driver
      * @param   int                $seriesId   The series to number within
@@ -44,18 +45,47 @@ class CwmepisodenumberHelper
     public static function nextNumber(DatabaseInterface $db, int $seriesId, ?int $excludeId = null): int
     {
         $query = $db->createQuery()
-            ->select('MAX(CAST(' . $db->quoteName('studynumber') . ' AS UNSIGNED))')
+            ->select($db->quoteName('studynumber'))
             ->from($db->quoteName('#__bsms_studies'))
             ->where($db->quoteName('series_id') . ' = ' . $seriesId)
-            ->where($db->quoteName('studynumber') . ' REGEXP ' . $db->quote('^[0-9]+$'));
+            ->where($db->quoteName('studynumber') . ' REGEXP ' . $db->quote('^[0-9 +]+$'));
 
         if ($excludeId !== null) {
             $query->where($db->quoteName('id') . ' != ' . $excludeId);
         }
 
-        $db->setQuery($query);
+        $highest = 0;
 
-        return (int) $db->loadResult() + 1;
+        foreach ($db->setQuery($query)->loadColumn() ?: [] as $number) {
+            $episodes = self::episodes((string) $number);
+
+            if ($episodes !== []) {
+                $highest = max($highest, ...$episodes);
+            }
+        }
+
+        return $highest + 1;
+    }
+
+    /**
+     * The episodes a stored number covers: "5" covers 5, and a combined
+     * number such as "5+6" covers each part.
+     *
+     * A number that isn't digits, or digits joined by "+", covers no episode.
+     *
+     * @param   string  $number  A stored episode number.
+     *
+     * @return  int[]  The episodes, in the order written, without repeats
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function episodes(string $number): array
+    {
+        if (preg_match('/^\s*\d+(?:\s*\+\s*\d+)*\s*$/', $number) !== 1) {
+            return [];
+        }
+
+        return array_values(array_unique(array_map('intval', preg_split('/\s*\+\s*/', trim($number)))));
     }
 
     /**
@@ -116,36 +146,121 @@ class CwmepisodenumberHelper
     }
 
     /**
-     * Find every series with more than one message sharing the same episode
-     * number, for the admin audit report.
+     * Find every group of messages in a series whose episode numbers are the
+     * same or overlap, for the admin audit report.
+     *
+     * Numbers overlap when they cover a common episode, so "5" and "5+6" do,
+     * and so do "4+5" and "5+6". Messages linked through any shared episode
+     * form one group. A number that covers no episode is compared as written,
+     * ignoring case and surrounding spaces.
      *
      * @param   DatabaseInterface  $db  Database driver
      *
-     * @return  array  Rows: {series_id, series_text, studynumber, message_ids, titles}
+     * @return  array  Rows: {series_id, series_text, studynumber (the members' numbers, comma-separated), message_ids, titles, messages: [{id, title, number}]}
      *
      * @since   10.5.6
      */
     public static function findAllDuplicates(DatabaseInterface $db): array
     {
         $query = $db->createQuery()
-            ->select([
-                $db->quoteName('st.series_id'),
-                $db->quoteName('s.series_text'),
-                $db->quoteName('st.studynumber'),
-                'GROUP_CONCAT(' . $db->quoteName('st.id') . ' ORDER BY ' . $db->quoteName('st.id') . ') AS ' . $db->quoteName('message_ids'),
-                'GROUP_CONCAT(' . $db->quoteName('st.studytitle') . ' ORDER BY ' . $db->quoteName('st.id') . " SEPARATOR ' | ') AS " . $db->quoteName('titles'),
-            ])
+            ->select($db->quoteName(['st.id', 'st.series_id', 's.series_text', 'st.studynumber', 'st.studytitle']))
             ->from($db->quoteName('#__bsms_studies', 'st'))
             ->join('INNER', $db->quoteName('#__bsms_series', 's') . ' ON ' . $db->quoteName('s.id') . ' = ' . $db->quoteName('st.series_id'))
             ->where($db->quoteName('st.series_id') . ' > 0')
             ->where($db->quoteName('st.studynumber') . " != ''")
             ->where($db->quoteName('st.studynumber') . ' IS NOT NULL')
-            ->group([$db->quoteName('st.series_id'), $db->quoteName('st.studynumber')])
-            ->having('COUNT(*) > 1')
-            ->order($db->quoteName('s.series_text') . ', CAST(' . $db->quoteName('st.studynumber') . ' AS UNSIGNED)');
-        $db->setQuery($query);
+            ->order([$db->quoteName('s.series_text'), $db->quoteName('st.series_id'), $db->quoteName('st.id')]);
 
-        return $db->loadObjectList() ?: [];
+        $bySeries = [];
+
+        foreach ($db->setQuery($query)->loadObjectList() ?: [] as $message) {
+            $bySeries[(int) $message->series_id][] = $message;
+        }
+
+        $rows = [];
+
+        foreach ($bySeries as $seriesId => $messages) {
+            foreach (self::overlapGroups($messages) as $group) {
+                $rows[] = (object) [
+                    'series_id'   => $seriesId,
+                    'series_text' => (string) $group[0]->series_text,
+                    'studynumber' => implode(', ', array_unique(array_map(static fn ($m): string => trim((string) $m->studynumber), $group))),
+                    'message_ids' => implode(',', array_map(static fn ($m): int => (int) $m->id, $group)),
+                    'titles'      => implode(' | ', array_map(static fn ($m): string => (string) $m->studytitle, $group)),
+                    'messages'    => array_map(
+                        static fn ($m): object => (object) ['id' => (int) $m->id, 'title' => (string) $m->studytitle, 'number' => trim((string) $m->studynumber)],
+                        $group
+                    ),
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Split one series' messages into the groups of two or more whose numbers
+     * share an episode, directly or through another member.
+     *
+     * Groups come in order of their first message, and members in id order.
+     *
+     * @param   object[]  $messages  The series' numbered messages, in id order.
+     *
+     * @return  array<int, object[]>  The groups
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function overlapGroups(array $messages): array
+    {
+        // What each message covers: its episodes, or its number as written.
+        $keys  = [];
+        $byKey = [];
+
+        foreach ($messages as $i => $message) {
+            $number   = (string) $message->studynumber;
+            $episodes = self::episodes($number);
+            $keys[$i] = $episodes !== []
+                ? array_map(static fn (int $e): string => 'episode:' . $e, $episodes)
+                : ['written:' . mb_strtolower(trim($number))];
+
+            foreach ($keys[$i] as $key) {
+                $byKey[$key][] = $i;
+            }
+        }
+
+        $seen   = [];
+        $groups = [];
+
+        foreach (array_keys($messages) as $start) {
+            if (isset($seen[$start])) {
+                continue;
+            }
+
+            $seen[$start] = true;
+            $members      = [];
+            $queue        = [$start];
+
+            while ($queue !== []) {
+                $i         = array_pop($queue);
+                $members[] = $i;
+
+                foreach ($keys[$i] as $key) {
+                    foreach ($byKey[$key] as $j) {
+                        if (!isset($seen[$j])) {
+                            $seen[$j] = true;
+                            $queue[]  = $j;
+                        }
+                    }
+                }
+            }
+
+            if (\count($members) > 1) {
+                sort($members);
+                $groups[] = array_map(static fn (int $i): object => $messages[$i], $members);
+            }
+        }
+
+        return $groups;
     }
 
     /**

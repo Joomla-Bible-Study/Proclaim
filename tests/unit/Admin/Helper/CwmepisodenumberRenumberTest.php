@@ -230,6 +230,44 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
     }
 
     /**
+     * The episodes a stored number covers.
+     *
+     * @param   string  $number    A stored episode number.
+     * @param   int[]   $expected  The episodes it covers.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('episodeCases')]
+    public function testEpisodes(string $number, array $expected): void
+    {
+        $this->assertSame($expected, CwmepisodenumberHelper::episodes($number));
+    }
+
+    /**
+     * Stored numbers and the episodes each covers.
+     *
+     * @return  array<string, array{string, int[]}>  Cases by description
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function episodeCases(): array
+    {
+        return [
+            'a plain number'          => ['12', [12]],
+            'a leading zero'          => ['05', [5]],
+            'a pair'                  => ['5+6', [5, 6]],
+            'three parts with spaces' => [' 4 + 5 + 6 ', [4, 5, 6]],
+            'a repeated part'         => ['5+5', [5]],
+            'blank'                   => ['', []],
+            'another separator'       => ['2&3', []],
+            'a trailing plus'         => ['2+', []],
+            'text'                    => ['Part A', []],
+        ];
+    }
+
+    /**
      * The fingerprint changes whenever the plan does, and only then.
      *
      * @return  void

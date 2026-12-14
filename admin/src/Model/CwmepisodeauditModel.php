@@ -79,7 +79,8 @@ class CwmepisodeauditModel extends BaseDatabaseModel
     public const string MISSING = 'missing';
 
     /**
-     * Every series with more than one message sharing the same episode number.
+     * Every group of messages in a series whose episode numbers are the same
+     * or overlap, such as 5 and 5+6.
      *
      * @return  array
      *
