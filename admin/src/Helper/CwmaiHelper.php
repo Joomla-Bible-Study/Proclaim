@@ -1061,9 +1061,9 @@ class CwmaiHelper
         }
 
         if ($sources !== '') {
-            $instructions[] = 'Writings beyond the Bible this ministry draws on: ' . $sources . '. You may mention them by '
-                . 'name where they support a point. Quote one only when the details contain the quotation, and never '
-                . 'make one up.';
+            $instructions[] = 'Writings beyond the Bible this ministry draws on: ' . $sources . '. You may point readers '
+                . 'to them by name. Say what one of them teaches, or quote it, only when the details contain it; never '
+                . 'summarize or quote them from memory.';
         }
 
         if ($translation !== '') {

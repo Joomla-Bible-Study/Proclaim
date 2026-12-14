@@ -932,7 +932,7 @@ class CwmaiHelperTest extends ProclaimTestCase
         $prompt = self::systemPrompt([
             'tradition'    => 'Seventh-day Adventist',
             'beliefs'      => 'The seventh-day Sabbath.',
-            'sources'      => "Ellen G. White's writings",
+            'sources'      => 'the 28 Fundamental Beliefs',
             'translation'  => 'King James Version',
             'instructions' => 'Keep paragraphs short.',
         ]);
@@ -942,7 +942,7 @@ class CwmaiHelperTest extends ProclaimTestCase
             "This ministry's faith tradition is Seventh-day Adventist. Write within it, and never present another tradition's teaching as this ministry's.",
             'Beliefs this ministry holds.',
             'The seventh-day Sabbath.',
-            "Writings beyond the Bible this ministry draws on: Ellen G. White's writings.",
+            'Writings beyond the Bible this ministry draws on: the 28 Fundamental Beliefs.',
             'Bible translation: King James Version. When you quote a short phrase of scripture, quote it from this translation.',
             'Additional instructions from this site.',
             'Respond ONLY with valid JSON',
@@ -976,8 +976,8 @@ class CwmaiHelperTest extends ProclaimTestCase
 
     /**
      * Beliefs shape the AI's own explanations but never license claims about
-     * what the teacher said, and other sources are never quoted unless the
-     * details hold the quotation.
+     * what the teacher said, and other sources may be named, but what they
+     * teach is stated only from the details, never from memory.
      *
      * @return  void
      *
@@ -994,7 +994,8 @@ class CwmaiHelperTest extends ProclaimTestCase
             $prompt
         );
         $this->assertStringContainsString(
-            'Quote one only when the details contain the quotation, and never make one up.',
+            'You may point readers to them by name. Say what one of them teaches, or quote it, only when the details '
+            . 'contain it; never summarize or quote them from memory.',
             $prompt
         );
     }
