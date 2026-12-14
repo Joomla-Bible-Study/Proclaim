@@ -349,6 +349,24 @@ class CWMAddonResi extends CWMAddon
     }
 
     /**
+     * The permission each AJAX action needs; see CWMAddon::getAjaxActionScopes().
+     *
+     * The server form tests the credentials, and the media file form reads
+     * a video's details.
+     *
+     * @return  array<string, string>  Scope by action name
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getAjaxActionScopes(): array
+    {
+        return [
+            'testApi'     => 'server',
+            'getMetadata' => 'content',
+        ];
+    }
+
+    /**
      * Handle testApi AJAX action
      *
      * Tests the Resi.io OAuth credentials by calling POST /v1/oauth/token.
