@@ -40,10 +40,7 @@ use Joomla\CMS\Router\Route;
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($this->duplicates as $row) :
-                        $ids    = explode(',', $row->message_ids);
-                        $titles = explode(' | ', $row->titles);
-                    ?>
+                    <?php foreach ($this->duplicates as $row) : ?>
                         <tr>
                             <td>
                                 <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmserie.edit&id=' . (int) $row->series_id); ?>">
@@ -58,11 +55,12 @@ use Joomla\CMS\Router\Route;
                             <td><?php echo $this->escape($row->studynumber); ?></td>
                             <td>
                                 <ul class="list-unstyled mb-0">
-                                    <?php foreach ($ids as $i => $id) : ?>
+                                    <?php foreach ($row->messages as $message) : ?>
                                         <li>
-                                            <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmmessage.edit&id=' . (int) $id); ?>">
-                                                <?php echo $this->escape($titles[$i] ?? ('#' . (int) $id)); ?>
+                                            <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmmessage.edit&id=' . (int) $message->id); ?>">
+                                                <?php echo $this->escape($message->title !== '' ? $message->title : '#' . (int) $message->id); ?>
                                             </a>
+                                            <span class="text-body-secondary">(<?php echo $this->escape($message->number); ?>)</span>
                                         </li>
                                     <?php endforeach; ?>
                                 </ul>

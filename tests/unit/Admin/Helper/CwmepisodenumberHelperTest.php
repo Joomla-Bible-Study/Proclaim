@@ -277,4 +277,56 @@ class CwmepisodenumberHelperTest extends ProclaimTestCase
 
         $this->assertSame([], $match, 'A series with distinct episode numbers is not a duplicate group');
     }
+
+    /**
+     * A combined number counts by its highest part, so after 5+6 comes 7.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testNextNumberCountsTheHighestPartOfACombinedNumber(): void
+    {
+        $combined = $this->insertSermon('Episodes 5 and 6', $this->seriesId, '5+6');
+
+        $this->assertSame(7, CwmepisodenumberHelper::nextNumber($this->db, $this->seriesId));
+        $this->assertSame(5, CwmepisodenumberHelper::nextNumber($this->db, $this->seriesId, $combined), 'Without it, the plain numbers end at 4');
+    }
+
+    /**
+     * Numbers that share an episode form one group, linked through any
+     * member, and each member keeps its own number. Numbers that share
+     * nothing aren't reported.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testFindAllDuplicatesReportsOverlappingNumbers(): void
+    {
+        $pair    = $this->insertSeries('Overlap Test Pair');
+        $five    = $this->insertSermon('Episode 5', $pair, '5');
+        $fiveSix = $this->insertSermon('Episodes 5 and 6', $pair, '5+6');
+        $this->insertSermon('Episode 8', $pair, '8');
+
+        $chain    = $this->insertSeries('Overlap Test Chain');
+        $fourFive = $this->insertSermon('Episodes 4 and 5', $chain, '4+5');
+        $sixSeven = $this->insertSermon('Episodes 6 and 7', $chain, ' 6 + 7 ');
+        $linking  = $this->insertSermon('Episodes 5 and 6 linking', $chain, '5+6');
+
+        $bySeries = [];
+
+        foreach (CwmepisodenumberHelper::findAllDuplicates($this->db) as $row) {
+            $bySeries[(int) $row->series_id][] = $row;
+        }
+
+        $this->assertCount(1, $bySeries[$pair] ?? [], '8 overlaps nothing');
+        $this->assertSame('5, 5+6', $bySeries[$pair][0]->studynumber);
+        $this->assertSame($five . ',' . $fiveSix, $bySeries[$pair][0]->message_ids);
+        $this->assertSame(['5', '5+6'], array_column($bySeries[$pair][0]->messages, 'number'));
+
+        $this->assertCount(1, $bySeries[$chain] ?? [], 'Linked through 5+6, the three form one group');
+        $this->assertSame([$fourFive, $sixSeven, $linking], array_column($bySeries[$chain][0]->messages, 'id'));
+        $this->assertSame('4+5, 6 + 7, 5+6', $bySeries[$chain][0]->studynumber);
+    }
 }
