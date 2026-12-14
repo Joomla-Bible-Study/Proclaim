@@ -29,8 +29,26 @@
             }
         };
 
-        traditionEl.addEventListener('input', fillSources);
+        // Only a pick or a finished entry fills it: typing "Reformed Baptist"
+        // passes through "Reformed" on the way.
         traditionEl.addEventListener('change', fillSources);
+        traditionEl.addEventListener('input', (event) => {
+            if (event.inputType === 'insertReplacementText') {
+                fillSources();
+            }
+        });
+    }
+
+    // Showon checks the key on keyup and change, and a key pasted or dropped
+    // with the mouse fires neither until the field loses focus.
+    const apiKeyEl = document.getElementById('jform_params_ai_api_key');
+
+    if (apiKeyEl) {
+        apiKeyEl.addEventListener('input', (event) => {
+            if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') {
+                apiKeyEl.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
     }
 
     const config       = document.getElementById('ai-models-config');
