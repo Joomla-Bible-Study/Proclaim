@@ -237,6 +237,7 @@ class CwmmessageController extends FormController
             'generate_intro'    => (bool) $input->post->getInt('generate_intro', 1),
             'generate_text'     => (bool) $input->post->getInt('generate_text', 1),
             'generate_chapters' => (bool) $input->post->getInt('generate_chapters', 1),
+            'language'          => $input->post->getString('language', ''),
         ];
 
         // Look up teacher name for AI voice context
@@ -257,6 +258,8 @@ class CwmmessageController extends FormController
         $mediaFileId = $input->post->getInt('media_file_id', 0);
         $app         = Factory::getApplication();
         $finish      = self::finishRequestFunction();
+
+        $context['media_file_id'] = $mediaFileId;
 
         // Without a way to keep PHP running after the reply, generate within this
         // request, as AI Assist always did.
@@ -281,7 +284,7 @@ class CwmmessageController extends FormController
         try {
             $job = $jobs->start(
                 (int) $app->getIdentity()->id,
-                CwmaiHelper::requestKey($context + ['media_file_id' => $mediaFileId])
+                CwmaiHelper::requestKey($context)
             );
         } catch (\Exception $e) {
             echo json_encode(['error' => $e->getMessage()]);

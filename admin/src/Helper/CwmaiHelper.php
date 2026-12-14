@@ -16,9 +16,12 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Joomla\Http\HttpFactory;
 use Joomla\Http\Response;
 use Joomla\Registry\Registry;
@@ -86,6 +89,14 @@ class CwmaiHelper
     public const int GENERATION_TIMEOUT = 120;
 
     /**
+     * The most characters of a site's additional instructions sent to the
+     * model, matching the form field's limit.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const int INSTRUCTIONS_MAX = 2000;
+
+    /**
      * Generate sermon content (topics, description, study text) using AI
      *
      * Results are cached for 5 minutes per unique context to avoid redundant
@@ -98,10 +109,13 @@ class CwmaiHelper
      *
      * @param   array  $context  Sermon context: title, scripture, video_title, video_description,
      *                           video_tags, existing_intro, existing_text, existing_topics,
-     *                           generate_topics, generate_intro, generate_text, video_chapters
+     *                           generate_topics, generate_intro, generate_text, generate_chapters,
+     *                           video_chapters, video_duration, media_file_id (0 for none, which
+     *                           also keys the request by the file's stored duration) and
+     *                           language (the message's language tag, '' or '*' for all)
      *
      * @return  array  Generated content: ['topics' => string[], 'studyintro' => string, 'studytext' => string,
-     *                 'chapters' => array]
+     *                 'chapters' => array, 'chapters_skipped' => bool]
      *
      * @throws  \RuntimeException|\Exception  If API call fails or is not configured
      * @since   10.1.0
@@ -157,6 +171,14 @@ class CwmaiHelper
      */
     public static function requestKey(array $context): string
     {
+        // The background job's key is made before the video is looked up, so the
+        // stored duration, which decides whether chapters can be suggested, goes in.
+        $mediaFileId = (int) ($context['media_file_id'] ?? 0);
+
+        if ($mediaFileId > 0) {
+            $context['stored_duration'] = self::storedDuration($mediaFileId);
+        }
+
         return self::requestKeyFor($context, Cwmparams::getAdmin()->params);
     }
 
@@ -164,8 +186,9 @@ class CwmaiHelper
      * The request key for a context under the given admin settings.
      *
      * It covers the provider and the model, which decide who answers, and the
-     * voice, which changes the instructions. The API key is left out: it
-     * decides who pays, not what comes back.
+     * voice, length and additional instructions, which change the
+     * instructions. The API key is left out: it decides who pays, not what
+     * comes back.
      *
      * @param   array     $context  Sermon context, as passed to generateSermonContent()
      * @param   Registry  $params   The admin settings.
@@ -181,6 +204,8 @@ class CwmaiHelper
             $params->get('ai_provider', self::PROVIDER_CLAUDE),
             $params->get('ai_model', ''),
             $params->get('ai_voice', 'third_person'),
+            $params->get('ai_length', 'standard'),
+            self::additionalInstructions($params),
         ];
 
         // A key must always come out: invalid UTF-8 is replaced rather than
@@ -199,10 +224,11 @@ class CwmaiHelper
      * @param   array  $context  Sermon context, as for generateSermonContent()
      *
      * @return  array  Generated content: ['topics' => string[], 'studyintro' => string, 'studytext' => string,
-     *                 'chapters' => array]
+     *                 'chapters' => array, 'chapters_skipped' => bool]; chapters_skipped is true when chapters
+     *                 were wanted but the video's length wasn't known
      *
      * @since   10.7.15
-     * @throws  \RuntimeException|\Exception  If the API call fails or AI Assist is not configured
+     * @throws  \RuntimeException|\Exception  If the API call fails, AI Assist is not configured, or there are no details to work from
      */
     public static function generateSermonContentUncached(array $context): array
     {
@@ -215,6 +241,11 @@ class CwmaiHelper
             throw new \RuntimeException(Text::_('JBS_CMN_AI_NO_API_KEY'));
         }
 
+        // With nothing to work from, a model could only invent a sermon.
+        if (!self::hasDetails($context)) {
+            throw new \RuntimeException(Text::_('JBS_CMN_AI_NEEDS_DETAILS'));
+        }
+
         // Determine which fields to generate
         $fields = [
             'topics' => !empty($context['generate_topics'] ?? true),
@@ -222,33 +253,287 @@ class CwmaiHelper
             'text'   => !empty($context['generate_text'] ?? true),
         ];
 
-        $wantChapters    = !empty($context['generate_chapters'] ?? true);
-        $hasChapters     = $wantChapters && !empty($context['video_chapters']);
-        // Suggest chapters whenever the user wants them and none exist yet —
-        // the AI can infer logical structure from sermon content alone.
-        $suggestChapters = $wantChapters && !$hasChapters;
+        $chapterMode     = self::chapterMode($context);
+        $hasChapters     = $chapterMode === 'existing';
+        $suggestChapters = $chapterMode === 'suggest';
+        $duration        = max(0, (int) ($context['video_duration'] ?? 0));
 
-        $voice        = $params->get('ai_voice', 'third_person');
-        $teacherName  = $context['teacher_name'] ?? '';
-        $systemPrompt = self::buildSystemPrompt($fields, $hasChapters, $suggestChapters, $voice, $teacherName);
-        $userMessage  = self::buildUserMessage($context);
+        if ($fields['topics']) {
+            $context['site_topics'] = CwmtopicSuggestionHelper::siteTopicNames();
+        }
 
-        return match ($provider) {
+        $systemPrompt = self::buildSystemPrompt($fields, [
+            'has_chapters'     => $hasChapters,
+            'suggest_chapters' => $suggestChapters,
+            'duration'         => $duration,
+            'voice'            => $params->get('ai_voice', 'third_person'),
+            'teacher'          => $context['teacher_name'] ?? '',
+            'length'           => $params->get('ai_length', 'standard'),
+            'language'         => self::languageInstruction((string) ($context['language'] ?? '')),
+            'instructions'     => self::additionalInstructions($params),
+        ]);
+        $userMessage = self::buildUserMessage($context);
+
+        $result = match ($provider) {
             self::PROVIDER_GEMINI => self::callGemini($apiKey, $model ?: self::GEMINI_DEFAULT_MODEL, $systemPrompt, $userMessage),
             self::PROVIDER_OPENAI => self::callOpenAI($apiKey, $model ?: 'gpt-4o-mini', $systemPrompt, $userMessage),
             default               => self::callClaude($apiKey, $model ?: 'claude-haiku-4-5-20251001', $systemPrompt, $userMessage),
         };
+
+        return self::shapeResult($result, $chapterMode, $duration);
+    }
+
+    /**
+     * The reply as AI Assist hands it back: chapters only when they were to be
+     * suggested and follow YouTube's rules, and whether they were skipped
+     * because the video's length isn't known.
+     *
+     * @param   array   $result       The parsed reply.
+     * @param   string  $chapterMode  The request's mode, from chapterMode().
+     * @param   int     $duration     The video's length in seconds, 0 when unknown.
+     *
+     * @return  array  The reply, with chapters and chapters_skipped set
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function shapeResult(array $result, string $chapterMode, int $duration): array
+    {
+        $result['chapters'] = $chapterMode === 'suggest'
+            ? self::suggestedChapters((array) ($result['chapters'] ?? []), $duration)
+            : [];
+        $result['chapters_skipped'] = $chapterMode === 'skipped';
+
+        return $result;
+    }
+
+    /**
+     * The model's suggested chapters, kept only when they follow YouTube's rules
+     * within the video's length: at least three, the first at 0:00, each at
+     * least 10 seconds after the one before, and the last at least 10 seconds
+     * before the end. A chapter without a label or a start is dropped, and the
+     * earliest is moved to 0:00.
+     *
+     * @param   array  $chapters  The chapters in the model's reply.
+     * @param   int    $duration  The video's length in seconds.
+     *
+     * @return  array  Array of ['time' => '2:30', 'seconds' => 150, 'label' => 'Main Point'], or [] when
+     *                 fewer than three follow the rules
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function suggestedChapters(array $chapters, int $duration): array
+    {
+        $starts = [];
+
+        foreach ($chapters as $chapter) {
+            if (!\is_array($chapter) || !\is_string($chapter['label'] ?? null)) {
+                continue;
+            }
+
+            $label   = trim(preg_replace('/\s+/u', ' ', CwmproclaimHelper::stripMarkup($chapter['label'])) ?? '');
+            $seconds = self::chapterStart($chapter);
+
+            if ($label !== '' && $seconds !== null && $seconds <= $duration - 10) {
+                $starts[] = ['seconds' => $seconds, 'label' => $label];
+            }
+        }
+
+        usort($starts, static fn (array $a, array $b): int => $a['seconds'] <=> $b['seconds']);
+
+        $kept = [];
+
+        foreach ($starts as $chapter) {
+            if ($kept === []) {
+                $chapter['seconds'] = 0;
+            } elseif ($chapter['seconds'] - $kept[\count($kept) - 1]['seconds'] < 10) {
+                continue;
+            }
+
+            $kept[] = $chapter;
+        }
+
+        if (\count($kept) < 3) {
+            return [];
+        }
+
+        return array_map(
+            static fn (array $chapter): array => ['time' => CwmdurationHelper::format($chapter['seconds'])] + $chapter,
+            $kept
+        );
+    }
+
+    /**
+     * A suggested chapter's start in seconds, from its whole seconds or from a
+     * time such as 2:30 or 1:02:03 at the start of its time.
+     *
+     * @param   array  $chapter  One chapter from the model's reply.
+     *
+     * @return  ?int  The start, or null when the chapter has none
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function chapterStart(array $chapter): ?int
+    {
+        $seconds = $chapter['seconds'] ?? null;
+
+        if (\is_int($seconds)) {
+            return $seconds >= 0 ? $seconds : null;
+        }
+
+        if (\is_string($seconds) && ctype_digit($seconds)) {
+            return (int) $seconds;
+        }
+
+        $time = $chapter['time'] ?? null;
+
+        if (\is_string($time) && preg_match('/^\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\b/', $time, $match)) {
+            return (int) $match[1] * 3600 + (int) $match[2] * 60 + (int) $match[3];
+        }
+
+        return null;
+    }
+
+    /**
+     * What AI Assist does about chapters for a request: 'none' when they
+     * aren't wanted, 'existing' when the video has some to link to, 'suggest'
+     * when it can place new ones within the video's known length, 'skipped'
+     * when the message's media file has no known length, and 'none' when there
+     * is no media file either.
+     *
+     * @param   array  $context  Sermon context, as for generateSermonContent()
+     *
+     * @return  string  One of none, existing, suggest or skipped
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function chapterMode(array $context): string
+    {
+        if (empty($context['generate_chapters'] ?? true)) {
+            return 'none';
+        }
+
+        if (!empty($context['video_chapters'])) {
+            return 'existing';
+        }
+
+        if ((int) ($context['video_duration'] ?? 0) > 0) {
+            return 'suggest';
+        }
+
+        return empty($context['media_file_id']) ? 'none' : 'skipped';
+    }
+
+    /**
+     * Whether a request carries anything to write from: a title, scripture,
+     * the video's details, or the message's current text or topics.
+     *
+     * @param   array  $context  Sermon context, as for generateSermonContent()
+     *
+     * @return  bool  True when there is something to work from
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function hasDetails(array $context): bool
+    {
+        $keys = ['title', 'scripture', 'video_title', 'video_description', 'video_tags', 'existing_intro', 'existing_text', 'existing_topics', 'video_chapters'];
+
+        foreach ($keys as $key) {
+            $value = $context[$key] ?? '';
+
+            if (\is_array($value) ? $value !== [] : trim(CwmproclaimHelper::stripMarkup((string) $value)) !== '') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The site's additional instructions for AI Assist, trimmed and capped at
+     * the length the form allows.
+     *
+     * @param   Registry  $params  The admin settings.
+     *
+     * @return  string  The instructions, or '' for none
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function additionalInstructions(Registry $params): string
+    {
+        return mb_substr(trim((string) $params->get('ai_instructions', '')), 0, self::INSTRUCTIONS_MAX);
+    }
+
+    /**
+     * The sentence telling the model which language to write in.
+     *
+     * A message set to one language is written in it. One set to all
+     * languages is written in the language of its details, falling back to
+     * the site's default. Only the language is named, not the region, so an
+     * English site isn't steered to one country's spelling.
+     *
+     * @param   string  $tag  The message's language, such as es-ES, or '' or '*' for all.
+     *
+     * @return  string  The instruction
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function languageInstruction(string $tag): string
+    {
+        $named = static function (string $languageTag): string {
+            $name = (string) (LanguageHelper::getMetadata($languageTag)['name'] ?? '');
+            $name = trim((string) preg_replace('/\s*\(.*\)\s*$/', '', $name));
+
+            return $name !== '' ? $name : $languageTag;
+        };
+
+        $tag = trim($tag);
+
+        if ($tag !== '' && $tag !== '*') {
+            return 'Write everything in ' . $named($tag) . ', the language of this message.';
+        }
+
+        $site = (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+
+        return 'Write in the language the details are written in; if that is unclear, use ' . $named($site) . '.';
+    }
+
+    /**
+     * The duration stored on a media file, in seconds.
+     *
+     * @param   int  $mediaFileId  The media file record ID
+     *
+     * @return  int  The duration, 0 when none is stored or the file doesn't exist
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function storedDuration(int $mediaFileId): int
+    {
+        if ($mediaFileId <= 0) {
+            return 0;
+        }
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName('params'))
+            ->from($db->quoteName('#__bsms_mediafiles'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $mediaFileId, ParameterType::INTEGER);
+
+        return CwmdurationHelper::seconds(new Registry((string) $db->setQuery($query)->loadResult()));
     }
 
     /**
      * Retrieve video context/metadata from a media file's platform
      *
      * Loads the media file record, determines the platform, and fetches
-     * video title, description, and tags where available.
+     * video title, description, and tags where available. The video's length
+     * comes from the platform when it gives one, else from the duration
+     * stored on the media file.
      *
      * @param   int  $mediaFileId  The media file record ID
      *
-     * @return  array  Normalized: ['video_title' => string, 'video_description' => string, 'video_tags' => string[]]
+     * @return  array  Normalized: ['video_title' => string, 'video_description' => string, 'video_tags' => string[],
+     *                 'video_chapters' => array, 'video_duration' => int seconds, 0 when unknown]
      *
      * @since   10.1.0
      */
@@ -284,7 +569,7 @@ class CwmaiHelper
         }
 
         try {
-            return match ($serverType) {
+            $video = match ($serverType) {
                 'youtube' => self::fetchYouTubeMetadata($filename, (int) $row->server_id),
                 'vimeo'   => self::fetchVimeoMetadata($filename),
                 default   => $empty,
@@ -296,8 +581,12 @@ class CwmaiHelper
             // genuinely has no metadata, with no diagnostic trail.
             CwmDebug::error('getVideoContext failed for media file ' . $mediaFileId, $e, 'ai');
 
-            return $empty;
+            $video = $empty;
         }
+
+        $video['video_duration'] = (int) ($video['video_duration'] ?? 0) ?: CwmdurationHelper::seconds($params);
+
+        return $video;
     }
 
     /**
@@ -520,13 +809,16 @@ class CwmaiHelper
     }
 
     /**
-     * Build the system prompt for sermon content generation
+     * Build the system prompt for sermon content generation.
      *
-     * @param   array   $fields           Which fields to generate: ['topics' => bool, 'intro' => bool, 'text' => bool]
-     * @param   bool    $hasChapters      Whether the video already has chapter timestamps
-     * @param   bool    $suggestChapters  Whether the AI should suggest chapter timestamps
-     * @param   string  $voice
-     * @param   string  $teacherName
+     * The built-in guidance comes first, then any additional instructions the
+     * site added, and last the JSON reply format, which nothing before it can
+     * change.
+     *
+     * @param   array  $fields   Which fields to generate: ['topics' => bool, 'intro' => bool, 'text' => bool]
+     * @param   array  $options  has_chapters and suggest_chapters (bool), duration (seconds, 0 when unknown),
+     *                           voice, teacher, length ('standard' or 'short'), language (an instruction
+     *                           sentence) and instructions (the site's additional instructions)
      *
      * @return  string
      *
@@ -534,11 +826,17 @@ class CwmaiHelper
      */
     private static function buildSystemPrompt(
         array $fields = ['topics' => true, 'intro' => true, 'text' => true],
-        bool $hasChapters = false,
-        bool $suggestChapters = false,
-        string $voice = 'third_person',
-        string $teacherName = ''
+        array $options = []
     ): string {
+        $hasChapters      = !empty($options['has_chapters']);
+        $suggestChapters  = !empty($options['suggest_chapters']);
+        $duration         = (int) ($options['duration'] ?? 0);
+        $voice            = (string) ($options['voice'] ?? 'third_person');
+        $teacherName      = (string) ($options['teacher'] ?? '');
+        $short            = ($options['length'] ?? 'standard') === 'short';
+        $language         = trim((string) ($options['language'] ?? ''));
+        $siteInstructions = trim((string) ($options['instructions'] ?? ''));
+
         $instructions = [];
         $jsonKeys     = [];
 
@@ -561,12 +859,19 @@ class CwmaiHelper
             . 'Your task is to analyze sermon information and generate the requested content. '
             . $voiceGuide;
 
+        $instructions[] = 'Work only from the details you are given. Do not attribute points, stories, illustrations '
+            . 'or quotations to the teacher unless the details contain them, and do not invent facts about the church, '
+            . 'the teacher or the occasion. When the details are thin, write a shorter study of the scripture and the '
+            . 'title rather than a recap of a sermon you have not heard.'
+            . ($language !== '' ? ' ' . $language : '');
+
         $index = 1;
 
         if (!empty($fields['topics'])) {
             $instructions[] = $index . '. **Topics** (5-10 relevant topic tags) — short single words or two-word phrases '
                 . 'that categorize the sermon. Examples: "Faith", "Prayer", "Holy Spirit", "Spiritual Growth", '
-                . '"Forgiveness". Use title case.';
+                . '"Forgiveness". Use title case. When the details list the site\'s existing topics, use those whenever '
+                . 'one fits, spelled exactly as listed, and add a new topic only when none fits.';
             $jsonKeys[] = '"topics":["Topic1","Topic2"]';
             $index++;
         }
@@ -579,18 +884,17 @@ class CwmaiHelper
         }
 
         if (!empty($fields['text'])) {
-            $textInstruction = $index . '. **Study Text** (studytext) — a thorough, detailed writeup of what the teacher '
-                . 'actually preached. This is the primary content piece and should be **substantial** — aim for 6-10 '
-                . 'paragraphs (800-1500 words). Structure it as a comprehensive sermon recap covering:'
+            $textInstruction = $index . '. **Study Text** (studytext) — a writeup of the message for someone who '
+                . 'missed it. This is the primary content piece — aim for '
+                . ($short ? '3-5 paragraphs (300-600 words)' : '6-10 paragraphs (800-1500 words)')
+                . '. Structure it around what the details support:'
                 . "\n   - Opening context and why this scripture matters today"
-                . "\n   - Each major point the teacher made, with supporting scripture"
-                . "\n   - Key illustrations, stories, or real-world examples used"
+                . "\n   - The points the details show the message made, with supporting scripture"
                 . "\n   - Practical application — what should the listener do differently?"
-                . "\n   - Closing challenge or call to action"
-                . "\n   Someone who missed the sermon should be able to read this and walk away with "
-                . 'the same core understanding and conviction as someone who was there. '
+                . "\n   - A closing challenge or call to action"
+                . "\n   Describe only the illustrations, stories or examples the details mention. "
                 . 'Format with clean HTML for comfortable reading. Allowed tags: '
-                . '<p>, <strong>, <em>, <blockquote> (for scripture quotes), '
+                . '<p>, <strong>, <em>, <blockquote>, '
                 . '<h3> (for section headings within the text), <ul>/<ol>/<li> (for lists of points), '
                 . 'and <br>. Do not use markdown, <h1>, <h2>, or inline styles. '
                 . 'IMPORTANT: When referencing Bible verses, wrap them with the scripture plugin tag '
@@ -598,7 +902,9 @@ class CwmaiHelper
                 . '{scripture display="tooltip"}Book Chapter:Verse{/scripture}. '
                 . 'Examples: {scripture display="tooltip"}John 3:16{/scripture}, '
                 . '{scripture display="tooltip"}Ephesians 4:14-16{/scripture}. '
-                . 'Do NOT use plain text or HTML links for scripture references.';
+                . 'Do NOT use plain text or HTML links for scripture references. '
+                . 'Point to passages with the tag rather than quoting them, and quote no more than a short phrase: '
+                . 'Bible translations limit how much of their text may be reproduced.';
 
             if ($hasChapters) {
                 $textInstruction .= ' When referencing video chapters, embed clickable timestamp links using this format: '
@@ -612,11 +918,14 @@ class CwmaiHelper
         }
 
         if ($suggestChapters) {
-            $instructions[] = $index . '. **Suggested Chapters** (chapters) — Based on the sermon content, suggest 3-8 '
-                . 'logical chapter timestamps that divide the sermon into meaningful sections. The first chapter must '
-                . 'start at 0:00. Return as an array of objects with "time" (display format like "0:00" or "1:23:45") '
-                . 'and "label" (short chapter title).';
-            $jsonKeys[] = '"chapters":[{"time":"0:00","label":"Introduction"},{"time":"2:30","label":"Main Point"}]';
+            $instructions[] = $index . '. **Suggested Chapters** (chapters) — The video is '
+                . CwmdurationHelper::format($duration) . ' (' . $duration . ' seconds) long. Suggest 3-8 chapters that '
+                . 'divide it into meaningful sections, as YouTube requires: the first starts at 0 seconds, each later one '
+                . 'starts at least 10 seconds after the one before, and the last starts at least 10 seconds before the end. '
+                . 'Without a transcript the start times are estimates, so spread them sensibly over the length. Return '
+                . 'each chapter as an object with "seconds" (its start, in whole seconds from the beginning of the video) '
+                . 'and "label" (a short chapter title).';
+            $jsonKeys[] = '"chapters":[{"seconds":0,"label":"Introduction"},{"seconds":150,"label":"Main Point"}]';
         }
 
         // Instruct AI to return empty values for fields not requested
@@ -634,6 +943,11 @@ class CwmaiHelper
 
         if (!$suggestChapters) {
             $jsonKeys[] = '"chapters":[]';
+        }
+
+        if ($siteInstructions !== '') {
+            $instructions[] = 'Additional instructions from this site. Follow them, except where they conflict with the '
+                . "reply format below:\n" . $siteInstructions;
         }
 
         $instructions[] = '';
@@ -700,8 +1014,12 @@ class CwmaiHelper
             $parts[] = "Video Chapters:\n" . implode("\n", $chapterLines);
         }
 
-        if (empty($parts)) {
-            $parts[] = 'No sermon details provided. Generate generic church sermon content.';
+        if ((int) ($context['video_duration'] ?? 0) > 0) {
+            $parts[] = 'Video Length: ' . CwmdurationHelper::format((int) $context['video_duration']);
+        }
+
+        if (!empty($context['site_topics'])) {
+            $parts[] = "The site's existing topics: " . implode(', ', (array) $context['site_topics']);
         }
 
         return implode("\n", $parts);
@@ -936,9 +1254,10 @@ class CwmaiHelper
                     'items' => [
                         'type'       => 'object',
                         'properties' => [
-                            'time'  => ['type' => 'string'],
-                            'label' => ['type' => 'string'],
+                            'seconds' => ['type' => 'integer'],
+                            'label'   => ['type' => 'string'],
                         ],
+                        'required' => ['seconds', 'label'],
                     ],
                 ],
             ],

@@ -79,6 +79,25 @@ final class CwmdurationHelper
     }
 
     /**
+     * A media file's stored duration in seconds, 0 when it has none.
+     *
+     * @param   Registry  $params  The media file's params.
+     *
+     * @return  int  The duration
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function seconds(Registry $params): int
+    {
+        return max(
+            0,
+            (int) $params->get('media_hours', 0) * 3600
+            + (int) $params->get('media_minutes', 0) * 60
+            + (int) $params->get('media_seconds', 0)
+        );
+    }
+
+    /**
      * A duration as the message edit screen shows it: 1:02:03, or 4:05 under
      * an hour.
      *

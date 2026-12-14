@@ -12,6 +12,7 @@
 namespace CWM\Component\Proclaim\Tests\Admin\Helper;
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmdurationHelper;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
 use Joomla\Registry\Registry;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -630,7 +631,305 @@ class CwmaiHelperTest extends ProclaimTestCase
         $this->assertNotSame($key([]), $key(['ai_provider' => 'openai']), 'The provider changes who answers');
         $this->assertNotSame($key([]), $key(['ai_model' => 'm2']), 'The model changes who answers');
         $this->assertNotSame($key([]), $key([], ['title' => 'Hope']), 'The request itself');
+        $this->assertNotSame($key([]), $key(['ai_length' => 'short']), 'The length changes the instructions');
+        $this->assertNotSame($key([]), $key(['ai_instructions' => 'Quote the ESV.']), 'So do the additional instructions');
         $this->assertSame($key([]), $key(['ai_api_key' => 'k2']), 'The API key changes who pays, not the answer');
+    }
+
+    /**
+     * An unset length keys like Standard, and blank instructions like none,
+     * since both send the same prompt.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testUnsetLengthAndBlankInstructionsKeyLikeTheDefaults(): void
+    {
+        $context = ['title' => 'Grace'];
+
+        $this->assertSame(
+            CwmaiHelper::requestKeyFor($context, new Registry([])),
+            CwmaiHelper::requestKeyFor($context, new Registry(['ai_length' => 'standard', 'ai_instructions' => "  \n "]))
+        );
+    }
+
+    /**
+     * The site's instructions come after the built-in guidance and before the
+     * reply format, and they're capped at the form's length.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testAdditionalInstructionsSitBetweenTheGuidanceAndTheReplyFormat(): void
+    {
+        $prompt = self::systemPrompt(['instructions' => 'Quote the ESV.']);
+
+        $this->assertGreaterThan(strpos($prompt, 'Work only from the details'), strpos($prompt, 'Quote the ESV.'));
+        $this->assertLessThan(strpos($prompt, 'Respond ONLY with valid JSON'), strpos($prompt, 'Quote the ESV.'));
+        $this->assertStringNotContainsString('Additional instructions from this site', self::systemPrompt());
+        $this->assertSame(
+            CwmaiHelper::INSTRUCTIONS_MAX,
+            mb_strlen(CwmaiHelper::additionalInstructions(new Registry(['ai_instructions' => str_repeat('é', 3000)])))
+        );
+    }
+
+    /**
+     * The prompt asks for no invented content and points to scripture rather
+     * than quoting it at length.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testThePromptAsksForNothingInvented(): void
+    {
+        $prompt = self::systemPrompt();
+
+        $this->assertStringContainsString('Work only from the details you are given', $prompt);
+        $this->assertStringContainsString('quote no more than a short phrase', $prompt);
+        $this->assertStringNotContainsString('Each major point the teacher made', $prompt);
+        $this->assertStringNotContainsString('Key illustrations, stories', $prompt);
+        $this->assertStringNotContainsString('<blockquote> (for scripture quotes)', $prompt);
+    }
+
+    /**
+     * The study text's target follows the length setting.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testTheStudyTextLengthFollowsTheSetting(): void
+    {
+        $this->assertStringContainsString('800-1500 words', self::systemPrompt());
+        $this->assertStringContainsString('300-600 words', self::systemPrompt(['length' => 'short']));
+        $this->assertStringNotContainsString('800-1500 words', self::systemPrompt(['length' => 'short']));
+    }
+
+    /**
+     * Chapter times are asked for within the video's length, as YouTube
+     * requires them, and not at all when chapters aren't to be suggested.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testChapterTimesAreAskedForWithinTheVideosLength(): void
+    {
+        $prompt = self::systemPrompt(['suggest_chapters' => true, 'duration' => 8575]);
+
+        $this->assertStringContainsString('The video is 2:22:55 (8575 seconds) long', $prompt);
+        $this->assertStringContainsString(
+            'the first starts at 0 seconds, each later one starts at least 10 seconds after the one before, '
+            . 'and the last starts at least 10 seconds before the end',
+            $prompt
+        );
+        $this->assertStringNotContainsString('Suggested Chapters', self::systemPrompt());
+        $this->assertStringContainsString('"chapters":[]', self::systemPrompt());
+    }
+
+    /**
+     * A chapter's start is asked for in whole seconds, which leaves no time
+     * format to get wrong, and Gemini's schema holds every chapter to a start
+     * and a label.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testChapterStartsAreAskedForInWholeSeconds(): void
+    {
+        $prompt = self::systemPrompt(['suggest_chapters' => true, 'duration' => 600]);
+        $schema = (new \ReflectionMethod(CwmaiHelper::class, 'geminiResponseSchema'))->invoke(null);
+        $item   = $schema['properties']['chapters']['items'];
+
+        $this->assertStringContainsString('"chapters":[{"seconds":0,"label":"Introduction"}', $prompt);
+        $this->assertSame(['seconds', 'label'], $item['required']);
+        $this->assertSame('integer', $item['properties']['seconds']['type']);
+        $this->assertArrayNotHasKey('time', $item['properties']);
+    }
+
+    /**
+     * Suggested chapters are kept only when they follow YouTube's rules within
+     * the video's length, and come back with times AI Assist formats itself.
+     *
+     * @param   array  $chapters  The chapters in the model's reply.
+     * @param   int    $duration  The video's length in seconds.
+     * @param   array  $expected  The [time, label] pairs kept, in order.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('suggestedChapterProvider')]
+    public function testSuggestedChaptersFollowYouTubesRules(array $chapters, int $duration, array $expected): void
+    {
+        $kept = CwmaiHelper::suggestedChapters($chapters, $duration);
+
+        $this->assertSame($expected, array_map(static fn (array $c): array => [$c['time'], $c['label']], $kept));
+
+        foreach ($kept as $chapter) {
+            $this->assertSame($chapter['time'], CwmdurationHelper::format($chapter['seconds']));
+        }
+    }
+
+    /**
+     * Model replies and the chapters kept from them.
+     *
+     * @return  array<string, array{0: array, 1: int, 2: array}>  The cases, keyed by name
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function suggestedChapterProvider(): array
+    {
+        $three = [['seconds' => 0, 'label' => 'Opening'], ['seconds' => 150, 'label' => 'Teaching'], ['seconds' => 600, 'label' => 'Prayer']];
+        $kept  = [['0:00', 'Opening'], ['2:30', 'Teaching'], ['10:00', 'Prayer']];
+
+        return [
+            'whole seconds'        => [$three, 900, $kept],
+            'out of order'         => [array_reverse($three), 900, $kept],
+            'seconds as digits'    => [[['seconds' => '0', 'label' => 'Opening'], ['seconds' => '150', 'label' => 'Teaching'], ['seconds' => 600, 'label' => 'Prayer']], 900, $kept],
+            'first moved to 0:00'  => [[['seconds' => 45, 'label' => 'Opening'], ['seconds' => 150, 'label' => 'Teaching'], ['seconds' => 600, 'label' => 'Prayer']], 900, $kept],
+            'too close dropped'    => [[...$three, ['seconds' => 155, 'label' => 'Too soon']], 900, $kept],
+            'past the end dropped' => [[...$three, ['seconds' => 895, 'label' => 'Too late']], 900, $kept],
+            'fewer than three'     => [[['seconds' => 0, 'label' => 'Opening'], ['seconds' => 150, 'label' => 'Teaching']], 900, []],
+            'too short for three'  => [$three, 600, []],
+            'no label or no start' => [[...$three, ['seconds' => 300], ['label' => 'No start'], ['seconds' => 400, 'label' => '  '], ['seconds' => 450, 'label' => ['x']], ['seconds' => -5, 'label' => 'Negative'], 'junk'], 900, $kept],
+            'times instead'        => [[['time' => '0:00:00 - 0:18:20 Worship', 'label' => 'Worship'], ['time' => '18:20', 'label' => 'Reading'], ['time' => '1:02:15', 'label' => 'Message']], 8575, [['0:00', 'Worship'], ['18:20', 'Reading'], ['1:02:15', 'Message']]],
+            'runaway time dropped' => [[['time' => '0:' . str_repeat('0', 200), 'label' => 'Runaway'], ['seconds' => 150, 'label' => 'Teaching'], ['seconds' => 600, 'label' => 'Prayer']], 900, []],
+            'label cleaned'        => [[['seconds' => 0, 'label' => "<b>Opening</b>\n  words"], ['seconds' => 150, 'label' => 'Teaching'], ['seconds' => 600, 'label' => 'Prayer']], 900, [['0:00', 'Opening words'], ['2:30', 'Teaching'], ['10:00', 'Prayer']]],
+        ];
+    }
+
+    /**
+     * Chapters come back only when they were to be suggested: a reply that
+     * fills them anyway is emptied, and the skipped flag follows the mode.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testChaptersComeBackOnlyWhenTheyWereToBeSuggested(): void
+    {
+        $shape = static fn (string $mode): array => (new \ReflectionMethod(CwmaiHelper::class, 'shapeResult'))->invoke(
+            null,
+            ['topics' => [], 'chapters' => [['seconds' => 0, 'label' => 'A'], ['seconds' => 60, 'label' => 'B'], ['seconds' => 120, 'label' => 'C']]],
+            $mode,
+            600
+        );
+
+        foreach (['none', 'existing', 'skipped'] as $mode) {
+            $this->assertSame([], $shape($mode)['chapters'], $mode);
+        }
+
+        $this->assertSame(['0:00', '1:00', '2:00'], array_column($shape('suggest')['chapters'], 'time'));
+        $this->assertTrue($shape('skipped')['chapters_skipped']);
+        $this->assertFalse($shape('suggest')['chapters_skipped']);
+        $this->assertFalse($shape('none')['chapters_skipped']);
+    }
+
+    /**
+     * The details sent with the request include the video's length and the
+     * site's topics, and the old fallback for an empty request is gone.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testTheDetailsListTheVideosLengthAndTheSitesTopics(): void
+    {
+        $message = (string) (new \ReflectionMethod(CwmaiHelper::class, 'buildUserMessage'))->invoke(
+            null,
+            ['title' => 'Grace', 'video_duration' => 3723, 'site_topics' => ['Faith', 'Prayer']]
+        );
+
+        $this->assertStringContainsString('Video Length: 1:02:03', $message);
+        $this->assertStringContainsString("The site's existing topics: Faith, Prayer", $message);
+        $this->assertStringNotContainsString('Generate generic church sermon content', $message);
+    }
+
+    /**
+     * A request has details only when something about the message is filled
+     * in. Markup alone, blank text and the generation switches don't count.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testARequestNeedsSomethingToWorkFrom(): void
+    {
+        $this->assertFalse(CwmaiHelper::hasDetails([]));
+        $this->assertFalse(CwmaiHelper::hasDetails(['title' => '  ', 'existing_text' => '<p> </p>', 'video_tags' => [], 'generate_text' => true]));
+        $this->assertTrue(CwmaiHelper::hasDetails(['scripture' => 'John 3:16']));
+        $this->assertTrue(CwmaiHelper::hasDetails(['video_tags' => ['grace']]));
+        $this->assertStringContainsString('JBS_CMN_AI_NEEDS_DETAILS', self::methodBody('generateSermonContentUncached'));
+    }
+
+    /**
+     * Chapters are linked when the video has them and suggested only within a
+     * known length. A media file without one is skipped with a notice, and a
+     * message without a media file asks for none. A caller that looked the
+     * video up itself, without naming the media file, still gets chapters.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testChaptersAreSuggestedOnlyForAKnownLength(): void
+    {
+        $chapters = [['time' => '0:00', 'label' => 'Opening']];
+        $media    = ['media_file_id' => 7];
+
+        $this->assertSame('none', CwmaiHelper::chapterMode($media + ['generate_chapters' => false, 'video_duration' => 600]));
+        $this->assertSame('none', CwmaiHelper::chapterMode([]), 'No media file, so no notice about its length');
+        $this->assertSame('existing', CwmaiHelper::chapterMode($media + ['video_chapters' => $chapters]));
+        $this->assertSame('suggest', CwmaiHelper::chapterMode($media + ['video_duration' => 600]));
+        $this->assertSame('skipped', CwmaiHelper::chapterMode($media + ['video_duration' => 0]));
+        $this->assertSame('skipped', CwmaiHelper::chapterMode($media));
+        $this->assertSame('suggest', CwmaiHelper::chapterMode(['video_duration' => 600]), 'Looked up without the id');
+        $this->assertSame('existing', CwmaiHelper::chapterMode(['video_chapters' => $chapters]), 'Looked up without the id');
+    }
+
+    /**
+     * A message set to one language is written in it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testAMessagesOwnLanguageIsTheOneToWriteIn(): void
+    {
+        $this->assertMatchesRegularExpression(
+            '/^Write everything in \S.*, the language of this message\.$/',
+            CwmaiHelper::languageInstruction('es-ES')
+        );
+    }
+
+    /**
+     * The system prompt for the given options, with every field requested
+     * unless others are given.
+     *
+     * @param   array  $options  The options buildSystemPrompt() takes.
+     * @param   array  $fields   Which fields to generate.
+     *
+     * @return  string  The prompt
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    private static function systemPrompt(array $options = [], array $fields = ['topics' => true, 'intro' => true, 'text' => true]): string
+    {
+        return (string) (new \ReflectionMethod(CwmaiHelper::class, 'buildSystemPrompt'))->invoke(null, $fields, $options);
     }
 
     /**

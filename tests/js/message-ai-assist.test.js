@@ -207,6 +207,60 @@ describe('message-ai-assist', () => {
             includes(document.getElementById('ai-chapters-text').value, '5:30 Teaching');
         });
 
+        test('sends the message language and says why chapters were skipped', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () =>
+                        Promise.resolve({
+                            topics: [],
+                            studyintro: 'Intro',
+                            studytext: 'Text',
+                            chapters: [],
+                            chapters_skipped: true,
+                        }),
+                }),
+            );
+
+            loadModuleWithConfig({}, `
+                <select id="jform_language"><option value="es-ES" selected>Spanish</option></select>
+                <p id="ai-chapters-skipped" style="display:none">skipped</p>
+            `);
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const [, options] = global.fetch.mock.calls[0].arguments;
+
+            assert.strictEqual(options.body.get('language'), 'es-ES');
+            assert.strictEqual(document.getElementById('ai-chapters-skipped').style.display, '');
+            assert.strictEqual(document.getElementById('ai-chapters-section').style.display, 'none');
+        });
+
+        test('keeps the skipped-chapters note hidden when chapters came back', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () =>
+                        Promise.resolve({
+                            topics: [],
+                            studyintro: '',
+                            studytext: '',
+                            chapters: [{ time: '0:00', label: 'Opening' }],
+                            chapters_skipped: false,
+                        }),
+                }),
+            );
+
+            loadModuleWithConfig({}, '<p id="ai-chapters-skipped" style="display:none">skipped</p>');
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            assert.strictEqual(document.getElementById('ai-chapters-skipped').style.display, 'none');
+            assert.strictEqual(document.getElementById('ai-chapters-section').style.display, '');
+        });
+
         test('displays error when API returns error', async () => {
             global.fetch = fn(() =>
                 Promise.resolve({

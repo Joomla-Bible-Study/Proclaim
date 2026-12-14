@@ -703,6 +703,10 @@
             const teacherEl = document.getElementById('jform_teacher_id');
             formData.append('teacher_id', teacherEl ? teacherEl.value : '0');
 
+            // The message's language, which AI Assist writes in
+            const languageEl = document.getElementById('jform_language');
+            formData.append('language', languageEl ? languageEl.value : '');
+
             // Append toggle flags
             formData.append('generate_topics', wantTopics ? '1' : '0');
             formData.append('generate_intro', wantIntro ? '1' : '0');
@@ -815,6 +819,13 @@
                     } else {
                         chaptersSection.style.display = 'none';
                     }
+                }
+
+                // Chapters were wanted, but the video's length wasn't known
+                const chaptersSkipped = document.getElementById('ai-chapters-skipped');
+
+                if (chaptersSkipped) {
+                    chaptersSkipped.style.display = wantChapters && data.chapters_skipped ? '' : 'none';
                 }
             } catch (err) {
                 stopProgress();

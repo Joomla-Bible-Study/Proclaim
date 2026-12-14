@@ -58,6 +58,44 @@ class CwmtopicSuggestionHelper
     ];
 
     /**
+     * The names of the site's published topics, most used first, for AI Assist
+     * to prefer over coining near-duplicates.
+     *
+     * @param   int  $limit  The most names to return.
+     *
+     * @return  string[]  Display names, without repeats
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function siteTopicNames(int $limit = 150): array
+    {
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select([
+                $db->quoteName('topic.id'),
+                $db->quoteName('topic.topic_text'),
+                $db->quoteName('topic.params', 'topic_params'),
+            ])
+            ->from($db->quoteName('#__bsms_topics', 'topic'))
+            ->join('LEFT', $db->quoteName('#__bsms_studytopics', 'link') . ' ON ' . $db->quoteName('link.topic_id') . ' = ' . $db->quoteName('topic.id'))
+            ->where($db->quoteName('topic.published') . ' = 1')
+            ->group([$db->quoteName('topic.id'), $db->quoteName('topic.topic_text'), $db->quoteName('topic.params')])
+            ->order(['COUNT(' . $db->quoteName('link.topic_id') . ') DESC', $db->quoteName('topic.id')]);
+
+        $names = [];
+
+        foreach ($db->setQuery($query, 0, max(1, $limit))->loadObjectList() ?: [] as $topic) {
+            $name = trim((string) Cwmtranslated::getTopicItemTranslated($topic));
+
+            if ($name !== '') {
+                $names[mb_strtolower($name)] ??= $name;
+            }
+        }
+
+        return array_values($names);
+    }
+
+    /**
      * Match existing published topics against the provided text
      *
      * @param   string  $text  Plain text to search for topic matches
