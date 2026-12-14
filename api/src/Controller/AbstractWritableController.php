@@ -15,6 +15,7 @@ namespace CWM\Component\Proclaim\Api\Controller;
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmactionlogHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlogHelper;
+use CWM\Component\Proclaim\Api\Controller\Trait\ItemVisibilityTrait;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\ApiController;
@@ -43,6 +44,8 @@ use Joomla\CMS\Response\JsonResponse;
  */
 abstract class AbstractWritableController extends ApiController
 {
+    use ItemVisibilityTrait;
+
     /**
      * Params key marking a record the API force-unpublished pending review.
      *
