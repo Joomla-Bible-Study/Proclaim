@@ -23,6 +23,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmactionlogHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiJobHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmdurationHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmtopicSuggestionHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -430,8 +431,9 @@ class CwmmessageController extends FormController
      * Give the synced media file YouTube's duration, when it has none.
      *
      * Saving is a write, so it needs the form token in the POST body or header,
-     * not only in the URL, and the user must be allowed to edit the media file.
-     * Otherwise the duration is reported without being saved.
+     * not only in the URL. The user must see the media file in the Media Files
+     * list and be allowed to edit it. Otherwise the duration is reported
+     * without being saved.
      *
      * @param   int  $mediaFileId  The media file the sync read.
      * @param   int  $seconds      YouTube's duration, in seconds.
@@ -451,10 +453,15 @@ class CwmmessageController extends FormController
 
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->createQuery()
-            ->select($db->quoteName(['id', 'access', 'asset_id']))
-            ->from($db->quoteName('#__bsms_mediafiles'))
-            ->where($db->quoteName('id') . ' = :id')
+            ->select($db->quoteName(['mediafile.id', 'mediafile.access', 'mediafile.asset_id']))
+            ->from($db->quoteName('#__bsms_mediafiles', 'mediafile'))
+            ->join('LEFT', $db->quoteName('#__bsms_studies', 'study'), $db->quoteName('study.id') . ' = ' . $db->quoteName('mediafile.study_id'))
+            ->where($db->quoteName('mediafile.id') . ' = :id')
             ->bind(':id', $mediaFileId, ParameterType::INTEGER);
+
+        // The Media Files list's rule, as Fill missing durations applies it.
+        CwmlocationHelper::applySecurityFilter($query, 'study');
+
         $row = $db->setQuery($query)->loadObject();
 
         if (!$row || !CwmdurationHelper::mayFill(Factory::getApplication()->getIdentity(), (int) $row->access, (int) $row->id, (int) $row->asset_id)) {
