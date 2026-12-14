@@ -12,6 +12,45 @@
 (() => {
     'use strict';
 
+    // Picking a suggested faith tradition fills "Other sources it may cite"
+    // with that tradition's usual writings, when the box is empty.
+    const traditionEl = document.getElementById('jform_params_ai_tradition');
+    const sourcesEl   = document.getElementById('jform_params_ai_sources');
+    const traditions  = (window.Joomla && typeof Joomla.getOptions === 'function'
+        && Joomla.getOptions('com_proclaim.aiTraditions')) || [];
+
+    if (traditionEl && sourcesEl && traditions.length) {
+        const fillSources = () => {
+            const name   = traditionEl.value.trim().toLowerCase();
+            const picked = traditions.find((tradition) => tradition.name.toLowerCase() === name);
+
+            if (picked && picked.sources && sourcesEl.value.trim() === '') {
+                sourcesEl.value = picked.sources;
+            }
+        };
+
+        // Only a pick or a finished entry fills it: typing "Reformed Baptist"
+        // passes through "Reformed" on the way.
+        traditionEl.addEventListener('change', fillSources);
+        traditionEl.addEventListener('input', (event) => {
+            if (event.inputType === 'insertReplacementText') {
+                fillSources();
+            }
+        });
+    }
+
+    // Showon checks the key on keyup and change, and a key pasted or dropped
+    // with the mouse fires neither until the field loses focus.
+    const apiKeyEl = document.getElementById('jform_params_ai_api_key');
+
+    if (apiKeyEl) {
+        apiKeyEl.addEventListener('input', (event) => {
+            if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') {
+                apiKeyEl.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+
     const config       = document.getElementById('ai-models-config');
     const providerSel  = document.getElementById('jform_params_ai_provider');
     const modelSel     = document.getElementById('jform_params_ai_model');

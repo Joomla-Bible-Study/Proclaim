@@ -238,6 +238,7 @@ class CwmmessageController extends FormController
             'generate_text'     => (bool) $input->post->getInt('generate_text', 1),
             'generate_chapters' => (bool) $input->post->getInt('generate_chapters', 1),
             'language'          => $input->post->getString('language', ''),
+            'bible_version'     => $input->post->getCmd('bible_version', ''),
         ];
 
         // Look up teacher name for AI voice context

@@ -713,16 +713,27 @@
             formData.append('generate_text', wantText ? '1' : '0');
             formData.append('generate_chapters', wantChapters ? '1' : '0');
 
-            // Gather scripture text
-            const scriptureEls = document.querySelectorAll('[id^="jform_scripture"]');
+            // Gather the scripture references, and the Bible version of the first one
+            const referenceEls = document.querySelectorAll('[id^="jform_scripture"][id$="reference_text"]');
             const scriptureText = [];
+            let bibleVersion = '';
 
-            scriptureEls.forEach((el) => {
-                if (el.value) {
-                    scriptureText.push(el.value);
+            referenceEls.forEach((el) => {
+                const reference = el.value.trim();
+
+                if (!reference) {
+                    return;
+                }
+
+                scriptureText.push(reference);
+
+                if (!bibleVersion) {
+                    const versionEl = document.getElementById(el.id.replace(/reference_text$/, 'bible_version'));
+                    bibleVersion = versionEl ? versionEl.value : '';
                 }
             });
             formData.append('scripture', scriptureText.join('; '));
+            formData.append('bible_version', bibleVersion);
 
             // Gather current topics
             const hiddenTopics = document.getElementById('jform_topics_input');

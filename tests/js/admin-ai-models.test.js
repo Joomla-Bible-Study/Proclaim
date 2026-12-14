@@ -172,4 +172,119 @@ describe('admin-ai-models', () => {
         assert.strictEqual(options.body.get('csrf123'), '1');
         excludes(url, 'csrf123');
     });
+
+    describe('faith tradition suggestions', () => {
+        /**
+         * Build the tradition and sources fields, with the suggestions the
+         * page passes, and load the module.
+         *
+         * @param   {string}  sources  What the sources box already holds
+         *
+         * @returns {void}
+         */
+        function loadTraditions(sources = '') {
+            global.Joomla.getOptions = (key) => (key === 'com_proclaim.aiTraditions' ? [
+                { name: 'Lutheran', sources: 'the Book of Concord' },
+                { name: 'Non-denominational', sources: '' },
+            ] : null);
+
+            document.body.innerHTML = `
+                <input id="jform_params_ai_tradition" value="">
+                <textarea id="jform_params_ai_sources">${sources}</textarea>
+            `;
+
+            isolateModules(() => {
+                require('../../build/media_source/js/admin-ai-models.es6.js');
+            });
+        }
+
+        /**
+         * Send an input event of the given kind, as the browser does.
+         *
+         * @param   {HTMLElement}  element    The field
+         * @param   {string}       inputType  The input event's inputType
+         *
+         * @returns {void}
+         */
+        function input(element, inputType) {
+            const event = new Event('input', { bubbles: true });
+
+            Object.defineProperty(event, 'inputType', { value: inputType });
+            element.dispatchEvent(event);
+        }
+
+        /**
+         * Set the tradition and send the events a way of entering it sends.
+         *
+         * @param   {string}  value  The tradition
+         * @param   {string}  how    'pick' for a suggestion, 'type' for keystrokes, 'commit' for leaving the field
+         *
+         * @returns {string}  What the sources box holds afterwards
+         */
+        function enter(value, how) {
+            const tradition = document.getElementById('jform_params_ai_tradition');
+
+            tradition.value = value;
+
+            if (how === 'commit') {
+                tradition.dispatchEvent(new Event('change', { bubbles: true }));
+            } else {
+                input(tradition, how === 'pick' ? 'insertReplacementText' : 'insertText');
+            }
+
+            return document.getElementById('jform_params_ai_sources').value;
+        }
+
+        test('picking a suggestion fills an empty sources box with its usual writings', () => {
+            loadTraditions();
+
+            assert.strictEqual(enter('Lutheran', 'pick'), 'the Book of Concord');
+        });
+
+        test('a tradition typed out in full fills it when the field is left', () => {
+            loadTraditions();
+
+            assert.strictEqual(enter(' lutheran ', 'type'), '', 'Not while typing');
+            assert.strictEqual(enter(' lutheran ', 'commit'), 'the Book of Concord');
+        });
+
+        test('typing past a tradition\'s name fills nothing on the way', () => {
+            loadTraditions();
+
+            enter('Lutheran', 'type');
+            assert.strictEqual(enter('Lutheran Church', 'type'), '');
+            assert.strictEqual(enter('Lutheran Church', 'commit'), '');
+        });
+
+        test('sources already filled in are left alone', () => {
+            loadTraditions('Our own confession');
+
+            assert.strictEqual(enter('Lutheran', 'pick'), 'Our own confession');
+        });
+
+        test('a tradition without usual writings fills nothing', () => {
+            loadTraditions();
+
+            assert.strictEqual(enter('Non-denominational', 'pick'), '');
+        });
+
+        test('a pasted API key is announced as a change, so showon reacts at once', () => {
+            loadTraditions();
+            document.body.insertAdjacentHTML('beforeend', '<input id="jform_params_ai_api_key" type="password">');
+            resetModules();
+            isolateModules(() => {
+                require('../../build/media_source/js/admin-ai-models.es6.js');
+            });
+
+            const key     = document.getElementById('jform_params_ai_api_key');
+            const changes = [];
+
+            key.addEventListener('change', () => changes.push(key.value));
+            key.value = 'pasted';
+            input(key, 'insertFromPaste');
+            input(key, 'insertText');
+
+            assert.deepStrictEqual(changes, ['pasted']);
+        });
+    });
 });

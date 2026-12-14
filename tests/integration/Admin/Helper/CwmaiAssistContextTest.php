@@ -14,11 +14,14 @@ declare(strict_types=1);
 namespace CWM\Component\Proclaim\Tests\Integration\Admin\Helper;
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmbibleVersionHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmtopicSuggestionHelper;
 use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
+use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Database\ParameterType;
+use Joomla\Registry\Registry;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -33,6 +36,7 @@ use PHPUnit\Framework\Attributes\Test;
  */
 #[CoversClass(CwmtopicSuggestionHelper::class)]
 #[CoversClass(CwmaiHelper::class)]
+#[CoversClass(CwmbibleVersionHelper::class)]
 class CwmaiAssistContextTest extends IntegrationTestCase
 {
     /**
@@ -170,6 +174,62 @@ class CwmaiAssistContextTest extends IntegrationTestCase
         $this->assertNotSame($before, CwmaiHelper::requestKey($context));
         $this->assertSame(0, CwmaiHelper::storedDuration(0));
         $this->assertSame(0, CwmaiHelper::storedDuration(2147483647), 'A file that does not exist has none');
+    }
+
+    /**
+     * A translation is named from the catalogue, a code the catalogue doesn't
+     * know comes back in capitals, and a message without a version gets the
+     * site's default translation.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[Test]
+    public function theTranslationIsNamedFromTheCatalogue(): void
+    {
+        $code = 'zt' . bin2hex(random_bytes(3));
+
+        $row = (object) ['abbreviation' => $code, 'name' => 'Zed Test Version', 'language' => 'en', 'source' => 'manual'];
+        $this->db->insertObject('#__bsms_bible_translations', $row);
+
+        $this->assertSame('Zed Test Version', CwmbibleVersionHelper::versionName($code));
+        $this->assertSame('Zed Test Version', CwmaiHelper::translationName(' ' . $code . ' '));
+        $this->assertSame('QQ-NONE', CwmbibleVersionHelper::versionName('qq-none'));
+        $this->assertSame('', CwmbibleVersionHelper::versionName('  '));
+        $this->assertSame(
+            CwmbibleVersionHelper::versionName(CwmbibleVersionHelper::getDefaultVersion()),
+            CwmaiHelper::translationName('')
+        );
+    }
+
+    /**
+     * A message without a Bible version of its own keys its request by the
+     * site's default translation, so changing that default isn't answered
+     * from a result written to the old one.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[Test]
+    public function theDefaultTranslationKeysARequestWithoutAVersion(): void
+    {
+        $cache = new \ReflectionProperty(ScriptureParamsHelper::class, 'cache');
+
+        try {
+            $cache->setValue(null, new Registry(['default_version' => 'kjv']));
+            $kjv    = CwmaiHelper::requestKey(['title' => 'Grace']);
+            $pinned = CwmaiHelper::requestKey(['title' => 'Grace', 'bible_version' => 'kjv']);
+
+            $cache->setValue(null, new Registry(['default_version' => 'web']));
+
+            $this->assertNotSame($kjv, CwmaiHelper::requestKey(['title' => 'Grace']));
+            $this->assertSame($pinned, CwmaiHelper::requestKey(['title' => 'Grace', 'bible_version' => 'kjv']), 'Its own version wins');
+        } finally {
+            ScriptureParamsHelper::reset();
+        }
     }
 
     /**
