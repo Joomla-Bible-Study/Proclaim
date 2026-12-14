@@ -242,6 +242,14 @@ class HtmlView extends BaseHtmlView
             }
         }
 
+        // Works over every YouTube file the user can see and edit, so it needs
+        // no selection.
+        if (!$this->isEmptyState && $user->authorise('core.edit', 'com_proclaim.mediafile')) {
+            $toolbar->standardButton('fill-durations', 'JBS_MED_FILL_DURATIONS', 'cwmmediafiles.fillDurations')
+                ->icon('icon-clock')
+                ->listCheck(false);
+        }
+
         if (
             !$this->isEmptyState
             && (int) $this->state->get('filter.published') === ContentComponent::CONDITION_TRASHED

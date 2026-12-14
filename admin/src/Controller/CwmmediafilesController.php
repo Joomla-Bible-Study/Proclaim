@@ -20,6 +20,7 @@ use CWM\Component\Proclaim\Administrator\Controller\Trait\CwmActionlogListTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmcountHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmmediafilesHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmprotectedMove;
+use CWM\Component\Proclaim\Administrator\Model\CwmmediafilesModel;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\AdminController;
@@ -81,6 +82,69 @@ class CwmmediafilesController extends AdminController
     public function unprotect(): void
     {
         $this->moveSelected(false);
+    }
+
+    /**
+     * Give YouTube media files their duration from YouTube, where they have
+     * none, and say what happened.
+     *
+     * Applies to every file the user can see and edit, not a selection, in
+     * runs of up to 500 files.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    public function fillDurations(): void
+    {
+        $this->checkToken();
+
+        $app      = Factory::getApplication();
+        $redirect = Route::_('index.php?option=' . $this->option . '&view=' . $this->view_list, false);
+
+        if (!$app->getIdentity()->authorise('core.edit', 'com_proclaim.mediafile')) {
+            $app->enqueueMessage(Text::_('JLIB_APPLICATION_ERROR_ACCESS_FORBIDDEN'), 'error');
+            $this->setRedirect($redirect);
+
+            return;
+        }
+
+        /** @var CwmmediafilesModel $model */
+        $model  = $this->getModel('Cwmmediafiles', 'Administrator', ['ignore_request' => true]);
+        $result = $model->fillMissingYoutubeDurations();
+
+        if ($result['missing'] === 0) {
+            $app->enqueueMessage(Text::_('JBS_MED_FILL_DURATIONS_NONE'));
+        }
+
+        if ($result['filled'] > 0) {
+            $app->enqueueMessage(Text::plural('JBS_MED_FILL_DURATIONS_FILLED', $result['filled']));
+        }
+
+        if ($result['unavailable'] > 0) {
+            $app->enqueueMessage(Text::plural('JBS_MED_FILL_DURATIONS_UNAVAILABLE', $result['unavailable']), 'warning');
+        }
+
+        if ($result['noVideoId'] > 0) {
+            $app->enqueueMessage(Text::plural('JBS_MED_FILL_DURATIONS_NO_VIDEO', $result['noVideoId']), 'warning');
+        }
+
+        if ($result['noKey'] > 0) {
+            $app->enqueueMessage(Text::plural('JBS_MED_FILL_DURATIONS_NO_KEY', $result['noKey']), 'warning');
+        }
+
+        if ($result['failed']) {
+            $app->enqueueMessage(Text::_('JBS_MED_FILL_DURATIONS_FAILED'), 'warning');
+        }
+
+        if ($result['quotaStopped']) {
+            $app->enqueueMessage(Text::_('JBS_MED_FILL_DURATIONS_QUOTA'), 'warning');
+        } elseif ($result['remaining'] > 0) {
+            $app->enqueueMessage(Text::plural('JBS_MED_FILL_DURATIONS_REMAINING', $result['remaining']), 'warning');
+        }
+
+        $this->setRedirect($redirect);
     }
 
     /**

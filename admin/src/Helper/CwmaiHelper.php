@@ -1206,7 +1206,8 @@ class CwmaiHelper
 
         $factory  = new HttpFactory();
         $http     = $factory->getHttp();
-        $url      = 'https://www.googleapis.com/youtube/v3/videos?part=snippet&id='
+        // contentDetails carries the duration, in the same one-unit call.
+        $url      = 'https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id='
             . urlencode($videoId) . '&key=' . urlencode($apiKey);
 
         try {
@@ -1254,6 +1255,7 @@ class CwmaiHelper
             'video_description' => $description,
             'video_tags'        => $item['tags'] ?? [],
             'video_chapters'    => self::parseYouTubeChapters($description),
+            'video_duration'    => CwmdurationHelper::toSeconds((string) ($data['items'][0]['contentDetails']['duration'] ?? '')),
         ];
     }
 
@@ -1368,7 +1370,7 @@ class CwmaiHelper
      * @param   int  $mediaFileId  The media file record ID
      *
      * @return  array  Sync result with video_title, video_description, video_tags, video_chapters,
-     *                 matched_topics, and optionally error
+     *                 video_duration (seconds, 0 when unknown), matched_topics, and optionally error
      *
      * @since   10.1.0
      */
@@ -1427,6 +1429,7 @@ class CwmaiHelper
             'video_description' => $videoContext['video_description'] ?? '',
             'video_tags'        => $videoContext['video_tags'] ?? [],
             'video_chapters'    => $videoContext['video_chapters'] ?? [],
+            'video_duration'    => (int) ($videoContext['video_duration'] ?? 0),
             'matched_topics'    => $matchedTopics,
         ];
     }

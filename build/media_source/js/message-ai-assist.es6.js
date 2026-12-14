@@ -915,6 +915,9 @@
 
             const formData = new FormData();
             formData.append('media_file_id', mediaId);
+            // In the body as well as the URL: the server saves the duration
+            // only for a request whose POST data carries the token.
+            formData.append(token, '1');
 
             try {
                 const response = await fetch(`${ajaxBase}&task=cwmmessage.syncFromYouTube`, {
@@ -1021,6 +1024,27 @@
                     chaptersSection.style.display = 'block';
                 } else {
                     chaptersSection.style.display = 'none';
+                }
+
+                // --- Duration ---
+                const durationSection = document.getElementById('yt-duration-section');
+                const durationText    = document.getElementById('yt-duration-text');
+
+                if (durationSection && durationText && data.duration) {
+                    durationText.textContent = data.duration_saved
+                        ? t('JBS_CMN_YT_SYNC_DURATION_SAVED', 'Duration %s, saved to the media file.').replace('%s', data.duration)
+                        : t('JBS_CMN_YT_SYNC_DURATION_KEPT', 'Duration %s. The media file keeps its own value.').replace('%s', data.duration);
+                    durationSection.style.display = 'block';
+
+                    if (data.duration_saved) {
+                        const cell = document.querySelector(`[data-media-duration="${Number(mediaId)}"]`);
+
+                        if (cell) {
+                            cell.textContent = data.duration;
+                        }
+                    }
+                } else if (durationSection) {
+                    durationSection.style.display = 'none';
                 }
             } catch (err) {
                 ytLoad.style.display = 'none';
