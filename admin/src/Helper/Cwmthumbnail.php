@@ -57,6 +57,19 @@ class Cwmthumbnail
     private const int MAX_BASENAME_LENGTH = 80;
 
     /**
+     * The folders the image fields upload into, relative to the site root. A save moves
+     * a file found directly in one of them into its record's folder.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    private const array UPLOAD_FOLDERS = [
+        'images/biblestudy',
+        'images/biblestudy/studies',
+        'images/biblestudy/series',
+        'images/biblestudy/teachers',
+    ];
+
+    /**
      * The file extensions each accepted image type may carry. A file of that type
      * is named with the first.
      *
@@ -427,6 +440,34 @@ class Cwmthumbnail
     }
 
     /**
+     * Whether a file sits directly in a folder the image fields upload into, rather than
+     * in a record's folder or elsewhere in the media library. A save moves an upload into
+     * its record's folder, and copies any other file, which may still be in use.
+     *
+     * @param   string  $file  The file, relative to the site root
+     *
+     * @return  bool  True for an upload
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isUpload(string $file): bool
+    {
+        $folder = self::normaliseLexically(Path::clean(JPATH_ROOT . '/' . ltrim(\dirname($file), '/')));
+
+        if ($folder === false) {
+            return false;
+        }
+
+        foreach (self::UPLOAD_FOLDERS as $upload) {
+            if ($folder === self::normaliseLexically(Path::clean(JPATH_ROOT . '/' . $upload))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The image a record has stored, read before a save replaces it.
      *
      * @param   DatabaseInterface  $db     The database
@@ -588,8 +629,9 @@ class Cwmthumbnail
                 return false;
             }
 
-            // Delete the original only if copy succeeded and it's outside the dest folder
-            if (!str_starts_with($normalizedOriginal, $destFolder)) {
+            // An upload moves into the record's folder. Any other file, such as another
+            // record's image or one from the media library, may still be in use, so it stays.
+            if (!str_starts_with($normalizedOriginal, $destFolder) && self::isUpload($file)) {
                 File::delete($originalPath);
             }
         }
