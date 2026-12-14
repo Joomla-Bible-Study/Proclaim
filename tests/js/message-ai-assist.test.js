@@ -47,7 +47,7 @@ describe('message-ai-assist', () => {
         delete global.bootstrap;
     });
 
-    function loadModuleWithConfig(overrides = {}) {
+    function loadModuleWithConfig(overrides = {}, extraHtml = '') {
         const defaults = {
             token: 'abc123',
             mediaId: '42',
@@ -103,6 +103,7 @@ describe('message-ai-assist', () => {
             <textarea id="jform_studyintro">Test intro</textarea>
             <textarea id="jform_studytext">Test text</textarea>
             <input id="jform_topics_input" value="">
+            ${extraHtml}
         `;
 
         require('../../build/media_source/js/message-ai-assist.es6.js');
@@ -551,6 +552,79 @@ describe('message-ai-assist', () => {
             includes(label.textContent, 'Faith');
             // Verify no raw script tag in innerHTML
             excludes(label.innerHTML, '<script>');
+        });
+    });
+
+    describe('YouTube sync', () => {
+        /** The sync modal's markup, and media file 42's duration cell showing a dash. */
+        const SYNC_HTML = `
+            <button id="btn-yt-sync">Sync</button>
+            <div id="ytSyncModal"></div>
+            <div id="yt-sync-loading"></div>
+            <div id="yt-sync-error" style="display:none"></div>
+            <div id="yt-sync-results" style="display:none"></div>
+            <div id="yt-matched-section"></div><div id="yt-matched-list"></div>
+            <div id="yt-new-section"></div><div id="yt-new-list"></div>
+            <div id="yt-no-tags"></div>
+            <button id="btn-yt-add-topics">Add</button>
+            <div id="yt-desc-section"></div><textarea id="yt-description-text"></textarea>
+            <button id="btn-yt-apply-desc">Apply</button>
+            <div id="yt-chapters-section"></div><textarea id="yt-chapters-text"></textarea>
+            <button id="btn-yt-apply-chapters">Apply</button>
+            <button id="btn-yt-copy-chapters">Copy</button>
+            <div id="yt-duration-section" style="display:none"><p id="yt-duration-text"></p></div>
+            <table><tr><td data-media-duration="42">—</td></tr></table>
+        `;
+
+        /**
+         * Answer the sync request with the given reply, load the module and
+         * press Sync.
+         *
+         * @param   {object}  reply  The JSON the server answers with
+         *
+         * @returns {Promise<void>}
+         */
+        async function sync(reply) {
+            global.fetch = fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(reply) }));
+
+            loadModuleWithConfig({ hasYoutube: '1' }, SYNC_HTML);
+
+            document.getElementById('btn-yt-sync').click();
+            await new Promise((r) => setTimeout(r, 50));
+        }
+
+        const REPLY = { video_title: 'Sermon', video_tags: [], matched_topics: [], video_chapters: [] };
+
+        test('sends the form token in the POST body, which saving the duration needs', async () => {
+            await sync({ ...REPLY, duration: '1:02:03', duration_saved: true });
+
+            const [, options] = global.fetch.mock.calls[0].arguments;
+
+            assert.strictEqual(options.method, 'POST');
+            assert.strictEqual(options.body.get('abc123'), '1');
+        });
+
+        test('shows a saved duration and puts it in the media file\'s empty cell', async () => {
+            await sync({ ...REPLY, duration: '1:02:03', duration_saved: true });
+
+            assert.strictEqual(document.getElementById('yt-duration-section').style.display, 'block');
+            includes(document.getElementById('yt-duration-text').textContent, '1:02:03');
+            includes(document.getElementById('yt-duration-text').textContent, 'saved');
+            assert.strictEqual(document.querySelector('[data-media-duration="42"]').textContent, '1:02:03');
+        });
+
+        test('shows a duration that was not saved without touching the cell', async () => {
+            await sync({ ...REPLY, duration: '4:05', duration_saved: false });
+
+            includes(document.getElementById('yt-duration-text').textContent, '4:05');
+            excludes(document.getElementById('yt-duration-text').textContent, 'saved');
+            assert.strictEqual(document.querySelector('[data-media-duration="42"]').textContent, '—');
+        });
+
+        test('shows no duration line when YouTube gave none', async () => {
+            await sync(REPLY);
+
+            assert.strictEqual(document.getElementById('yt-duration-section').style.display, 'none');
         });
     });
 

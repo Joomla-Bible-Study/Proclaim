@@ -22,6 +22,8 @@ use CWM\Component\Proclaim\Administrator\Controller\Trait\SectionAccessTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmactionlogHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiJobHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmdurationHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmtopicSuggestionHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -30,6 +32,7 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 
 /**
  * Controller for Message
@@ -411,12 +414,66 @@ class CwmmessageController extends FormController
 
         try {
             $result = CwmaiHelper::syncFromYouTube($mediaFileId);
+
+            if (empty($result['error']) && (int) ($result['video_duration'] ?? 0) > 0) {
+                $result += $this->saveSyncedDuration($mediaFileId, (int) $result['video_duration']);
+            }
+
             echo json_encode($result, JSON_THROW_ON_ERROR);
         } catch (\Exception $e) {
             echo json_encode(['error' => $e->getMessage()], JSON_THROW_ON_ERROR);
         }
 
         Factory::getApplication()->close();
+    }
+
+    /**
+     * Give the synced media file YouTube's duration, when it has none.
+     *
+     * Saving is a write, so it needs the form token in the POST body or header,
+     * not only in the URL. The user must see the media file in the Media Files
+     * list and be allowed to edit it. Otherwise the duration is reported
+     * without being saved.
+     *
+     * @param   int  $mediaFileId  The media file the sync read.
+     * @param   int  $seconds      YouTube's duration, in seconds.
+     *
+     * @return  array{duration: string, duration_saved: bool}  The duration as shown, and whether it was saved
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    private function saveSyncedDuration(int $mediaFileId, int $seconds): array
+    {
+        $result = ['duration' => CwmdurationHelper::format($seconds), 'duration_saved' => false];
+
+        if (!Session::checkToken('post')) {
+            return $result;
+        }
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName(['mediafile.id', 'mediafile.access', 'mediafile.asset_id']))
+            ->from($db->quoteName('#__bsms_mediafiles', 'mediafile'))
+            ->join('LEFT', $db->quoteName('#__bsms_studies', 'study'), $db->quoteName('study.id') . ' = ' . $db->quoteName('mediafile.study_id'))
+            ->where($db->quoteName('mediafile.id') . ' = :id')
+            ->bind(':id', $mediaFileId, ParameterType::INTEGER);
+
+        // The Media Files list's rule, as Fill missing durations applies it.
+        CwmlocationHelper::applySecurityFilter($query, 'study');
+
+        $row = $db->setQuery($query)->loadObject();
+
+        if (!$row || !CwmdurationHelper::mayFill(Factory::getApplication()->getIdentity(), (int) $row->access, (int) $row->id, (int) $row->asset_id)) {
+            return $result;
+        }
+
+        if (CwmdurationHelper::fill($db, [$mediaFileId], $seconds) !== []) {
+            CwmdurationHelper::cleanCache();
+            $result['duration_saved'] = true;
+        }
+
+        return $result;
     }
 
     /**

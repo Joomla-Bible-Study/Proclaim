@@ -16,6 +16,9 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
+use CWM\Component\Proclaim\Administrator\Addons\Servers\Youtube\CWMAddonYoutube;
+use CWM\Component\Proclaim\Administrator\Helper\CwmdurationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -426,5 +429,149 @@ class CwmmediafilesModel extends ListModel
         });
 
         return $query;
+    }
+
+    /**
+     * Give YouTube media files their duration from YouTube, where they have
+     * none.
+     *
+     * Only files the user can see in this list and may edit are considered,
+     * newest first and up to the limit; the rest wait for another run. Each
+     * server's videos are read with its own key and quota, 50 to a request,
+     * and only the three duration keys of a file are written.
+     *
+     * @param   int  $limit  The most files one run looks at.
+     *
+     * @return  array{filled: int, missing: int, noVideoId: int, noKey: int, unavailable: int, quotaStopped: bool, failed: bool, remaining: int}  Files given a duration; files that had none; files naming no video, on a server with no API key, or whose video YouTube gave no duration for; whether the quota ran out; whether a request to YouTube failed; files left for another run
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    public function fillMissingYoutubeDurations(int $limit = 500): array
+    {
+        $db    = $this->getDatabase();
+        $user  = $this->getCurrentUser();
+        $query = $db->createQuery()
+            ->select($db->quoteName(['mediafile.id', 'mediafile.server_id', 'mediafile.access', 'mediafile.asset_id', 'mediafile.params']))
+            ->from($db->quoteName('#__bsms_mediafiles', 'mediafile'))
+            ->join('INNER', $db->quoteName('#__bsms_servers', 'server'), $db->quoteName('server.id') . ' = ' . $db->quoteName('mediafile.server_id'))
+            ->join('LEFT', $db->quoteName('#__bsms_studies', 'study'), $db->quoteName('study.id') . ' = ' . $db->quoteName('mediafile.study_id'))
+            ->where($db->quoteName('server.type') . ' = ' . $db->quote('youtube'))
+            ->where($db->quoteName('mediafile.published') . ' <> -2')
+            ->order($db->quoteName('mediafile.id') . ' DESC');
+
+        // The list's own visibility rule.
+        if (!$user->authorise('core.admin')) {
+            $query->whereIn($db->quoteName('mediafile.access'), $user->getAuthorisedViewLevels());
+        }
+
+        CwmlocationHelper::applySecurityFilter($query, 'study');
+
+        $missing = [];
+
+        foreach ($db->setQuery($query)->loadObjectList() ?: [] as $row) {
+            $params = new Registry($row->params);
+
+            if (
+                CwmdurationHelper::isMissing($params)
+                && CwmdurationHelper::mayFill($user, (int) $row->access, (int) $row->id, (int) $row->asset_id)
+            ) {
+                $missing[] = ['id' => (int) $row->id, 'server' => (int) $row->server_id, 'filename' => (string) $params->get('filename', '')];
+            }
+        }
+
+        $result = [
+            'filled'       => 0,
+            'missing'      => \count($missing),
+            'noVideoId'    => 0,
+            'noKey'        => 0,
+            'unavailable'  => 0,
+            'quotaStopped' => false,
+            'failed'       => false,
+            'remaining'    => max(0, \count($missing) - $limit),
+        ];
+
+        // Video id => the media files showing it, per server.
+        $byServer = [];
+
+        foreach (\array_slice($missing, 0, $limit) as $file) {
+            $videoId = CWMAddonYoutube::extractMediaId($file['filename']);
+
+            if ($videoId === null || preg_match('/^[A-Za-z0-9_-]{11}$/', $videoId) !== 1) {
+                $result['noVideoId']++;
+
+                continue;
+            }
+
+            $byServer[$file['server']][$videoId][] = $file['id'];
+        }
+
+        foreach ($byServer as $serverId => $videos) {
+            // An all-digit id comes back from array_keys() as an int.
+            $fetched = $this->fetchYoutubeDurations($serverId, array_map('strval', array_keys($videos)));
+
+            foreach ($videos as $videoId => $mediaIds) {
+                $videoId = (string) $videoId;
+
+                if ($fetched['noKey']) {
+                    $result['noKey'] += \count($mediaIds);
+                } elseif (isset($fetched['durations'][$videoId])) {
+                    $result['filled'] += \count(CwmdurationHelper::fill($db, $mediaIds, $fetched['durations'][$videoId]));
+                } elseif (\in_array($videoId, $fetched['asked'], true)) {
+                    $result['unavailable'] += \count($mediaIds);
+                } else {
+                    // Not reached: the quota ran out or the request failed.
+                    $result['remaining'] += \count($mediaIds);
+                }
+            }
+
+            $result['quotaStopped'] = $result['quotaStopped'] || $fetched['quotaStopped'];
+            $result['failed']       = $result['failed'] || $fetched['failed'] > 0;
+        }
+
+        if ($result['filled'] > 0) {
+            $this->cleanDurationCaches();
+        }
+
+        return $result;
+    }
+
+    /**
+     * Clean the caches a duration shows through.
+     *
+     * Apart from fillMissingYoutubeDurations() so a test can leave a real
+     * site's cache alone.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function cleanDurationCaches(): void
+    {
+        CwmdurationHelper::cleanCache();
+    }
+
+    /**
+     * The durations YouTube gives for one server's videos.
+     *
+     * Apart from fillMissingYoutubeDurations() so a test can answer it without
+     * YouTube.
+     *
+     * @param   int       $serverId  The YouTube server.
+     * @param   string[]  $videoIds  The video ids.
+     *
+     * @return  array{durations: array<string, int>, asked: string[], noKey: bool, quotaStopped: bool, failed: int}  As CWMAddonYoutube::fetchDurations() gives it
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function fetchYoutubeDurations(int $serverId, array $videoIds): array
+    {
+        $addon = CWMAddon::getInstance('youtube');
+
+        if (!$addon instanceof CWMAddonYoutube) {
+            return ['durations' => [], 'asked' => [], 'noKey' => false, 'quotaStopped' => false, 'failed' => 0];
+        }
+
+        return $addon->fetchDurations($serverId, $videoIds);
     }
 }
