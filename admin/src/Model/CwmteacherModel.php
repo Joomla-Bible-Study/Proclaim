@@ -392,9 +392,10 @@ class CwmteacherModel extends AdminModel
         }
 
         /** @var Registry $params */
-        $params        = Cwmparams::getAdmin()->params;
-        $app           = Factory::getApplication();
-        $data['image'] = Cwmthumbnail::mediaFieldPath($data['image']);
+        $params         = Cwmparams::getAdmin()->params;
+        $app            = Factory::getApplication();
+        $data['image']  = Cwmthumbnail::mediaFieldPath($data['image']);
+        $submittedImage = $data['image'];
 
         // Set contact to be an Int to work with Database
         $data['contact'] = (int) $data['contact'];
@@ -436,15 +437,19 @@ class CwmteacherModel extends AdminModel
         $validation   = Cwmthumbnail::validate($absolutePath);
 
         if (!$validation['valid']) {
-            $app->enqueueMessage(
-                Text::sprintf('JBS_STY_IMAGE_VALIDATION_FAILED', $validation['error']),
-                'error'
-            );
-            $data['image']             = '';
-            $data['teacher_image']     = '';
-            $data['teacher_thumbnail'] = '';
+            // A failed image never replaces or clears the record's own: submitted
+            // unchanged it is kept with a warning, and a new one is refused.
+            $stored = $isNew ? null : Cwmthumbnail::storedImage($this->getDatabase(), '#__bsms_teachers', (int) $data['id']);
+            $kept   = Cwmthumbnail::keepsStoredImage($submittedImage, $stored);
 
-            return parent::save($data);
+            $app->enqueueMessage(
+                Text::sprintf($kept ? 'JBS_STY_IMAGE_KEPT_INVALID' : 'JBS_STY_IMAGE_VALIDATION_FAILED', $validation['error']),
+                $kept ? 'warning' : 'error'
+            );
+
+            return parent::save(
+                Cwmthumbnail::withoutImageChange($data, ['image', 'teacher_image', 'teacher_thumbnail'], $stored)
+            );
         }
 
         if (!empty($validation['warning']) && $app->isClient('administrator')) {

@@ -20,6 +20,8 @@ use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Image\Image;
 use Joomla\CMS\Log\Log;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
@@ -52,6 +54,19 @@ class Cwmthumbnail
      * @since 10.3.3
      */
     private const int MAX_BASENAME_LENGTH = 80;
+
+    /**
+     * The file extensions each accepted image type may carry. A file of that type
+     * is named with the first.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    private const array TYPE_EXTENSIONS = [
+        'image/jpeg' => ['jpg', 'jpeg'],
+        'image/png'  => ['png'],
+        'image/gif'  => ['gif'],
+        'image/webp' => ['webp'],
+    ];
 
     /**
      * Validate an image file before processing
@@ -93,15 +108,9 @@ class Cwmthumbnail
         }
 
         // Verify extension matches MIME type (security check)
-        $extension     = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        $expectedExts  = [
-            'image/jpeg' => ['jpg', 'jpeg'],
-            'image/png'  => ['png'],
-            'image/gif'  => ['gif'],
-            'image/webp' => ['webp'],
-        ];
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
-        if (isset($expectedExts[$mimeType]) && !\in_array($extension, $expectedExts[$mimeType], true)) {
+        if (isset(self::TYPE_EXTENSIONS[$mimeType]) && !\in_array($extension, self::TYPE_EXTENSIONS[$mimeType], true)) {
             return ['valid' => false, 'error' => 'File extension does not match content type'];
         }
 
@@ -343,6 +352,105 @@ class Cwmthumbnail
         return $path;
     }
 
+    /**
+     * The extension a copy of an image file should carry: its own when that fits the
+     * file's content, otherwise the one for the content's type. Thumbnails made before
+     * 10.1 are JPEG data under the original's name, so a ".png" one gets ".jpg". A file
+     * that can't be read, or isn't an accepted image type, keeps its own extension.
+     *
+     * @param   string  $file  Absolute path to the file
+     *
+     * @return  string  The extension, without a leading dot
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function fittingExtension(string $file): string
+    {
+        $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+
+        if (!is_file($file) || !is_readable($file)) {
+            return $extension;
+        }
+
+        $fitting = self::TYPE_EXTENSIONS[(new \finfo(FILEINFO_MIME_TYPE))->file($file)] ?? null;
+
+        if ($fitting === null || \in_array($extension, $fitting, true)) {
+            return $extension;
+        }
+
+        return $fitting[0];
+    }
+
+    /**
+     * The image a record has stored, read before a save replaces it.
+     *
+     * @param   DatabaseInterface  $db     The database
+     * @param   string             $table  The record's table, such as #__bsms_studies
+     * @param   int                $id     The record's id, 0 for a new record
+     *
+     * @return  ?string  The stored image, '' when it has none, or null for a new record or one not found
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function storedImage(DatabaseInterface $db, string $table, int $id): ?string
+    {
+        if ($id <= 0) {
+            return null;
+        }
+
+        $row = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('image'))
+                ->from($db->quoteName($table))
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER)
+        )->loadObject();
+
+        return $row === null ? null : (string) ($row->image ?? '');
+    }
+
+    /**
+     * Whether a save submitted the image its record already has. A save keeps that
+     * image even when it fails validation, and refuses a new or changed one.
+     *
+     * @param   string   $submitted  The submitted image, as mediaFieldPath() returns it
+     * @param   ?string  $stored     The record's stored image, or null for a new record
+     *
+     * @return  bool  True when the submitted image is the stored one
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function keepsStoredImage(string $submitted, ?string $stored): bool
+    {
+        return $stored !== null && $submitted !== '' && self::mediaFieldPath($stored) === $submitted;
+    }
+
+    /**
+     * Save data that leaves a record's image alone, for a save whose image failed
+     * validation. An existing record keeps its stored image and thumbnails, whether
+     * the failed image was that one or a replacement. A new record is saved without one.
+     *
+     * @param   array     $data     The data being saved
+     * @param   string[]  $columns  The record's image and thumbnail columns
+     * @param   ?string   $stored   The record's stored image, or null for a new record
+     *
+     * @return  array  The data without those columns, or with them empty for a new record
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function withoutImageChange(array $data, array $columns, ?string $stored): array
+    {
+        foreach ($columns as $column) {
+            if ($stored === null) {
+                $data[$column] = '';
+            } else {
+                unset($data[$column]);
+            }
+        }
+
+        return $data;
+    }
+
     public static function create(
         string $file,
         string $path,
@@ -358,8 +466,9 @@ class Cwmthumbnail
             return false;
         }
 
-        // Get file extension
-        $extension = strtolower(pathinfo($originalPath, PATHINFO_EXTENSION));
+        // The copy is named by its content, so one saved under the wrong extension
+        // is renamed to its real one.
+        $extension = self::fittingExtension($originalPath);
 
         // Generate a filesystem- and URL-safe filename from the title (falling
         // back to the original basename), slugified and length-capped.
