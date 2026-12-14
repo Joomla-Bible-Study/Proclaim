@@ -141,6 +141,19 @@ class SeriesController extends AbstractWritableController
     }
 
     /**
+     * The series list model. While an item is read, getModel('series') returns
+     * the item model, so the list model is named here.
+     *
+     * @return  mixed  The list model
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function visibilityListModel(): mixed
+    {
+        return $this->getModel('Cwmseries', 'Administrator', ['ignore_request' => true]);
+    }
+
+    /**
      * Create a new series — sets singular model context.
      *
      * @return  void

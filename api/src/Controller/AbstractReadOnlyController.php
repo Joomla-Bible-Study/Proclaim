@@ -14,6 +14,7 @@ namespace CWM\Component\Proclaim\Api\Controller;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmlogHelper;
+use CWM\Component\Proclaim\Api\Controller\Trait\ItemVisibilityTrait;
 use Joomla\CMS\MVC\Controller\ApiController;
 use Joomla\CMS\Router\Exception\RouteNotFoundException;
 
@@ -37,6 +38,8 @@ use Joomla\CMS\Router\Exception\RouteNotFoundException;
  */
 abstract class AbstractReadOnlyController extends ApiController
 {
+    use ItemVisibilityTrait;
+
     /**
      * Creating is not supported for this resource.
      *
