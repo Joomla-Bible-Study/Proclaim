@@ -19,6 +19,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Image\Image;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -379,6 +380,50 @@ class Cwmthumbnail
         }
 
         return $fitting[0];
+    }
+
+    /**
+     * Whether a path lies inside Proclaim's own image folders, where its records'
+     * images are kept, once '.' and '..' segments are resolved.
+     *
+     * @param   string  $path  A path relative to the site root, or an absolute one under it
+     *
+     * @return  bool  True when the path is inside one of those folders
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function withinImageFolders(string $path): bool
+    {
+        return self::resolveWithinAllowedPaths($path) !== false;
+    }
+
+    /**
+     * The message a save shows for an image that failed validation, and its type. A
+     * refused image gets the validation error. A kept one gets a warning, which names
+     * the file's real type when only its name is wrong, since Image Tools can fix that.
+     *
+     * @param   bool    $kept   Whether the save kept the image, as the record's own
+     * @param   string  $file   Absolute path to the image file
+     * @param   string  $error  Why validation failed
+     *
+     * @return  array{string, string}  The message, and its type: error or warning
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function failedImageMessage(bool $kept, string $file, string $error): array
+    {
+        if (!$kept) {
+            return [Text::sprintf('JBS_STY_IMAGE_VALIDATION_FAILED', $error), 'error'];
+        }
+
+        $own     = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $fitting = self::fittingExtension($file);
+
+        if ($fitting !== $own) {
+            return [Text::sprintf('JBS_STY_IMAGE_KEPT_MISLABELED', strtoupper($fitting), $own), 'warning'];
+        }
+
+        return [Text::sprintf('JBS_STY_IMAGE_KEPT_INVALID', $error), 'warning'];
     }
 
     /**

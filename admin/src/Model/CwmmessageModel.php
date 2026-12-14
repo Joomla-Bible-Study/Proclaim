@@ -543,10 +543,7 @@ class CwmmessageModel extends AdminModel
             $stored = $isNew ? null : Cwmthumbnail::storedImage($this->getDatabase(), '#__bsms_studies', (int) $data['id']);
             $kept   = Cwmthumbnail::keepsStoredImage($submittedImage, $stored);
 
-            $app->enqueueMessage(
-                Text::sprintf($kept ? 'JBS_STY_IMAGE_KEPT_INVALID' : 'JBS_STY_IMAGE_VALIDATION_FAILED', $validation['error']),
-                $kept ? 'warning' : 'error'
-            );
+            $app->enqueueMessage(...Cwmthumbnail::failedImageMessage($kept, $absolutePath, $validation['error']));
 
             $data = Cwmthumbnail::withoutImageChange($data, ['image', 'thumbnailm'], $stored);
 

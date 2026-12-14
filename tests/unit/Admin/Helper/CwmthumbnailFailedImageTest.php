@@ -13,13 +13,14 @@ namespace CWM\Component\Proclaim\Tests\Admin\Helper;
 
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
+use Joomla\CMS\Language\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /**
- * What a save does with an image that fails validation, and which extension a copy of
- * an image file takes.
+ * What a save does with an image that fails validation, which extension a copy of an
+ * image file takes, and which paths lie inside Proclaim's image folders.
  *
  * @since  __DEPLOY_VERSION__
  */
@@ -193,6 +194,70 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
 
         $this->assertSame('png', Cwmthumbnail::fittingExtension($text));
         $this->assertSame('png', Cwmthumbnail::fittingExtension(sys_get_temp_dir() . '/proclaim_missing_' . uniqid('', true) . '.png'));
+    }
+
+    /**
+     * A refused image gets the validation error. A kept one gets a warning, which names
+     * the file's real type when only its name is wrong.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('failedImageMessage() refuses with an error and keeps with a warning')]
+    public function testFailedImageMessage(): void
+    {
+        $mislabeled = $this->imageFile('jpeg', 'png');
+        $missing    = sys_get_temp_dir() . '/proclaim_missing_' . uniqid('', true) . '.png';
+
+        $this->assertSame(
+            [Text::sprintf('JBS_STY_IMAGE_VALIDATION_FAILED', 'why'), 'error'],
+            Cwmthumbnail::failedImageMessage(false, $mislabeled, 'why')
+        );
+        $this->assertSame(
+            [Text::sprintf('JBS_STY_IMAGE_KEPT_MISLABELED', 'JPG', 'png'), 'warning'],
+            Cwmthumbnail::failedImageMessage(true, $mislabeled, 'why')
+        );
+        $this->assertSame(
+            [Text::sprintf('JBS_STY_IMAGE_KEPT_INVALID', 'why'), 'warning'],
+            Cwmthumbnail::failedImageMessage(true, $missing, 'why')
+        );
+    }
+
+    /**
+     * Paths, and whether each lies inside Proclaim's image folders.
+     *
+     * @return  array<string, array{string, bool}>  The path and the expected answer, by case
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function withinImageFoldersProvider(): array
+    {
+        return [
+            'a message image'          => ['images/biblestudy/studies/a-1/a.png', true],
+            'a series image'           => ['images/biblestudy/series/s-1/s.jpg', true],
+            'a teacher image'          => ['images/biblestudy/teachers/t-1/t.jpg', true],
+            'another folder'           => ['images/sermons/a.png', false],
+            'a folder with the prefix' => ['images/biblestudy/studiesX/a.png', false],
+            'climbing out with ..'     => ['images/biblestudy/studies/../../a.png', false],
+        ];
+    }
+
+    /**
+     * withinImageFolders() is true only inside Proclaim's own image folders.
+     *
+     * @param   string  $path      The path, relative to the site root
+     * @param   bool    $expected  Whether it lies inside those folders
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('withinImageFoldersProvider')]
+    #[TestDox('withinImageFolders(): $_dataName')]
+    public function testWithinImageFolders(string $path, bool $expected): void
+    {
+        $this->assertSame($expected, Cwmthumbnail::withinImageFolders($path));
     }
 
     /**
