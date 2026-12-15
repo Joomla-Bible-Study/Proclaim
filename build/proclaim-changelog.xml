@@ -45,6 +45,7 @@
             <item>Fetch models works again on the AI settings, Gemini lists all its models, and a new AI Assist voice takes effect at once.</item>
             <item>AI Assist's suggested chapters fit the video and follow YouTube's rules, and chapters on newer Gemini models no longer cut the response off.</item>
             <item>The YouTube server form shows Connected after a successful OAuth connection.</item>
+            <item>A new site is offered the setup wizard again. The install's sample message made every new site look like an updated one.</item>
         </fix>
     </changelog>
 

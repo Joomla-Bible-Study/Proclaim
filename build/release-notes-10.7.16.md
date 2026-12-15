@@ -66,6 +66,9 @@ Tools.
   the other sources it may cite. A site that updates gets the same step once,
   from a **Set up AI Assist** notice on Proclaim's control panel. The key is
   never shown back, only whether one is saved.
+- **A new site gets the setup wizard again.** Every new site starts with the
+  install's sample message, and the control panel took that to mean the site
+  wasn't new, so it never offered the wizard.
 - **Your church's faith:** a faith tradition, the beliefs to keep to, and
   other sources it may cite by name. Picking a tradition fills in its usual
   writings.
