@@ -1,10 +1,11 @@
 Proclaim 10.7.16 adds a way to renumber a series' episodes in one step,
-settings that tell AI Assist about your church, and a tool that fixes images
-whose file name doesn't match their type. It also fixes two permission checks,
+settings that tell AI Assist about your church, with a step to set them up,
+and a tool that fixes images whose file name doesn't match their type. It also fixes two permission checks,
 a save that dropped a record's image, and Save as Copy deleting the original's
-image. It makes no changes to the database structure. If your site has used
-Proclaim since before 10.1, run **Fix Image File Names** once, in the Admin
-Center's Image Tools, after updating.
+image. It makes no changes to the database structure. After updating, Proclaim's
+control panel offers to set up AI Assist once. If your site has used Proclaim
+since before 10.1, run **Fix Image File Names** once, in the Admin Center's Image
+Tools.
 
 ## Security
 
@@ -60,6 +61,11 @@ Center's Image Tools, after updating.
 
 ## AI Assist
 
+- **Set it up from the start.** The setup wizard's AI step asks for the
+  provider, the API key, the writing voice, your church's faith tradition and
+  the other sources it may cite. A site that updates gets the same step once,
+  from a **Set up AI Assist** notice on Proclaim's control panel. The key is
+  never shown back, only whether one is saved.
 - **Your church's faith:** a faith tradition, the beliefs to keep to, and
   other sources it may cite by name. Picking a tradition fills in its usual
   writings.

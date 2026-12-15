@@ -34,6 +34,7 @@
             <item>Renumber a series' episodes in one step from the Series list or the Episode Number Audit, after a preview, or over the REST API.</item>
             <item>Fix Image File Names, in the Admin Center's Image Tools, renames images whose file name doesn't match their type and updates the records that use them.</item>
             <item>AI Assist can be told the church's faith tradition, the beliefs to keep to and the other sources it may cite, and takes your own instructions and a Short study text option.</item>
+            <item>The setup wizard asks for AI Assist's provider, API key and faith tradition, and a site that updates is offered the same step once on Proclaim's control panel.</item>
             <item>Sync from YouTube, a Fill missing durations button on the Media Files list and the Platform Stats Sync task fill in YouTube media files' missing durations.</item>
             <item>A Connection column on the Servers list shows which credentials each server has filled in.</item>
         </addition>
