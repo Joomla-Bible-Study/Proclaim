@@ -45,7 +45,7 @@ final class CwmImageTypeRepair
         '#__bsms_studies'   => ['image', 'thumbnailm'],
         '#__bsms_series'    => ['image', 'series_thumbnail'],
         '#__bsms_teachers'  => ['image', 'teacher_image', 'teacher_thumbnail'],
-        '#__bsms_podcast'   => ['image', 'podcastimage', 'alternateimage', 'podcast_image_subscribe'],
+        '#__bsms_podcast'   => ['image', 'podcastimage', 'podcast_image_subscribe'],
         '#__bsms_locations' => ['image'],
     ];
 
