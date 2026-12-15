@@ -391,7 +391,7 @@ class ImportCommandTest extends IntegrationTestCase
         $this->assertSame(Command::SUCCESS, $exit);
         $text = $output->fetch();
         $this->assertStringContainsString('2 teacher(s)', $text);
-        $this->assertStringContainsString('1 serie(s)', $text);
+        $this->assertStringContainsString('1 series,', $text);
         $this->assertStringContainsString('6 location(s)', $text);
         $this->assertStringContainsString('3 message(s)', $text);
         $this->assertStringContainsString('5 media file(s)', $text);
