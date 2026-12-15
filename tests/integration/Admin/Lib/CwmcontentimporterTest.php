@@ -1190,6 +1190,62 @@ class CwmcontentimporterTest extends IntegrationTestCase
     }
 
     /**
+     * Images an import refuses: anything but the dest of one of its own files.
+     *
+     * @return  array<string, array{string, mixed}>  The section given the image, the image
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function badImages(): array
+    {
+        return [
+            'a teacher image no file places' => ['teachers', 'images/biblestudy/teachers/somewhere-else.png'],
+            'a series image no file places'  => ['series', 'images/biblestudy/series/somewhere-else.png'],
+            'a message image no file places' => ['messages', 'images/biblestudy/studies/somewhere-else.png'],
+            'a file source, not its dest'    => ['teachers', 'teacher-1.png'],
+            'an image that is not a string'  => ['teachers', ['images/biblestudy/teachers/cwm2173-demo-teacher.png']],
+        ];
+    }
+
+    /**
+     * A teacher, series or message image that isn't the dest of one of the
+     * payload's files is refused before anything is created or copied.
+     *
+     * @param   string  $section  The section whose first entry gets the image.
+     * @param   mixed   $image    The image.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     * @throws  \JsonException
+     */
+    #[DataProvider('badImages')]
+    public function testRejectsAnImageThePayloadDoesNotPlace(string $section, mixed $image): void
+    {
+        $this->seedFixtureTopic();
+
+        $tag     = 'cwm-image-test-' . bin2hex(random_bytes(4));
+        $fixture = $this->fixture();
+        $payload = $fixture['payload'];
+
+        $payload[$section][0]['image'] = $image;
+
+        try {
+            (new Cwmcontentimporter($this->factory))->import($tag, $payload, $fixture['dir']);
+            $this->fail('Expected a RuntimeException.');
+        } catch (\RuntimeException $e) {
+            $this->assertMatchesRegularExpression(
+                '/^' . $section . '\[0\]\.image must be the dest of one of this payload\'s files\[\]\./',
+                $e->getMessage()
+            );
+        }
+
+        $this->assertFalse(Cwmimportmanifest::exists($tag));
+        $this->assertFileDoesNotExist(JPATH_ROOT . '/' . $payload['files'][0]['dest']);
+    }
+
+    /**
      * Media file params with a size under 1000, which would leave the save to detect metadata
      * remotely, are refused, and nothing is recorded under the tag.
      *

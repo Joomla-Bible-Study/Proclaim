@@ -81,6 +81,30 @@ class Cwmimportremover
     private const array REQUIRES_TRASH_FIRST = ['#__bsms_mediafiles', '#__bsms_series', '#__bsms_teachers'];
 
     /**
+     * The columns that can point at an image file, by table, with how a kept
+     * file names the record that still uses it.
+     *
+     * @var array<string, array{label: string, columns: string[]}>
+     * @since  __DEPLOY_VERSION__
+     */
+    private const array IMAGE_REFERENCES = [
+        '#__bsms_teachers'  => ['label' => 'teacher', 'columns' => ['image', 'teacher_image', 'teacher_thumbnail']],
+        '#__bsms_series'    => ['label' => 'series', 'columns' => ['image', 'series_thumbnail']],
+        '#__bsms_studies'   => ['label' => 'message', 'columns' => ['image', 'thumbnailm']],
+        '#__bsms_podcast'   => ['label' => 'podcast', 'columns' => ['image', 'podcastimage', 'podcast_image_subscribe']],
+        '#__bsms_locations' => ['label' => 'location', 'columns' => ['image']],
+    ];
+
+    /**
+     * The extensions an image and its copies can carry. A file counts as used
+     * when any file of the same name with one of these is.
+     *
+     * @var string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    private const array IMAGE_SIBLING_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+
+    /**
      * Overrides `bootComponent('com_proclaim')->getMVCFactory()` — see the
      * identical parameter on {@see Cwmcontentimporter}.
      *
@@ -157,10 +181,16 @@ class Cwmimportremover
         // teachers are: a location is referenced BY a study (location_id),
         // never the other way round, so whether a location is still used
         // depends on which studies are actually going away.
+        $deletableLocationIds = [];
+
         foreach ($rows['#__bsms_locations'] ?? [] as $id) {
             $reason = $this->wasModified('#__bsms_locations', $id)
                 ?? $this->locationHasExternalContent($id, $deletableStudyIds);
             $plan[] = $this->decision('#__bsms_locations', $id, $reason);
+
+            if ($reason === null) {
+                $deletableLocationIds[] = $id;
+            }
         }
 
         $deletableSerieIds = [];
@@ -175,15 +205,37 @@ class Cwmimportremover
             }
         }
 
+        $deletableTeacherIds = [];
+
         foreach ($rows['#__bsms_teachers'] ?? [] as $id) {
             $reason = $this->wasModified('#__bsms_teachers', $id)
                 ?? $this->hasExternalReference('#__bsms_study_teachers', 'teacher_id', $id, 'study_id', $deletableStudyIds, 'used by a message outside this import')
                 ?? $this->hasExternalReference('#__bsms_series', 'teacher', $id, 'id', $deletableSerieIds, 'used by a series outside this import');
             $plan[] = $this->decision('#__bsms_teachers', $id, $reason);
+
+            if ($reason === null) {
+                $deletableTeacherIds[] = $id;
+            }
         }
 
+        // A file goes only when nothing that stays uses it: a record this
+        // removal keeps, or one outside the import, still shows it.
+        $deletableIds = [
+            '#__bsms_teachers'  => $deletableTeacherIds,
+            '#__bsms_series'    => $deletableSerieIds,
+            '#__bsms_studies'   => $deletableStudyIds,
+            '#__bsms_locations' => $deletableLocationIds,
+        ];
+
         foreach (Cwmimportmanifest::filesForTag($tag) as $path) {
-            $plan[] = ['table' => null, 'id' => null, 'file' => $path, 'action' => 'delete', 'reason' => null];
+            $reason = $this->fileStillUsed($path, $deletableIds);
+            $plan[] = [
+                'table'  => null,
+                'id'     => null,
+                'file'   => $path,
+                'action' => $reason === null ? 'delete' : 'keep',
+                'reason' => $reason,
+            ];
         }
 
         return $plan;
@@ -224,6 +276,7 @@ class Cwmimportremover
                 if ($this->deleteFile($entry['file'])) {
                     Cwmimportmanifest::clearFile($tag, $entry['file']);
                     $removed['files']++;
+                    $this->removeEmptyFolder(\dirname($entry['file']));
                 }
 
                 continue;
@@ -407,6 +460,78 @@ class Cwmimportremover
         }
 
         return @unlink($resolved);
+    }
+
+    /**
+     * Remove a folder the removal has emptied, such as a record's image folder.
+     * Only a folder below one of Proclaim's image folders goes, never one of
+     * those folders itself, and only when nothing is left in it.
+     *
+     * @param   string  $relativeFolder  Site-root-relative folder.
+     *
+     * @return  void
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private function removeEmptyFolder(string $relativeFolder): void
+    {
+        $resolved = Cwmthumbnail::resolveWithinAllowedPaths($relativeFolder);
+
+        // Its parent must be inside them too, so an image folder itself is never removed
+        if ($resolved === false || Cwmthumbnail::resolveWithinAllowedPaths(\dirname($relativeFolder)) === false) {
+            return;
+        }
+
+        if (is_dir($resolved) && \count((array) scandir($resolved)) === 2) {
+            @rmdir($resolved);
+        }
+    }
+
+    /**
+     * Why a file from the manifest must stay, or null when nothing that stays
+     * uses it. A record uses a file when one of its image columns holds it, or
+     * a file of the same name with another image extension, as a WebP copy
+     * sits beside the image it was made from.
+     *
+     * @param   string                $path          Site-root-relative file, as the manifest holds it.
+     * @param   array<string, int[]>  $deletableIds  Ids this removal deletes, by table.
+     *
+     * @return  ?string  The reason to keep it, or null to delete it
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private function fileStillUsed(string $path, array $deletableIds): ?string
+    {
+        $stem       = preg_replace('/\.[a-z0-9]+$/i', '', $path);
+        $candidates = [$path];
+
+        foreach (self::IMAGE_SIBLING_EXTENSIONS as $extension) {
+            $candidates[] = $stem . '.' . $extension;
+        }
+
+        $candidates = array_values(array_unique($candidates));
+        $db         = $this->db();
+
+        foreach (self::IMAGE_REFERENCES as $table => $reference) {
+            $query = $db->createQuery()
+                ->select($db->quoteName('id'))
+                ->from($db->quoteName($table));
+            $or    = [];
+
+            foreach ($reference['columns'] as $column) {
+                $or[] = $db->quoteName($column) . ' IN (' . implode(',', $query->bindArray($candidates, ParameterType::STRING)) . ')';
+            }
+
+            $query->where('(' . implode(' OR ', $or) . ')');
+
+            foreach ($db->setQuery($query)->loadColumn() as $id) {
+                if (!\in_array((int) $id, $deletableIds[$table] ?? [], true)) {
+                    return \sprintf('used by %s #%d', $reference['label'], (int) $id);
+                }
+            }
+        }
+
+        return null;
     }
 
     /**

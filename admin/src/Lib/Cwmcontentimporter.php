@@ -122,6 +122,20 @@ class Cwmcontentimporter
     private const array IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
     /**
+     * The columns a saved record keeps its image and thumbnail in, by table.
+     * Their files are recorded in the manifest after each save, so removing
+     * the import deletes them.
+     *
+     * @var array<string, string[]>
+     * @since  __DEPLOY_VERSION__
+     */
+    private const array IMAGE_COLUMNS = [
+        '#__bsms_teachers' => ['image', 'teacher_image', 'teacher_thumbnail'],
+        '#__bsms_series'   => ['image', 'series_thumbnail'],
+        '#__bsms_studies'  => ['image', 'thumbnailm'],
+    ];
+
+    /**
      * Every alias this importer creates must already look like one —
      * lowercase, hyphen-separated segments. Required (not derived via
      * `ApplicationHelper::stringURLSafe()`) for two reasons: it gives the
@@ -207,6 +221,12 @@ class Cwmcontentimporter
         $locationIds = [];
         $messageIds  = [];
 
+        // Files first: a record's image is copied into its own folder when it
+        // is saved, so the file has to be in place by then.
+        foreach ($plan['files'] as $file) {
+            $this->importFile($tag, $file, $summary);
+        }
+
         foreach ($payload['teachers'] ?? [] as $teacher) {
             $teacherIds[(int) $teacher['id']] = $this->importTeacher($tag, $teacher, $summary);
         }
@@ -242,10 +262,6 @@ class Cwmcontentimporter
 
         foreach ($payload['mediafiles'] ?? [] as $mediafile) {
             $this->importMediaFile($tag, $mediafile, $messageIds, $plan['mediaServers'], $recordedMediaFileIds, $summary);
-        }
-
-        foreach ($plan['files'] as $file) {
-            $this->importFile($tag, $file, $summary);
         }
 
         return $summary;
@@ -354,7 +370,45 @@ class Cwmcontentimporter
 
         $files = $this->validateFiles($payload['files'] ?? [], $sourceDir);
 
+        $this->validateImages($payload);
+
         return ['topics' => $topicMap, 'mediaServers' => $mediaServers, 'files' => $files];
+    }
+
+    /**
+     * A teacher's, series' or message's `image`, when given, must be the
+     * `dest` of one of the payload's own `files[]`: the only images an import
+     * may point a record at are the ones it places itself.
+     *
+     * @param   array  $payload  See {@see import()}.
+     *
+     * @return  void
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private function validateImages(array $payload): void
+    {
+        $dests = [];
+
+        foreach ($payload['files'] ?? [] as $file) {
+            $dests[(string) ($file['dest'] ?? '')] = true;
+        }
+
+        foreach (['teachers', 'series', 'messages'] as $section) {
+            foreach ($payload[$section] ?? [] as $i => $entry) {
+                if (!\array_key_exists('image', $entry) || $entry['image'] === '' || $entry['image'] === null) {
+                    continue;
+                }
+
+                if (!\is_string($entry['image']) || !isset($dests[$entry['image']])) {
+                    throw new \RuntimeException(\sprintf(
+                        '%s[%d].image must be the dest of one of this payload\'s files[].',
+                        $section,
+                        $i
+                    ));
+                }
+            }
+        }
     }
 
     /**
@@ -945,10 +999,9 @@ class Cwmcontentimporter
             'email'       => (string) ($teacher['email'] ?? ''),
             'website'     => (string) ($teacher['website'] ?? ''),
             'short'       => (string) ($teacher['short'] ?? ''),
-            // Path-validated file placement is handled separately by
-            // importFile(); the model's own thumbnail pipeline is not
-            // exercised here.
-            'image'        => '',
+            // One of this import's own files, placed by importFile(); the
+            // model copies it into the teacher's folder and makes its thumbnail.
+            'image'        => (string) ($teacher['image'] ?? ''),
             'published'    => (int) ($teacher['published'] ?? 1),
             'access'       => (int) ($teacher['access'] ?? 1),
             'language'     => '*',
@@ -960,6 +1013,7 @@ class Cwmcontentimporter
         ];
 
         $newId = $this->saveAndRecover('Cwmteacher', $data, $tag, '#__bsms_teachers', $alias, 'teacher');
+        $this->recordImages($tag, '#__bsms_teachers', $newId);
 
         $summary['teachers']++;
 
@@ -986,13 +1040,14 @@ class Cwmcontentimporter
             'alias'       => $alias,
             'teacher'     => $teacherId,
             'description' => (string) ($serie['description'] ?? ''),
-            'image'       => '',
+            'image'       => (string) ($serie['image'] ?? ''),
             'published'   => (int) ($serie['published'] ?? 1),
             'access'      => (int) ($serie['access'] ?? 1),
             'language'    => '*',
         ];
 
         $newId = $this->saveAndRecover('Cwmserie', $data, $tag, '#__bsms_series', $alias, 'series');
+        $this->recordImages($tag, '#__bsms_series', $newId);
 
         $summary['series']++;
 
@@ -1113,7 +1168,7 @@ class Cwmcontentimporter
             'published'   => (int) ($message['published'] ?? 1),
             'access'      => (int) ($message['access'] ?? 1),
             'language'    => '*',
-            'image'       => '',
+            'image'       => (string) ($message['image'] ?? ''),
             // The column allows NULL and Table::bind() leaves it there when
             // omitted, but CwmsermonModel::getItem() unconditionally does
             // `(new Registry())->loadString($data->params)` on the site side,
@@ -1142,6 +1197,7 @@ class Cwmcontentimporter
         }
 
         $newId = $this->saveAndRecover('Cwmmessage', $data, $tag, '#__bsms_studies', $alias, 'message');
+        $this->recordImages($tag, '#__bsms_studies', $newId);
 
         $summary['messages']++;
 
@@ -1385,6 +1441,69 @@ class Cwmcontentimporter
 
         Cwmimportmanifest::recordFile($tag, $file['manifestPath']);
         $summary['files']++;
+    }
+
+    /**
+     * Record in the manifest the image files a record's save made: its image
+     * and thumbnail as stored, and the WebP copy of each that exists beside it.
+     * Only files inside Proclaim's image folders are recorded, as the remover
+     * deletes only those. Also clears the modified_by that the save's second
+     * write set, which the remover would otherwise read as an edit.
+     *
+     * @param   string  $tag    The import tag.
+     * @param   string  $table  The record's table, a key of IMAGE_COLUMNS.
+     * @param   int     $id     The record's id.
+     *
+     * @return  void
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private function recordImages(string $tag, string $table, int $id): void
+    {
+        $db  = $this->db();
+        $row = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(self::IMAGE_COLUMNS[$table]))
+                ->from($db->quoteName($table))
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER)
+        )->loadAssoc();
+
+        // A new record with an image is saved twice, the second time with its
+        // image's paths, and that update sets modified_by. It is still the
+        // import's own write, so the record must not read as edited since.
+        $db->setQuery(
+            $db->createQuery()
+                ->update($db->quoteName($table))
+                ->set($db->quoteName('modified_by') . ' = 0')
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER)
+        )->execute();
+
+        $recorded = [];
+
+        foreach ((array) $row as $path) {
+            $path = Cwmthumbnail::mediaFieldPath((string) $path);
+
+            if ($path === '') {
+                continue;
+            }
+
+            $webp = preg_replace('/\.[a-z0-9]+$/i', '.webp', $path);
+
+            foreach (array_unique([$path, (string) $webp]) as $file) {
+                if (isset($recorded[$file])) {
+                    continue;
+                }
+
+                $resolved = Cwmthumbnail::resolveWithinAllowedPaths($file);
+
+                if ($resolved !== false && is_file($resolved)) {
+                    Cwmimportmanifest::recordFile($tag, $file);
+                    $recorded[$file] = true;
+                }
+            }
+        }
     }
 
     /**
