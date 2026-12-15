@@ -13,6 +13,7 @@ namespace CWM\Component\Proclaim\Administrator\View\Cwmsetupwizard;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlangHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmsetupwizardHelper;
 use Joomla\CMS\Factory;
@@ -78,8 +79,12 @@ class HtmlView extends BaseHtmlView
         // Bulk-register all JBS_* language keys for JavaScript
         CwmlangHelper::registerAllForJs();
 
-        // Pass data to JavaScript
-        $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
+        // Pass data to JavaScript. The AI step fills a tradition's sources from the
+        // same list the Admin Center's Faith tradition field offers.
+        $document = Factory::getApplication()->getDocument();
+        $document->addScriptOptions('com_proclaim.aiTraditions', CwmaiHelper::traditions());
+
+        $wa = $document->getWebAssetManager();
         $wa->useScript('com_proclaim.setup-wizard');
         $wa->useStyle('com_proclaim.setup-wizard');
 
@@ -97,7 +102,7 @@ class HtmlView extends BaseHtmlView
      */
     protected function addToolbar(): void
     {
-        ToolbarHelper::title(Text::_('JBS_WIZARD_SETUP_TITLE'), 'cog');
+        ToolbarHelper::title(Text::_($this->getLayout() === 'ai' ? 'JBS_WIZARD_AI_PAGE_TITLE' : 'JBS_WIZARD_SETUP_TITLE'), 'cog');
         ToolbarHelper::help('proclaim', true);
     }
 

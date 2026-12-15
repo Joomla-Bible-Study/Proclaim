@@ -201,6 +201,25 @@ echo Route::_('index.php?option=com_proclaim&view=cpanel'); ?>" method="post" na
                 </div>
             </div>
         <?php endif; ?>
+        <?php if (CwmsetupwizardHelper::shouldShowAiPrompt()) : ?>
+            <div class="col-12">
+                <div class="alert alert-info d-flex flex-wrap align-items-center gap-2" id="cpanel-ai-prompt">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                    <div class="flex-grow-1">
+                        <strong><?php echo Text::_('JBS_WIZARD_AI_PROMPT_TITLE'); ?></strong>
+                        <?php echo Text::_('JBS_WIZARD_AI_PROMPT_DESC'); ?>
+                    </div>
+                    <a class="btn btn-primary btn-sm"
+                       href="<?php echo Route::_('index.php?option=com_proclaim&view=cwmsetupwizard&layout=ai'); ?>">
+                        <?php echo Text::_('JBS_WIZARD_AI_PROMPT_SETUP'); ?>
+                    </a>
+                    <a class="btn btn-outline-secondary btn-sm"
+                       href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmsetupwizard.dismissAi&' . Session::getFormToken() . '=1'); ?>">
+                        <?php echo Text::_('JBS_WIZARD_AI_PROMPT_DISMISS'); ?>
+                    </a>
+                </div>
+            </div>
+        <?php endif; ?>
         <?php
             // Post-wizard "Getting Started" checklist — shown after wizard completes
             if (CwmsetupwizardHelper::shouldShowChecklist()) :

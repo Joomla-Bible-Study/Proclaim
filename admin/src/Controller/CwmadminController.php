@@ -24,6 +24,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmdbHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmdescriptionHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageCleanup;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageMigration;
+use CWM\Component\Proclaim\Administrator\Helper\CwmImageTypeRepair;
 use CWM\Component\Proclaim\Administrator\Helper\CwmschemaorgHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmserverMigrationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
@@ -1671,6 +1672,89 @@ class CwmadminController extends FormController
                 'errorDetails' => [$e->getMessage()],
             ]);
         }
+
+        $app->close();
+    }
+
+    /**
+     * Count the images whose file name doesn't match their type, such as a JPEG named
+     * ".png", and how many of them the repair can't rename: those outside Proclaim's
+     * image folders, and those whose new name another file already has.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     * @since   10.7.16
+     */
+    public function getImageTypeCountXHR(): void
+    {
+        $app = Factory::getApplication();
+
+        header('Content-Type: application/json; charset=utf-8');
+
+        if (!Session::checkToken('get')) {
+            $this->sendJsonPayload(['error' => Text::_('JINVALID_TOKEN')]);
+            $app->close();
+
+            return;
+        }
+
+        // Release session lock so concurrent AJAX calls don't serialise.
+        session_write_close();
+
+        try {
+            $found    = CwmImageTypeRepair::find(Factory::getContainer()->get(DatabaseInterface::class));
+            $blockers = array_map(
+                static fn ($path, array $item): ?string => CwmImageTypeRepair::blocker((string) $path, $item['extension']),
+                array_keys($found),
+                $found
+            );
+
+            $this->sendJsonPayload([
+                'total'   => \count($found),
+                'outside' => \count(array_keys($blockers, 'outside', true)),
+                'taken'   => \count(array_keys($blockers, 'taken', true)),
+            ]);
+        } catch (\Throwable $e) {
+            $this->sendJsonPayload(['total' => 0, 'outside' => 0, 'taken' => 0, 'error' => $e->getMessage()]);
+        }
+
+        $app->close();
+    }
+
+    /**
+     * Rename the next batch of images whose file name doesn't match their type, after
+     * the path given as "after", and update the records that use them.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     * @since   10.7.16
+     */
+    public function repairImageTypesXHR(): void
+    {
+        $app   = Factory::getApplication();
+        $input = $app->getInput();
+
+        header('Content-Type: application/json; charset=utf-8');
+
+        if (!Session::checkToken('get')) {
+            $this->sendJsonPayload(['error' => Text::_('JINVALID_TOKEN')]);
+            $app->close();
+
+            return;
+        }
+
+        $after = $input->getString('after', '');
+        $limit = max(1, min(100, $input->getInt('limit', 25)));
+
+        try {
+            $result = CwmImageTypeRepair::repairBatch(Factory::getContainer()->get(DatabaseInterface::class), $after, $limit);
+        } catch (\Throwable $e) {
+            $result = ['renamed' => 0, 'failed' => [], 'last' => $after, 'remaining' => 0, 'error' => $e->getMessage()];
+        }
+
+        $this->sendJsonPayload($result);
 
         $app->close();
     }

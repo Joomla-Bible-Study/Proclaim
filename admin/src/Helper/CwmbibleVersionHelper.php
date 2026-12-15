@@ -290,4 +290,39 @@ class CwmbibleVersionHelper
 
         return $options;
     }
+
+    /**
+     * A translation's full name, such as King James Version for kjv, from the
+     * translation catalogue.
+     *
+     * @param   string  $abbreviation  The translation's code.
+     *
+     * @return  string  The name, the code in capitals when the catalogue has no
+     *                  name for it, or '' for an empty code
+     *
+     * @since   10.7.16
+     */
+    public static function versionName(string $abbreviation): string
+    {
+        $abbreviation = trim($abbreviation);
+
+        if ($abbreviation === '') {
+            return '';
+        }
+
+        try {
+            $db    = Factory::getContainer()->get(DatabaseInterface::class);
+            $query = $db->createQuery()
+                ->select($db->quoteName('name'))
+                ->from($db->quoteName('#__bsms_bible_translations'))
+                ->where($db->quoteName('abbreviation') . ' = :abbreviation')
+                ->bind(':abbreviation', $abbreviation);
+            $name = trim((string) $db->setQuery($query)->loadResult());
+        } catch (\Exception) {
+            // The catalogue may not exist yet during install
+            $name = '';
+        }
+
+        return $name !== '' ? $name : (self::FALLBACK_VERSIONS[strtolower($abbreviation)] ?? strtoupper($abbreviation));
+    }
 }

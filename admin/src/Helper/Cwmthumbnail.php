@@ -19,7 +19,10 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Image\Image;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
@@ -52,6 +55,32 @@ class Cwmthumbnail
      * @since 10.3.3
      */
     private const int MAX_BASENAME_LENGTH = 80;
+
+    /**
+     * The folders the image fields upload into, relative to the site root. A save moves
+     * a file found directly in one of them into its record's folder.
+     *
+     * @since 10.7.16
+     */
+    private const array UPLOAD_FOLDERS = [
+        'images/biblestudy',
+        'images/biblestudy/studies',
+        'images/biblestudy/series',
+        'images/biblestudy/teachers',
+    ];
+
+    /**
+     * The file extensions each accepted image type may carry. A file of that type
+     * is named with the first.
+     *
+     * @since 10.7.16
+     */
+    private const array TYPE_EXTENSIONS = [
+        'image/jpeg' => ['jpg', 'jpeg'],
+        'image/png'  => ['png'],
+        'image/gif'  => ['gif'],
+        'image/webp' => ['webp'],
+    ];
 
     /**
      * Validate an image file before processing
@@ -93,15 +122,9 @@ class Cwmthumbnail
         }
 
         // Verify extension matches MIME type (security check)
-        $extension     = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        $expectedExts  = [
-            'image/jpeg' => ['jpg', 'jpeg'],
-            'image/png'  => ['png'],
-            'image/gif'  => ['gif'],
-            'image/webp' => ['webp'],
-        ];
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
-        if (isset($expectedExts[$mimeType]) && !\in_array($extension, $expectedExts[$mimeType], true)) {
+        if (isset(self::TYPE_EXTENSIONS[$mimeType]) && !\in_array($extension, self::TYPE_EXTENSIONS[$mimeType], true)) {
             return ['valid' => false, 'error' => 'File extension does not match content type'];
         }
 
@@ -343,6 +366,177 @@ class Cwmthumbnail
         return $path;
     }
 
+    /**
+     * The extension a copy of an image file should carry: its own when that fits the
+     * file's content, otherwise the one for the content's type. Thumbnails made before
+     * 10.1 are JPEG data under the original's name, so a ".png" one gets ".jpg". A file
+     * that can't be read, or isn't an accepted image type, keeps its own extension.
+     *
+     * @param   string  $file  Absolute path to the file
+     *
+     * @return  string  The extension, without a leading dot
+     *
+     * @since   10.7.16
+     */
+    public static function fittingExtension(string $file): string
+    {
+        $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+
+        if (!is_file($file) || !is_readable($file)) {
+            return $extension;
+        }
+
+        $fitting = self::TYPE_EXTENSIONS[(new \finfo(FILEINFO_MIME_TYPE))->file($file)] ?? null;
+
+        if ($fitting === null || \in_array($extension, $fitting, true)) {
+            return $extension;
+        }
+
+        return $fitting[0];
+    }
+
+    /**
+     * Whether a path lies inside Proclaim's own image folders, where its records'
+     * images are kept, once '.' and '..' segments are resolved.
+     *
+     * @param   string  $path  A path relative to the site root, or an absolute one under it
+     *
+     * @return  bool  True when the path is inside one of those folders
+     *
+     * @since   10.7.16
+     */
+    public static function withinImageFolders(string $path): bool
+    {
+        return self::resolveWithinAllowedPaths($path) !== false;
+    }
+
+    /**
+     * The message a save shows for an image that failed validation, and its type. A
+     * refused image gets the validation error. A kept one gets a warning, which names
+     * the file's real type when only its name is wrong, since Image Tools can fix that.
+     *
+     * @param   bool    $kept   Whether the save kept the image, as the record's own
+     * @param   string  $file   Absolute path to the image file
+     * @param   string  $error  Why validation failed
+     *
+     * @return  array{string, string}  The message, and its type: error or warning
+     *
+     * @since   10.7.16
+     */
+    public static function failedImageMessage(bool $kept, string $file, string $error): array
+    {
+        if (!$kept) {
+            return [Text::sprintf('JBS_STY_IMAGE_VALIDATION_FAILED', $error), 'error'];
+        }
+
+        $own     = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $fitting = self::fittingExtension($file);
+
+        if ($fitting !== $own) {
+            return [Text::sprintf('JBS_STY_IMAGE_KEPT_MISLABELED', strtoupper($fitting), $own), 'warning'];
+        }
+
+        return [Text::sprintf('JBS_STY_IMAGE_KEPT_INVALID', $error), 'warning'];
+    }
+
+    /**
+     * Whether a file sits directly in a folder the image fields upload into, rather than
+     * in a record's folder or elsewhere in the media library. A save moves an upload into
+     * its record's folder, and copies any other file, which may still be in use.
+     *
+     * @param   string  $file  The file, relative to the site root
+     *
+     * @return  bool  True for an upload
+     *
+     * @since   10.7.16
+     */
+    public static function isUpload(string $file): bool
+    {
+        $folder = self::normaliseLexically(Path::clean(JPATH_ROOT . '/' . ltrim(\dirname($file), '/')));
+
+        if ($folder === false) {
+            return false;
+        }
+
+        foreach (self::UPLOAD_FOLDERS as $upload) {
+            if ($folder === self::normaliseLexically(Path::clean(JPATH_ROOT . '/' . $upload))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The image a record has stored, read before a save replaces it.
+     *
+     * @param   DatabaseInterface  $db     The database
+     * @param   string             $table  The record's table, such as #__bsms_studies
+     * @param   int                $id     The record's id, 0 for a new record
+     *
+     * @return  ?string  The stored image, '' when it has none, or null for a new record or one not found
+     *
+     * @since   10.7.16
+     */
+    public static function storedImage(DatabaseInterface $db, string $table, int $id): ?string
+    {
+        if ($id <= 0) {
+            return null;
+        }
+
+        $row = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('image'))
+                ->from($db->quoteName($table))
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER)
+        )->loadObject();
+
+        return $row === null ? null : (string) ($row->image ?? '');
+    }
+
+    /**
+     * Whether a save submitted the image its record already has. A save keeps that
+     * image even when it fails validation, and refuses a new or changed one.
+     *
+     * @param   string   $submitted  The submitted image, as mediaFieldPath() returns it
+     * @param   ?string  $stored     The record's stored image, or null for a new record
+     *
+     * @return  bool  True when the submitted image is the stored one
+     *
+     * @since   10.7.16
+     */
+    public static function keepsStoredImage(string $submitted, ?string $stored): bool
+    {
+        return $stored !== null && $submitted !== '' && self::mediaFieldPath($stored) === $submitted;
+    }
+
+    /**
+     * Save data that leaves a record's image alone, for a save whose image failed
+     * validation. An existing record keeps its stored image and thumbnails, whether
+     * the failed image was that one or a replacement. A new record is saved without one.
+     *
+     * @param   array     $data     The data being saved
+     * @param   string[]  $columns  The record's image and thumbnail columns
+     * @param   ?string   $stored   The record's stored image, or null for a new record
+     *
+     * @return  array  The data without those columns, or with them empty for a new record
+     *
+     * @since   10.7.16
+     */
+    public static function withoutImageChange(array $data, array $columns, ?string $stored): array
+    {
+        foreach ($columns as $column) {
+            if ($stored === null) {
+                $data[$column] = '';
+            } else {
+                unset($data[$column]);
+            }
+        }
+
+        return $data;
+    }
+
     public static function create(
         string $file,
         string $path,
@@ -358,8 +552,9 @@ class Cwmthumbnail
             return false;
         }
 
-        // Get file extension
-        $extension = strtolower(pathinfo($originalPath, PATHINFO_EXTENSION));
+        // The copy is named by its content, so one saved under the wrong extension
+        // is renamed to its real one.
+        $extension = self::fittingExtension($originalPath);
 
         // Generate a filesystem- and URL-safe filename from the title (falling
         // back to the original basename), slugified and length-capped.
@@ -434,8 +629,9 @@ class Cwmthumbnail
                 return false;
             }
 
-            // Delete the original only if copy succeeded and it's outside the dest folder
-            if (!str_starts_with($normalizedOriginal, $destFolder)) {
+            // An upload moves into the record's folder. Any other file, such as another
+            // record's image or one from the media library, may still be in use, so it stays.
+            if (!str_starts_with($normalizedOriginal, $destFolder) && self::isUpload($file)) {
                 File::delete($originalPath);
             }
         }

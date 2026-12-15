@@ -1,6 +1,6 @@
 {
   "name": "com_proclaim",
-  "version": "10.7.14",
+  "version": "10.7.16",
   "description": "CWM Proclaim - A Joomla! Extension for Church Media Management",
   "license": "GPL-2.0-or-later",
   "repository": {
@@ -14,14 +14,14 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@rollup/plugin-terser": "^1.1.0",
     "csso": "^5.0.5",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "intl-tel-input": "^29.5.13",
-    "jsdom": "^31.0.1",
-    "rollup": "^4.70.0",
+    "jsdom": "^31.3.0",
+    "rollup": "^4.71.0",
     "rollup-plugin-gzip": "^4.2.1",
     "sortablejs": "^1.15.7",
     "terser": "^5.51.4"

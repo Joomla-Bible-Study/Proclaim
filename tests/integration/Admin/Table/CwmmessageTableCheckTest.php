@@ -12,6 +12,7 @@ namespace CWM\Component\Proclaim\Tests\Integration\Admin\Table;
 
 use CWM\Component\Proclaim\Administrator\Table\CwmmessageTable;
 use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
+use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseDriver;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -242,6 +243,57 @@ class CwmmessageTableCheckTest extends IntegrationTestCase
 
         $this->expectException(\UnexpectedValueException::class);
         $this->table->check();
+    }
+
+    /**
+     * A number overlapping another in the series is refused, naming the
+     * message and the number it overlaps, while an exact duplicate keeps its
+     * own message.
+     *
+     * @return  void
+     *
+     * @since   10.7.16
+     * @throws  \Exception
+     */
+    public function testCheckRefusesAnOverlappingNumber(): void
+    {
+        $this->seedDuplicateFixture();
+
+        $combined = (object) [
+            'studytitle'  => 'Fixture Episodes 5 and 6',
+            'alias'       => 'fixture-episodes-5-and-6-' . bin2hex(random_bytes(4)),
+            'studydate'   => '2026-01-22 10:00:00',
+            'series_id'   => $this->seriesId,
+            'studynumber' => '5+6',
+            'published'   => 1,
+            'access'      => 1,
+            'language'    => '*',
+        ];
+        $this->db->insertObject('#__bsms_studies', $combined);
+        $combinedId = (int) $this->db->insertid();
+        $edit       = 'index.php?option=com_proclaim&task=cwmmessage.edit&id=';
+
+        $this->table->studytitle = 'New message overlapping a combined number';
+        $this->table->series_id  = $this->seriesId;
+
+        $refusals = [
+            '5' => Text::sprintf('JBS_STY_OVERLAPPING_EPISODE_LINK', '5', '5+6', 'Fixture Episodes 5 and 6', $edit . $combinedId),
+            '4' => Text::sprintf('JBS_STY_DUPLICATE_EPISODE_LINK', '4', 'Fixture Episode 4', $edit . $this->uniqueId),
+        ];
+
+        foreach ($refusals as $number => $expected) {
+            $this->table->studynumber = (string) $number;
+
+            try {
+                $this->table->check();
+                $this->fail('Episode number ' . $number . ' was accepted');
+            } catch (\UnexpectedValueException $e) {
+                $this->assertSame($expected, $e->getMessage(), 'Episode number ' . $number);
+            }
+        }
+
+        $this->table->studynumber = '7';
+        $this->assertTrue($this->table->check(), 'A number next to the combined one is free');
     }
 
     /**

@@ -21,6 +21,9 @@ use CWM\Component\Proclaim\Administrator\Controller\Trait\MultiCampusAccessTrait
 use CWM\Component\Proclaim\Administrator\Controller\Trait\SectionAccessTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmactionlogHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmaiJobHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmdurationHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmtopicSuggestionHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -29,6 +32,7 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 
 /**
  * Controller for Message
@@ -233,6 +237,8 @@ class CwmmessageController extends FormController
             'generate_intro'    => (bool) $input->post->getInt('generate_intro', 1),
             'generate_text'     => (bool) $input->post->getInt('generate_text', 1),
             'generate_chapters' => (bool) $input->post->getInt('generate_chapters', 1),
+            'language'          => $input->post->getString('language', ''),
+            'bible_version'     => $input->post->getCmd('bible_version', ''),
         ];
 
         // Look up teacher name for AI voice context
@@ -248,22 +254,142 @@ class CwmmessageController extends FormController
             $context['teacher_name'] = (string) $db->loadResult();
         }
 
-        // Attempt to get video metadata from attached media file
+        // Video metadata from the attached media file is fetched with the content,
+        // since the lookup makes an HTTP call of its own.
         $mediaFileId = $input->post->getInt('media_file_id', 0);
+        $app         = Factory::getApplication();
+        $finish      = self::finishRequestFunction();
 
-        if ($mediaFileId > 0) {
-            $videoContext = CwmaiHelper::getVideoContext($mediaFileId);
-            $context      = array_merge($context, $videoContext);
+        $context['media_file_id'] = $mediaFileId;
+
+        // Without a way to keep PHP running after the reply, generate within this
+        // request, as AI Assist always did.
+        if ($finish === null) {
+            try {
+                if ($mediaFileId > 0) {
+                    $context = array_merge($context, CwmaiHelper::getVideoContext($mediaFileId));
+                }
+
+                echo json_encode(CwmaiHelper::generateSermonContent($context));
+            } catch (\Exception $e) {
+                echo json_encode(['error' => $e->getMessage()]);
+            }
+
+            $app->close();
+
+            return;
         }
+
+        $jobs = CwmaiJobHelper::create();
 
         try {
-            $result = CwmaiHelper::generateSermonContent($context);
-            echo json_encode($result);
+            $job = $jobs->start(
+                (int) $app->getIdentity()->id,
+                CwmaiHelper::requestKey($context)
+            );
         } catch (\Exception $e) {
             echo json_encode(['error' => $e->getMessage()]);
+            $app->close();
+
+            return;
         }
 
-        Factory::getApplication()->close();
+        $reply = json_encode([
+            'job'      => $job['id'],
+            'poll'     => CwmaiJobHelper::POLL_INTERVAL_MS,
+            'deadline' => CwmaiJobHelper::STALLED_AFTER * 1000,
+        ]);
+
+        // The same request is running or has just finished: the browser polls that
+        // job rather than starting another.
+        if (!$job['isNew']) {
+            echo $reply;
+            $app->close();
+
+            return;
+        }
+
+        // Answer now, then generate. The session closes before the reply goes: once
+        // the headers are out it can't be read or written, and a late write would
+        // undo whatever the user's other requests changed in the meantime.
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        echo $reply;
+        $app->getSession()->close();
+        ignore_user_abort(true);
+
+        if (\function_exists('set_time_limit')) {
+            set_time_limit(CwmaiJobHelper::STALLED_AFTER);
+        }
+
+        $finish();
+
+        try {
+            if ($mediaFileId > 0) {
+                $context = array_merge($context, CwmaiHelper::getVideoContext($mediaFileId));
+            }
+
+            $jobs->complete($job['id'], CwmaiHelper::generateSermonContentUncached($context));
+        } catch (\Throwable $e) {
+            // Nothing printed now reaches anyone, so the job carries the error.
+            try {
+                $jobs->fail($job['id'], $e->getMessage());
+            } catch (\Throwable) {
+                // The store itself failed; the browser's poll reports the job as stalled.
+            }
+        }
+
+        $app->close();
+    }
+
+    /**
+     * AJAX endpoint: report on an AI Assist job started by aiAssist()
+     *
+     * Answers ['pending' => true] while the job runs, then the generated content
+     * or ['error' => string]. Only the user who started a job can read it.
+     *
+     * @return  void
+     *
+     * @since   10.7.15
+     * @throws  \Exception
+     */
+    public function aiAssistStatus(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+
+        $app = Factory::getApplication();
+
+        if (!Session::checkToken('get') && !Session::checkToken('post')) {
+            echo json_encode(['error' => Text::_('JINVALID_TOKEN')]);
+            $app->close();
+
+            return;
+        }
+
+        echo json_encode(CwmaiJobHelper::create()->status($this->input->getCmd('job', ''), (int) $app->getIdentity()->id));
+        $app->close();
+    }
+
+    /**
+     * The function that sends the reply and lets PHP carry on, when the server
+     * has one: PHP-FPM's fastcgi_finish_request() or LiteSpeed's equivalent.
+     *
+     * @return  ?string  The function's name, or null when neither is available
+     *
+     * @since   10.7.15
+     */
+    private static function finishRequestFunction(): ?string
+    {
+        foreach (['fastcgi_finish_request', 'litespeed_finish_request'] as $function) {
+            if (\function_exists($function)) {
+                return $function;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -292,12 +418,66 @@ class CwmmessageController extends FormController
 
         try {
             $result = CwmaiHelper::syncFromYouTube($mediaFileId);
+
+            if (empty($result['error']) && (int) ($result['video_duration'] ?? 0) > 0) {
+                $result += $this->saveSyncedDuration($mediaFileId, (int) $result['video_duration']);
+            }
+
             echo json_encode($result, JSON_THROW_ON_ERROR);
         } catch (\Exception $e) {
             echo json_encode(['error' => $e->getMessage()], JSON_THROW_ON_ERROR);
         }
 
         Factory::getApplication()->close();
+    }
+
+    /**
+     * Give the synced media file YouTube's duration, when it has none.
+     *
+     * Saving is a write, so it needs the form token in the POST body or header,
+     * not only in the URL. The user must see the media file in the Media Files
+     * list and be allowed to edit it. Otherwise the duration is reported
+     * without being saved.
+     *
+     * @param   int  $mediaFileId  The media file the sync read.
+     * @param   int  $seconds      YouTube's duration, in seconds.
+     *
+     * @return  array{duration: string, duration_saved: bool}  The duration as shown, and whether it was saved
+     *
+     * @since   10.7.16
+     * @throws  \Exception
+     */
+    private function saveSyncedDuration(int $mediaFileId, int $seconds): array
+    {
+        $result = ['duration' => CwmdurationHelper::format($seconds), 'duration_saved' => false];
+
+        if (!Session::checkToken('post')) {
+            return $result;
+        }
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName(['mediafile.id', 'mediafile.access', 'mediafile.asset_id']))
+            ->from($db->quoteName('#__bsms_mediafiles', 'mediafile'))
+            ->join('LEFT', $db->quoteName('#__bsms_studies', 'study'), $db->quoteName('study.id') . ' = ' . $db->quoteName('mediafile.study_id'))
+            ->where($db->quoteName('mediafile.id') . ' = :id')
+            ->bind(':id', $mediaFileId, ParameterType::INTEGER);
+
+        // The Media Files list's rule, as Fill missing durations applies it.
+        CwmlocationHelper::applySecurityFilter($query, 'study');
+
+        $row = $db->setQuery($query)->loadObject();
+
+        if (!$row || !CwmdurationHelper::mayFill(Factory::getApplication()->getIdentity(), (int) $row->access, (int) $row->id, (int) $row->asset_id)) {
+            return $result;
+        }
+
+        if (CwmdurationHelper::fill($db, [$mediaFileId], $seconds) !== []) {
+            CwmdurationHelper::cleanCache();
+            $result['duration_saved'] = true;
+        }
+
+        return $result;
     }
 
     /**

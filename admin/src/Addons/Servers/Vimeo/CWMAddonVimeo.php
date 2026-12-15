@@ -623,6 +623,28 @@ class CWMAddonVimeo extends CWMAddon
     }
 
     /**
+     * The permission each AJAX action needs; see CWMAddon::getAjaxActionScopes().
+     *
+     * The server form tests the token, and the media file and playlist
+     * forms browse the account.
+     *
+     * @return  array<string, string>  Scope by action name
+     *
+     * @since   10.7.16
+     */
+    public function getAjaxActionScopes(): array
+    {
+        return [
+            'testApi'                  => 'server',
+            'getMetadata'              => 'content',
+            'fetchVideos'              => 'content',
+            'fetchFolders'             => 'content',
+            'fetchRemotePlaylists'     => 'content',
+            'fetchRemotePlaylistItems' => 'content',
+        ];
+    }
+
+    /**
      * Vimeo supports the playlist system via showcases (albums).
      *
      * @return  bool
@@ -827,6 +849,22 @@ class CWMAddonVimeo extends CWMAddon
     public function supportsConnectionTest(): bool
     {
         return true;
+    }
+
+    /**
+     * The credentials this server has filled in, for the Servers list: its
+     * access token.
+     *
+     * @param   array  $params  The server's stored params.
+     *
+     * @return  string[]  Language keys, one per credential that is filled in
+     *
+     * @since   10.7.16
+     */
+    #[\Override]
+    public function getConnectionBadges(array $params): array
+    {
+        return static::paramsFilled($params, 'access_token') ? ['JBS_SVR_CONNECTION_ACCESS_TOKEN'] : [];
     }
 
     /**

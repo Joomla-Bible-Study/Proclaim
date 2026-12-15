@@ -47,7 +47,7 @@ describe('message-ai-assist', () => {
         delete global.bootstrap;
     });
 
-    function loadModuleWithConfig(overrides = {}) {
+    function loadModuleWithConfig(overrides = {}, extraHtml = '') {
         const defaults = {
             token: 'abc123',
             mediaId: '42',
@@ -103,6 +103,7 @@ describe('message-ai-assist', () => {
             <textarea id="jform_studyintro">Test intro</textarea>
             <textarea id="jform_studytext">Test text</textarea>
             <input id="jform_topics_input" value="">
+            ${extraHtml}
         `;
 
         require('../../build/media_source/js/message-ai-assist.es6.js');
@@ -206,6 +207,108 @@ describe('message-ai-assist', () => {
             includes(document.getElementById('ai-chapters-text').value, '5:30 Teaching');
         });
 
+        test('sends the message language and says why chapters were skipped', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () =>
+                        Promise.resolve({
+                            topics: [],
+                            studyintro: 'Intro',
+                            studytext: 'Text',
+                            chapters: [],
+                            chapters_skipped: true,
+                        }),
+                }),
+            );
+
+            loadModuleWithConfig({}, `
+                <select id="jform_language"><option value="es-ES" selected>Spanish</option></select>
+                <p id="ai-chapters-skipped" style="display:none">skipped</p>
+            `);
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const [, options] = global.fetch.mock.calls[0].arguments;
+
+            assert.strictEqual(options.body.get('language'), 'es-ES');
+            assert.strictEqual(document.getElementById('ai-chapters-skipped').style.display, '');
+            assert.strictEqual(document.getElementById('ai-chapters-section').style.display, 'none');
+        });
+
+        test('sends the references and the first reference\'s Bible version separately', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () => Promise.resolve({ topics: [], studyintro: '', studytext: '', chapters: [] }),
+                }),
+            );
+
+            loadModuleWithConfig({}, `
+                <input id="jform_scriptures__scriptures0__reference_text" value="  ">
+                <select id="jform_scriptures__scriptures0__bible_version"><option value="web" selected>WEB</option></select>
+                <input id="jform_scriptures__scriptures1__reference_text" value="John 3:16">
+                <select id="jform_scriptures__scriptures1__bible_version"><option value="kjv" selected>KJV</option></select>
+                <input id="jform_scriptures__scriptures2__reference_text" value="Romans 8:28">
+                <select id="jform_scriptures__scriptures2__bible_version"><option value="esv" selected>ESV</option></select>
+            `);
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const [, options] = global.fetch.mock.calls[0].arguments;
+
+            assert.strictEqual(options.body.get('scripture'), 'John 3:16; Romans 8:28');
+            assert.strictEqual(options.body.get('bible_version'), 'kjv');
+        });
+
+        test('sends no scripture or version when the only row has no reference', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () => Promise.resolve({ topics: [], studyintro: '', studytext: '', chapters: [] }),
+                }),
+            );
+
+            loadModuleWithConfig({}, `
+                <input id="jform_scriptures__scriptures0__reference_text" value="">
+                <select id="jform_scriptures__scriptures0__bible_version"><option value="kjv" selected>KJV</option></select>
+            `);
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const [, options] = global.fetch.mock.calls[0].arguments;
+
+            assert.strictEqual(options.body.get('scripture'), '');
+            assert.strictEqual(options.body.get('bible_version'), '');
+        });
+
+        test('keeps the skipped-chapters note hidden when chapters came back', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () =>
+                        Promise.resolve({
+                            topics: [],
+                            studyintro: '',
+                            studytext: '',
+                            chapters: [{ time: '0:00', label: 'Opening' }],
+                            chapters_skipped: false,
+                        }),
+                }),
+            );
+
+            loadModuleWithConfig({}, '<p id="ai-chapters-skipped" style="display:none">skipped</p>');
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            assert.strictEqual(document.getElementById('ai-chapters-skipped').style.display, 'none');
+            assert.strictEqual(document.getElementById('ai-chapters-section').style.display, '');
+        });
+
         test('displays error when API returns error', async () => {
             global.fetch = fn(() =>
                 Promise.resolve({
@@ -261,6 +364,124 @@ describe('message-ai-assist', () => {
 
             assert.ok(window.cwmAlert.mock.callCount() > 0);
             assert.strictEqual(global.fetch.mock.callCount(), 0);
+        });
+    });
+
+    describe('AI Assist background jobs', () => {
+        const JOB = 'a'.repeat(32);
+
+        /**
+         * A fetch mock that answers each call with the next reply in the list.
+         *
+         * @param {Array<Object>} replies  JSON bodies, in call order
+         * @returns {Function}  The mock
+         */
+        function replying(replies) {
+            return fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(replies.shift()) }));
+        }
+
+        test('polls a background job until its content arrives', async () => {
+            global.fetch = replying([
+                { job: JOB, poll: 1, deadline: 5000 },
+                { pending: true },
+                { topics: ['Grace'], studyintro: 'Intro', studytext: 'Background study text', chapters: [] },
+            ]);
+
+            loadModuleWithConfig();
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            assert.strictEqual(document.getElementById('ai-studytext').value, 'Background study text');
+            assert.strictEqual(global.fetch.mock.callCount(), 3);
+
+            const pollUrl = String(global.fetch.mock.calls[1].arguments[0]);
+            includes(pollUrl, 'task=cwmmessage.aiAssistStatus');
+            includes(pollUrl, `job=${JOB}`);
+        });
+
+        test('shows the error a background job reports', async () => {
+            global.fetch = replying([
+                { job: JOB, poll: 1, deadline: 5000 },
+                { error: 'The AI provider did not answer within 120 seconds.' },
+            ]);
+
+            loadModuleWithConfig();
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const errEl = document.getElementById('ai-error');
+            assert.strictEqual(errEl.style.display, 'block');
+            assert.strictEqual(errEl.textContent, 'The AI provider did not answer within 120 seconds.');
+        });
+
+        test('stops polling at the deadline and says the job did not finish', async () => {
+            global.fetch = fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ pending: true }) }));
+            global.fetch.mock.mockImplementationOnce(
+                () => Promise.resolve({ ok: true, json: () => Promise.resolve({ job: JOB, poll: 1, deadline: 30 }) }),
+            );
+
+            loadModuleWithConfig();
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 150));
+
+            const errEl = document.getElementById('ai-error');
+            assert.strictEqual(errEl.style.display, 'block');
+            includes(errEl.textContent, 'AI Assist did not finish');
+        });
+
+        test('explains a reply the server cut off instead of failing to parse it', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: false,
+                    status: 504,
+                    json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+                }),
+            );
+
+            loadModuleWithConfig();
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const errEl = document.getElementById('ai-error');
+            includes(errEl.textContent, 'The server ended the request before AI Assist finished');
+            includes(errEl.textContent, 'HTTP 504');
+            excludes(errEl.textContent, 'Unexpected token');
+        });
+
+        test('explains a successful status whose body is not JSON', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({ ok: true, json: () => Promise.reject(new SyntaxError('Unexpected token <')) }),
+            );
+
+            loadModuleWithConfig();
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            includes(document.getElementById('ai-error').textContent, 'The server ended the request');
+        });
+
+        test('keeps the AI Assist button disabled while a job runs', async () => {
+            global.fetch = replying([
+                { job: JOB, poll: 20, deadline: 5000 },
+                { pending: true },
+                { topics: [], studyintro: '', studytext: 'Done', chapters: [] },
+            ]);
+
+            loadModuleWithConfig();
+
+            const btn = document.getElementById('btn-ai-assist');
+            btn.click();
+            await new Promise((r) => setTimeout(r, 10));
+            assert.strictEqual(btn.disabled, true);
+
+            await new Promise((r) => setTimeout(r, 120));
+            assert.strictEqual(btn.disabled, false);
+            assert.strictEqual(document.getElementById('ai-studytext').value, 'Done');
         });
     });
 
@@ -433,6 +654,79 @@ describe('message-ai-assist', () => {
             includes(label.textContent, 'Faith');
             // Verify no raw script tag in innerHTML
             excludes(label.innerHTML, '<script>');
+        });
+    });
+
+    describe('YouTube sync', () => {
+        /** The sync modal's markup, and media file 42's duration cell showing a dash. */
+        const SYNC_HTML = `
+            <button id="btn-yt-sync">Sync</button>
+            <div id="ytSyncModal"></div>
+            <div id="yt-sync-loading"></div>
+            <div id="yt-sync-error" style="display:none"></div>
+            <div id="yt-sync-results" style="display:none"></div>
+            <div id="yt-matched-section"></div><div id="yt-matched-list"></div>
+            <div id="yt-new-section"></div><div id="yt-new-list"></div>
+            <div id="yt-no-tags"></div>
+            <button id="btn-yt-add-topics">Add</button>
+            <div id="yt-desc-section"></div><textarea id="yt-description-text"></textarea>
+            <button id="btn-yt-apply-desc">Apply</button>
+            <div id="yt-chapters-section"></div><textarea id="yt-chapters-text"></textarea>
+            <button id="btn-yt-apply-chapters">Apply</button>
+            <button id="btn-yt-copy-chapters">Copy</button>
+            <div id="yt-duration-section" style="display:none"><p id="yt-duration-text"></p></div>
+            <table><tr><td data-media-duration="42">—</td></tr></table>
+        `;
+
+        /**
+         * Answer the sync request with the given reply, load the module and
+         * press Sync.
+         *
+         * @param   {object}  reply  The JSON the server answers with
+         *
+         * @returns {Promise<void>}
+         */
+        async function sync(reply) {
+            global.fetch = fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(reply) }));
+
+            loadModuleWithConfig({ hasYoutube: '1' }, SYNC_HTML);
+
+            document.getElementById('btn-yt-sync').click();
+            await new Promise((r) => setTimeout(r, 50));
+        }
+
+        const REPLY = { video_title: 'Sermon', video_tags: [], matched_topics: [], video_chapters: [] };
+
+        test('sends the form token in the POST body, which saving the duration needs', async () => {
+            await sync({ ...REPLY, duration: '1:02:03', duration_saved: true });
+
+            const [, options] = global.fetch.mock.calls[0].arguments;
+
+            assert.strictEqual(options.method, 'POST');
+            assert.strictEqual(options.body.get('abc123'), '1');
+        });
+
+        test('shows a saved duration and puts it in the media file\'s empty cell', async () => {
+            await sync({ ...REPLY, duration: '1:02:03', duration_saved: true });
+
+            assert.strictEqual(document.getElementById('yt-duration-section').style.display, 'block');
+            includes(document.getElementById('yt-duration-text').textContent, '1:02:03');
+            includes(document.getElementById('yt-duration-text').textContent, 'saved');
+            assert.strictEqual(document.querySelector('[data-media-duration="42"]').textContent, '1:02:03');
+        });
+
+        test('shows a duration that was not saved without touching the cell', async () => {
+            await sync({ ...REPLY, duration: '4:05', duration_saved: false });
+
+            includes(document.getElementById('yt-duration-text').textContent, '4:05');
+            excludes(document.getElementById('yt-duration-text').textContent, 'saved');
+            assert.strictEqual(document.querySelector('[data-media-duration="42"]').textContent, '—');
+        });
+
+        test('shows no duration line when YouTube gave none', async () => {
+            await sync(REPLY);
+
+            assert.strictEqual(document.getElementById('yt-duration-section').style.display, 'none');
         });
     });
 

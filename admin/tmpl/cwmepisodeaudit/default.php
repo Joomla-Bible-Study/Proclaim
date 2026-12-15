@@ -40,24 +40,27 @@ use Joomla\CMS\Router\Route;
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($this->duplicates as $row) :
-                        $ids    = explode(',', $row->message_ids);
-                        $titles = explode(' | ', $row->titles);
-                    ?>
+                    <?php foreach ($this->duplicates as $row) : ?>
                         <tr>
                             <td>
                                 <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmserie.edit&id=' . (int) $row->series_id); ?>">
                                     <?php echo $this->escape($row->series_text); ?>
                                 </a>
+                                <a class="btn btn-sm btn-outline-primary ms-2"
+                                   href="<?php echo Route::_('index.php?option=com_proclaim&view=cwmepisodeaudit&layout=renumber&' . http_build_query(['series' => [(int) $row->series_id]])); ?>">
+                                    <?php echo Text::_('JBS_EPA_RENUMBER'); ?>
+                                    <span class="visually-hidden">: <?php echo $this->escape($row->series_text); ?></span>
+                                </a>
                             </td>
                             <td><?php echo $this->escape($row->studynumber); ?></td>
                             <td>
                                 <ul class="list-unstyled mb-0">
-                                    <?php foreach ($ids as $i => $id) : ?>
+                                    <?php foreach ($row->messages as $message) : ?>
                                         <li>
-                                            <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmmessage.edit&id=' . (int) $id); ?>">
-                                                <?php echo $this->escape($titles[$i] ?? ('#' . (int) $id)); ?>
+                                            <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmmessage.edit&id=' . (int) $message->id); ?>">
+                                                <?php echo $this->escape($message->title !== '' ? $message->title : '#' . (int) $message->id); ?>
                                             </a>
+                                            <span class="text-body-secondary">(<?php echo $this->escape($message->number); ?>)</span>
                                         </li>
                                     <?php endforeach; ?>
                                 </ul>

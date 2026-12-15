@@ -19,6 +19,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
+use CWM\Component\Proclaim\Administrator\Helper\CwmdurationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
 use CWM\Component\Proclaim\Administrator\Helper\CwmsecretRedactor;
 use CWM\Component\Proclaim\Administrator\Helper\CwmserverMigrationHelper;
@@ -625,10 +626,13 @@ class CWMAddonYoutube extends CWMAddon
      * Batches up to 50 video IDs per API call. When $batchLimit > 0, only the
      * least-recently-synced videos are processed (never-synced first).
      *
+     * The same call reads each video's duration, at no extra quota, and gives
+     * it to the video's media files that have none.
+     *
      * @param   int  $serverId    The server record ID
      * @param   int  $batchLimit  Max unique videos to sync (0 = unlimited)
      *
-     * @return  array{success: bool, synced: int, remaining: int, errors: string[]}
+     * @return  array{success: bool, synced: int, remaining: int, errors: string[], durations: int}  Also how many media files were given a duration
      *
      * @since   10.1.0
      */
@@ -683,8 +687,10 @@ class CWMAddonYoutube extends CWMAddon
             ];
         }
 
-        $synced = 0;
-        $errors = [];
+        $synced    = 0;
+        $durations = 0;
+        $errors    = [];
+        $db        = Factory::getContainer()->get(DatabaseInterface::class);
 
         try {
             $client = self::newGoogleClient();
@@ -701,7 +707,7 @@ class CWMAddonYoutube extends CWMAddon
                 }
 
                 try {
-                    $response = @$youtube->videos->listVideos('statistics', [
+                    $response = @$youtube->videos->listVideos('statistics,contentDetails', [
                         'id' => implode(',', $idBatch),
                     ]);
                     CwmyoutubeQuota::recordUsage($serverId, CwmyoutubeQuota::COST_VIDEOS);
@@ -709,6 +715,12 @@ class CWMAddonYoutube extends CWMAddon
                     foreach ($response->items as $item) {
                         $vid   = $item->id;
                         $stats = $item->statistics;
+
+                        $seconds = CwmdurationHelper::toSeconds((string) ($item->contentDetails->duration ?? ''));
+
+                        if ($seconds > 0) {
+                            $durations += \count(CwmdurationHelper::fill($db, $videoMap[$vid] ?? [], $seconds));
+                        }
 
                         foreach ($videoMap[$vid] ?? [] as $mediaId) {
                             static::upsertPlatformStats(
@@ -747,9 +759,135 @@ class CWMAddonYoutube extends CWMAddon
             $errors[] = 'YouTube: ' . $e->getMessage();
         }
 
+        if ($durations > 0) {
+            CwmdurationHelper::cleanCache();
+        }
+
         $remaining = max(0, $totalMedia - $synced);
 
-        return ['success' => empty($errors), 'synced' => $synced, 'remaining' => $remaining, 'errors' => $errors];
+        return ['success' => empty($errors), 'synced' => $synced, 'remaining' => $remaining, 'errors' => $errors, 'durations' => $durations];
+    }
+
+    /**
+     * Each video's duration, read from YouTube in batches of 50 videos, one
+     * quota unit per batch.
+     *
+     * Results are keyed by the id YouTube returns, so a removed or private
+     * video is simply absent. A zero duration, which a live or upcoming
+     * broadcast reports, is left out. A batch that fails is logged and counted,
+     * not reported with its error, and the run stops when the quota runs out.
+     *
+     * @param   int       $serverId  The YouTube server, whose API key and quota are used.
+     * @param   string[]  $videoIds  Video ids; a repeated id is asked for once.
+     *
+     * @return  array{durations: array<string, int>, asked: string[], noKey: bool, quotaStopped: bool, failed: int}  Seconds by video id; the ids YouTube was asked about; whether the server has no API key; whether the quota ran out; how many batches failed
+     *
+     * @since   10.7.16
+     */
+    public function fetchDurations(int $serverId, array $videoIds): array
+    {
+        $result = ['durations' => [], 'asked' => [], 'noKey' => false, 'quotaStopped' => false, 'failed' => 0];
+        $apiKey = (string) ($this->getServerConfig($serverId)['api_key'] ?? '');
+
+        if ($apiKey === '') {
+            $result['noKey'] = true;
+
+            return $result;
+        }
+
+        $ids = array_values(array_unique(array_filter(array_map('strval', $videoIds), static fn (string $id): bool => $id !== '')));
+
+        if ($ids === []) {
+            return $result;
+        }
+
+        $client = self::newGoogleClient();
+        $client->setApplicationName('Proclaim');
+        $client->setDeveloperKey($apiKey);
+
+        $youtube = new YouTube($client);
+
+        foreach (array_chunk($ids, 50) as $batch) {
+            if (!CwmyoutubeQuota::hasQuota($serverId, CwmyoutubeQuota::COST_VIDEOS)) {
+                $result['quotaStopped'] = true;
+
+                break;
+            }
+
+            try {
+                $batchDurations = $this->listDurations($youtube, $batch);
+                CwmyoutubeQuota::recordUsage($serverId, CwmyoutubeQuota::COST_VIDEOS);
+            } catch (Exception $e) {
+                if ($e->getCode() === 403 && CwmyoutubeQuota::isQuotaExceededError($e->getMessage())) {
+                    CwmyoutubeQuota::markExhausted($serverId);
+                    CwmyoutubeLogHelper::log(
+                        CwmyoutubeLogHelper::LEVEL_ERROR,
+                        'YouTube API returned 403 quotaExceeded — local counter synced to exhausted',
+                        ['server_id' => $serverId, 'method' => 'fetchDurations']
+                    );
+                    $result['quotaStopped'] = true;
+
+                    break;
+                }
+
+                CwmyoutubeLogHelper::log(
+                    CwmyoutubeLogHelper::LEVEL_ERROR,
+                    'Admin: YouTube duration lookup failed',
+                    ['server_id' => $serverId, 'error' => $e->getMessage()]
+                );
+                $result['failed']++;
+
+                continue;
+            } catch (\Throwable $e) {
+                // A transport failure, already stripped of the key by the client.
+                CwmyoutubeLogHelper::log(
+                    CwmyoutubeLogHelper::LEVEL_ERROR,
+                    'Admin: YouTube duration lookup failed',
+                    ['server_id' => $serverId, 'error' => $e->getMessage()]
+                );
+                $result['failed']++;
+
+                continue;
+            }
+
+            array_push($result['asked'], ...$batch);
+
+            foreach ($batchDurations as $videoId => $iso) {
+                $seconds = CwmdurationHelper::toSeconds($iso);
+
+                if ($seconds > 0) {
+                    $result['durations'][$videoId] = $seconds;
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * One videos.list call for up to 50 videos: each returned video's ISO 8601
+     * duration, by its id.
+     *
+     * Apart from fetchDurations() so a test can answer it without YouTube.
+     *
+     * @param   YouTube   $youtube   The YouTube service.
+     * @param   string[]  $videoIds  Up to 50 video ids.
+     *
+     * @return  array<string, string>  ISO 8601 duration by video id
+     *
+     * @since   10.7.16
+     * @throws  Exception  When YouTube refuses the call
+     */
+    protected function listDurations(YouTube $youtube, array $videoIds): array
+    {
+        $response  = $youtube->videos->listVideos('contentDetails', ['id' => implode(',', $videoIds)]);
+        $durations = [];
+
+        foreach ($response->items as $item) {
+            $durations[(string) $item->id] = (string) ($item->contentDetails->duration ?? '');
+        }
+
+        return $durations;
     }
 
     /**
@@ -822,6 +960,37 @@ class CWMAddonYoutube extends CWMAddon
             'importChapters',
             'listCaptions',
             'downloadCaption',
+        ];
+    }
+
+    /**
+     * The permission each AJAX action needs; see CWMAddon::getAjaxActionScopes().
+     *
+     * The server form tests the key and disconnects OAuth, the media file form
+     * reads captions and chapters, and the browsers list the channel.
+     *
+     * @return  array<string, string>  Scope by action name
+     *
+     * @since   10.7.16
+     */
+    public function getAjaxActionScopes(): array
+    {
+        return [
+            'testApi'                  => 'server',
+            'disconnectOAuth'          => 'server',
+            'importChapters'           => 'media',
+            'listCaptions'             => 'media',
+            'downloadCaption'          => 'media',
+            'fetchUpcoming'            => 'content',
+            'fetchChannelVideos'       => 'content',
+            'searchChannelVideos'      => 'content',
+            'fetchChannelPlaylists'    => 'content',
+            'fetchPlaylistVideos'      => 'content',
+            'fetchRemotePlaylists'     => 'content',
+            'fetchRemotePlaylistItems' => 'content',
+            'fetchLiveVideos'          => 'content',
+            // No screen calls it.
+            'getVideoStatus' => 'admin',
         ];
     }
 
@@ -2279,7 +2448,7 @@ class CWMAddonYoutube extends CWMAddon
             $params->set('oauth_token', $tokenData);
         }
 
-        // Set a simple flag for the status field to detect connection
+        // The media edit form reads this flag to tell whether OAuth is connected
         $params->set('access_token', $tokenData['access_token'] ?? '1');
 
         $paramsJson = $params->toString();
@@ -2341,9 +2510,50 @@ class CWMAddonYoutube extends CWMAddon
      */
     public function isOAuthConnected(int $serverId): bool
     {
-        $config = $this->getServerConfig($serverId);
+        return self::hasOAuthToken($this->getServerConfig($serverId));
+    }
 
-        return !empty($config['oauth_token']);
+    /**
+     * Whether stored server params hold an OAuth token.
+     *
+     * The one test of a YouTube connection, on the token saveOAuthTokens()
+     * stores and disconnectOAuth() removes.
+     *
+     * @param   array  $params  The server's stored params.
+     *
+     * @return  bool  True when a token is stored
+     *
+     * @since   10.7.16
+     */
+    public static function hasOAuthToken(array $params): bool
+    {
+        return !empty($params['oauth_token']);
+    }
+
+    /**
+     * The credentials this server has filled in, for the Servers list: its API
+     * key, and its OAuth connection once a token is stored.
+     *
+     * @param   array  $params  The server's stored params.
+     *
+     * @return  string[]  Language keys, one per credential that is filled in
+     *
+     * @since   10.7.16
+     */
+    #[\Override]
+    public function getConnectionBadges(array $params): array
+    {
+        $badges = [];
+
+        if (static::paramsFilled($params, 'api_key')) {
+            $badges[] = 'JBS_SVR_CONNECTION_API_KEY';
+        }
+
+        if (self::hasOAuthToken($params)) {
+            $badges[] = 'JBS_SVR_CONNECTION_OAUTH';
+        }
+
+        return $badges;
     }
 
     /**

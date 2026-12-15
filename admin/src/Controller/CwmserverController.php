@@ -425,7 +425,7 @@ class CwmserverController extends FormController
                 return;
             }
 
-            // saveOAuthTokens also sets the access_token flag for the status field
+            // saveOAuthTokens also sets the access_token flag the media edit form reads
             $addon->saveOAuthTokens($serverId, $tokenData);
 
             $this->renderPopupClose(Text::_('JBS_ADDON_YOUTUBE_OAUTH_SUCCESS'), true);
