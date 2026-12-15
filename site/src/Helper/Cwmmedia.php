@@ -19,6 +19,7 @@ namespace CWM\Component\Proclaim\Site\Helper;
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Addons\Servers\Youtube\CWMAddonYoutube;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmmediaCredit;
 use CWM\Component\Proclaim\Administrator\Helper\CwmprotectedStorage;
 use CWM\Component\Proclaim\Administrator\Service\HTML\CWMFancyBox;
 use CWM\Component\Proclaim\Administrator\Service\HTML\CWMHtml5Inline;
@@ -366,6 +367,11 @@ class Cwmmedia
                     $mediafile = $playerCode . $downloadLink;
                 }
                 break;
+        }
+
+        // An inline player shows its credit under it; a popup shows it with the player there
+        if ((string) $mediafile !== '' && (int) $player->type === 2 && (int) $link_type !== 2) {
+            $mediafile .= CwmmediaCredit::render($media->params);
         }
 
         return $mediafile;

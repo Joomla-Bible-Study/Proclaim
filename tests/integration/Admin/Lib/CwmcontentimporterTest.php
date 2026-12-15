@@ -20,6 +20,7 @@ use Joomla\Database\DatabaseDriver;
 use Joomla\Database\ParameterType;
 use Joomla\DI\ServiceProviderInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Integration coverage for the additive, tracked importer (#2145, #2172, #2173).
@@ -1080,6 +1081,109 @@ class CwmcontentimporterTest extends IntegrationTestCase
             $this->fail('Expected a RuntimeException.');
         } catch (\RuntimeException $e) {
             $this->assertMatchesRegularExpression('/must not include "live_privacy"/', $e->getMessage());
+        }
+
+        $this->assertFalse(Cwmimportmanifest::exists($tag));
+    }
+
+    /**
+     * Credit params an import refuses, with the message that names why.
+     *
+     * @return  array<string, array{array<string, mixed>, string}>  The credit params, a pattern for the message
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function badCredits(): array
+    {
+        return [
+            'markup in the text'      => [['credit' => 'Band <b>live</b>'], '/params\.credit must be non-empty plain text/'],
+            'surrounding spaces'      => [['credit' => ' Band '], '/params\.credit must be non-empty plain text/'],
+            'empty text'              => [['credit' => ''], '/params\.credit must be non-empty plain text/'],
+            'text too long'           => [['credit' => str_repeat('a', 256)], '/params\.credit must be non-empty plain text/'],
+            'text not a string'       => [['credit' => ['Band']], '/params\.credit must be non-empty plain text/'],
+            'a link without the text' => [['credit_url' => 'https://example.org'], '/params\.credit_url needs a credit/'],
+            'an http link'            => [['credit' => 'Band', 'credit_url' => 'http://example.org'], '/params\.credit_url must be an https URL/'],
+            'a javascript link'       => [['credit' => 'Band', 'credit_url' => 'javascript:alert(1)'], '/params\.credit_url must be an https URL/'],
+        ];
+    }
+
+    /**
+     * A media file's credit that isn't plain text, or a credit link that isn't https,
+     * is refused, and nothing is recorded under the tag.
+     *
+     * @param   array<string, mixed>  $credit   The credit params
+     * @param   string                $pattern  A pattern the refusal's message matches
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     * @throws  \JsonException
+     */
+    #[DataProvider('badCredits')]
+    public function testRejectsABadMediaCredit(array $credit, string $pattern): void
+    {
+        $tag     = 'cwm-credit-test-' . bin2hex(random_bytes(4));
+        $payload = [
+            'messages'   => $this->fixtureMessageOnly(),
+            'mediafiles' => [[
+                'study_id'    => 1,
+                'server_name' => $this->seedFixtureServer(),
+                'params'      => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5] + $credit,
+            ]],
+        ];
+
+        try {
+            (new Cwmcontentimporter($this->factory))->import($tag, $payload, $this->fixture()['dir']);
+            $this->fail('Expected a RuntimeException.');
+        } catch (\RuntimeException $e) {
+            $this->assertMatchesRegularExpression($pattern, $e->getMessage());
+        }
+
+        $this->assertFalse(Cwmimportmanifest::exists($tag));
+    }
+
+    /**
+     * A plain-text credit with an https link passes. The first media file carries
+     * one, and the import goes on to refuse the second file for its unknown
+     * podcast, which is checked only after the first file's params pass.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     * @throws  \JsonException
+     */
+    public function testAcceptsAPlainTextCreditWithAnHttpsLink(): void
+    {
+        $tag     = 'cwm-credit-test-' . bin2hex(random_bytes(4));
+        $server  = $this->seedFixtureServer();
+        $media   = ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5];
+        $payload = [
+            'messages'   => $this->fixtureMessageOnly(),
+            'mediafiles' => [
+                [
+                    'study_id'    => 1,
+                    'server_name' => $server,
+                    'params'      => $media + [
+                        'credit'     => 'Video courtesy of Jesus Film Project®',
+                        'credit_url' => 'https://www.jesusfilm.org',
+                    ],
+                ],
+                [
+                    'study_id'    => 1,
+                    'server_name' => $server,
+                    'podcast_id'  => [999999],
+                    'params'      => $media,
+                ],
+            ],
+        ];
+
+        try {
+            (new Cwmcontentimporter($this->factory))->import($tag, $payload, $this->fixture()['dir']);
+            $this->fail('Expected a RuntimeException.');
+        } catch (\RuntimeException $e) {
+            $this->assertMatchesRegularExpression('/mediafiles\[1\].*podcast #999999/', $e->getMessage());
         }
 
         $this->assertFalse(Cwmimportmanifest::exists($tag));

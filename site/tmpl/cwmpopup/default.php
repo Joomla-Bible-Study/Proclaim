@@ -53,6 +53,7 @@ $wa->addInlineStyle(
 ?>
 
     <div class="popupfooter">
+        <?php echo $this->credit; ?>
         <?php if ((int) $this->params->get('embedshare', 1) > 0) : ?>
             <?php
         try {

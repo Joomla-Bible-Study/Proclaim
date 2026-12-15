@@ -153,6 +153,10 @@ echo 'index.php?option=com_proclaim&view=cwmmediafile&layout=edit&id=' . (int)$t
                     <?php endif; ?>
                 </div>
 
+                <?php if ($this->credit_form !== null) : ?>
+                    <?php echo $this->credit_form->renderFieldset('credit'); ?>
+                <?php endif; ?>
+
                 <?php // Re-reads size, MIME type and duration from the file. Needs a
                       // saved record to act on, and something to read them from.?>
                 <?php if (!$new && $this->addon !== null) : ?>

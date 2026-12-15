@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fields name="params">
+        <fieldset name="credit" label="JBS_MED_CREDIT_LABEL">
+            <field name="credit" type="text" label="JBS_MED_CREDIT_LABEL"
+                   description="JBS_MED_CREDIT_DESC"
+                   maxlength="255" filter="STRING"/>
+            <field name="credit_url" type="url" label="JBS_MED_CREDIT_URL_LABEL"
+                   description="JBS_MED_CREDIT_URL_DESC"
+                   hint="https://" maxlength="2048" filter="URL" validate="url" schemes="https"/>
+        </fieldset>
+    </fields>
+</form>
