@@ -26,6 +26,13 @@ use Joomla\Registry\Registry;
 class CwmsetupwizardHelper
 {
     /**
+     * The alias of the sample message the install SQL adds to every new site.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private const string INSTALL_SAMPLE_ALIAS = 'four-steps-to-defeating-the-flesh';
+
+    /**
      * Ministry style preset definitions.
      *
      * Each preset configures simple_mode, default features, and recommended
@@ -107,14 +114,10 @@ class CwmsetupwizardHelper
                 }
             }
 
-            // Distinguish fresh install from upgrade: if studies exist,
-            // this is an upgrade and the wizard should not auto-show.
-            $query = $db->createQuery()
-                ->select('COUNT(*)')
-                ->from($db->quoteName('#__bsms_studies'));
-            $db->setQuery($query);
-
-            if ((int) $db->loadResult() > 0) {
+            // Distinguish fresh install from upgrade: a site with messages of its
+            // own is an upgrade, and the wizard should not auto-show. Every new
+            // site starts with the install's sample message, which doesn't count.
+            if (self::messagesBesidesSample($db) > 0) {
                 return false;
             }
 
@@ -123,6 +126,29 @@ class CwmsetupwizardHelper
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    /**
+     * How many messages a site has besides the sample one the install SQL adds, which
+     * every new site starts with.
+     *
+     * @param   DatabaseInterface  $db  The database
+     *
+     * @return  int  The count
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function messagesBesidesSample(DatabaseInterface $db): int
+    {
+        $query = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__bsms_studies'))
+            ->where(
+                'NOT (' . $db->quoteName('id') . ' = 1 AND ' . $db->quoteName('alias') . ' = '
+                . $db->quote(self::INSTALL_SAMPLE_ALIAS) . ')'
+            );
+
+        return (int) $db->setQuery($query)->loadResult();
     }
 
     /**
