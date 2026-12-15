@@ -432,7 +432,8 @@ class CwmmessageModel extends AdminModel
         $studyText  = (string) ($data['studytext'] ?? '');
         $language   = (string) ($data['language'] ?? '*');
 
-        $data['image'] = Cwmthumbnail::mediaFieldPath((string) $data['image']);
+        $data['image']  = Cwmthumbnail::mediaFieldPath((string) $data['image']);
+        $submittedImage = $data['image'];
         $this->cleanCache();
 
         // The front end calls this model and uses a_id to avoid id clashes,
@@ -537,12 +538,14 @@ class CwmmessageModel extends AdminModel
         $validation   = Cwmthumbnail::validate($absolutePath);
 
         if (!$validation['valid']) {
-            $app->enqueueMessage(
-                Text::sprintf('JBS_STY_IMAGE_VALIDATION_FAILED', $validation['error']),
-                'error'
-            );
-            $data['image']      = '';
-            $data['thumbnailm'] = '';
+            // A failed image never replaces or clears the record's own: submitted
+            // unchanged it is kept with a warning, and a new one is refused.
+            $stored = $isNew ? null : Cwmthumbnail::storedImage($this->getDatabase(), '#__bsms_studies', (int) $data['id']);
+            $kept   = Cwmthumbnail::keepsStoredImage($submittedImage, $stored);
+
+            $app->enqueueMessage(...Cwmthumbnail::failedImageMessage($kept, $absolutePath, $validation['error']));
+
+            $data = Cwmthumbnail::withoutImageChange($data, ['image', 'thumbnailm'], $stored);
 
             if (!parent::save($data)) {
                 return false;

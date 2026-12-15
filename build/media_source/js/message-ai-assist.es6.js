@@ -593,6 +593,68 @@
         };
     }
 
+    /**
+     * Read the JSON reply to an AI Assist request.
+     *
+     * A web server or proxy that gives up on a request answers with an HTML
+     * error page rather than JSON, so a failed status or an unreadable body
+     * becomes a message that says so instead of a JSON parse error.
+     *
+     * @param {Response} response  The fetch response
+     * @returns {Promise<Object>}  The parsed reply
+     */
+    async function readAiJson(response) {
+        const ended = t(
+            'JBS_CMN_AI_SERVER_ENDED',
+            'The server ended the request before AI Assist finished. Try again, or generate fewer fields at once.',
+        );
+
+        if (!response.ok) {
+            throw new Error(`${ended} (HTTP ${response.status})`);
+        }
+
+        try {
+            return await response.json();
+        } catch {
+            throw new Error(ended);
+        }
+    }
+
+    /**
+     * Wait for a background AI Assist job by polling its status.
+     *
+     * Each poll is a short request, so the wait can't run into a browser,
+     * server or proxy limit. The server reports a job whose process stopped
+     * without a trace as stalled; this deadline covers losing touch with the
+     * server altogether.
+     *
+     * @param {{job: string, poll: number, deadline: number}} start  The reply that started the job
+     * @returns {Promise<Object>}  The generated content, or an object with an error
+     */
+    async function waitForAiJob(start) {
+        const interval = Math.max(Number(start.poll) || 2000, 1);
+        const stopAt   = Date.now() + (Number(start.deadline) || 180000);
+        const url      = `${ajaxBase}&task=cwmmessage.aiAssistStatus&job=${encodeURIComponent(start.job)}`;
+
+        while (Date.now() < stopAt) {
+            await new Promise((resolve) => { setTimeout(resolve, interval); });
+
+            const data = await readAiJson(await fetch(url, { cache: 'no-store' }));
+
+            if (!data.pending) {
+                return data;
+            }
+        }
+
+        return {
+            error: t(
+                'JBS_CMN_AI_JOB_STALLED',
+                'AI Assist did not finish, probably because the server stopped the request. '
+                    + 'Try again, choose a faster model, or generate fewer fields at once.',
+            ),
+        };
+    }
+
     const btnAiAssist = document.getElementById('btn-ai-assist');
 
     if (btnAiAssist) {
@@ -641,33 +703,56 @@
             const teacherEl = document.getElementById('jform_teacher_id');
             formData.append('teacher_id', teacherEl ? teacherEl.value : '0');
 
+            // The message's language, which AI Assist writes in
+            const languageEl = document.getElementById('jform_language');
+            formData.append('language', languageEl ? languageEl.value : '');
+
             // Append toggle flags
             formData.append('generate_topics', wantTopics ? '1' : '0');
             formData.append('generate_intro', wantIntro ? '1' : '0');
             formData.append('generate_text', wantText ? '1' : '0');
             formData.append('generate_chapters', wantChapters ? '1' : '0');
 
-            // Gather scripture text
-            const scriptureEls = document.querySelectorAll('[id^="jform_scripture"]');
+            // Gather the scripture references, and the Bible version of the first one
+            const referenceEls = document.querySelectorAll('[id^="jform_scripture"][id$="reference_text"]');
             const scriptureText = [];
+            let bibleVersion = '';
 
-            scriptureEls.forEach((el) => {
-                if (el.value) {
-                    scriptureText.push(el.value);
+            referenceEls.forEach((el) => {
+                const reference = el.value.trim();
+
+                if (!reference) {
+                    return;
+                }
+
+                scriptureText.push(reference);
+
+                if (!bibleVersion) {
+                    const versionEl = document.getElementById(el.id.replace(/reference_text$/, 'bible_version'));
+                    bibleVersion = versionEl ? versionEl.value : '';
                 }
             });
             formData.append('scripture', scriptureText.join('; '));
+            formData.append('bible_version', bibleVersion);
 
             // Gather current topics
             const hiddenTopics = document.getElementById('jform_topics_input');
             formData.append('topics', hiddenTopics ? hiddenTopics.value : '');
+
+            btnAiAssist.disabled = true;
 
             try {
                 const response = await fetch(`${ajaxBase}&task=cwmmessage.aiAssist`, {
                     method: 'POST',
                     body: formData,
                 });
-                const data = await response.json();
+                let data = await readAiJson(response);
+
+                // Where the server can, it answers with a job and generates after the
+                // reply, so no single request runs into a browser or proxy limit.
+                if (data.job) {
+                    data = await waitForAiJob(data);
+                }
 
                 stopProgress();
                 aiLoad.style.display = 'none';
@@ -746,11 +831,20 @@
                         chaptersSection.style.display = 'none';
                     }
                 }
+
+                // Chapters were wanted, but the video's length wasn't known
+                const chaptersSkipped = document.getElementById('ai-chapters-skipped');
+
+                if (chaptersSkipped) {
+                    chaptersSkipped.style.display = wantChapters && data.chapters_skipped ? '' : 'none';
+                }
             } catch (err) {
                 stopProgress();
                 aiLoad.style.display = 'none';
                 aiErr.textContent    = err.message || 'Request failed';
                 aiErr.style.display  = 'block';
+            } finally {
+                btnAiAssist.disabled = false;
             }
         });
 
@@ -843,6 +937,9 @@
 
             const formData = new FormData();
             formData.append('media_file_id', mediaId);
+            // In the body as well as the URL: the server saves the duration
+            // only for a request whose POST data carries the token.
+            formData.append(token, '1');
 
             try {
                 const response = await fetch(`${ajaxBase}&task=cwmmessage.syncFromYouTube`, {
@@ -949,6 +1046,27 @@
                     chaptersSection.style.display = 'block';
                 } else {
                     chaptersSection.style.display = 'none';
+                }
+
+                // --- Duration ---
+                const durationSection = document.getElementById('yt-duration-section');
+                const durationText    = document.getElementById('yt-duration-text');
+
+                if (durationSection && durationText && data.duration) {
+                    durationText.textContent = data.duration_saved
+                        ? t('JBS_CMN_YT_SYNC_DURATION_SAVED', 'Duration %s, saved to the media file.').replace('%s', data.duration)
+                        : t('JBS_CMN_YT_SYNC_DURATION_KEPT', 'Duration %s. The media file keeps its own value.').replace('%s', data.duration);
+                    durationSection.style.display = 'block';
+
+                    if (data.duration_saved) {
+                        const cell = document.querySelector(`[data-media-duration="${Number(mediaId)}"]`);
+
+                        if (cell) {
+                            cell.textContent = data.duration;
+                        }
+                    }
+                } else if (durationSection) {
+                    durationSection.style.display = 'none';
                 }
             } catch (err) {
                 ytLoad.style.display = 'none';

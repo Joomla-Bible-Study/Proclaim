@@ -318,7 +318,8 @@
                filter="string"/>
         <field name="ai_model" type="list" default=""
                label="JBS_ADM_AI_MODEL"
-               description="JBS_ADM_AI_MODEL_DESC">
+               description="JBS_ADM_AI_MODEL_DESC"
+               showon="ai_api_key!:">
             <option value="">JBS_ADM_AI_MODEL_DEFAULT</option>
         </field>
         <field name="ai_voice" type="list" default="third_person"
@@ -329,6 +330,32 @@
             <option value="conversational">JBS_ADM_AI_VOICE_CONVERSATIONAL</option>
             <option value="summary">JBS_ADM_AI_VOICE_SUMMARY</option>
         </field>
+        <field name="ai_length" type="list" default="standard"
+               label="JBS_ADM_AI_LENGTH"
+               description="JBS_ADM_AI_LENGTH_DESC">
+            <option value="standard">JBS_ADM_AI_LENGTH_STANDARD</option>
+            <option value="short">JBS_ADM_AI_LENGTH_SHORT</option>
+        </field>
+        <field name="ai_tradition" type="AiTradition" default=""
+               label="JBS_ADM_AI_TRADITION"
+               description="JBS_ADM_AI_TRADITION_DESC"
+               hint="JBS_ADM_AI_TRADITION_HINT"
+               maxlength="100" filter="string"/>
+        <field name="ai_beliefs" type="textarea" default=""
+               label="JBS_ADM_AI_BELIEFS"
+               description="JBS_ADM_AI_BELIEFS_DESC"
+               hint="JBS_ADM_AI_BELIEFS_HINT"
+               rows="5" maxlength="2000" filter="string"/>
+        <field name="ai_sources" type="textarea" default=""
+               label="JBS_ADM_AI_SOURCES"
+               description="JBS_ADM_AI_SOURCES_DESC"
+               hint="JBS_ADM_AI_SOURCES_HINT"
+               rows="2" maxlength="500" filter="string"/>
+        <field name="ai_instructions" type="textarea" default=""
+               label="JBS_ADM_AI_INSTRUCTIONS"
+               description="JBS_ADM_AI_INSTRUCTIONS_DESC"
+               hint="JBS_ADM_AI_INSTRUCTIONS_HINT"
+               rows="5" maxlength="2000" filter="string"/>
         <field name="yt_auto_import_topics" type="radio" default="0"
                label="JBS_ADM_YT_AUTO_IMPORT_TOPICS"
                description="JBS_ADM_YT_AUTO_IMPORT_TOPICS_DESC"

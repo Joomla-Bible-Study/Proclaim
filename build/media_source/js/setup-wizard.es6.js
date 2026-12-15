@@ -42,6 +42,42 @@
     const dismissBtn = document.getElementById('wizard-dismiss-btn');
     const reviewSummary = document.getElementById('wizard-review-summary');
 
+    // AI step: picking a suggested faith tradition fills the other sources it may
+    // cite, when that box is empty, as the Admin Center does. Runs on the wizard
+    // and on the AI-only page the control panel's prompt opens.
+    (() => {
+        const traditionEl = document.getElementById('wizard-ai-tradition');
+        const sourcesEl = document.getElementById('wizard-ai-sources');
+        const traditions = (window.Joomla && typeof Joomla.getOptions === 'function'
+            && Joomla.getOptions('com_proclaim.aiTraditions')) || [];
+
+        if (!traditionEl || !sourcesEl || !traditions.length) {
+            return;
+        }
+
+        const fillSources = () => {
+            const name = traditionEl.value.trim().toLowerCase();
+            const picked = traditions.find((tradition) => tradition.name.toLowerCase() === name);
+
+            if (picked && picked.sources && sourcesEl.value.trim() === '') {
+                sourcesEl.value = picked.sources;
+            }
+        };
+
+        // Only a pick or a finished entry fills it, not each keystroke on the way.
+        traditionEl.addEventListener('change', fillSources);
+        traditionEl.addEventListener('input', (event) => {
+            if (event.inputType === 'insertReplacementText') {
+                fillSources();
+            }
+        });
+    })();
+
+    // The AI-only page has no steps to drive.
+    if (!nextBtn) {
+        return;
+    }
+
     /**
    * Navigate to a specific step.
    *
@@ -196,6 +232,15 @@
             location_phone: document.getElementById('wizard-loc-phone')?.value.trim() || '',
         };
 
+        // AI Assist's fields go only with its switch on, so a key typed and then
+        // switched off is never sent.
+        if (data.enable_ai) {
+            data.ai_provider = document.getElementById('wizard-ai-provider')?.value || 'claude';
+            data.ai_api_key = document.getElementById('wizard-ai-api-key')?.value.trim() || '';
+            data.ai_tradition = document.getElementById('wizard-ai-tradition')?.value.trim() || '';
+            data.ai_sources = document.getElementById('wizard-ai-sources')?.value.trim() || '';
+        }
+
         // Simple mode template choice
         if (style === 'simple') {
             data.simple_mode_template = document.querySelector('input[name="wizard-simple-template"]:checked')?.value || 'simple_mode1';
@@ -281,6 +326,29 @@
                 summary: 'Summary',
             };
             html += `<tr><th>AI Writing Voice</th><td>${esc(voiceLabels[data.ai_voice] || data.ai_voice)}</td></tr>`;
+
+            const providerEl = document.getElementById('wizard-ai-provider');
+            const providerLabel = providerEl?.selectedOptions[0]?.textContent || data.ai_provider;
+
+            // Whether a key is entered or saved, never the key itself.
+            let keyState = t('JBS_WIZARD_AI_REVIEW_KEY_NONE', 'Not set');
+
+            if (data.ai_api_key) {
+                keyState = t('JBS_WIZARD_AI_REVIEW_KEY_ENTERED', 'Entered');
+            } else if (document.getElementById('wizard-ai-api-key')?.dataset.keySet === '1') {
+                keyState = t('JBS_WIZARD_AI_REVIEW_KEY_KEPT', 'Already saved');
+            }
+
+            html += `<tr><th>${esc(t('JBS_ADM_AI_PROVIDER', 'AI Provider'))}</th><td>${esc(providerLabel)}</td></tr>`;
+            html += `<tr><th>${esc(t('JBS_ADM_AI_API_KEY', 'AI API Key'))}</th><td>${esc(keyState)}</td></tr>`;
+
+            if (data.ai_tradition) {
+                html += `<tr><th>${esc(t('JBS_ADM_AI_TRADITION', 'Faith tradition'))}</th><td>${esc(data.ai_tradition)}</td></tr>`;
+            }
+
+            if (data.ai_sources) {
+                html += `<tr><th>${esc(t('JBS_ADM_AI_SOURCES', 'Other sources it may cite'))}</th><td>${esc(data.ai_sources)}</td></tr>`;
+            }
         }
 
         if (data.gdpr_mode) {
@@ -403,10 +471,10 @@
         if (podcastConfig) podcastConfig.classList.toggle('d-none', !e.target.checked);
     });
 
-    // AI toggle — show/hide voice selection (Step 4)
+    // AI toggle — show/hide AI Assist's settings (Step 4)
     document.getElementById('wizard-enable-ai')?.addEventListener('change', (e) => {
-        const voiceSection = document.getElementById('wizard-ai-voice-section');
-        if (voiceSection) voiceSection.classList.toggle('d-none', !e.target.checked);
+        const aiSection = document.getElementById('wizard-ai-section');
+        if (aiSection) aiSection.classList.toggle('d-none', !e.target.checked);
     });
 
     // Navigation

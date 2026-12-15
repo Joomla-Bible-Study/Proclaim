@@ -349,6 +349,24 @@ class CWMAddonResi extends CWMAddon
     }
 
     /**
+     * The permission each AJAX action needs; see CWMAddon::getAjaxActionScopes().
+     *
+     * The server form tests the credentials, and the media file form reads
+     * a video's details.
+     *
+     * @return  array<string, string>  Scope by action name
+     *
+     * @since   10.7.16
+     */
+    public function getAjaxActionScopes(): array
+    {
+        return [
+            'testApi'     => 'server',
+            'getMetadata' => 'content',
+        ];
+    }
+
+    /**
      * Handle testApi AJAX action
      *
      * Tests the Resi.io OAuth credentials by calling POST /v1/oauth/token.
@@ -383,6 +401,24 @@ class CWMAddonResi extends CWMAddon
     public function supportsConnectionTest(): bool
     {
         return true;
+    }
+
+    /**
+     * The credentials this server has filled in, for the Servers list: its
+     * client ID and secret, which count only together.
+     *
+     * @param   array  $params  The server's stored params.
+     *
+     * @return  string[]  Language keys, one per credential that is filled in
+     *
+     * @since   10.7.16
+     */
+    #[\Override]
+    public function getConnectionBadges(array $params): array
+    {
+        return static::paramsFilled($params, 'client_id', 'client_secret')
+            ? ['JBS_SVR_CONNECTION_CLIENT_CREDENTIALS']
+            : [];
     }
 
     /**

@@ -16,14 +16,17 @@ namespace CWM\Component\Proclaim\Administrator\View\Cwmepisodeaudit;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmepisodenumberHelper;
 use CWM\Component\Proclaim\Administrator\Model\CwmepisodeauditModel;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Joomla\Utilities\ArrayHelper;
 
 /**
- * Duplicate episode number audit report view.
+ * Episode number audit report, and the renumber preview.
  *
  * @package  Proclaim.Admin
  * @since    10.5.6
@@ -39,7 +42,31 @@ class HtmlView extends BaseHtmlView
     public array $duplicates = [];
 
     /**
-     * Execute and display the audit report.
+     * The series the renumber preview shows.
+     *
+     * @var    int[]
+     * @since  10.7.16
+     */
+    public array $seriesIds = [];
+
+    /**
+     * The options the renumber preview was planned with.
+     *
+     * @var    array{order: string, start: int, states: int[]}
+     * @since  10.7.16
+     */
+    public array $options = [];
+
+    /**
+     * The renumber preview per series, from CwmepisodeauditModel::getRenumberPreview().
+     *
+     * @var    array
+     * @since  10.7.16
+     */
+    public array $preview = [];
+
+    /**
+     * Execute and display the audit report, or the renumber preview.
      *
      * @param   string  $tpl  Template override name.
      *
@@ -53,6 +80,25 @@ class HtmlView extends BaseHtmlView
     {
         /** @var CwmepisodeauditModel $model */
         $model = $this->getModel();
+
+        if ($this->getLayout() === 'renumber') {
+            $input = Factory::getApplication()->getInput();
+
+            $this->seriesIds = array_values(array_filter(ArrayHelper::toInteger((array) $input->get('series', [], 'array'))));
+            $this->options   = CwmepisodenumberHelper::renumberOptions(
+                $input->getCmd('order', 'date'),
+                $input->getInt('start', 1),
+                ArrayHelper::toInteger((array) $input->get('states', [], 'array'))
+            );
+            $this->preview = $model->getRenumberPreview($this->seriesIds, $this->options);
+
+            ToolbarHelper::title(Text::_('JBS_EPA_RENUMBER'), 'list');
+            ToolbarHelper::back('JTOOLBAR_BACK', Route::_('index.php?option=com_proclaim&view=cwmseries'));
+
+            parent::display($tpl);
+
+            return;
+        }
 
         $this->duplicates = $model->getDuplicates();
 

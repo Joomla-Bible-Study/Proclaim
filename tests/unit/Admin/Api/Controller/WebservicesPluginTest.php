@@ -16,6 +16,7 @@ use Joomla\CMS\Application\ApiApplication;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Router\ApiRouter;
 use Joomla\Input\Input;
+use Joomla\Router\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -353,6 +354,50 @@ class WebservicesPluginTest extends ProclaimTestCase
      */
     public function testEveryRouteRequiresAToken(): void
     {
+        $routes = self::registeredRoutes();
+
+        $this->assertNotEmpty($routes, 'The plugin registered no routes, so nothing was checked');
+
+        foreach ($routes as $route) {
+            $this->assertFalse(
+                $route->getDefaults()['public'] ?? null,
+                implode(',', $route->getMethods()) . ' ' . $route->getPattern() . ' should require a token'
+            );
+        }
+    }
+
+    /**
+     * The series renumber action is one POST route, to the series
+     * controller's renumber task, for a numeric series id.
+     *
+     * @return  void
+     *
+     * @since   10.7.16
+     * @throws  \ReflectionException
+     */
+    public function testTheRenumberRouteIsRegistered(): void
+    {
+        $matches = array_values(array_filter(
+            self::registeredRoutes(),
+            static fn (Route $route): bool => $route->getPattern() === 'v1/proclaim/series/:id/renumber'
+        ));
+
+        $this->assertCount(1, $matches, 'The renumber route should be registered exactly once');
+        $this->assertSame(['POST'], $matches[0]->getMethods());
+        $this->assertSame('series.renumber', $matches[0]->getController());
+        $this->assertSame(['id' => '(\d+)'], $matches[0]->getRules());
+    }
+
+    /**
+     * The routes the plugin registers, on a real API router.
+     *
+     * @return  Route[]  Every route it registered
+     *
+     * @since   10.7.16
+     * @throws  \ReflectionException
+     */
+    private static function registeredRoutes(): array
+    {
         // A read, so the plugin's explanation of unroutable writes stays quiet.
         $_SERVER['REQUEST_METHOD'] = 'GET';
 
@@ -388,16 +433,7 @@ class WebservicesPluginTest extends ProclaimTestCase
             }
         });
 
-        $routes = $router->getRoutes();
-
-        $this->assertNotEmpty($routes, 'The plugin registered no routes, so nothing was checked');
-
-        foreach ($routes as $route) {
-            $this->assertFalse(
-                $route->getDefaults()['public'] ?? null,
-                implode(',', $route->getMethods()) . ' ' . $route->getPattern() . ' should require a token'
-            );
-        }
+        return $router->getRoutes();
     }
 
     /**

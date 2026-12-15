@@ -198,9 +198,10 @@ class CwmserieModel extends AdminModel
         );
 
         /** @var Registry $params */
-        $params        = Cwmparams::getAdmin()->params;
-        $app           = Factory::getApplication();
-        $data['image'] = Cwmthumbnail::mediaFieldPath($data['image']);
+        $params         = Cwmparams::getAdmin()->params;
+        $app            = Factory::getApplication();
+        $data['image']  = Cwmthumbnail::mediaFieldPath($data['image']);
+        $submittedImage = $data['image'];
 
         // A copy arrives with the original's title and alias; give it its own.
         if ($app->getInput()->get('task') === 'save2copy') {
@@ -253,14 +254,14 @@ class CwmserieModel extends AdminModel
         $validation   = Cwmthumbnail::validate($absolutePath);
 
         if (!$validation['valid']) {
-            $app->enqueueMessage(
-                Text::sprintf('JBS_STY_IMAGE_VALIDATION_FAILED', $validation['error']),
-                'error'
-            );
-            $data['image']            = '';
-            $data['series_thumbnail'] = '';
+            // A failed image never replaces or clears the record's own: submitted
+            // unchanged it is kept with a warning, and a new one is refused.
+            $stored = $isNew ? null : Cwmthumbnail::storedImage($this->getDatabase(), '#__bsms_series', (int) $data['id']);
+            $kept   = Cwmthumbnail::keepsStoredImage($submittedImage, $stored);
 
-            return parent::save($data);
+            $app->enqueueMessage(...Cwmthumbnail::failedImageMessage($kept, $absolutePath, $validation['error']));
+
+            return parent::save(Cwmthumbnail::withoutImageChange($data, ['image', 'series_thumbnail'], $stored));
         }
 
         if (!empty($validation['warning']) && $app->isClient('administrator')) {

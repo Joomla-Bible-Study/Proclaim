@@ -15,6 +15,7 @@
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmdurationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlangHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -231,17 +232,8 @@ echo Route::_(
                                         ''
                                     ); ?>
                                 </td>
-                                <td class="text-center d-none d-md-table-cell">
-                                    <?php if ($duration > 0) :
-                                        $hours = intdiv($duration, 3600);
-                                        $mins  = intdiv($duration % 3600, 60);
-                                        $secs  = $duration % 60;
-                                        echo $hours > 0
-                                            ? sprintf('%d:%02d:%02d', $hours, $mins, $secs)
-                                            : sprintf('%d:%02d', $mins, $secs);
-                                    else :
-                                        echo '&mdash;';
-                                    endif; ?>
+                                <td class="text-center d-none d-md-table-cell" data-media-duration="<?php echo (int) $item->id; ?>">
+                                    <?php echo $duration > 0 ? CwmdurationHelper::format($duration) : '&mdash;'; ?>
                                 </td>
                                 <td class="text-center d-none d-md-table-cell">
                                     <?php echo $item->createdate ? HTMLHelper::_('date', $item->createdate, Text::_('DATE_FORMAT_LC4')) : '&mdash;'; ?>
@@ -536,6 +528,9 @@ echo Route::_(
                                 </button>
                             </div>
                         </div>
+                        <p id="ai-chapters-skipped" class="alert alert-warning small mb-3" role="status" style="display:none;">
+                            <?php echo Text::_('JBS_CMN_AI_CHAPTERS_SKIPPED'); ?>
+                        </p>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -615,6 +610,11 @@ echo Route::_(
                                     <?php echo Text::_('JBS_CMN_AI_COPY_CHAPTERS'); ?>
                                 </button>
                             </div>
+                        </div>
+                        <!-- Duration -->
+                        <div class="mb-3" id="yt-duration-section" style="display:none;">
+                            <h6><?php echo Text::_('JBS_MED_DURATION'); ?></h6>
+                            <p class="mb-0" id="yt-duration-text" role="status"></p>
                         </div>
                     </div>
                 </div>

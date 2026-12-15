@@ -679,6 +679,120 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // ---- Image file names that don't match their type ----
+
+    function loadImageTypeCounts() {
+        const countsEl = document.getElementById('image-types-counts');
+        const button = document.getElementById('btn-start-image-types');
+
+        if (!countsEl || !button) return;
+
+        cwmFetch(`index.php?option=com_proclaim&task=cwmadmin.getImageTypeCountXHR&${token}=1`)
+            .then((data) => {
+                if (data.error) throw new Error(data.error);
+
+                if (data.total === 0) {
+                    countsEl.innerHTML = `<div class="alert alert-success mb-0"><i class="icon-checkmark me-1" aria-hidden="true"></i>${Joomla.Text._('JBS_ADM_IMAGE_TYPES_NONE')}</div>`;
+                    button.disabled = true;
+                    return;
+                }
+
+                countsEl.textContent = Joomla.Text._(data.total === 1 ? 'JBS_ADM_IMAGE_TYPES_COUNT_1' : 'JBS_ADM_IMAGE_TYPES_COUNT_MORE').replace('%s', data.total);
+
+                // A lone image is "it"; otherwise the note counts how many of them.
+                const one = data.total === 1;
+                [
+                    ['outside', one ? 'JBS_ADM_IMAGE_TYPES_OUTSIDE_ONE' : 'JBS_ADM_IMAGE_TYPES_OUTSIDE_COUNT'],
+                    ['taken', one ? 'JBS_ADM_IMAGE_TYPES_TAKEN_ONE' : 'JBS_ADM_IMAGE_TYPES_TAKEN_COUNT'],
+                ].forEach(([key, text]) => {
+                    if (data[key] > 0) {
+                        const note = document.createElement('div');
+                        note.className = 'text-body-secondary small';
+                        note.textContent = Joomla.Text._(text).replace('%s', data[key]);
+                        countsEl.append(note);
+                    }
+                });
+
+                // Nothing to do when every one of them is left as it is.
+                button.disabled = data.total === (data.outside || 0) + (data.taken || 0);
+            })
+            .catch(() => {
+                countsEl.innerHTML = `<span class="text-danger">${Joomla.Text._('JBS_ADM_ERROR_LOADING')}</span>`;
+            });
+    }
+
+    document.getElementById('btn-start-image-types')?.addEventListener('click', function () {
+        const resultEl = document.getElementById('image-types-result');
+        const failed = [];
+        let renamed = 0;
+
+        this.disabled = true;
+        activeOperation = 'imagetypes';
+        setOperationRunning(true);
+        resultEl.textContent = Joomla.Text._('JBS_ADM_IMAGE_TYPES_PROGRESS').replace('%s', renamed);
+
+        const finish = (error) => {
+            activeOperation = null;
+            setOperationRunning(false);
+
+            const summary = document.createElement('div');
+            summary.className = renamed > 0 ? 'text-success' : '';
+            summary.textContent = Joomla.Text._(renamed === 1 ? 'JBS_ADM_IMAGE_TYPES_DONE_1' : 'JBS_ADM_IMAGE_TYPES_DONE_MORE').replace('%s', renamed);
+            resultEl.replaceChildren(summary);
+
+            // Paths come from the database, so they go in as text, never markup.
+            if (failed.length > 0) {
+                const heading = document.createElement('div');
+                heading.className = 'text-warning mt-2';
+                heading.textContent = Joomla.Text._('JBS_ADM_IMAGE_TYPES_NOT_RENAMED');
+
+                const list = document.createElement('ul');
+                list.className = 'small mb-0';
+
+                failed.forEach((item) => {
+                    const li = document.createElement('li');
+                    li.textContent = `${item.path}: ${item.reason}`;
+                    list.append(li);
+                });
+
+                resultEl.append(heading, list);
+            }
+
+            if (error) {
+                const errorEl = document.createElement('div');
+                errorEl.className = 'text-danger mt-2';
+                errorEl.textContent = `${Joomla.Text._('JBS_ADM_IMAGE_TYPES_ERROR')} ${error}`;
+                resultEl.append(errorEl);
+            }
+
+            loadImageTypeCounts();
+        };
+
+        const next = (after) => {
+            cwmFetch(`index.php?option=com_proclaim&task=cwmadmin.repairImageTypesXHR&${token}=1&limit=25&after=${encodeURIComponent(after)}`)
+                .then((data) => {
+                    if (data.error) {
+                        finish(data.error);
+                        return;
+                    }
+
+                    renamed += data.renamed || 0;
+                    failed.push(...(data.failed || []));
+                    resultEl.textContent = Joomla.Text._('JBS_ADM_IMAGE_TYPES_PROGRESS').replace('%s', renamed);
+
+                    // Stop when nothing is left, or when a batch didn't move past its start.
+                    if (data.remaining > 0 && data.last !== after) {
+                        next(data.last);
+                    } else {
+                        finish();
+                    }
+                })
+                .catch((err) => finish(err.message || String(err)));
+        };
+
+        next('');
+    });
+
     // ---- Recover Bare-ID Folders ----
     let recoveryTotals = {
         studies: 0, teachers: 0, series: 0, total: 0,
@@ -1515,6 +1629,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loadMigrationCounts();
         loadWebPCounts();
         loadThumbRegenCounts();
+        loadImageTypeCounts();
         loadRecoveryCounts();
         loadRelinkCounts();
 

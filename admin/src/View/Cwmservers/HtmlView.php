@@ -57,6 +57,15 @@ class HtmlView extends BaseHtmlView
     protected array $typeNames = [];
 
     /**
+     * Server id to the language keys of its filled-in credentials, for the
+     * Connection column.
+     *
+     * @var    array<int, string[]>
+     * @since  10.7.16
+     */
+    protected array $connections = [];
+
+    /**
      * Pagination
      *
      * @var ?object
@@ -123,6 +132,7 @@ class HtmlView extends BaseHtmlView
         // getServerOptions() above; legacy is included (it is skipped only from
         // the create picker), so a legacy server shows as such.
         $this->typeNames     = $model->getTypeReverseLookup();
+        $this->connections   = $model->getConnectionBadges($this->items ?: []);
         $this->filterForm    = $model->getFilterForm();
         $this->activeFilters = $model->getActiveFilters();
 

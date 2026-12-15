@@ -256,6 +256,67 @@ class CwmepisodenumberHelperTest extends ProclaimTestCase
     }
 
     /**
+     * A number overlapping another in the series conflicts with it: 5 and 6+7
+     * with 5+6, and 4+5 with the 4 that comes first. 01 is episode 1.
+     *
+     * @return  void
+     *
+     * @since   10.7.16
+     */
+    public function testFindDuplicateFindsAnOverlappingNumber(): void
+    {
+        $combined = $this->insertSermon('Episodes 5 and 6', $this->seriesId, '5+6');
+
+        foreach (['5', '6', '6+7', ' 5 + 6 '] as $number) {
+            $conflict = CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, $number);
+
+            $this->assertNotNull($conflict, $number);
+            $this->assertSame($combined, (int) $conflict->id, $number);
+            $this->assertSame('5+6', $conflict->studynumber, $number);
+        }
+
+        $this->assertSame($this->uniqueId, (int) CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, '4+5')->id);
+        $this->assertSame($this->tiedIds[0], (int) CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, '01')->id);
+        $this->assertNull(CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, '7'));
+        $this->assertNull(CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, '5', $combined), 'Itself');
+    }
+
+    /**
+     * A number that covers no episode conflicts only with the same number as
+     * written, never with a numbered one.
+     *
+     * @return  void
+     *
+     * @since   10.7.16
+     */
+    public function testAnUnnumberedNumberConflictsOnlyAsWritten(): void
+    {
+        $intro = $this->insertSermon('Series introduction', $this->seriesId, 'Intro');
+
+        $this->assertSame($intro, (int) CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, 'Intro')->id);
+        $this->assertNull(CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, 'Intro 2'));
+        $this->assertNull(CwmepisodenumberHelper::findDuplicate($this->db, $this->seriesId, '3'));
+    }
+
+    /**
+     * Two numbers are the same when they cover the same episodes, or, when
+     * they cover none, read the same apart from case and spaces.
+     *
+     * @return  void
+     *
+     * @since   10.7.16
+     */
+    public function testSameNumberComparesTheEpisodesCovered(): void
+    {
+        $this->assertTrue(CwmepisodenumberHelper::sameNumber('5+6', ' 6 + 5'));
+        $this->assertTrue(CwmepisodenumberHelper::sameNumber('05', '5'));
+        $this->assertTrue(CwmepisodenumberHelper::sameNumber('Intro', ' intro '));
+        $this->assertFalse(CwmepisodenumberHelper::sameNumber('5', '5+6'));
+        $this->assertFalse(CwmepisodenumberHelper::sameNumber('5', 'Five'));
+        $this->assertFalse(CwmepisodenumberHelper::sameNumber('Intro', 'Outro'));
+    }
+
+    /**
      * findAllDuplicates() exists to surface groups created before #1579 added
      * the unique constraint, and its filters -- series_id > 0 and a non-empty
      * studynumber -- match that constraint exactly.
@@ -276,5 +337,57 @@ class CwmepisodenumberHelperTest extends ProclaimTestCase
         $match = array_filter($rows, fn ($row) => (int) $row->series_id === $this->seriesId);
 
         $this->assertSame([], $match, 'A series with distinct episode numbers is not a duplicate group');
+    }
+
+    /**
+     * A combined number counts by its highest part, so after 5+6 comes 7.
+     *
+     * @return  void
+     *
+     * @since   10.7.16
+     */
+    public function testNextNumberCountsTheHighestPartOfACombinedNumber(): void
+    {
+        $combined = $this->insertSermon('Episodes 5 and 6', $this->seriesId, '5+6');
+
+        $this->assertSame(7, CwmepisodenumberHelper::nextNumber($this->db, $this->seriesId));
+        $this->assertSame(5, CwmepisodenumberHelper::nextNumber($this->db, $this->seriesId, $combined), 'Without it, the plain numbers end at 4');
+    }
+
+    /**
+     * Numbers that share an episode form one group, linked through any
+     * member, and each member keeps its own number. Numbers that share
+     * nothing aren't reported.
+     *
+     * @return  void
+     *
+     * @since   10.7.16
+     */
+    public function testFindAllDuplicatesReportsOverlappingNumbers(): void
+    {
+        $pair    = $this->insertSeries('Overlap Test Pair');
+        $five    = $this->insertSermon('Episode 5', $pair, '5');
+        $fiveSix = $this->insertSermon('Episodes 5 and 6', $pair, '5+6');
+        $this->insertSermon('Episode 8', $pair, '8');
+
+        $chain    = $this->insertSeries('Overlap Test Chain');
+        $fourFive = $this->insertSermon('Episodes 4 and 5', $chain, '4+5');
+        $sixSeven = $this->insertSermon('Episodes 6 and 7', $chain, ' 6 + 7 ');
+        $linking  = $this->insertSermon('Episodes 5 and 6 linking', $chain, '5+6');
+
+        $bySeries = [];
+
+        foreach (CwmepisodenumberHelper::findAllDuplicates($this->db) as $row) {
+            $bySeries[(int) $row->series_id][] = $row;
+        }
+
+        $this->assertCount(1, $bySeries[$pair] ?? [], '8 overlaps nothing');
+        $this->assertSame('5, 5+6', $bySeries[$pair][0]->studynumber);
+        $this->assertSame($five . ',' . $fiveSix, $bySeries[$pair][0]->message_ids);
+        $this->assertSame(['5', '5+6'], array_column($bySeries[$pair][0]->messages, 'number'));
+
+        $this->assertCount(1, $bySeries[$chain] ?? [], 'Linked through 5+6, the three form one group');
+        $this->assertSame([$fourFive, $sixSeven, $linking], array_column($bySeries[$chain][0]->messages, 'id'));
+        $this->assertSame('4+5, 6 + 7, 5+6', $bySeries[$chain][0]->studynumber);
     }
 }

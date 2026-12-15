@@ -53,4 +53,18 @@ class InfoController extends AbstractReadOnlyController
 
         return parent::getModel($name, $prefix, $config);
     }
+
+    /**
+     * The info route describes the site; it isn't a record a list could hide.
+     *
+     * @param   int  $id  Unused.
+     *
+     * @return  bool  Always true
+     *
+     * @since   10.7.16
+     */
+    protected function itemVisible(int $id): bool
+    {
+        return true;
+    }
 }

@@ -12,6 +12,45 @@
 (() => {
     'use strict';
 
+    // Picking a suggested faith tradition fills "Other sources it may cite"
+    // with that tradition's usual writings, when the box is empty.
+    const traditionEl = document.getElementById('jform_params_ai_tradition');
+    const sourcesEl   = document.getElementById('jform_params_ai_sources');
+    const traditions  = (window.Joomla && typeof Joomla.getOptions === 'function'
+        && Joomla.getOptions('com_proclaim.aiTraditions')) || [];
+
+    if (traditionEl && sourcesEl && traditions.length) {
+        const fillSources = () => {
+            const name   = traditionEl.value.trim().toLowerCase();
+            const picked = traditions.find((tradition) => tradition.name.toLowerCase() === name);
+
+            if (picked && picked.sources && sourcesEl.value.trim() === '') {
+                sourcesEl.value = picked.sources;
+            }
+        };
+
+        // Only a pick or a finished entry fills it: typing "Reformed Baptist"
+        // passes through "Reformed" on the way.
+        traditionEl.addEventListener('change', fillSources);
+        traditionEl.addEventListener('input', (event) => {
+            if (event.inputType === 'insertReplacementText') {
+                fillSources();
+            }
+        });
+    }
+
+    // Showon checks the key on keyup and change, and a key pasted or dropped
+    // with the mouse fires neither until the field loses focus.
+    const apiKeyEl = document.getElementById('jform_params_ai_api_key');
+
+    if (apiKeyEl) {
+        apiKeyEl.addEventListener('input', (event) => {
+            if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') {
+                apiKeyEl.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+
     const config       = document.getElementById('ai-models-config');
     const providerSel  = document.getElementById('jform_params_ai_provider');
     const modelSel     = document.getElementById('jform_params_ai_model');
@@ -24,7 +63,7 @@
 
     const token      = config.dataset.token || '';
     const savedModel = config.dataset.savedModel || '';
-    const baseUrl    = `index.php?option=com_proclaim&format=raw&${token}=1`;
+    const baseUrl    = 'index.php?option=com_proclaim&format=raw';
 
     /** Cache TTL: 1 hour in milliseconds */
     const CACHE_TTL = 60 * 60 * 1000;
@@ -187,10 +226,14 @@
         // further than the component parameter the key is stored in. It also
         // reached browser history and any intermediate proxy. Nothing about
         // the request needs to be in the URL, so none of it is.
+        //
+        // The CSRF token goes in the body too: the task checks it with
+        // Session::checkToken('post'), which never reads the query string.
         const url    = `${baseUrl}&task=cwmadmin.fetchAiModelsXHR`;
         const params = new URLSearchParams();
         params.append('provider', provider);
         params.append('api_key', apiKey);
+        params.append(token, '1');
 
         try {
             const data = await window.ProclaimFetch.fetchJson(
@@ -227,12 +270,15 @@
         fetchBtn.addEventListener('click', () => fetchModels(true));
     }
 
-    // Auto-restore models on page load from cache or API
-    if (savedModel && getApiKey()) {
+    // Restore the model list on page load, from the cache or the API, whenever
+    // a key is set. "Provider Default" needs the list as much as a saved model
+    // does; restoring only for a saved model left the dropdown empty.
+    if (getApiKey()) {
         fetchModels(false);
     }
 
-    // Reset model dropdown and clear cache when provider changes
+    // Reset the model dropdown when the provider changes. Each provider keeps
+    // its own cached list, so no cache is cleared.
     providerSel.addEventListener('change', () => {
         const defaultOpt = modelSel.querySelector('option[value=""]');
 
