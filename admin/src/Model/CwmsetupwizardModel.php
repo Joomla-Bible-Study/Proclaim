@@ -13,6 +13,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmaiHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmalias;
 use CWM\Component\Proclaim\Administrator\Helper\CwmsetupwizardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmstudyteacherHelper;
@@ -33,6 +34,20 @@ use Joomla\Registry\Registry;
  */
 class CwmsetupwizardModel extends BaseDatabaseModel
 {
+    /**
+     * The AI providers the wizard offers, the first being the default.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const array AI_PROVIDERS = ['claude', 'openai', 'gemini'];
+
+    /**
+     * The AI Assist writing voices the wizard offers, the first being the default.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const array AI_VOICES = ['third_person', 'first_person', 'conversational', 'summary'];
+
     /**
      * Load the current admin params as a Registry.
      *
@@ -134,6 +149,12 @@ class CwmsetupwizardModel extends BaseDatabaseModel
             'provider_api_bible'    => (int) $params->get('provider_api_bible', 0),
             'uploadpath'            => $params->get('uploadpath', '/images/biblestudy/media/'),
             'analytics_enabled'     => (int) $params->get('analytics_enabled', 1),
+            // Whether a key is saved, never the key: this state goes into the page.
+            'ai_provider'  => (string) $params->get('ai_provider', self::AI_PROVIDERS[0]),
+            'ai_key_set'   => trim((string) $params->get('ai_api_key', '')) !== '',
+            'ai_voice'     => (string) $params->get('ai_voice', self::AI_VOICES[0]),
+            'ai_tradition' => (string) $params->get('ai_tradition', ''),
+            'ai_sources'   => (string) $params->get('ai_sources', ''),
         ];
     }
 
@@ -236,16 +257,11 @@ class CwmsetupwizardModel extends BaseDatabaseModel
         }
 
         if (!empty($data['enable_ai'])) {
-            if (!empty($data['ai_provider'])) {
-                $params->set('ai_provider', $data['ai_provider']);
-            }
-
-            $voice = $data['ai_voice'] ?? 'third_person';
-
-            if (\in_array($voice, ['third_person', 'first_person', 'conversational', 'summary'], true)) {
-                $params->set('ai_voice', $voice);
-            }
+            $summary['ai'] = self::applyAiSettings($params, $data);
         }
+
+        // The full wizard asks about AI Assist, so the prompt shown after an update isn't needed.
+        $params->set('ai_setup_prompted', 1);
 
         $params->set('analytics_enabled', (int) ($data['analytics_enabled'] ?? 1));
 
@@ -329,6 +345,81 @@ class CwmsetupwizardModel extends BaseDatabaseModel
         $params = $this->loadAdminParams();
         $params->set('setup_wizard_complete', 1);
         $this->saveAdminParams($params);
+    }
+
+    /**
+     * Save AI Assist's settings from the wizard's AI step on its own, as the prompt
+     * shown after an update does, and mark that prompt done.
+     *
+     * @param   array  $data  The step's sanitized fields
+     *
+     * @return  array  What was saved, as applyAiSettings() reports it
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function applyAi(array $data): array
+    {
+        $params  = $this->loadAdminParams();
+        $summary = self::applyAiSettings($params, $data);
+        $params->set('ai_setup_prompted', 1);
+        $this->saveAdminParams($params);
+
+        return $summary;
+    }
+
+    /**
+     * Dismiss the AI Assist prompt shown after an update, without changing any setting.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function dismissAiPrompt(): void
+    {
+        $params = $this->loadAdminParams();
+        $params->set('ai_setup_prompted', 1);
+        $this->saveAdminParams($params);
+    }
+
+    /**
+     * Apply the AI step's fields to the component settings: the provider and voice,
+     * the API key when one was entered, and the faith tradition and other sources,
+     * trimmed and capped as AI Assist reads them. A blank key keeps the one already
+     * saved; the tradition and sources are saved as given, since the step shows the
+     * current values.
+     *
+     * @param   Registry  $params  The component settings to update
+     * @param   array     $data    The step's sanitized fields: ai_provider, ai_voice, ai_api_key, ai_tradition and ai_sources
+     *
+     * @return  array{provider: string, voice: string, key_set: bool, tradition: string, sources: string}  What was saved, never the key itself
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function applyAiSettings(Registry $params, array $data): array
+    {
+        $provider = \in_array($data['ai_provider'] ?? '', self::AI_PROVIDERS, true) ? $data['ai_provider'] : self::AI_PROVIDERS[0];
+        $voice    = \in_array($data['ai_voice'] ?? '', self::AI_VOICES, true) ? $data['ai_voice'] : self::AI_VOICES[0];
+
+        $params->set('ai_provider', $provider);
+        $params->set('ai_voice', $voice);
+
+        $key = trim((string) ($data['ai_api_key'] ?? ''));
+
+        if ($key !== '') {
+            $params->set('ai_api_key', $key);
+        }
+
+        foreach (['tradition', 'sources'] as $name) {
+            $params->set('ai_' . $name, mb_substr(trim((string) ($data['ai_' . $name] ?? '')), 0, CwmaiHelper::MINISTRY_MAX[$name]));
+        }
+
+        return [
+            'provider'  => $provider,
+            'voice'     => $voice,
+            'key_set'   => trim((string) $params->get('ai_api_key', '')) !== '',
+            'tradition' => (string) $params->get('ai_tradition', ''),
+            'sources'   => (string) $params->get('ai_sources', ''),
+        ];
     }
 
     /**

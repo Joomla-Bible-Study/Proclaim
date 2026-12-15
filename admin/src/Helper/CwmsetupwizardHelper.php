@@ -180,6 +180,59 @@ class CwmsetupwizardHelper
     }
 
     /**
+     * Whether Proclaim's control panel should prompt a Super User to set up AI Assist:
+     * on a site the full wizard won't open on, such as one updated from an earlier
+     * release, outside Simple Mode, while AI Assist has no API key or no faith
+     * tradition and the prompt hasn't been saved or dismissed.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function shouldShowAiPrompt(): bool
+    {
+        try {
+            $user = Factory::getApplication()->getIdentity();
+
+            if (!$user || !$user->authorise('core.admin', 'com_proclaim') || self::shouldShowWizard()) {
+                return false;
+            }
+
+            $db    = Factory::getContainer()->get(DatabaseInterface::class);
+            $query = $db->createQuery()
+                ->select($db->quoteName('params'))
+                ->from($db->quoteName('#__bsms_admin'))
+                ->where($db->quoteName('id') . ' = 1');
+            $db->setQuery($query, 0, 1);
+
+            return self::aiPromptNeeded(new Registry($db->loadResult() ?: '{}'));
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Whether AI Assist still needs setting up by the prompt: it has no API key or no
+     * faith tradition, and the prompt hasn't been saved or dismissed. Simple Mode hides
+     * AI Assist, so a site in Simple Mode isn't asked.
+     *
+     * @param   Registry  $params  The component settings
+     *
+     * @return  bool  True when the prompt should show
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function aiPromptNeeded(Registry $params): bool
+    {
+        if ((int) $params->get('ai_setup_prompted', 0) === 1 || (int) $params->get('simple_mode', 0) === 1) {
+            return false;
+        }
+
+        return trim((string) $params->get('ai_api_key', '')) === ''
+            || trim((string) $params->get('ai_tradition', '')) === '';
+    }
+
+    /**
      * Whether the setup wizard has been completed on this site.
      *
      * ⚠️ Separate from shouldShowChecklist() on purpose. That answers whether

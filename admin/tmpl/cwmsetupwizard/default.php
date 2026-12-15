@@ -502,16 +502,9 @@ use Joomla\CMS\Language\Text;
                     </label>
                 </div>
 
-                <!-- AI voice selection (shown when AI enabled) -->
-                <div class="ms-4 mb-3 d-none" id="wizard-ai-voice-section">
-                    <label for="wizard-ai-voice" class="form-label fw-bold"><?php echo Text::_('JBS_WIZARD_AI_VOICE'); ?></label>
-                    <select class="form-select" id="wizard-ai-voice" style="max-width: 400px;">
-                        <option value="third_person"><?php echo Text::_('JBS_WIZARD_AI_VOICE_THIRD'); ?></option>
-                        <option value="first_person"><?php echo Text::_('JBS_WIZARD_AI_VOICE_FIRST'); ?></option>
-                        <option value="conversational"><?php echo Text::_('JBS_WIZARD_AI_VOICE_CONVERSATIONAL'); ?></option>
-                        <option value="summary"><?php echo Text::_('JBS_WIZARD_AI_VOICE_SUMMARY'); ?></option>
-                    </select>
-                    <div class="form-text"><?php echo Text::_('JBS_WIZARD_AI_VOICE_DESC'); ?></div>
+                <!-- AI Assist's settings (shown when AI enabled) -->
+                <div class="ms-4 mb-3 d-none" id="wizard-ai-section">
+                    <?php echo $this->loadTemplate('aifields'); ?>
                 </div>
 
                 <!-- Section: Privacy -->
