@@ -72,6 +72,14 @@ class HtmlView extends BaseHtmlView
     public ?\Joomla\CMS\Form\Form $tracks_form = null;
 
     /**
+     * The credit form: the text and link shown with the player
+     *
+     * @var    ?\Joomla\CMS\Form\Form
+     * @since  __DEPLOY_VERSION__
+     */
+    public ?\Joomla\CMS\Form\Form $credit_form = null;
+
+    /**
      * Form
      *
      * @var ?\Joomla\CMS\Form\Form
@@ -180,6 +188,9 @@ class HtmlView extends BaseHtmlView
 
         // Load the tracks form (chapters + subtitles)
         $this->tracks_form = $model->getTracksForm();
+
+        // Load the credit form (text and link shown with the player)
+        $this->credit_form = $model->getCreditForm();
 
         // Needed to load the article field type for the article selector
         FormHelper::addFieldPath(JPATH_ADMINISTRATOR . '/components/com_content/models/fields/modal');

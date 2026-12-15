@@ -19,6 +19,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Field\MediaFileImagesField;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageCleanup;
+use CWM\Component\Proclaim\Administrator\Helper\CwmmediaCredit;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
 use CWM\Component\Proclaim\Administrator\Helper\CwmplaylistSyncHelper;
 use CWM\Component\Proclaim\Administrator\Table\CwmmediafileTable;
@@ -450,6 +451,26 @@ class CwmmediafileModel extends AdminModel
                 $params->set('subtitle_tracks', $subtitleTracks);
             }
 
+            // The credit shown with the player: plain text, and a link only when it is https
+            $credit = CwmmediaCredit::cleanText($params->get('credit', ''));
+
+            if ($credit === '') {
+                $params->remove('credit');
+            } else {
+                $params->set('credit', $credit);
+            }
+
+            $creditUrl = trim((string) $params->get('credit_url', ''));
+
+            if ($creditUrl === '') {
+                $params->remove('credit_url');
+            } elseif (!CwmmediaCredit::isValidUrl($creditUrl)) {
+                $params->remove('credit_url');
+                Factory::getApplication()->enqueueMessage(Text::_('JBS_MED_CREDIT_URL_INVALID'), 'warning');
+            } else {
+                $params->set('credit_url', $creditUrl);
+            }
+
             $data['params'] = $params->toArray();
 
             // Capture the desired playlist assignments and keep them off the Table bind. A save
@@ -699,6 +720,29 @@ class CwmmediafileModel extends AdminModel
         $form = $this->loadForm(
             'com_proclaim.mediafile.tracks',
             'mediafile_tracks',
+            ['control' => 'jform', 'load_data' => true],
+            true,
+            '/form'
+        );
+
+        return $form ?: null;
+    }
+
+    /**
+     * Get the credit form: the text and link shown with the player, the same
+     * for every server type.
+     *
+     * @return  ?\Joomla\CMS\Form\Form  The credit form, or null if not loaded.
+     *
+     * @throws  \Exception
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getCreditForm(): ?\Joomla\CMS\Form\Form
+    {
+        $form = $this->loadForm(
+            'com_proclaim.mediafile.credit',
+            'mediafile_credit',
             ['control' => 'jform', 'load_data' => true],
             true,
             '/form'

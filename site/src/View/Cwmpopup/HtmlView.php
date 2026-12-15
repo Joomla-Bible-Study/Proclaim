@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Site\View\Cwmpopup;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmmediaCredit;
 use CWM\Component\Proclaim\Site\Helper\Cwmimages;
 use CWM\Component\Proclaim\Site\Helper\Cwmlisting;
 use CWM\Component\Proclaim\Site\Helper\Cwmmedia;
@@ -51,6 +52,14 @@ class HtmlView extends BaseHtmlView
      * @since 7.0
      */
     public Cwmmedia $getMedia;
+
+    /**
+     * The media file's credit line, or '' for none
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    public string $credit = '';
 
     /** @var  Cwmlisting Listing info
      *
@@ -173,6 +182,7 @@ class HtmlView extends BaseHtmlView
         $this->params->merge($this->media->sparams);
         $mediaParams = new Registry($this->media->params ?? '');
         $this->params->merge($mediaParams);
+        $this->credit    = CwmmediaCredit::render($mediaParams, false);
         $saveid          = $this->media->id;
         $this->media->id = $this->media->study_id;
         $JBSMListing     = new Cwmlisting();

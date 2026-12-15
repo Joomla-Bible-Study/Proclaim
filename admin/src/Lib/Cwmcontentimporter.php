@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Lib;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
+use CWM\Component\Proclaim\Administrator\Helper\CwmmediaCredit;
 use CWM\Component\Proclaim\Administrator\Helper\CwmstudytopicHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
 use CWM\Component\Proclaim\Administrator\Model\CwmmediafileModel;
@@ -107,7 +108,7 @@ class Cwmcontentimporter
     private const array MEDIA_PARAM_ALLOWLIST = [
         'filename', 'size', 'mime_type', 'media_hours', 'media_minutes', 'media_seconds',
         'link_type', 'player', 'popup', 'media_image', 'mediacode', 'playerwidth', 'playerheight',
-        'autostart', 'special',
+        'autostart', 'special', 'credit', 'credit_url',
     ];
 
     /**
@@ -763,6 +764,36 @@ class Cwmcontentimporter
                 $index,
                 implode(', ', $unknown)
             ));
+        }
+
+        if (\array_key_exists('credit', $params)) {
+            $credit = $params['credit'];
+
+            if (!\is_string($credit) || $credit === '' || CwmmediaCredit::cleanText($credit) !== $credit) {
+                throw new \RuntimeException(\sprintf(
+                    'mediafiles[%d].params.credit must be non-empty plain text of at most %d characters,'
+                    . ' with no markup, control characters, runs of whitespace or surrounding spaces.',
+                    $index,
+                    CwmmediaCredit::MAX_TEXT
+                ));
+            }
+        }
+
+        if (\array_key_exists('credit_url', $params)) {
+            if (!\array_key_exists('credit', $params)) {
+                throw new \RuntimeException(\sprintf(
+                    'mediafiles[%d].params.credit_url needs a credit: the link is shown on the credit text.',
+                    $index
+                ));
+            }
+
+            if (!CwmmediaCredit::isValidUrl($params['credit_url'])) {
+                throw new \RuntimeException(\sprintf(
+                    'mediafiles[%d].params.credit_url must be an https URL with a host, of at most %d characters.',
+                    $index,
+                    CwmmediaCredit::MAX_URL
+                ));
+            }
         }
 
         if (trim((string) ($params['filename'] ?? '')) === '') {
