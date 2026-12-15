@@ -755,4 +755,150 @@ class CwmimportremoverTest extends IntegrationTestCase
         $this->assertSame('keep', $locationEntry['action']);
         $this->assertSame('referenced in the location group mapping', $locationEntry['reason']);
     }
+
+    /**
+     * Record one page view in the raw analytics table and one in the monthly rollup.
+     *
+     * @param   ?int  $studyId   The message, or null.
+     * @param   ?int  $seriesId  The series, or null.
+     * @param   ?int  $mediaId   The media file, or null.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function seedAnalytics(?int $studyId, ?int $seriesId, ?int $mediaId): void
+    {
+        $event = (object) [
+            'study_id'   => $studyId,
+            'series_id'  => $seriesId,
+            'media_id'   => $mediaId,
+            'event_type' => 'page_view',
+        ];
+        $this->db->insertObject('#__bsms_analytics_events', $event, 'id');
+
+        $monthly = (object) [
+            'study_id'   => $studyId,
+            'series_id'  => $seriesId,
+            'media_id'   => $mediaId,
+            'event_type' => 'page_view',
+            'year'       => 2026,
+            'month'      => 1,
+            'count'      => 3,
+        ];
+        $this->db->insertObject('#__bsms_analytics_monthly', $monthly, 'id');
+    }
+
+    /**
+     * How many rows of an analytics table name a value in a column.
+     *
+     * @param   string  $table   The `#__`-prefixed analytics table.
+     * @param   string  $column  study_id, series_id or media_id.
+     * @param   int     $id      The value.
+     *
+     * @return  int  The row count.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function analyticsRows(string $table, string $column, int $id): int
+    {
+        return (int) $this->db->setQuery(
+            $this->db->createQuery()
+                ->select('COUNT(*)')
+                ->from($this->db->quoteName($table))
+                ->where($this->db->quoteName($column) . ' = ' . $id)
+        )->loadResult();
+    }
+
+    /**
+     * Delete a row directly, as removing an import does, leaving its id unused.
+     *
+     * @param   string  $table  The `#__`-prefixed table.
+     * @param   int     $id     The row's id.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function dropRow(string $table, int $id): void
+    {
+        $this->db->setQuery(
+            $this->db->createQuery()
+                ->delete($this->db->quoteName($table))
+                ->where($this->db->quoteName('id') . ' = ' . $id)
+        )->execute();
+    }
+
+    /**
+     * Removing an import deletes the raw and rolled-up analytics of its removed
+     * messages, series and media files, and keeps those of content still there.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testRemoveAnalyticsForDeletesOnlyRemovedContentsRows(): void
+    {
+        $teacherId  = $this->seedTeacher();
+        $seriesId   = $this->seedSeries($teacherId);
+        $goneStudy  = $this->seedStudy($seriesId);
+        $keptStudy  = $this->seedStudy($seriesId);
+        $goneMedia  = $this->seedMediafile($goneStudy);
+        $goneSeries = $this->seedSeries($teacherId);
+
+        $this->seedAnalytics($goneStudy, $seriesId, null);
+        $this->seedAnalytics(null, $goneSeries, null);
+        $this->seedAnalytics($goneStudy, $seriesId, $goneMedia);
+        $this->seedAnalytics($keptStudy, $seriesId, null);
+
+        $this->dropRow('#__bsms_mediafiles', $goneMedia);
+        $this->dropRow('#__bsms_studies', $goneStudy);
+        $this->dropRow('#__bsms_series', $goneSeries);
+
+        // The kept message is passed too: an id whose row exists is skipped.
+        $deleted = (new Cwmimportremover())->removeAnalyticsFor([$goneStudy, $keptStudy], [$goneSeries], [$goneMedia]);
+
+        $this->assertSame(
+            ['#__bsms_analytics_events' => 3, '#__bsms_analytics_monthly' => 3],
+            $deleted
+        );
+
+        foreach (['#__bsms_analytics_events', '#__bsms_analytics_monthly'] as $table) {
+            $this->assertSame(0, $this->analyticsRows($table, 'study_id', $goneStudy), $table);
+            $this->assertSame(0, $this->analyticsRows($table, 'series_id', $goneSeries), $table);
+            $this->assertSame(0, $this->analyticsRows($table, 'media_id', $goneMedia), $table);
+            $this->assertSame(1, $this->analyticsRows($table, 'study_id', $keptStudy), $table);
+        }
+    }
+
+    /**
+     * Nothing is deleted when every id passed still has its row, or none is passed.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testRemoveAnalyticsForKeepsRowsOfContentThatStillExists(): void
+    {
+        $teacherId = $this->seedTeacher();
+        $seriesId  = $this->seedSeries($teacherId);
+        $studyId   = $this->seedStudy($seriesId);
+
+        $this->seedAnalytics($studyId, $seriesId, null);
+
+        $remover = new Cwmimportremover();
+
+        $this->assertSame(
+            ['#__bsms_analytics_events' => 0, '#__bsms_analytics_monthly' => 0],
+            $remover->removeAnalyticsFor([$studyId], [$seriesId], [])
+        );
+        $this->assertSame(
+            ['#__bsms_analytics_events' => 0, '#__bsms_analytics_monthly' => 0],
+            $remover->removeAnalyticsFor([], [], [])
+        );
+        $this->assertSame(1, $this->analyticsRows('#__bsms_analytics_events', 'study_id', $studyId));
+        $this->assertSame(1, $this->analyticsRows('#__bsms_analytics_monthly', 'study_id', $studyId));
+    }
 }

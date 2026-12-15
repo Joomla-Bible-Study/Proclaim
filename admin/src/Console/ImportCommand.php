@@ -172,7 +172,7 @@ final class ImportCommand extends AbstractCommand
         }
 
         $output->writeln(\sprintf(
-            '<info>Imported</info> %d teacher(s), %d serie(s), %d location(s), %d message(s), %d media file(s), %d file(s).',
+            '<info>Imported</info> %d teacher(s), %d series, %d location(s), %d message(s), %d media file(s), %d file(s).',
             $summary['teachers'],
             $summary['series'],
             $summary['locations'],

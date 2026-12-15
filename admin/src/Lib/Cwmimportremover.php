@@ -195,7 +195,8 @@ class Cwmimportremover
      * @param   string  $tag   The import tag being removed.
      * @param   array   $plan  A plan as returned by {@see plan()}.
      *
-     * @return  array{removed: array<string, int>, kept: list<array{table: ?string, id: ?int, file: ?string, reason: ?string}>}
+     * @return  array{removed: array<string, int>, kept: list<array{table: ?string, id: ?int, file: ?string, reason: ?string}>}  Counts by
+     *          table, including the analytics rows removed with the content.
      *
      * @since  __DEPLOY_VERSION__
      */
@@ -210,6 +211,7 @@ class Cwmimportremover
             'files'              => 0,
         ];
         $kept    = [];
+        $gone    = ['#__bsms_studies' => [], '#__bsms_series' => [], '#__bsms_mediafiles' => []];
 
         foreach ($plan as $entry) {
             if ($entry['action'] === 'keep') {
@@ -246,6 +248,10 @@ class Cwmimportremover
             if ($deleted) {
                 Cwmimportmanifest::clearRow($tag, $table, $id);
                 $removed[$table]++;
+
+                if (isset($gone[$table])) {
+                    $gone[$table][] = $id;
+                }
             } else {
                 // The model refused (ACL, or a reference this plan could not
                 // see) — report it as kept rather than silently leaving a
@@ -254,7 +260,79 @@ class Cwmimportremover
             }
         }
 
+        $removed += $this->removeAnalyticsFor(
+            $gone['#__bsms_studies'],
+            $gone['#__bsms_series'],
+            $gone['#__bsms_mediafiles']
+        );
+
         return ['removed' => $removed, 'kept' => $kept];
+    }
+
+    /**
+     * Delete the analytics rows recorded for messages, series and media files
+     * that no longer exist, so removing an import leaves none of its page
+     * views, plays or downloads behind, raw or rolled up.
+     *
+     * An id whose row still exists is skipped: analytics for content the site
+     * keeps are its history, and an ordinary delete keeps them too.
+     *
+     * @param   int[]  $studyIds   Removed message ids.
+     * @param   int[]  $seriesIds  Removed series ids.
+     * @param   int[]  $mediaIds   Removed media file ids.
+     *
+     * @return  array{'#__bsms_analytics_events': int, '#__bsms_analytics_monthly': int}  Rows deleted from each table.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public function removeAnalyticsFor(array $studyIds, array $seriesIds, array $mediaIds): array
+    {
+        $byColumn = [
+            'study_id'  => $this->idsNoLongerIn('#__bsms_studies', $studyIds),
+            'series_id' => $this->idsNoLongerIn('#__bsms_series', $seriesIds),
+            'media_id'  => $this->idsNoLongerIn('#__bsms_mediafiles', $mediaIds),
+        ];
+        $deleted  = ['#__bsms_analytics_events' => 0, '#__bsms_analytics_monthly' => 0];
+
+        if ($byColumn['study_id'] === [] && $byColumn['series_id'] === [] && $byColumn['media_id'] === []) {
+            return $deleted;
+        }
+
+        $db = $this->db();
+
+        foreach (array_keys($deleted) as $table) {
+            $query = $db->createQuery()->delete($db->quoteName($table));
+            $or    = [];
+
+            foreach ($byColumn as $column => $ids) {
+                if ($ids !== []) {
+                    $or[] = $db->quoteName($column) . ' IN (' . implode(',', $query->bindArray($ids)) . ')';
+                }
+            }
+
+            $query->where('(' . implode(' OR ', $or) . ')');
+            $db->setQuery($query)->execute();
+            $deleted[$table] = $db->getAffectedRows();
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * The given ids that have no row in a table.
+     *
+     * @param   string  $table  `#__`-prefixed table.
+     * @param   int[]   $ids    The ids to check.
+     *
+     * @return  int[]
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private function idsNoLongerIn(string $table, array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+
+        return array_values(array_filter($ids, fn (int $id): bool => !$this->rowExists($table, $id)));
     }
 
     /**
