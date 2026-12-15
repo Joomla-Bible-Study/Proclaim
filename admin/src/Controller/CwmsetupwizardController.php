@@ -14,6 +14,7 @@ namespace CWM\Component\Proclaim\Administrator\Controller;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Controller\Trait\CwmJsonResponseTrait;
+use CWM\Component\Proclaim\Administrator\Helper\CwmproclaimHelper;
 use CWM\Component\Proclaim\Administrator\Model\CwmsetupwizardModel;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -55,7 +56,7 @@ class CwmsetupwizardController extends BaseController
      */
     public function execute($task): mixed
     {
-        $allowed = ['display', 'apply', 'dismiss', 'dismissChecklist', 'getStepData'];
+        $allowed = ['display', 'apply', 'applyAi', 'dismiss', 'dismissAi', 'dismissChecklist', 'getStepData'];
 
         if (!\in_array($task, $allowed, true)) {
             $task = 'display';
@@ -135,18 +136,14 @@ class CwmsetupwizardController extends BaseController
             'create_sample_content' => !empty($data['create_sample_content']),
             'use_default_images'    => !empty($data['use_default_images']),
             'enable_ai'             => !empty($data['enable_ai']),
-            'ai_provider'           => \in_array($data['ai_provider'] ?? '', ['claude', 'openai', 'gemini'], true)
-                ? $data['ai_provider'] : 'claude',
-            'enable_podcast'       => !empty($data['enable_podcast']),
-            'enable_backup'        => !empty($data['enable_backup']),
-            'enable_comments'      => !empty($data['enable_comments']),
-            'social_sharing'       => !empty($data['social_sharing']),
-            'analytics_enabled'    => (int) ($data['analytics_enabled'] ?? 1),
-            'studylistlimit'       => (int) ($data['studylistlimit'] ?? 20),
-            'download_button_text' => trim((string) ($data['download_button_text'] ?? 'Listen')),
-            'gdpr_mode'            => (int) ($data['gdpr_mode'] ?? 0),
-            'ai_voice'             => \in_array($data['ai_voice'] ?? '', ['third_person', 'first_person', 'conversational', 'summary'], true)
-                ? $data['ai_voice'] : 'third_person',
+            'enable_podcast'        => !empty($data['enable_podcast']),
+            'enable_backup'         => !empty($data['enable_backup']),
+            'enable_comments'       => !empty($data['enable_comments']),
+            'social_sharing'        => !empty($data['social_sharing']),
+            'analytics_enabled'     => (int) ($data['analytics_enabled'] ?? 1),
+            'studylistlimit'        => (int) ($data['studylistlimit'] ?? 20),
+            'download_button_text'  => trim((string) ($data['download_button_text'] ?? 'Listen')),
+            'gdpr_mode'             => (int) ($data['gdpr_mode'] ?? 0),
             // Podcast details
             'podcast_title'       => trim((string) ($data['podcast_title'] ?? '')),
             'podcast_description' => trim((string) ($data['podcast_description'] ?? '')),
@@ -167,6 +164,20 @@ class CwmsetupwizardController extends BaseController
             'location_postcode' => trim((string) ($data['location_postcode'] ?? '')),
             'location_phone'    => trim((string) ($data['location_phone'] ?? '')),
         ];
+
+        // The AI step's fields count only with AI Assist switched on.
+        if ($sanitized['enable_ai']) {
+            $ai = self::sanitizeAi($data);
+
+            if ($ai['ai_key_invalid']) {
+                $this->sendJsonResponse(false, Text::_('JBS_WIZARD_AI_KEY_INVALID'));
+
+                return;
+            }
+
+            unset($ai['ai_key_invalid']);
+            $sanitized += $ai;
+        }
 
         /** @var CwmsetupwizardModel $model */
         $model = $this->getModel('Cwmsetupwizard');
@@ -190,6 +201,102 @@ class CwmsetupwizardController extends BaseController
         } catch (\RuntimeException $e) {
             $this->sendJsonResponse(false, $e->getMessage() ?: Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
         }
+    }
+
+    /**
+     * Save AI Assist's settings from the AI step on its own, the page the prompt shown
+     * after an update opens, then return to the control panel.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    public function applyAi(): void
+    {
+        $this->checkToken();
+
+        $app = Factory::getApplication();
+
+        if (!$app->getIdentity()->authorise('core.admin', 'com_proclaim')) {
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmcpanel', Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return;
+        }
+
+        $ai = self::sanitizeAi((array) $app->getInput()->post->get('ai', [], 'array'));
+
+        if ($ai['ai_key_invalid']) {
+            $this->setRedirect(
+                'index.php?option=com_proclaim&view=cwmsetupwizard&layout=ai',
+                Text::_('JBS_WIZARD_AI_KEY_INVALID'),
+                'error'
+            );
+
+            return;
+        }
+
+        unset($ai['ai_key_invalid']);
+
+        /** @var CwmsetupwizardModel $model */
+        $model = $this->getModel('Cwmsetupwizard');
+        $model->applyAi($ai);
+
+        $this->setRedirect('index.php?option=com_proclaim&view=cwmcpanel', Text::_('JBS_WIZARD_AI_SAVED'));
+    }
+
+    /**
+     * Dismiss the AI Assist prompt shown after an update, then return to the control panel.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    public function dismissAi(): void
+    {
+        $this->checkToken('get');
+
+        if (!Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_proclaim')) {
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmcpanel', Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return;
+        }
+
+        /** @var CwmsetupwizardModel $model */
+        $model = $this->getModel('Cwmsetupwizard');
+        $model->dismissAiPrompt();
+
+        $this->setRedirect('index.php?option=com_proclaim&view=cwmcpanel');
+    }
+
+    /**
+     * The AI step's fields, checked. The provider and voice come from their lists, and
+     * the tradition and sources are plain text. The API key is kept only when it holds
+     * just the characters provider keys use, at a key's length, so a key mangled in
+     * copying, or a password the browser filled in, is refused rather than saved.
+     *
+     * @param   array  $data  The submitted fields
+     *
+     * @return  array  The fields, with ai_key_invalid true when a key was refused
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function sanitizeAi(array $data): array
+    {
+        $key   = trim((string) ($data['ai_api_key'] ?? ''));
+        $valid = $key === '' || preg_match('/^[A-Za-z0-9_-]{20,256}$/', $key) === 1;
+
+        return [
+            'ai_provider' => \in_array($data['ai_provider'] ?? '', CwmsetupwizardModel::AI_PROVIDERS, true)
+                ? $data['ai_provider'] : CwmsetupwizardModel::AI_PROVIDERS[0],
+            'ai_voice' => \in_array($data['ai_voice'] ?? '', CwmsetupwizardModel::AI_VOICES, true)
+                ? $data['ai_voice'] : CwmsetupwizardModel::AI_VOICES[0],
+            'ai_api_key'     => $valid ? $key : '',
+            'ai_key_invalid' => !$valid,
+            'ai_tradition'   => CwmproclaimHelper::stripMarkup(trim((string) ($data['ai_tradition'] ?? ''))),
+            'ai_sources'     => CwmproclaimHelper::stripMarkup(trim((string) ($data['ai_sources'] ?? ''))),
+        ];
     }
 
     /**

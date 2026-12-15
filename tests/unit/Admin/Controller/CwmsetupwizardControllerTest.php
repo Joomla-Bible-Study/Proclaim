@@ -128,7 +128,5 @@ class CwmsetupwizardControllerTest extends ProclaimTestCase
         $this->assertStringContainsString("'simple', 'full_media', 'multi_campus'", $source);
         // Verify whitelist validation for primary_media
         $this->assertStringContainsString("'local', 'youtube', 'vimeo', 'direct'", $source);
-        // Verify whitelist validation for ai_provider
-        $this->assertStringContainsString("'claude', 'openai', 'gemini'", $source);
     }
 }

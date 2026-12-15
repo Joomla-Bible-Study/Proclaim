@@ -26,6 +26,13 @@ use Joomla\Registry\Registry;
 class CwmsetupwizardHelper
 {
     /**
+     * The alias of the sample message the install SQL adds to every new site.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private const string INSTALL_SAMPLE_ALIAS = 'four-steps-to-defeating-the-flesh';
+
+    /**
      * Ministry style preset definitions.
      *
      * Each preset configures simple_mode, default features, and recommended
@@ -107,14 +114,10 @@ class CwmsetupwizardHelper
                 }
             }
 
-            // Distinguish fresh install from upgrade: if studies exist,
-            // this is an upgrade and the wizard should not auto-show.
-            $query = $db->createQuery()
-                ->select('COUNT(*)')
-                ->from($db->quoteName('#__bsms_studies'));
-            $db->setQuery($query);
-
-            if ((int) $db->loadResult() > 0) {
+            // Distinguish fresh install from upgrade: a site with messages of its
+            // own is an upgrade, and the wizard should not auto-show. Every new
+            // site starts with the install's sample message, which doesn't count.
+            if (self::messagesBesidesSample($db) > 0) {
                 return false;
             }
 
@@ -123,6 +126,29 @@ class CwmsetupwizardHelper
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    /**
+     * How many messages a site has besides the sample one the install SQL adds, which
+     * every new site starts with.
+     *
+     * @param   DatabaseInterface  $db  The database
+     *
+     * @return  int  The count
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function messagesBesidesSample(DatabaseInterface $db): int
+    {
+        $query = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__bsms_studies'))
+            ->where(
+                'NOT (' . $db->quoteName('id') . ' = 1 AND ' . $db->quoteName('alias') . ' = '
+                . $db->quote(self::INSTALL_SAMPLE_ALIAS) . ')'
+            );
+
+        return (int) $db->setQuery($query)->loadResult();
     }
 
     /**
@@ -177,6 +203,59 @@ class CwmsetupwizardHelper
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    /**
+     * Whether Proclaim's control panel should prompt a Super User to set up AI Assist:
+     * on a site the full wizard won't open on, such as one updated from an earlier
+     * release, outside Simple Mode, while AI Assist has no API key or no faith
+     * tradition and the prompt hasn't been saved or dismissed.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function shouldShowAiPrompt(): bool
+    {
+        try {
+            $user = Factory::getApplication()->getIdentity();
+
+            if (!$user || !$user->authorise('core.admin', 'com_proclaim') || self::shouldShowWizard()) {
+                return false;
+            }
+
+            $db    = Factory::getContainer()->get(DatabaseInterface::class);
+            $query = $db->createQuery()
+                ->select($db->quoteName('params'))
+                ->from($db->quoteName('#__bsms_admin'))
+                ->where($db->quoteName('id') . ' = 1');
+            $db->setQuery($query, 0, 1);
+
+            return self::aiPromptNeeded(new Registry($db->loadResult() ?: '{}'));
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Whether AI Assist still needs setting up by the prompt: it has no API key or no
+     * faith tradition, and the prompt hasn't been saved or dismissed. Simple Mode hides
+     * AI Assist, so a site in Simple Mode isn't asked.
+     *
+     * @param   Registry  $params  The component settings
+     *
+     * @return  bool  True when the prompt should show
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function aiPromptNeeded(Registry $params): bool
+    {
+        if ((int) $params->get('ai_setup_prompted', 0) === 1 || (int) $params->get('simple_mode', 0) === 1) {
+            return false;
+        }
+
+        return trim((string) $params->get('ai_api_key', '')) === ''
+            || trim((string) $params->get('ai_tradition', '')) === '';
     }
 
     /**
