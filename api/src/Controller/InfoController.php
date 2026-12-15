@@ -61,7 +61,7 @@ class InfoController extends AbstractReadOnlyController
      *
      * @return  bool  Always true
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function itemVisible(int $id): bool
     {

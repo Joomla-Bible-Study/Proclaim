@@ -31,7 +31,7 @@ use PHPUnit\Framework\Attributes\Test;
  * each series inside a savepoint, so the test's own transaction is never
  * committed.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CwmepisodeauditModel::class)]
 class CwmepisodeauditRenumberTest extends IntegrationTestCase
@@ -40,7 +40,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private DatabaseDriver $db;
 
@@ -48,7 +48,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      * The application identity setUp() replaced.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private mixed $savedIdentity = null;
 
@@ -62,7 +62,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     protected function setUp(): void
@@ -93,7 +93,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function tearDown(): void
     {
@@ -111,7 +111,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -143,7 +143,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -173,7 +173,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -196,7 +196,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -219,7 +219,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -253,7 +253,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -284,7 +284,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -317,7 +317,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -347,7 +347,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -373,7 +373,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -403,7 +403,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -432,7 +432,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -461,7 +461,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -491,7 +491,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -525,7 +525,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  CwmepisodeauditModel  The model, with a cacheCleaned flag
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function model(User $user, int $failSeries = 0): CwmepisodeauditModel
     {
@@ -534,7 +534,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
              * Whether the model asked to clear the caches.
              *
              * @var    bool
-             * @since  __DEPLOY_VERSION__
+             * @since  10.7.16
              */
             public bool $cacheCleaned = false;
 
@@ -544,7 +544,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
              * @param   array  $config      The model configuration.
              * @param   int    $failSeries  A series whose writes fail, or 0 for none.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             public function __construct(array $config, private readonly int $failSeries)
             {
@@ -558,7 +558,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             protected function cleanCache($group = null): void
             {
@@ -575,7 +575,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              * @throws  \RuntimeException  For the failing series
              */
             protected function writeNumber(int $seriesId, int $messageId, string $number): void
@@ -601,7 +601,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  User  The loaded user
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function user(int $group): User
@@ -641,7 +641,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  int  The series id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function series(string $title, int $access = 1, ?int $locationId = null): int
     {
@@ -666,7 +666,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  int  The view level id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function viewLevelOutside(User $user): int
     {
@@ -698,7 +698,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  int  The message id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function message(int $seriesId, string $date, string $number, int $published = 1, int $checkedOut = 0, int $access = 1): int
     {
@@ -728,7 +728,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  array<int, string>  Episode number by message id, in id order
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function numbers(int $seriesId): array
     {
@@ -742,7 +742,7 @@ class CwmepisodeauditRenumberTest extends IntegrationTestCase
      *
      * @return  array<int, array<string, mixed>>  Rows by message id, in id order
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function rows(int $seriesId): array
     {

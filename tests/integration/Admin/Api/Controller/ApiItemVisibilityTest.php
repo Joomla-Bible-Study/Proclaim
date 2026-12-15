@@ -49,7 +49,7 @@ use PHPUnit\Framework\Attributes\Test;
  * Each test seeds rows inside a transaction it rolls back. The controllers are
  * the real ones, built with the factory the API application uses.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversTrait(ItemVisibilityTrait::class)]
 class ApiItemVisibilityTest extends IntegrationTestCase
@@ -58,7 +58,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      * Each resource's controller and the list model its list route uses.
      *
      * @var    array<class-string, string>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const array RESOURCES = [
         SermonsController::class      => 'CwmmessagesModel',
@@ -79,7 +79,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private DatabaseDriver $db;
 
@@ -87,7 +87,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      * The application identity setUp() replaced.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private mixed $savedIdentity = null;
 
@@ -95,7 +95,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      * The location settings setUp() replaced, by name.
      *
      * @var    array<string, mixed>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private array $savedLocationSettings = [];
 
@@ -110,7 +110,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -142,7 +142,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -171,7 +171,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function eachResourceChecksItsOwnListModel(): void
@@ -198,7 +198,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -231,7 +231,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -253,7 +253,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -280,7 +280,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -309,7 +309,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -328,7 +328,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  bool  True when the record reads
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function visible(ApiController $controller, int $id): bool
     {
@@ -346,7 +346,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  ApiController  The controller
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function controller(string $class): ApiController
     {
@@ -363,7 +363,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function actAs(int $group): void
@@ -401,7 +401,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  int  The message id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function message(int $access, int $published = 1, ?int $locationId = null): int
     {
@@ -424,7 +424,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  int  The location id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function location(): int
     {
@@ -452,7 +452,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  int  The server id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function server(): int
     {
@@ -479,7 +479,7 @@ class ApiItemVisibilityTest extends IntegrationTestCase
      *
      * @return  int  The media file id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function media(int $serverId, int $messageId, int $access): int
     {

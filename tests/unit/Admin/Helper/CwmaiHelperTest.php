@@ -458,7 +458,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testTheGeminiModelListAsksForEveryModel(): void
@@ -473,7 +473,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testTheGeminiDefaultModelCannotGoStale(): void
@@ -616,7 +616,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testTheRequestKeyFollowsEverySettingThatShapesTheAnswer(): void
     {
@@ -643,7 +643,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testUnsetLengthAndBlankInstructionsKeyLikeTheDefaults(): void
     {
@@ -661,7 +661,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testAdditionalInstructionsSitBetweenTheGuidanceAndTheReplyFormat(): void
@@ -683,7 +683,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testThePromptAsksForNothingInvented(): void
@@ -702,7 +702,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testTheStudyTextLengthFollowsTheSetting(): void
@@ -718,7 +718,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testChapterTimesAreAskedForWithinTheVideosLength(): void
@@ -742,7 +742,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testChapterStartsAreAskedForInWholeSeconds(): void
@@ -767,7 +767,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('suggestedChapterProvider')]
     public function testSuggestedChaptersFollowYouTubesRules(array $chapters, int $duration, array $expected): void
@@ -786,7 +786,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: array, 1: int, 2: array}>  The cases, keyed by name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function suggestedChapterProvider(): array
     {
@@ -815,7 +815,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testChaptersComeBackOnlyWhenTheyWereToBeSuggested(): void
@@ -843,7 +843,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testTheDetailsListTheVideosLengthAndTheSitesTopics(): void
@@ -864,7 +864,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testARequestNeedsSomethingToWorkFrom(): void
@@ -884,7 +884,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testChaptersAreSuggestedOnlyForAKnownLength(): void
     {
@@ -906,7 +906,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testAMessagesOwnLanguageIsTheOneToWriteIn(): void
     {
@@ -924,7 +924,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testTheMinistrySectionsComeBeforeTheAdditionalInstructions(): void
@@ -962,7 +962,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testEmptyMinistrySettingsAddNothing(): void
@@ -981,7 +981,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testBeliefsAndSourcesKeepTheNoInventionRule(): void
@@ -1006,7 +1006,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testTheMinistrySettingsKeyTheRequestAndAreCapped(): void
     {
@@ -1035,7 +1035,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testTheSuggestedTraditionsAreSortedAndBringTheirWritings(): void
     {
@@ -1061,7 +1061,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testEveryTraditionKeyHasAnEnglishString(): void
     {
@@ -1083,7 +1083,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testTheTraditionFieldSuggestsEveryTraditionEscaped(): void
@@ -1107,7 +1107,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  string  The prompt
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     private static function systemPrompt(array $options = [], array $fields = ['topics' => true, 'intro' => true, 'text' => true]): string
@@ -1121,7 +1121,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testAnUnsetVoiceKeysLikeTheDefault(): void
     {
@@ -1139,7 +1139,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testInvalidUtf8StillGetsItsOwnKey(): void
     {

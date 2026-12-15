@@ -210,7 +210,7 @@ class CwmsetupwizardController extends BaseController
      * @return  void
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function applyAi(): void
     {
@@ -251,7 +251,7 @@ class CwmsetupwizardController extends BaseController
      * @return  void
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function dismissAi(): void
     {
@@ -280,7 +280,7 @@ class CwmsetupwizardController extends BaseController
      *
      * @return  array  The fields, with ai_key_invalid true when a key was refused
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function sanitizeAi(array $data): array
     {

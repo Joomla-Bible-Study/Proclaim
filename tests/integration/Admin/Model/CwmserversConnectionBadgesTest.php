@@ -28,7 +28,7 @@ use PHPUnit\Framework\Attributes\Test;
  * The model reads each listed server's stored params and hands back only the
  * language keys of its filled-in credentials, keyed by server id.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CwmserversModel::class)]
 class CwmserversConnectionBadgesTest extends IntegrationTestCase
@@ -37,7 +37,7 @@ class CwmserversConnectionBadgesTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private DatabaseDriver $db;
 
@@ -46,7 +46,7 @@ class CwmserversConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function setUp(): void
     {
@@ -65,7 +65,7 @@ class CwmserversConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function tearDown(): void
     {
@@ -82,7 +82,7 @@ class CwmserversConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -114,7 +114,7 @@ class CwmserversConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -128,7 +128,7 @@ class CwmserversConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  CwmserversModel  A model that ignores the request
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function model(): CwmserversModel
@@ -150,7 +150,7 @@ class CwmserversConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  int  Server ID.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function insertServer(string $type, string $params): int
     {

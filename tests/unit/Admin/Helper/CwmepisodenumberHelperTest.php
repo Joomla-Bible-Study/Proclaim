@@ -261,7 +261,7 @@ class CwmepisodenumberHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testFindDuplicateFindsAnOverlappingNumber(): void
     {
@@ -287,7 +287,7 @@ class CwmepisodenumberHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testAnUnnumberedNumberConflictsOnlyAsWritten(): void
     {
@@ -304,7 +304,7 @@ class CwmepisodenumberHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testSameNumberComparesTheEpisodesCovered(): void
     {
@@ -344,7 +344,7 @@ class CwmepisodenumberHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testNextNumberCountsTheHighestPartOfACombinedNumber(): void
     {
@@ -361,7 +361,7 @@ class CwmepisodenumberHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testFindAllDuplicatesReportsOverlappingNumbers(): void
     {

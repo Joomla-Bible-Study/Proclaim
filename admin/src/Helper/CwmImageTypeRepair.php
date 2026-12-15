@@ -32,14 +32,14 @@ use Joomla\Database\ParameterType;
  * base name, which stays. A file outside Proclaim's own image folders is left as it
  * is, and so is one whose new name is taken.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 final class CwmImageTypeRepair
 {
     /**
      * The columns that hold image paths, by table.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const array COLUMNS = [
         '#__bsms_studies'   => ['image', 'thumbnailm'],
@@ -52,7 +52,7 @@ final class CwmImageTypeRepair
     /**
      * The extensions a file must have to be renamed.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const array IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
@@ -66,7 +66,7 @@ final class CwmImageTypeRepair
      *          Each file's path relative to the site root, in path order, with the extension its content
      *          calls for and every column that holds it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function find(DatabaseInterface $db, string $folder = ''): array
     {
@@ -127,7 +127,7 @@ final class CwmImageTypeRepair
      *          How many were renamed, which weren't and why, the path to continue after, and how many images
      *          come after it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function repairBatch(DatabaseInterface $db, string $after = '', int $limit = 25, string $folder = ''): array
     {
@@ -166,7 +166,7 @@ final class CwmImageTypeRepair
      *
      * @return  ?string  "outside" or "taken", or null when it can be renamed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function blocker(string $path, string $extension): ?string
     {
@@ -195,7 +195,7 @@ final class CwmImageTypeRepair
      *
      * @return  ?string  Why it wasn't renamed, or null when it was
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function repair(DatabaseInterface $db, string $path, string $extension, array $refs): ?string
     {
@@ -258,7 +258,7 @@ final class CwmImageTypeRepair
      *
      * @return  string  The path with the new extension
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function renamed(string $path, string $extension): string
     {

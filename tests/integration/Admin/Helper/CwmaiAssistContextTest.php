@@ -32,7 +32,7 @@ use PHPUnit\Framework\Attributes\Test;
  *
  * Each test seeds rows inside a transaction it rolls back.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CwmtopicSuggestionHelper::class)]
 #[CoversClass(CwmaiHelper::class)]
@@ -43,7 +43,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private DatabaseDriver $db;
 
@@ -56,7 +56,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -86,7 +86,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function tearDown(): void
     {
@@ -103,7 +103,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -133,7 +133,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function aStoredDurationStandsInForThePlatforms(): void
@@ -150,7 +150,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function settingTheDurationChangesTheRequestKey(): void
@@ -183,7 +183,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -211,7 +211,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function theDefaultTranslationKeysARequestWithoutAVersion(): void
@@ -238,7 +238,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function aMessageForAllLanguagesFollowsItsDetails(): void
@@ -257,7 +257,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  int  The media file id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function mediaFile(string $params): int
     {
@@ -278,7 +278,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  int  The topic id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function topic(string $text, int $published = 1): int
     {
@@ -295,7 +295,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  int  The message id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function message(int $n): int
     {
@@ -313,7 +313,7 @@ class CwmaiAssistContextTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function link(int $topicId, int $messageId): void
     {

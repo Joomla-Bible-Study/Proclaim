@@ -146,7 +146,7 @@ class SeriesController extends AbstractWritableController
      *
      * @return  mixed  The list model
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function visibilityListModel(): mixed
     {
@@ -221,7 +221,7 @@ class SeriesController extends AbstractWritableController
      *
      * @return  static
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  NotAllowed  When the caller may not renumber the series
      * @throws  InvalidParameterException  When the request isn't valid
      * @throws  ResourceNotFound  When there is no such series
@@ -325,7 +325,7 @@ class SeriesController extends AbstractWritableController
      *
      * @return  \RuntimeException  The exception to throw
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function renumberRefusal(array $blockers): \RuntimeException
     {
@@ -355,7 +355,7 @@ class SeriesController extends AbstractWritableController
      *
      * @return  \stdClass  The item the renumber view renders
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function renumberItem(
         int $seriesId,
@@ -404,7 +404,7 @@ class SeriesController extends AbstractWritableController
      *
      * @return  static
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception  When the view can't be created
      */
     private function renderRenumber(CwmepisodeauditModel $model, \stdClass $item): static

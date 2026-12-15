@@ -39,42 +39,42 @@ class CwmepisodeauditModel extends BaseDatabaseModel
     /**
      * renumberSeries() status: the changed numbers were written.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     public const string RENUMBERED = 'renumbered';
 
     /**
      * renumberSeries() status: the series is already numbered this way.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     public const string UNCHANGED = 'unchanged';
 
     /**
      * renumberSeries() status: the plan no longer matches the fingerprint.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     public const string CHANGED = 'changed';
 
     /**
      * renumberSeries() status: a blocker stops the user; see its blockers.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     public const string BLOCKED = 'blocked';
 
     /**
      * renumberSeries() status: the write failed and was rolled back.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     public const string FAILED = 'failed';
 
     /**
      * renumberSeries() status: there is no series with that id.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     public const string MISSING = 'missing';
 
@@ -102,7 +102,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  array<int, string>  Title by series id, in title order
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function getSeriesTitles(array $seriesIds): array
     {
@@ -137,7 +137,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function restrictToVisibleSeries(QueryInterface $query): void
     {
@@ -177,7 +177,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  array<int, array<string, mixed>>  Each message by id, trashed ones included
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function getSeriesMessages(int $seriesId): array
     {
@@ -206,7 +206,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  array<int, array{title: string, messages: array, plan: array, fingerprint: string, changes: int, blockers: array<string, string>}>  Per series, by id; blockers are keyed by kind as getRenumberBlockers() gives them
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \JsonException  When a plan cannot be fingerprinted
      */
     public function getRenumberPreview(array $seriesIds, array $options): array
@@ -248,7 +248,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  array<string, string>  Translated reasons by kind (access, edit, checkedout); empty when nothing stops the user
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function getRenumberBlockers(int $seriesId, array $messages, array $plan): array
     {
@@ -304,7 +304,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  array{renumbered: array<int, int>, unchanged: string[], refused: string[]}  Messages changed by series id, titles of series already numbered this way, and why each refused series was left alone
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \JsonException  When a plan cannot be fingerprinted
      */
     public function renumber(array $seriesIds, array $options, array $fingerprints): array
@@ -356,7 +356,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  array{status: string, title: string, count: int, blockers: array<string, string>, plan: array, messages: array}  The status (one of this class's status constants), the series title, how many numbers were written, what stopped the user, and the plan and messages it was decided on
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \JsonException  When a plan cannot be fingerprinted
      */
     public function renumberSeries(int $seriesId, array $options, string $fingerprint): array
@@ -390,7 +390,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  array{status: string, title: string, count: int, blockers: array<string, string>, plan: array, messages: array}  As renumberSeries() gives it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \JsonException  When a plan cannot be fingerprinted
      */
     private function applyRenumber(int $seriesId, string $title, array $options, string $fingerprint): array
@@ -444,7 +444,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \RuntimeException  When a write fails; the series is rolled back first
      */
     protected function applySteps(int $seriesId, array $steps): void
@@ -489,7 +489,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \RuntimeException  When the database refuses the write
      */
     protected function writeNumber(int $seriesId, int $messageId, string $number): void
@@ -514,7 +514,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function cleanCache($group = null): void
     {
@@ -537,7 +537,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  int  The visible message count
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function countAccessibleMessages(int $seriesId, int $userId): int
     {
@@ -562,7 +562,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  bool  True when the user may edit it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function canEditMessage(User $user, array $message): bool
     {
@@ -584,7 +584,7 @@ class CwmepisodeauditModel extends BaseDatabaseModel
      *
      * @return  array  The changing steps, in plan order
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function changingSteps(array $plan): array
     {

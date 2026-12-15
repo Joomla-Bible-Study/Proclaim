@@ -28,7 +28,7 @@ class CwmsetupwizardHelper
     /**
      * The alias of the sample message the install SQL adds to every new site.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const string INSTALL_SAMPLE_ALIAS = 'four-steps-to-defeating-the-flesh';
 
@@ -136,7 +136,7 @@ class CwmsetupwizardHelper
      *
      * @return  int  The count
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function messagesBesidesSample(DatabaseInterface $db): int
     {
@@ -213,7 +213,7 @@ class CwmsetupwizardHelper
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function shouldShowAiPrompt(): bool
     {
@@ -246,7 +246,7 @@ class CwmsetupwizardHelper
      *
      * @return  bool  True when the prompt should show
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function aiPromptNeeded(Registry $params): bool
     {

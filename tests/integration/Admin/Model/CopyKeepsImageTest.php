@@ -37,7 +37,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The save writes an #__assets row, which commits the open transaction, so tearDown()
  * deletes the new message and its asset by hand, along with the image folders.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CwmmessageModel::class)]
 class CopyKeepsImageTest extends IntegrationTestCase
@@ -46,7 +46,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      * The database; setUp() opens a transaction on it.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private ?DatabaseDriver $db = null;
 
@@ -54,7 +54,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      * The identity before the test switched to a Super User.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private mixed $savedIdentity = null;
 
@@ -62,7 +62,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      * Factory::$language as it was before silenceDateLanguageWarnings() replaced it.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private mixed $previousFactoryLanguage = null;
 
@@ -70,7 +70,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      * PluginHelper's static plugin cache, which setUp() primes empty and tearDown() resets.
      *
      * @var    \ReflectionProperty|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private ?\ReflectionProperty $pluginCacheProperty = null;
 
@@ -78,7 +78,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      * A token unique to this test, in the title and the original's folder.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private string $token = '';
 
@@ -86,7 +86,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      * The message the save created, deleted afterwards with its asset.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private int $savedId = 0;
 
@@ -94,7 +94,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      * The image folders the test made or the save created, removed afterwards.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private array $folders = [];
 
@@ -102,7 +102,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      * The folders setUp() created on the way to the image folders, deepest last.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private array $createdParents = [];
 
@@ -113,7 +113,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -173,7 +173,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -237,7 +237,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[TestDox('a copy of a message leaves the original\'s image file in place')]
@@ -284,7 +284,7 @@ class CopyKeepsImageTest extends IntegrationTestCase
      *
      * @return  CwmmessageModel  The model under test
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function createModel(): CwmmessageModel

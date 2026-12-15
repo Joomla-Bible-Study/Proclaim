@@ -65,7 +65,7 @@ class CwmtopicSuggestionHelper
      *
      * @return  string[]  Display names, without repeats
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function siteTopicNames(int $limit = 150): array
     {

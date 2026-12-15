@@ -77,7 +77,7 @@ class CwmepisodenumberHelper
      *
      * @return  int[]  The episodes, in the order written, without repeats
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function episodes(string $number): array
     {
@@ -146,7 +146,7 @@ class CwmepisodenumberHelper
      *
      * @return  bool  True when they're the same number
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function sameNumber(string $a, string $b): bool
     {
@@ -252,7 +252,7 @@ class CwmepisodenumberHelper
      *
      * @return  array<int, object[]>  The groups
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function overlapGroups(array $messages): array
     {
@@ -311,7 +311,7 @@ class CwmepisodenumberHelper
      * The message states a renumber can include: published, unpublished and
      * archived. Trashed messages are never numbered.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     public const array RENUMBER_STATES = [1, 0, 2];
 
@@ -329,7 +329,7 @@ class CwmepisodenumberHelper
      *
      * @return  array{order: string, start: int, states: int[]}  The options to plan with
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function renumberOptions(string $order, int $start, array $states): array
     {
@@ -345,7 +345,7 @@ class CwmepisodenumberHelper
     /**
      * The keys a REST API renumber request may carry.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     public const array RENUMBER_REQUEST_KEYS = ['preview', 'fingerprint', 'order', 'start', 'states'];
 
@@ -368,7 +368,7 @@ class CwmepisodenumberHelper
      *
      * @return  array{preview: bool, fingerprint: ?string, options: array{order: string, start: int, states: int[]}}  What the request asked for
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \InvalidArgumentException  When the body or a value in it isn't valid, saying which
      */
     public static function parseRenumberRequest(string $raw): array
@@ -457,7 +457,7 @@ class CwmepisodenumberHelper
      *
      * @return  array<int, array{id: int, old: string, new: string, included: bool}>  The included messages in their new order, then the left-out ones by id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function planRenumber(array $rows, array $options): array
     {
@@ -522,7 +522,7 @@ class CwmepisodenumberHelper
      *
      * @return  int  At least 1
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function rangeSize(string $number): int
     {
@@ -540,7 +540,7 @@ class CwmepisodenumberHelper
      *
      * @return  string  A SHA-256 hex digest of each step's id, old and new number
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \JsonException  When the plan cannot be encoded
      */
     public static function planFingerprint(array $plan): string
@@ -557,7 +557,7 @@ class CwmepisodenumberHelper
      *
      * @return  ?string  The date, or null for an empty or zero date
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function sortableDate(?string $date): ?string
     {

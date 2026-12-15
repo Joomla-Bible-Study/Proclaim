@@ -252,7 +252,7 @@ class CwmmessageTableCheckTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     public function testCheckRefusesAnOverlappingNumber(): void

@@ -26,7 +26,7 @@ use Joomla\CMS\MVC\Model\ListModel;
  * record the list wouldn't show reads as not found, which doesn't confirm that
  * it exists either.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 trait ItemVisibilityTrait
 {
@@ -37,7 +37,7 @@ trait ItemVisibilityTrait
      *
      * @return  static  This controller, to support chaining
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  ResourceNotFound  When the list wouldn't show the record
      */
     public function displayItem($id = null)
@@ -60,7 +60,7 @@ trait ItemVisibilityTrait
      *
      * @return  bool  True when the list shows it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function itemVisible(int $id): bool
     {
@@ -87,7 +87,7 @@ trait ItemVisibilityTrait
      *
      * @return  mixed  The list model, or what getModel() returned instead
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function visibilityListModel(): mixed
     {

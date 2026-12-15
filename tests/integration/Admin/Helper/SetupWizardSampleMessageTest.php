@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The tests work on whatever messages the database holds, inside a transaction that
  * tearDown() rolls back.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CwmsetupwizardHelper::class)]
 class SetupWizardSampleMessageTest extends IntegrationTestCase
@@ -36,7 +36,7 @@ class SetupWizardSampleMessageTest extends IntegrationTestCase
      * The alias the install SQL gives its sample message.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const string SAMPLE_ALIAS = 'four-steps-to-defeating-the-flesh';
 
@@ -44,7 +44,7 @@ class SetupWizardSampleMessageTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private ?DatabaseDriver $db = null;
 
@@ -53,7 +53,7 @@ class SetupWizardSampleMessageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function setUp(): void
     {
@@ -72,7 +72,7 @@ class SetupWizardSampleMessageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function tearDown(): void
     {
@@ -93,7 +93,7 @@ class SetupWizardSampleMessageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     #[TestDox('messagesBesidesSample() leaves out only the install\'s sample message')]
@@ -111,7 +111,7 @@ class SetupWizardSampleMessageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     #[TestDox('messagesBesidesSample() counts a message the site adds')]
@@ -138,7 +138,7 @@ class SetupWizardSampleMessageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('shouldShowWizard() asks messagesBesidesSample()')]
     public function testTheWizardCheckUsesTheCount(): void
@@ -156,7 +156,7 @@ class SetupWizardSampleMessageTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function setMessageOneAlias(string $alias): void
     {
@@ -197,7 +197,7 @@ class SetupWizardSampleMessageTest extends IntegrationTestCase
      *
      * @return  int  The count
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function total(): int
     {

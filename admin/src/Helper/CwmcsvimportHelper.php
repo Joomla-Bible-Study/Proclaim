@@ -283,7 +283,7 @@ class CwmcsvimportHelper
      *
      * @return  array|null  The error result, or null when the number is free
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function episodeConflict(DatabaseInterface $db, int $seriesId, string $number, ?int $excludeId = null): ?array
     {

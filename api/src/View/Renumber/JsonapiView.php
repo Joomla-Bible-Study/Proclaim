@@ -22,7 +22,7 @@ use Joomla\CMS\MVC\View\JsonApiView as BaseApiView;
  * table: the series, the options used, the plan's fingerprint, what stops the
  * caller, and one row per message with its old and new number.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 class JsonapiView extends BaseApiView
 {
@@ -30,7 +30,7 @@ class JsonapiView extends BaseApiView
      * The fields to render in the item response.
      *
      * @var    array
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     protected $fieldsToRenderItem = [
         'id',

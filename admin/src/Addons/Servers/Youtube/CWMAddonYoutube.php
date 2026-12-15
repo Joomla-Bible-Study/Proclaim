@@ -782,7 +782,7 @@ class CWMAddonYoutube extends CWMAddon
      *
      * @return  array{durations: array<string, int>, asked: string[], noKey: bool, quotaStopped: bool, failed: int}  Seconds by video id; the ids YouTube was asked about; whether the server has no API key; whether the quota ran out; how many batches failed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function fetchDurations(int $serverId, array $videoIds): array
     {
@@ -875,7 +875,7 @@ class CWMAddonYoutube extends CWMAddon
      *
      * @return  array<string, string>  ISO 8601 duration by video id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  Exception  When YouTube refuses the call
      */
     protected function listDurations(YouTube $youtube, array $videoIds): array
@@ -971,7 +971,7 @@ class CWMAddonYoutube extends CWMAddon
      *
      * @return  array<string, string>  Scope by action name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function getAjaxActionScopes(): array
     {
@@ -2523,7 +2523,7 @@ class CWMAddonYoutube extends CWMAddon
      *
      * @return  bool  True when a token is stored
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function hasOAuthToken(array $params): bool
     {
@@ -2538,7 +2538,7 @@ class CWMAddonYoutube extends CWMAddon
      *
      * @return  string[]  Language keys, one per credential that is filled in
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[\Override]
     public function getConnectionBadges(array $params): array

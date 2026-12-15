@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * the new episode numbers, without touching the database, so preview and
  * apply can't disagree.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 class CwmepisodenumberRenumberTest extends ProclaimTestCase
 {
@@ -29,7 +29,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testDateOrderNumbersFromOneWithTiesBrokenById(): void
     {
@@ -47,7 +47,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testUndatedMessagesGoLast(): void
     {
@@ -65,7 +65,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testManualOrderingCanReplaceTheDateOrder(): void
     {
@@ -83,7 +83,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testTheNumberingCanStartElsewhere(): void
     {
@@ -101,7 +101,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testLeftOutMessagesAreClearedAndListedLast(): void
     {
@@ -121,7 +121,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testACombinedNumberStaysARangeAndShiftsTheRest(): void
     {
@@ -140,7 +140,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testAnOddNumberTakesOneSlot(): void
     {
@@ -158,7 +158,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testAnAlreadyNumberedSeriesPlansNoChange(): void
     {
@@ -179,7 +179,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testRequestOptionsAreMadeSafe(): void
     {
@@ -201,7 +201,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('rangeCases')]
     public function testRangeSize(string $number, int $expected): void
@@ -214,7 +214,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, int}>  Cases by description
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function rangeCases(): array
     {
@@ -237,7 +237,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('episodeCases')]
     public function testEpisodes(string $number, array $expected): void
@@ -250,7 +250,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, int[]}>  Cases by description
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function episodeCases(): array
     {
@@ -272,7 +272,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \JsonException
      */
     public function testTheFingerprintFollowsThePlan(): void
@@ -297,7 +297,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testAnEmptyObjectAppliesTheDefaults(): void
     {
@@ -312,7 +312,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \JsonException
      */
     public function testEveryKeyIsRead(): void
@@ -340,7 +340,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('invalidRequestCases')]
     public function testAnInvalidRequestIsRefused(string $body, string $expected): void
@@ -356,7 +356,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, string}>  Cases by description: the body, then part of the message
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function invalidRequestCases(): array
     {
@@ -396,7 +396,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  array  The row
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function message(int $id, ?string $date, string $number, int $published = 1, int $ordering = 0): array
     {
@@ -410,7 +410,7 @@ class CwmepisodenumberRenumberTest extends ProclaimTestCase
      *
      * @return  array  One triple per step, in plan order
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function steps(array $plan): array
     {

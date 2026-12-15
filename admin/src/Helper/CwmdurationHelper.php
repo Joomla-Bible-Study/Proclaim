@@ -31,7 +31,7 @@ use Joomla\Registry\Registry;
  * nothing else, and only while the file still has no duration, so a value an
  * administrator set by hand is never replaced.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 final class CwmdurationHelper
 {
@@ -46,7 +46,7 @@ final class CwmdurationHelper
      *
      * @return  int  The duration in seconds
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function toSeconds(string $iso): int
     {
@@ -69,7 +69,7 @@ final class CwmdurationHelper
      *
      * @return  bool  True when every part is blank or zero
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function isMissing(Registry $params): bool
     {
@@ -85,7 +85,7 @@ final class CwmdurationHelper
      *
      * @return  int  The duration
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function seconds(Registry $params): int
     {
@@ -105,7 +105,7 @@ final class CwmdurationHelper
      *
      * @return  string  The formatted duration
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function format(int $seconds): string
     {
@@ -131,7 +131,7 @@ final class CwmdurationHelper
      *
      * @return  int[]  The ids of the files given the duration
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function fill(DatabaseInterface $db, array $mediaIds, int $seconds): array
     {
@@ -204,7 +204,7 @@ final class CwmdurationHelper
      *
      * @return  bool  True when the user may edit the file
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function mayFill(User $user, int $access, int $id, int $assetId): bool
     {
@@ -222,7 +222,7 @@ final class CwmdurationHelper
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function cleanCache(): void
     {

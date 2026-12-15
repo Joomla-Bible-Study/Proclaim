@@ -608,7 +608,7 @@ class CWMAddonWistia extends CWMAddon
      *
      * @return  array<string, string>  Scope by action name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function getAjaxActionScopes(): array
     {
@@ -671,7 +671,7 @@ class CWMAddonWistia extends CWMAddon
      *
      * @return  string[]  Language keys, one per credential that is filled in
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[\Override]
     public function getConnectionBadges(array $params): array

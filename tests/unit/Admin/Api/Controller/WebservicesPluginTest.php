@@ -372,7 +372,7 @@ class WebservicesPluginTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testTheRenumberRouteIsRegistered(): void
@@ -393,7 +393,7 @@ class WebservicesPluginTest extends ProclaimTestCase
      *
      * @return  Route[]  Every route it registered
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     private static function registeredRoutes(): array
