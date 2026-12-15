@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * control panel prompts a site updated from an earlier release to set up AI Assist.
  * No test here writes the settings row; each works on a Registry or on the fields.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CwmsetupwizardModel::class)]
 #[CoversClass(CwmsetupwizardController::class)]
@@ -36,7 +36,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      * A made-up key in the form provider keys take. It isn't a real key.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const string KEY = 'sk-test-0000-not-a-real-key-wizard';
 
@@ -45,7 +45,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('applyAiSettings() saves the AI step and never reports the key')]
     public function testApplyAiSettingsSavesTheStep(): void
@@ -78,7 +78,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('applyAiSettings() keeps a saved key when the key is left blank')]
     public function testABlankKeyKeepsTheSavedKey(): void
@@ -99,7 +99,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('applyAiSettings() falls back to the default provider and voice')]
     public function testUnknownProviderAndVoiceFallBack(): void
@@ -118,7 +118,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('applyAiSettings() caps the tradition and sources in characters')]
     public function testTraditionAndSourcesAreCapped(): void
@@ -136,7 +136,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, bool}>  The key and whether it is accepted, by case
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function keyProvider(): array
     {
@@ -158,7 +158,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('keyProvider')]
     #[TestDox('sanitizeAi(): $_dataName')]
@@ -176,7 +176,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('sanitizeAi() checks the provider, voice, tradition and sources')]
     public function testSanitizeAiChecksTheOtherFields(): void
@@ -203,7 +203,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  array<string, array{array<string, mixed>, bool}>  The settings and the expected answer, by case
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function promptProvider(): array
     {
@@ -228,7 +228,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('promptProvider')]
     #[TestDox('aiPromptNeeded(): $_dataName')]
@@ -243,7 +243,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('getCurrentState() says whether a key is saved, never the key')]
     public function testCurrentStateNeverHoldsTheKey(): void
@@ -259,7 +259,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('applyWizard() marks the AI prompt done')]
     public function testTheFullWizardMarksThePromptDone(): void
@@ -277,7 +277,7 @@ class CwmsetupwizardAiTest extends ProclaimTestCase
      *
      * @return  string  Its source
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function methodSource(string $method): string
     {

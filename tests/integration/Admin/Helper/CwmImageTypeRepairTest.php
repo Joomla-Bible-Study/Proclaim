@@ -31,7 +31,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * record or file. The files live in that folder, which tearDown() removes with any
  * folder above it that setUp() created, and the records are rolled back.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CwmImageTypeRepair::class)]
 class CwmImageTypeRepairTest extends IntegrationTestCase
@@ -40,7 +40,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      * The database, inside a transaction tearDown() rolls back.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private ?DatabaseDriver $db = null;
 
@@ -48,7 +48,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      * The test's folder, relative to the harness root.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private string $folder = '';
 
@@ -57,7 +57,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      * first must not list.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private string $otherFolder = '';
 
@@ -65,7 +65,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      * The highest folder setUp() created on the way to the test's folder, if any.
      *
      * @var    ?string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private ?string $createdRoot = null;
 
@@ -75,7 +75,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -107,7 +107,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function tearDown(): void
     {
@@ -154,7 +154,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     #[TestDox('find() lists mislabeled images with every column that holds them')]
@@ -183,7 +183,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     #[TestDox('repairBatch() renames images and updates the records that use them')]
@@ -225,7 +225,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     #[TestDox('repairBatch() moves past a file it cannot rename')]
@@ -257,7 +257,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     #[TestDox('repair() puts the old name back when a record cannot be updated')]
@@ -279,7 +279,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('repair() leaves a file outside the image folders alone')]
     public function testRepairLeavesFilesOutsideTheImageFoldersAlone(): void
@@ -298,7 +298,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     #[TestDox('blocker() names why an image cannot be renamed')]
@@ -321,7 +321,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  array<string, int>  The ids of the records, by name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     private function seed(): array
@@ -361,7 +361,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  int  Its id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     private function insert(string $table, array $columns): int
@@ -386,7 +386,7 @@ class CwmImageTypeRepairTest extends IntegrationTestCase
      *
      * @return  string  The stored value
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function value(string $table, string $column, int $id): string
     {

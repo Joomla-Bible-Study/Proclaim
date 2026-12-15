@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * A platform's ISO 8601 duration is read in seconds, a missing duration is
  * told from a set one, and a duration is shown as the edit screen shows it.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 class CwmdurationHelperTest extends ProclaimTestCase
 {
@@ -32,7 +32,7 @@ class CwmdurationHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('isoCases')]
     public function testAnIsoDurationReadsAsItsSeconds(string $iso, int $expected): void
@@ -45,7 +45,7 @@ class CwmdurationHelperTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, int}>  Cases by description: the duration, then its seconds
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function isoCases(): array
     {
@@ -68,7 +68,7 @@ class CwmdurationHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function testADurationIsMissingOnlyWhenEveryPartIsBlankOrZero(): void
     {
@@ -86,7 +86,7 @@ class CwmdurationHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('formatCases')]
     public function testADurationShowsAsTheEditScreenShowsIt(int $seconds, string $expected): void
@@ -99,7 +99,7 @@ class CwmdurationHelperTest extends ProclaimTestCase
      *
      * @return  array<string, array{int, string}>  Cases by description: the seconds, then how they show
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function formatCases(): array
     {

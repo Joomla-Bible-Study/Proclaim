@@ -34,7 +34,7 @@ use PHPUnit\Framework\Attributes\Test;
  * before the test's rows were added, and the double answers only for the
  * test's servers, so nothing else is written.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CwmmediafilesModel::class)]
 #[CoversClass(CwmdurationHelper::class)]
@@ -44,7 +44,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private DatabaseDriver $db;
 
@@ -52,7 +52,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      * The application identity setUp() replaced.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private mixed $savedIdentity = null;
 
@@ -61,7 +61,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -82,7 +82,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -102,7 +102,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -142,7 +142,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -182,7 +182,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -208,7 +208,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -234,7 +234,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -257,7 +257,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function fillingWritesOnlyTheDurationKeys(): void
@@ -290,7 +290,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  CwmmediafilesModel  The model, with a cachesCleaned flag
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function model(User $user, array $answers): CwmmediafilesModel
     {
@@ -299,7 +299,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
              * Whether the model asked to clean the caches.
              *
              * @var    bool
-             * @since  __DEPLOY_VERSION__
+             * @since  10.7.16
              */
             public bool $cachesCleaned = false;
 
@@ -309,7 +309,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
              * @param   array  $config   The model configuration.
              * @param   array  $answers  Per server id, the parts of fetchDurations()'s answer to give.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              * @throws  \Exception
              */
             public function __construct(array $config, private readonly array $answers)
@@ -325,7 +325,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
              *
              * @return  array  An answer shaped like fetchDurations()'s
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             protected function fetchYoutubeDurations(int $serverId, array $videoIds): array
             {
@@ -337,7 +337,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             protected function cleanDurationCaches(): void
             {
@@ -358,7 +358,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  User  The loaded user
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function user(int $group): User
@@ -395,7 +395,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  int  The server id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function server(string $type): int
     {
@@ -422,7 +422,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  int  The media file id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function media(int $serverId, string $filename, array $duration = [], int $published = 1): int
     {
@@ -447,7 +447,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  string  Its params JSON
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function params(int $mediaId): string
     {
@@ -466,7 +466,7 @@ class CwmmediafilesDurationFillTest extends IntegrationTestCase
      *
      * @return  string[]  Its hours, minutes and seconds as stored, blank when unset
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function duration(int $mediaId): array
     {

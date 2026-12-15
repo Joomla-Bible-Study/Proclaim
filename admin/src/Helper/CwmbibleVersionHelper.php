@@ -300,7 +300,7 @@ class CwmbibleVersionHelper
      * @return  string  The name, the code in capitals when the catalogue has no
      *                  name for it, or '' for an empty code
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function versionName(string $abbreviation): string
     {

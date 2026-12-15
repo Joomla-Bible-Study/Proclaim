@@ -142,7 +142,7 @@ class CwmserversModel extends ListModel
      *
      * @return  array<int, string[]>  Language keys by server id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function getConnectionBadges(array $items): array
     {

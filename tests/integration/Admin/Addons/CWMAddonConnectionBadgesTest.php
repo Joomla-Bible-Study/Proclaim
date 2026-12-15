@@ -28,7 +28,7 @@ use PHPUnit\Framework\Attributes\Test;
  * and nothing for one that is missing. Each addon decides from the stored
  * params alone, so these tests need no database.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CWMAddon::class)]
 #[CoversClass(CWMAddonYoutube::class)]
@@ -41,7 +41,7 @@ class CWMAddonConnectionBadgesTest extends IntegrationTestCase
      * The addon types that have credentials to report.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const array CREDENTIAL_TYPES = ['youtube', 'vimeo', 'wistia', 'resi'];
 
@@ -54,7 +54,7 @@ class CWMAddonConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     #[DataProvider('badgeCases')]
@@ -68,7 +68,7 @@ class CWMAddonConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  array<string, array{string, array, string[]}>  Cases keyed by what they show
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function badgeCases(): array
     {
@@ -100,7 +100,7 @@ class CWMAddonConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function noBadgeCarriesACredentialValue(): void
@@ -125,7 +125,7 @@ class CWMAddonConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function everyBadgeHasAnEnglishString(): void
@@ -150,7 +150,7 @@ class CWMAddonConnectionBadgesTest extends IntegrationTestCase
      *
      * @return  array  The params, the OAuth token included
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function everythingFilled(string $value): array
     {

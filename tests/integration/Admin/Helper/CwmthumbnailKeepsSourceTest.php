@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The files live under the harness root in folders of the test's own, which tearDown()
  * removes with any folder above them that setUp() had to create.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(Cwmthumbnail::class)]
 class CwmthumbnailKeepsSourceTest extends IntegrationTestCase
@@ -35,7 +35,7 @@ class CwmthumbnailKeepsSourceTest extends IntegrationTestCase
      * A token unique to this test, in every file and folder name it makes.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private string $token = '';
 
@@ -43,7 +43,7 @@ class CwmthumbnailKeepsSourceTest extends IntegrationTestCase
      * The folders setUp() created on the way to the test's folders, deepest last.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private array $createdParents = [];
 
@@ -52,7 +52,7 @@ class CwmthumbnailKeepsSourceTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -75,7 +75,7 @@ class CwmthumbnailKeepsSourceTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function tearDown(): void
     {
@@ -112,7 +112,7 @@ class CwmthumbnailKeepsSourceTest extends IntegrationTestCase
      *
      * @return  array<string, array{string, bool}>  The source's folder, with {t} for the token, and whether it moves, by case
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function sourceProvider(): array
     {
@@ -131,7 +131,7 @@ class CwmthumbnailKeepsSourceTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('sourceProvider')]
     #[TestDox('create() from $_dataName')]
@@ -158,7 +158,7 @@ class CwmthumbnailKeepsSourceTest extends IntegrationTestCase
      *
      * @return  array<string, array{string, bool}>  The path and the expected answer, by case
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function isUploadProvider(): array
     {
@@ -182,7 +182,7 @@ class CwmthumbnailKeepsSourceTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('isUploadProvider')]
     #[TestDox('isUpload(): $_dataName')]

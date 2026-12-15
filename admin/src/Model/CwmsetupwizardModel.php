@@ -37,14 +37,14 @@ class CwmsetupwizardModel extends BaseDatabaseModel
     /**
      * The AI providers the wizard offers, the first being the default.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     public const array AI_PROVIDERS = ['claude', 'openai', 'gemini'];
 
     /**
      * The AI Assist writing voices the wizard offers, the first being the default.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     public const array AI_VOICES = ['third_person', 'first_person', 'conversational', 'summary'];
 
@@ -355,7 +355,7 @@ class CwmsetupwizardModel extends BaseDatabaseModel
      *
      * @return  array  What was saved, as applyAiSettings() reports it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function applyAi(array $data): array
     {
@@ -372,7 +372,7 @@ class CwmsetupwizardModel extends BaseDatabaseModel
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function dismissAiPrompt(): void
     {
@@ -393,7 +393,7 @@ class CwmsetupwizardModel extends BaseDatabaseModel
      *
      * @return  array{provider: string, voice: string, key_set: bool, tradition: string, sources: string}  What was saved, never the key itself
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function applyAiSettings(Registry $params, array $data): array
     {

@@ -35,7 +35,7 @@ class CwmepisodeauditController extends BaseController
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     public function preview(): void
@@ -66,7 +66,7 @@ class CwmepisodeauditController extends BaseController
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     public function renumber(): void
@@ -117,7 +117,7 @@ class CwmepisodeauditController extends BaseController
      *
      * @return  string  A routed administrator URL
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function previewUrl(array $seriesIds, array $options = []): string
     {

@@ -77,7 +77,7 @@ final class Proclaim extends CMSPlugin implements SubscriberInterface
      * The tasks Proclaim's API routes give the read and write verbs. Any other
      * task is an action, which a refusal's log entry names instead.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     private const array CRUD_TASKS = ['displaylist', 'displayitem', 'add', 'edit', 'delete'];
 

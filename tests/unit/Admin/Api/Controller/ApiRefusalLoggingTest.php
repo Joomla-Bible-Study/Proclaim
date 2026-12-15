@@ -265,7 +265,7 @@ class ApiRefusalLoggingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testAnActionRouteIsDescribedByItsTask(): void
@@ -290,7 +290,7 @@ class ApiRefusalLoggingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \ReflectionException
      */
     public function testAPostRoutesIdIsReadFromThePostInput(): void

@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\Test;
  * YouTube is never called: a double answers each batch. The quota is the
  * real one, kept in a file for a server id no site uses, and removed again.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CWMAddonYoutube::class)]
 class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
@@ -36,7 +36,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
      * A server id no site uses, for the quota file.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const int SERVER_ID = 999997;
 
@@ -44,7 +44,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
      * The quota file this test may create.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private string $quotaFile = '';
 
@@ -53,7 +53,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function setUp(): void
     {
@@ -71,7 +71,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function tearDown(): void
     {
@@ -97,7 +97,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function videosAreAskedAbout50AtATimeAndOnceEach(): void
@@ -126,7 +126,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function aServerWithoutAnApiKeyAsksNothing(): void
@@ -145,7 +145,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function theQuotaStopsTheRun(): void
@@ -171,7 +171,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
      *
      * @return  CWMAddonYoutube  The add-on, with a batches list
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function addon(string $apiKey, array $answers): CWMAddonYoutube
     {
@@ -180,7 +180,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
              * The video ids of each batch asked, in order.
              *
              * @var    array<int, string[]>
-             * @since  __DEPLOY_VERSION__
+             * @since  10.7.16
              */
             public array $batches = [];
 
@@ -191,7 +191,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
              * @param   string                 $apiKey   The server's API key.
              * @param   array<string, string>  $answers  ISO 8601 duration by video id.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             public function __construct(private readonly string $apiKey, private readonly array $answers)
             {
@@ -205,7 +205,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
              *
              * @return  array  The configuration
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             protected function getServerConfig(int $serverId): array
             {
@@ -220,7 +220,7 @@ class CWMAddonYoutubeDurationsTest extends IntegrationTestCase
              *
              * @return  array<string, string>  ISO 8601 duration by video id
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             protected function listDurations(YouTube $youtube, array $videoIds): array
             {

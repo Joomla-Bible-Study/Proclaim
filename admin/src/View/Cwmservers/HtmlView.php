@@ -61,7 +61,7 @@ class HtmlView extends BaseHtmlView
      * Connection column.
      *
      * @var    array<int, string[]>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     protected array $connections = [];
 

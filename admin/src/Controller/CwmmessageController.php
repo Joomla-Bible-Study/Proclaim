@@ -444,7 +444,7 @@ class CwmmessageController extends FormController
      *
      * @return  array{duration: string, duration_saved: bool}  The duration as shown, and whether it was saved
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function saveSyncedDuration(int $mediaFileId, int $seconds): array

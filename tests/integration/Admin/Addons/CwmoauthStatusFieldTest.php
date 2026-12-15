@@ -28,7 +28,7 @@ use PHPUnit\Framework\Attributes\Test;
  * keys that have no field definition, and the OAuth token and its flag have
  * none. Only the stored row decides, as it does for the stream-mode switch.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(YoutubeOAuthStatusField::class)]
 class CwmoauthStatusFieldTest extends IntegrationTestCase
@@ -37,7 +37,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private DatabaseDriver $db;
 
@@ -46,7 +46,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function setUp(): void
     {
@@ -65,7 +65,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -83,7 +83,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -100,7 +100,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -117,7 +117,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -134,7 +134,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      * @throws  \ReflectionException
      */
@@ -164,7 +164,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      * @throws  \ReflectionException
      */
@@ -187,7 +187,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  array  Client credentials, the token data, the refresh token and the flag
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function connectedParams(): array
     {
@@ -208,7 +208,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  Form  The bound form
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function boundForm(array $params): Form
     {
@@ -231,7 +231,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  string  The status badge, its button and the field's script
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      * @throws  \ReflectionException
      */
@@ -253,7 +253,7 @@ class CwmoauthStatusFieldTest extends IntegrationTestCase
      *
      * @return  int  Server ID.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function insertServer(array $params): int
     {

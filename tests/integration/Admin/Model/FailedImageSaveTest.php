@@ -46,7 +46,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * which commit the open transaction, so tearDown() deletes the records and their
  * assets by hand.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CwmmessageModel::class)]
 #[CoversClass(CwmserieModel::class)]
@@ -59,7 +59,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      * image folder, and the image columns its edit form sends as hidden fields.
      *
      * @var    array<string, array<string, mixed>>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const array TYPES = [
         'message' => [
@@ -95,7 +95,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      * Why each image here fails validation.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const string FAILURE = 'File not found or not readable';
 
@@ -103,7 +103,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      * The database; setUp() opens a transaction on it.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private ?DatabaseDriver $db = null;
 
@@ -111,7 +111,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      * The identity before the test switched to a Super User.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private mixed $savedIdentity = null;
 
@@ -119,7 +119,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      * Factory::$language as it was before silenceDateLanguageWarnings() replaced it.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private mixed $previousFactoryLanguage = null;
 
@@ -127,7 +127,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      * PluginHelper's static plugin cache, which setUp() primes empty and tearDown() resets.
      *
      * @var    \ReflectionProperty|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private ?\ReflectionProperty $pluginCacheProperty = null;
 
@@ -135,7 +135,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      * The records the test made, as [type, id], deleted afterwards with their assets.
      *
      * @var    array<int, array{string, int}>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private array $records = [];
 
@@ -143,7 +143,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      * The id of the record the last save() wrote.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private int $lastSavedId = 0;
 
@@ -154,7 +154,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -205,7 +205,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -253,7 +253,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  array<string, array{string}>  Each type's key, by name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function typeProvider(): array
     {
@@ -268,7 +268,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[DataProvider('typeProvider')]
@@ -293,7 +293,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[DataProvider('typeProvider')]
@@ -317,7 +317,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[DataProvider('typeProvider')]
@@ -344,7 +344,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  array<string, string[]>  The messages the save added, by message type
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function save(string $type, int $id, string $image, array $stored = []): array
@@ -395,7 +395,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  array<string, string[]>  The texts, by message type
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function messagesByType(array $queue): array
     {
@@ -422,7 +422,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  array<string, string>  The values, by column
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     private function storedColumns(string $type, string $name): array
@@ -447,7 +447,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  int  Its id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     private function insertRecord(string $type, array $columns): int
@@ -480,7 +480,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  array<string, string>  The values, by column
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function columns(string $type, int $id): array
     {
@@ -504,7 +504,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  AdminModel  The model
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function createModel(string $name): AdminModel

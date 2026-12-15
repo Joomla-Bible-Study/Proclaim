@@ -45,7 +45,7 @@ class HtmlView extends BaseHtmlView
      * The series the renumber preview shows.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     public array $seriesIds = [];
 
@@ -53,7 +53,7 @@ class HtmlView extends BaseHtmlView
      * The options the renumber preview was planned with.
      *
      * @var    array{order: string, start: int, states: int[]}
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     public array $options = [];
 
@@ -61,7 +61,7 @@ class HtmlView extends BaseHtmlView
      * The renumber preview per series, from CwmepisodeauditModel::getRenumberPreview().
      *
      * @var    array
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     public array $preview = [];
 

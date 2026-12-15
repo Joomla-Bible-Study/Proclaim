@@ -238,7 +238,7 @@ class CsvImportWritePathTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('a new row overlapping another episode number is refused')]
     public function testANewRowOverlappingAnEpisodeIsRefused(): void
@@ -267,7 +267,7 @@ class CsvImportWritePathTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('an update overlapping another episode number is refused')]
     public function testAnUpdateOverlappingAnEpisodeIsRefused(): void
@@ -309,7 +309,7 @@ class CsvImportWritePathTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('an update keeping its number imports beside an overlap that already exists')]
     public function testAnUpdateKeepingItsNumberImportsBesideAnExistingOverlap(): void
@@ -353,7 +353,7 @@ class CsvImportWritePathTest extends IntegrationTestCase
      *
      * @return  int  The count
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function countTitled(string $title): int
     {

@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * The images are written to a folder of their own under the harness root, removed
  * in tearDown() with any folder above it that setUp() had to create.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(Cwmthumbnail::class)]
 class CwmthumbnailCopyNameTest extends IntegrationTestCase
@@ -36,7 +36,7 @@ class CwmthumbnailCopyNameTest extends IntegrationTestCase
      * The test's folder, relative to the harness root.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private string $folder = '';
 
@@ -44,7 +44,7 @@ class CwmthumbnailCopyNameTest extends IntegrationTestCase
      * The highest folder setUp() created on the way to the test's folder, if any.
      *
      * @var    ?string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private ?string $createdRoot = null;
 
@@ -52,7 +52,7 @@ class CwmthumbnailCopyNameTest extends IntegrationTestCase
      * The database, inside a transaction the storedImage() test rolls back.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private ?DatabaseDriver $db = null;
 
@@ -62,7 +62,7 @@ class CwmthumbnailCopyNameTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -85,7 +85,7 @@ class CwmthumbnailCopyNameTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function tearDown(): void
     {
@@ -127,7 +127,7 @@ class CwmthumbnailCopyNameTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('a copy of a JPEG named .png is named .jpg')]
     public function testACopyOfAMislabeledImageTakesItsRealExtension(): void
@@ -147,7 +147,7 @@ class CwmthumbnailCopyNameTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('a copy of a correctly named image keeps its extension')]
     public function testACopyOfACorrectlyNamedImageKeepsItsExtension(): void
@@ -170,7 +170,7 @@ class CwmthumbnailCopyNameTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('storedImage() reads the image a record has')]
     public function testStoredImageReadsTheRecordsImage(): void
@@ -199,7 +199,7 @@ class CwmthumbnailCopyNameTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function writeImage(string $name, string $type): void
     {
@@ -217,7 +217,7 @@ class CwmthumbnailCopyNameTest extends IntegrationTestCase
      *
      * @return  int  Its id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Random\RandomException
      */
     private function insertSeries(string $title, ?string $image): int

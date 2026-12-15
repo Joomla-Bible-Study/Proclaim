@@ -389,7 +389,7 @@ abstract class CWMAddon
      *
      * @return  array<string, string>  Scope by action name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function getAjaxActionScopes(): array
     {
@@ -469,7 +469,7 @@ abstract class CWMAddon
      *
      * @return  bool  True when the user may run it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function mayRunAjaxAction(string $action): bool
@@ -507,7 +507,7 @@ abstract class CWMAddon
      *
      * @return  bool  True when the user may
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected static function mayWorkOnRecord(User $user, string $section, string $table, int $id): bool
     {
@@ -831,7 +831,7 @@ abstract class CWMAddon
      *
      * @return  string[]  Language keys, one per credential that is filled in
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function getConnectionBadges(array $params): array
     {
@@ -846,7 +846,7 @@ abstract class CWMAddon
      *
      * @return  bool  True when each named param holds a value
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected static function paramsFilled(array $params, string ...$keys): bool
     {

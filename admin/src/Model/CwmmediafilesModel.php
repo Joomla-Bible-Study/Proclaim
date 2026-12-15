@@ -444,7 +444,7 @@ class CwmmediafilesModel extends ListModel
      *
      * @return  array{filled: int, missing: int, noVideoId: int, noKey: int, unavailable: int, quotaStopped: bool, failed: bool, remaining: int}  Files given a duration; files that had none; files naming no video, on a server with no API key, or whose video YouTube gave no duration for; whether the quota ran out; whether a request to YouTube failed; files left for another run
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     public function fillMissingYoutubeDurations(int $limit = 500): array
@@ -544,7 +544,7 @@ class CwmmediafilesModel extends ListModel
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function cleanDurationCaches(): void
     {
@@ -562,7 +562,7 @@ class CwmmediafilesModel extends ListModel
      *
      * @return  array{durations: array<string, int>, asked: string[], noKey: bool, quotaStopped: bool, failed: int}  As CWMAddonYoutube::fetchDurations() gives it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function fetchYoutubeDurations(int $serverId, array $videoIds): array
     {

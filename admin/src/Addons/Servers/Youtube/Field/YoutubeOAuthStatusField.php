@@ -47,7 +47,7 @@ class YoutubeOAuthStatusField extends FormField
      *
      * @return  bool  True when the stored record holds an OAuth token
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     public function isServerConnected(): bool

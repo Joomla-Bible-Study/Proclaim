@@ -1685,7 +1685,7 @@ class CwmadminController extends FormController
      * @return  void
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function getImageTypeCountXHR(): void
     {
@@ -1730,7 +1730,7 @@ class CwmadminController extends FormController
      * @return  void
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public function repairImageTypesXHR(): void
     {

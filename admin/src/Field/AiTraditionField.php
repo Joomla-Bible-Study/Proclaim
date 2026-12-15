@@ -27,7 +27,7 @@ use Joomla\CMS\HTML\HTMLHelper;
  * tradition's usual writings.
  *
  * @package  Proclaim.Admin
- * @since    __DEPLOY_VERSION__
+ * @since    10.7.16
  */
 class AiTraditionField extends TextField
 {
@@ -35,7 +35,7 @@ class AiTraditionField extends TextField
      * The form field type.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     protected $type = 'AiTradition';
 
@@ -45,7 +45,7 @@ class AiTraditionField extends TextField
      *
      * @return  object[]  The options
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function getOptions(): array
     {
@@ -65,7 +65,7 @@ class AiTraditionField extends TextField
      *
      * @return  string  The field input markup
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function getInput(): string

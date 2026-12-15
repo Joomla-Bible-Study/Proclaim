@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * What a save does with an image that fails validation, which extension a copy of an
  * image file takes, and which paths lie inside Proclaim's image folders.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(Cwmthumbnail::class)]
 class CwmthumbnailFailedImageTest extends ProclaimTestCase
@@ -31,7 +31,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      * Files the tests wrote, removed in tearDown().
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private array $files = [];
 
@@ -40,7 +40,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     protected function tearDown(): void
     {
@@ -60,7 +60,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, ?string, bool}>  The cases, by name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function keepsStoredImageProvider(): array
     {
@@ -86,7 +86,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('keepsStoredImageProvider')]
     #[TestDox('keepsStoredImage(): $_dataName')]
@@ -101,7 +101,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('an existing record keeps its stored image columns')]
     public function testAnExistingRecordKeepsItsStoredColumns(): void
@@ -124,7 +124,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('a new record is saved without an image')]
     public function testANewRecordIsSavedWithoutAnImage(): void
@@ -144,7 +144,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, string, string}>  The content's type, the name's extension and the copy's, by case
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function fittingExtensionProvider(): array
     {
@@ -169,7 +169,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('fittingExtensionProvider')]
     #[TestDox('fittingExtension(): $_dataName')]
@@ -183,7 +183,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('a file that is not an image keeps its extension')]
     public function testAFileThatIsNotAnImageKeepsItsExtension(): void
@@ -202,7 +202,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[TestDox('failedImageMessage() refuses with an error and keeps with a warning')]
     public function testFailedImageMessage(): void
@@ -229,7 +229,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, bool}>  The path and the expected answer, by case
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function withinImageFoldersProvider(): array
     {
@@ -251,7 +251,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[DataProvider('withinImageFoldersProvider')]
     #[TestDox('withinImageFolders(): $_dataName')]
@@ -268,7 +268,7 @@ class CwmthumbnailFailedImageTest extends ProclaimTestCase
      *
      * @return  string  The file's path
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function imageFile(string $type, string $extension): string
     {

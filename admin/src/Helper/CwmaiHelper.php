@@ -50,7 +50,7 @@ class CwmaiHelper
      * newest Flash model. A fixed version goes stale; gemini-2.0-flash, the
      * earlier default, dropped out of the model list.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     private const string GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';
 
@@ -92,7 +92,7 @@ class CwmaiHelper
      * The most characters of a site's additional instructions sent to the
      * model, matching the form field's limit.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     public const int INSTRUCTIONS_MAX = 2000;
 
@@ -101,7 +101,7 @@ class CwmaiHelper
      * the form fields' limits.
      *
      * @var    array<string, int>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     public const array MINISTRY_MAX = ['tradition' => 100, 'beliefs' => 2000, 'sources' => 500];
 
@@ -110,7 +110,7 @@ class CwmaiHelper
      * key of its usual writings beyond the Bible, '' for none.
      *
      * @var    array<string, string>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const array TRADITIONS = [
         'JBS_ADM_AI_TRADITION_ANGLICAN'     => 'JBS_ADM_AI_SOURCES_ANGLICAN',
@@ -231,7 +231,7 @@ class CwmaiHelper
      *
      * @return  string  A 32-character hex key
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function requestKeyFor(array $context, Registry $params): string
     {
@@ -332,7 +332,7 @@ class CwmaiHelper
      *
      * @return  array  The reply, with chapters and chapters_skipped set
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function shapeResult(array $result, string $chapterMode, int $duration): array
     {
@@ -357,7 +357,7 @@ class CwmaiHelper
      * @return  array  Array of ['time' => '2:30', 'seconds' => 150, 'label' => 'Main Point'], or [] when
      *                 fewer than three follow the rules
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function suggestedChapters(array $chapters, int $duration): array
     {
@@ -408,7 +408,7 @@ class CwmaiHelper
      *
      * @return  ?int  The start, or null when the chapter has none
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private static function chapterStart(array $chapter): ?int
     {
@@ -442,7 +442,7 @@ class CwmaiHelper
      *
      * @return  string  One of none, existing, suggest or skipped
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function chapterMode(array $context): string
     {
@@ -469,7 +469,7 @@ class CwmaiHelper
      *
      * @return  bool  True when there is something to work from
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function hasDetails(array $context): bool
     {
@@ -494,7 +494,7 @@ class CwmaiHelper
      *
      * @return  string  The instructions, or '' for none
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function additionalInstructions(Registry $params): string
     {
@@ -509,7 +509,7 @@ class CwmaiHelper
      *
      * @return  array{tradition: string, beliefs: string, sources: string}  '' for any left empty
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function ministryProfile(Registry $params): array
     {
@@ -529,7 +529,7 @@ class CwmaiHelper
      *
      * @return  array<int, array{name: string, sources: string}>  sources is '' for a tradition without any
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function traditions(): array
     {
@@ -552,7 +552,7 @@ class CwmaiHelper
      *
      * @return  string  The name, such as King James Version
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function translationName(string $version): string
     {
@@ -573,7 +573,7 @@ class CwmaiHelper
      *
      * @return  string  The instruction
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function languageInstruction(string $tag): string
     {
@@ -602,7 +602,7 @@ class CwmaiHelper
      *
      * @return  int  The duration, 0 when none is stored or the file doesn't exist
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function storedDuration(int $mediaFileId): int
     {

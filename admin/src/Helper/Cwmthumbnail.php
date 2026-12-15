@@ -60,7 +60,7 @@ class Cwmthumbnail
      * The folders the image fields upload into, relative to the site root. A save moves
      * a file found directly in one of them into its record's folder.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     private const array UPLOAD_FOLDERS = [
         'images/biblestudy',
@@ -73,7 +73,7 @@ class Cwmthumbnail
      * The file extensions each accepted image type may carry. A file of that type
      * is named with the first.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.16
      */
     private const array TYPE_EXTENSIONS = [
         'image/jpeg' => ['jpg', 'jpeg'],
@@ -376,7 +376,7 @@ class Cwmthumbnail
      *
      * @return  string  The extension, without a leading dot
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function fittingExtension(string $file): string
     {
@@ -403,7 +403,7 @@ class Cwmthumbnail
      *
      * @return  bool  True when the path is inside one of those folders
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function withinImageFolders(string $path): bool
     {
@@ -421,7 +421,7 @@ class Cwmthumbnail
      *
      * @return  array{string, string}  The message, and its type: error or warning
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function failedImageMessage(bool $kept, string $file, string $error): array
     {
@@ -448,7 +448,7 @@ class Cwmthumbnail
      *
      * @return  bool  True for an upload
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function isUpload(string $file): bool
     {
@@ -476,7 +476,7 @@ class Cwmthumbnail
      *
      * @return  ?string  The stored image, '' when it has none, or null for a new record or one not found
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function storedImage(DatabaseInterface $db, string $table, int $id): ?string
     {
@@ -504,7 +504,7 @@ class Cwmthumbnail
      *
      * @return  bool  True when the submitted image is the stored one
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function keepsStoredImage(string $submitted, ?string $stored): bool
     {
@@ -522,7 +522,7 @@ class Cwmthumbnail
      *
      * @return  array  The data without those columns, or with them empty for a new record
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     public static function withoutImageChange(array $data, array $columns, ?string $stored): array
     {

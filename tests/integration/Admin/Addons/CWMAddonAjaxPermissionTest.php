@@ -32,7 +32,7 @@ use PHPUnit\Framework\Attributes\Test;
  * Each test seeds rows inside a transaction it rolls back. The handlers are
  * replaced by a double, so nothing reaches YouTube and nothing is written.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.16
  */
 #[CoversClass(CWMAddon::class)]
 class CWMAddonAjaxPermissionTest extends IntegrationTestCase
@@ -41,7 +41,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      * The scopes an action may declare.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private const array SCOPES = ['server', 'media', 'content', 'admin'];
 
@@ -49,7 +49,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private DatabaseDriver $db;
 
@@ -57,7 +57,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      * The application identity setUp() replaced.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.16
      */
     private mixed $savedIdentity = null;
 
@@ -66,7 +66,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -89,7 +89,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -114,7 +114,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     #[Test]
     public function everyAjaxActionDeclaresAScope(): void
@@ -151,7 +151,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -192,7 +192,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -229,7 +229,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -256,7 +256,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     #[Test]
@@ -283,7 +283,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  bool  True when the handler ran
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function runs(string $action, array $input): bool
@@ -300,7 +300,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function setInput(array $input): void
@@ -318,7 +318,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  CWMAddonYoutube  The add-on double
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function addon(array $undeclared = []): CWMAddonYoutube
     {
@@ -329,7 +329,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
              *
              * @param   string[]  $undeclared  Actions whose scope is left out.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             public function __construct(private readonly array $undeclared)
             {
@@ -341,7 +341,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
              *
              * @return  array<string, string>  Scope by action name
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             public function getAjaxActionScopes(): array
             {
@@ -353,7 +353,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
              *
              * @return  array  The result
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             protected function handleTestApiAction(): array
             {
@@ -365,7 +365,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
              *
              * @return  array  The result
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             protected function handleDisconnectOAuthAction(): array
             {
@@ -377,7 +377,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
              *
              * @return  array  The result
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             protected function handleImportChaptersAction(): array
             {
@@ -389,7 +389,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
              *
              * @return  array  The result
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             protected function handleFetchChannelVideosAction(): array
             {
@@ -401,7 +401,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
              *
              * @return  array  The result
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             protected function handleGetVideoStatusAction(): array
             {
@@ -416,7 +416,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
              *
              * @return  array  The result
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.16
              */
             public function fetchPlatformStats(int $serverId, int $batchLimit = 0): array
             {
@@ -432,7 +432,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      * @throws  \Exception
      */
     private function actAs(int $group): void
@@ -466,7 +466,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  int  The server id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function server(): int
     {
@@ -493,7 +493,7 @@ class CWMAddonAjaxPermissionTest extends IntegrationTestCase
      *
      * @return  int  The media file id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function media(int $serverId, int $access): int
     {

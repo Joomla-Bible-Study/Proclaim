@@ -326,7 +326,7 @@ class Proclaim extends CMSPlugin implements SubscriberInterface
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.16
      */
     private function createRenumberRoute(ApiRouter $router): void
     {
