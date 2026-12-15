@@ -901,4 +901,164 @@ class CwmimportremoverTest extends IntegrationTestCase
         $this->assertSame(1, $this->analyticsRows('#__bsms_analytics_events', 'study_id', $studyId));
         $this->assertSame(1, $this->analyticsRows('#__bsms_analytics_monthly', 'study_id', $studyId));
     }
+
+    /**
+     * Point a teacher's image and thumbnail columns at the given files.
+     *
+     * @param   int     $teacherId  The teacher's id.
+     * @param   string  $image      The image, stored in image and teacher_image.
+     * @param   string  $thumbnail  The thumbnail.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function setTeacherImage(int $teacherId, string $image, string $thumbnail): void
+    {
+        $this->db->setQuery(
+            $this->db->createQuery()
+                ->update($this->db->quoteName('#__bsms_teachers'))
+                ->set($this->db->quoteName('image') . ' = ' . $this->db->quote($image))
+                ->set($this->db->quoteName('teacher_image') . ' = ' . $this->db->quote($image))
+                ->set($this->db->quoteName('teacher_thumbnail') . ' = ' . $this->db->quote($thumbnail))
+                ->where($this->db->quoteName('id') . ' = ' . $teacherId)
+        )->execute();
+    }
+
+    /**
+     * Record a teacher's image, its WebP copy, its thumbnail and the thumbnail's
+     * WebP copy under a tag, as an import that linked the image does.
+     *
+     * @param   string  $tag     The import tag.
+     * @param   string  $folder  The teacher's image folder.
+     *
+     * @return  array{image: string, imageWebp: string, thumbnail: string, thumbnailWebp: string}  The four files
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function recordTeacherImageFiles(string $tag, string $folder): array
+    {
+        $files = [
+            'image'         => $folder . '/pastor-1a2b3c4d.png',
+            'imageWebp'     => $folder . '/pastor-1a2b3c4d.webp',
+            'thumbnail'     => $folder . '/thumb_pastor-1a2b3c4d.jpg',
+            'thumbnailWebp' => $folder . '/thumb_pastor-1a2b3c4d.webp',
+        ];
+
+        foreach ($files as $file) {
+            Cwmimportmanifest::recordFile($tag, $file);
+        }
+
+        return $files;
+    }
+
+    /**
+     * A teacher the removal keeps keeps its image files too, the WebP copies
+     * included, since nothing stores those but they sit beside the image.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testPlanKeepsTheImageFilesOfAKeptTeacher(): void
+    {
+        $teacherId = $this->seedTeacher(modified: true);
+        $seriesId  = $this->seedSeries($teacherId);
+        $studyId   = $this->seedStudy($seriesId);
+        $tag       = $this->seedCleanSet($teacherId, $seriesId, $studyId);
+        $files     = $this->recordTeacherImageFiles($tag, 'images/biblestudy/teachers/' . $this->unique());
+
+        $this->setTeacherImage($teacherId, $files['image'], $files['thumbnail']);
+
+        $plan = (new Cwmimportremover())->plan($tag);
+
+        $this->assertSame('keep', $this->actionFor($plan, '#__bsms_teachers', $teacherId));
+
+        foreach ($files as $file) {
+            $entry = $this->fileEntryFor($plan, $file);
+
+            $this->assertNotNull($entry, $file);
+            $this->assertSame('keep', $entry['action'], $file);
+            $this->assertSame('used by teacher #' . $teacherId, $entry['reason'], $file);
+        }
+    }
+
+    /**
+     * A teacher the removal deletes takes its image files with it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testPlanDeletesTheImageFilesOfADeletedTeacher(): void
+    {
+        $teacherId = $this->seedTeacher();
+        $seriesId  = $this->seedSeries($teacherId);
+        $studyId   = $this->seedStudy($seriesId);
+        $tag       = $this->seedCleanSet($teacherId, $seriesId, $studyId);
+        $files     = $this->recordTeacherImageFiles($tag, 'images/biblestudy/teachers/' . $this->unique());
+
+        $this->setTeacherImage($teacherId, $files['image'], $files['thumbnail']);
+
+        $plan = (new Cwmimportremover())->plan($tag);
+
+        $this->assertSame('delete', $this->actionFor($plan, '#__bsms_teachers', $teacherId));
+
+        foreach ($files as $file) {
+            $this->assertSame('delete', $this->fileEntryFor($plan, $file)['action'] ?? null, $file);
+        }
+    }
+
+    /**
+     * An imported file that a record outside the import now uses, such as a
+     * podcast an administrator pointed at it, is kept.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testPlanKeepsAnImportedFileARecordOutsideTheImportUses(): void
+    {
+        $teacherId = $this->seedTeacher();
+        $seriesId  = $this->seedSeries($teacherId);
+        $studyId   = $this->seedStudy($seriesId);
+        $tag       = $this->seedCleanSet($teacherId, $seriesId, $studyId);
+        $file      = 'images/biblestudy/teachers/' . $this->unique() . '.png';
+
+        Cwmimportmanifest::recordFile($tag, $file);
+
+        $podcast = (object) ['title' => $this->unique(), 'podcastlink' => '', 'image' => $file];
+        $this->db->insertObject('#__bsms_podcast', $podcast, 'id');
+        $podcastId = (int) $this->db->insertid();
+
+        $entry = $this->fileEntryFor((new Cwmimportremover())->plan($tag), $file);
+
+        $this->assertNotNull($entry);
+        $this->assertSame('keep', $entry['action']);
+        $this->assertSame('used by podcast #' . $podcastId, $entry['reason']);
+    }
+
+    /**
+     * The plan's entry for a file.
+     *
+     * @param   array   $plan  A plan, as Cwmimportremover::plan() returns it.
+     * @param   string  $file  The file's site-root-relative path.
+     *
+     * @return  ?array  The entry, or null when the plan has none for it.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function fileEntryFor(array $plan, string $file): ?array
+    {
+        foreach ($plan as $entry) {
+            if ($entry['file'] === $file) {
+                return $entry;
+            }
+        }
+
+        return null;
+    }
 }
