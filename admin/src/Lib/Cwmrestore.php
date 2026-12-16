@@ -129,6 +129,28 @@ class Cwmrestore
     }
 
     /**
+     * Whether a backup was made on Proclaim 9.x, which only had the
+     * `#__bsms_version` and `#__bsms_schemaversion` tables.
+     *
+     * This release cannot restore one: the 9.x upgrade path is gone, and the
+     * restore would bring those tables back, after which every admin page asks
+     * for 10.5.8 first. Such a backup has to go through 10.5.8 or later.
+     *
+     * @param   string  $sql  The backup's SQL.
+     *
+     * @return  bool  True when the backup creates or fills a 9.x version table
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isFrom9x(string $sql): bool
+    {
+        return preg_match(
+            '/(?:CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?|INSERT\s+INTO)\s+`?#__bsms_(?:version|schemaversion)`?[\s(]/i',
+            $sql
+        ) === 1;
+    }
+
+    /**
      * Decide what a restore should do with one statement.
      *
      * isSafeRestoreStatement() answers the same question as a bool, which is
@@ -763,6 +785,12 @@ class Cwmrestore
             return false;
         }
 
+        if (self::isFrom9x($query)) {
+            $app->enqueueMessage(Text::_('JBS_IBM_9X_BACKUP_UNSUPPORTED'), 'error');
+
+            return false;
+        }
+
         $queries = $db->splitSql($query);
 
         foreach ($queries as $query) {
@@ -1001,6 +1029,12 @@ class Cwmrestore
         if ($isNot === 0) {
             $app->enqueueMessage('Extracted file: ' . basename($tmp_src), 'warning');
             $app->enqueueMessage(Text::_('JBS_IBM_NOT_DB'), 'warning');
+
+            return false;
+        }
+
+        if (self::isFrom9x($query)) {
+            $app->enqueueMessage(Text::_('JBS_IBM_9X_BACKUP_UNSUPPORTED'), 'error');
 
             return false;
         }

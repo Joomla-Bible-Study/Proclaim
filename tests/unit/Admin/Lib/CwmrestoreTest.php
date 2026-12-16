@@ -444,4 +444,72 @@ class CwmrestoreTest extends ProclaimTestCase
             'the unanchored match matches sibling installs on shared hosting'
         );
     }
+
+    /**
+     * Backup SQL, with whether it comes from Proclaim 9.x.
+     *
+     * @return  array<string, array{string, bool}>  The SQL, whether it is from 9.x
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function backups(): array
+    {
+        return [
+            '9.x version table'          => ["CREATE TABLE `#__bsms_version` (\n  `id` int NOT NULL\n);", true],
+            '9.x schema version table'   => ["CREATE TABLE `#__bsms_schemaversion` (`id` int);", true],
+            '9.x rows written with SET'  => ["INSERT INTO `#__bsms_version` SET `id`='1';", true],
+            'created if not exists'      => ['CREATE TABLE IF NOT EXISTS #__bsms_version (id int);', true],
+            'a 10.x backup'              => ["CREATE TABLE `#__bsms_studies` (`id` int);\nINSERT INTO `#__bsms_studies` VALUES (1);", false],
+            'only dropped, never made'   => ['DROP TABLE IF EXISTS `#__bsms_version`;', false],
+            'a longer table name'        => ['CREATE TABLE `#__bsms_versions_log` (`id` int);', false],
+            'named in text, not a table' => ["INSERT INTO `#__bsms_studies` VALUES ('see #__bsms_version');", false],
+        ];
+    }
+
+    /**
+     * isFrom9x() recognises a backup that creates or fills a 9.x version table.
+     *
+     * @param   string  $sql       The backup's SQL.
+     * @param   bool    $expected  Whether it comes from 9.x.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('backups')]
+    public function testIsFrom9x(string $sql, bool $expected): void
+    {
+        $this->assertSame($expected, Cwmrestore::isFrom9x($sql));
+    }
+
+    /**
+     * Every restore path refuses a 9.x backup before it drops anything: the
+     * file-based restoreDB() and installdb(), and the batched import's
+     * getImportInfoXHR(), which reads and checks the file before the first
+     * batch drops the tables.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testEveryRestorePathRefusesA9xBackupFirst(): void
+    {
+        foreach (['restoreDB', 'installdb'] as $method) {
+            $body = self::methodBody($method);
+
+            $this->assertStringContainsString('self::isFrom9x(', $body, "{$method}() must refuse a 9.x backup");
+
+            $dropAt = strpos($body, 'DROP TABLE');
+
+            if ($dropAt !== false) {
+                $this->assertLessThan($dropAt, strpos($body, 'self::isFrom9x('), "{$method}() must refuse before dropping");
+            }
+        }
+
+        $controller = (string) file_get_contents(\dirname(__DIR__, 4) . '/admin/src/Controller/CwmbackupController.php');
+        $prepare    = substr($controller, (int) strpos($controller, 'public function getImportInfoXHR'));
+        $prepare    = substr($prepare, 0, (int) strpos($prepare, "\n    }"));
+
+        $this->assertStringContainsString('Cwmrestore::isFrom9x($content)', $prepare);
+    }
 }
