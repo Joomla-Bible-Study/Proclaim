@@ -16,6 +16,7 @@
 
 namespace CWM\Component\Proclaim\Tests\Integration\Admin\Model;
 
+use CWM\Component\Proclaim\Administrator\Lib\Cwmimportmanifest;
 use CWM\Component\Proclaim\Administrator\Model\CwmsetupwizardModel;
 use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
 use Joomla\CMS\Factory;
@@ -114,6 +115,45 @@ class CwmsetupwizardModelBindTest extends IntegrationTestCase
         $created = $this->invoke('createDefaultServers', 'local', []);
 
         $this->assertIsArray($created);
+    }
+
+    /**
+     * A server an import created, such as the demo content's, doesn't count as
+     * the site's own: the wizard still creates a server of that type.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    #[TestDox('createDefaultServers() creates the site its own server beside an imported one of the same type')]
+    public function testCreateDefaultServersIgnoresAnImportedServer(): void
+    {
+        $db  = Factory::getContainer()->get(DatabaseInterface::class);
+        $row = (object) [
+            'server_name' => 'CWM2191 Imported Vimeo ' . bin2hex(random_bytes(4)),
+            'type'        => 'vimeo',
+            'params'      => '{}',
+            'media'       => '{}',
+            'published'   => 1,
+        ];
+        $db->insertObject('#__bsms_servers', $row, 'id');
+        Cwmimportmanifest::recordRow('cwm2191-' . bin2hex(random_bytes(4)), '#__bsms_servers', (int) $db->insertid());
+
+        $existing = (int) $db->setQuery(
+            $db->createQuery()
+                ->select('COUNT(*)')
+                ->from($db->quoteName('#__bsms_servers'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('vimeo'))
+        )->loadResult();
+
+        if ($existing > 1) {
+            $this->markTestSkipped('This database already has a Vimeo server of its own.');
+        }
+
+        $created = $this->invoke('createDefaultServers', 'vimeo', []);
+
+        $this->assertContains('vimeo', array_column($created, 'type'));
     }
 
     /**

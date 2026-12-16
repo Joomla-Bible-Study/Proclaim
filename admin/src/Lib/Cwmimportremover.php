@@ -40,8 +40,8 @@ use Joomla\Database\ParameterType;
  *   mirrors), or
  * - something outside this import still depends on it (a message crediting
  *   a demo teacher, a series holding a demo teacher, a comment on a demo
- *   message, or a media file on a demo message that this same import did
- *   not itself create).
+ *   message, a media file on a demo message or a demo server that this same
+ *   import did not itself create, or a playlist on a demo server).
  *
  * Deleting a kept row anyway would destroy content the site owner has since
  * made their own, or — for a study with attached media — content
@@ -60,6 +60,7 @@ class Cwmimportremover
      */
     private const array TABLE_MODELS = [
         '#__bsms_mediafiles' => 'Cwmmediafile',
+        '#__bsms_servers'    => 'Cwmserver',
         '#__bsms_studies'    => 'Cwmmessage',
         '#__bsms_locations'  => 'Cwmlocation',
         '#__bsms_series'     => 'Cwmserie',
@@ -165,6 +166,16 @@ class Cwmimportremover
             }
         }
 
+        // A server goes only when nothing that stays uses it. Its media files
+        // are decided above; a playlist or platform stats are never imported.
+        foreach ($rows['#__bsms_servers'] ?? [] as $id) {
+            $reason = $this->wasModified('#__bsms_servers', $id)
+                ?? $this->hasExternalReference('#__bsms_mediafiles', 'server_id', $id, 'id', $deletableMediaFileIds, 'used by a media file outside this import')
+                ?? $this->hasExternalReference('#__bsms_platform_stats', 'server_id', $id, 'media_id', $deletableMediaFileIds, 'has platform stats outside this import')
+                ?? ($this->countWhere('#__bsms_playlists', 'server_id', $id) > 0 ? 'used by a playlist' : null);
+            $plan[] = $this->decision('#__bsms_servers', $id, $reason);
+        }
+
         $deletableStudyIds = [];
 
         foreach ($rows['#__bsms_studies'] ?? [] as $id) {
@@ -256,6 +267,7 @@ class Cwmimportremover
     {
         $removed = [
             '#__bsms_mediafiles' => 0,
+            '#__bsms_servers'    => 0,
             '#__bsms_studies'    => 0,
             '#__bsms_locations'  => 0,
             '#__bsms_series'     => 0,
@@ -628,9 +640,9 @@ class Cwmimportremover
      * `execute()`'s try/catch exists to catch, not to rely on routinely.
      *
      * Only studies get the "excluding this import's own deletable rows"
-     * treatment — this importer has no `series`/`podcast`/`servers`/
-     * `templates`/`templatecode` import section, so any reference from one
-     * of those is necessarily external, full stop.
+     * treatment. A series or server this importer creates never names a
+     * location, and it has no `podcast`/`templates`/`templatecode` section,
+     * so any reference from one of those is necessarily external, full stop.
      *
      * @param   int    $locationId          The location's id.
      * @param   int[]  $deletableStudyIds   Study ids this same run has already

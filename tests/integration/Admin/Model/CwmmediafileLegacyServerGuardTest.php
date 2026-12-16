@@ -365,10 +365,9 @@ class CwmmediafileLegacyServerGuardTest extends IntegrationTestCase
     #[TestDox('A trusted internal caller can opt in to create legacy-server media directly')]
     public function testAllowLegacyServerParameterBypassesTheGuard(): void
     {
-        // The demo-content importer deliberately seeds legacy-server media
-        // (the only addon verified side-effect-free on save) -- this is its
-        // escape hatch. $allowLegacyServer is a method parameter, never a
-        // $data key, so nothing reachable from form or API input can set it.
+        // Kept for trusted internal callers; core no longer has one.
+        // $allowLegacyServer is a method parameter, never a $data key, so
+        // nothing reachable from form or API input can set it.
         $legacyId = $this->insertServer('legacy');
 
         $model = $this->createModel();

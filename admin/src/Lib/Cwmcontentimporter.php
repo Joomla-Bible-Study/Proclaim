@@ -70,26 +70,32 @@ class Cwmcontentimporter
      * @var string[]
      * @since  __DEPLOY_VERSION__
      */
-    private const array ALLOWED_SECTIONS = ['teachers', 'series', 'locations', 'messages', 'mediafiles', 'files'];
+    private const array ALLOWED_SECTIONS = ['servers', 'teachers', 'series', 'locations', 'messages', 'mediafiles', 'files'];
 
     /**
-     * The only `#__bsms_servers.type` a `mediafiles[].server_name` may
-     * resolve to.
+     * The only `#__bsms_servers.type` a `servers[]` entry may create.
      *
-     * `CwmmediafileTable::delete()` always calls the resolved server's addon
-     * `deleteFile()` — base `CWMAddon::deleteFile()` is a no-op, but
-     * `CWMAddonLocal` overrides it to actually `unlink()` a real file when
-     * the server's own `delete_files` param is on. Restricting this importer
-     * to `legacy` — confirmed both `detectMetadata()`-safe (see
-     * `MEDIA_PARAM_ALLOWLIST`) and `deleteFile()`-inert, and the type all
-     * three seeded servers already use — means neither an import nor its
-     * removal can ever reach that `unlink()`, regardless of what any given
-     * site has configured on its own servers.
+     * An import brings its own servers and never attaches media to one the
+     * site already has. Both types here are inert on save and on removal:
+     * neither overrides `CWMAddon::deleteFile()`, a no-op, so removing the
+     * import never reaches the `unlink()` `CWMAddonLocal` can do; YouTube's
+     * `detectMetadata()` stops at `needsDetection()` (see
+     * `MEDIA_PARAM_ALLOWLIST`), and Direct's detects nothing. A server is
+     * created with no params, so it carries no API key, token or path.
      *
      * @var string[]
      * @since  __DEPLOY_VERSION__
      */
-    private const array ALLOWED_SERVER_TYPES = ['legacy'];
+    private const array ALLOWED_SERVER_TYPES = ['youtube', 'direct'];
+
+    /**
+     * The keys a `servers[]` entry may have. Anything else, `params` above
+     * all, is refused.
+     *
+     * @var string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    private const array SERVER_KEYS = ['id', 'server_name', 'type'];
 
     /**
      * `mediafiles[].params` keys this importer will forward to
@@ -181,11 +187,11 @@ class Cwmcontentimporter
      * Import a tagged content set.
      *
      * @param   string  $tag        Identifies this import, e.g. `demo-v1`. Refused if already used.
-     * @param   array   $payload    Decoded JSON: `teachers`, `series`, `locations`, `messages`, `mediafiles`,
-     *                              `files` — see ALLOWED_SECTIONS.
+     * @param   array   $payload    Decoded JSON: `servers`, `teachers`, `series`, `locations`, `messages`,
+     *                              `mediafiles`, `files` — see ALLOWED_SECTIONS.
      * @param   string  $sourceDir  Directory the payload's `files[].source` paths are relative to.
      *
-     * @return  array{teachers: int, series: int, locations: int, messages: int, mediafiles: int, files: int}
+     * @return  array{servers: int, teachers: int, series: int, locations: int, messages: int, mediafiles: int, files: int}
      *          Counts of what was created.
      *
      * @since  __DEPLOY_VERSION__
@@ -209,13 +215,22 @@ class Cwmcontentimporter
 
         $plan = $this->validate($payload, $sourceDir);
 
-        $summary = ['teachers' => 0, 'series' => 0, 'locations' => 0, 'messages' => 0, 'mediafiles' => 0, 'files' => 0];
+        $summary = [
+            'servers'    => 0,
+            'teachers'   => 0,
+            'series'     => 0,
+            'locations'  => 0,
+            'messages'   => 0,
+            'mediafiles' => 0,
+            'files'      => 0,
+        ];
 
         // Source-id => newly assigned target id. Every foreign key below is
         // resolved through this map, never trusted as a target-site id
         // directly — a fixture's ids are only meaningful within itself.
         // validate() already confirmed every reference resolves, so a
         // lookup miss here would be this importer's own bug, not bad input.
+        $serverIds   = [];
         $teacherIds  = [];
         $serieIds    = [];
         $locationIds = [];
@@ -225,6 +240,10 @@ class Cwmcontentimporter
         // is saved, so the file has to be in place by then.
         foreach ($plan['files'] as $file) {
             $this->importFile($tag, $file, $summary);
+        }
+
+        foreach ($payload['servers'] ?? [] as $server) {
+            $serverIds[(int) $server['id']] = $this->importServer($tag, $server, $summary);
         }
 
         foreach ($payload['teachers'] ?? [] as $teacher) {
@@ -261,7 +280,7 @@ class Cwmcontentimporter
         $recordedMediaFileIds = [];
 
         foreach ($payload['mediafiles'] ?? [] as $mediafile) {
-            $this->importMediaFile($tag, $mediafile, $messageIds, $plan['mediaServers'], $recordedMediaFileIds, $summary);
+            $this->importMediaFile($tag, $mediafile, $messageIds, $serverIds, $recordedMediaFileIds, $summary);
         }
 
         return $summary;
@@ -273,8 +292,7 @@ class Cwmcontentimporter
      * @param   array   $payload    See {@see import()}.
      * @param   string  $sourceDir  See {@see import()}.
      *
-     * @return  array{topics: array<string, int>, mediaServers: array<string, int>,
-     *          files: list<array{source: string, dest: string}>}
+     * @return  array{topics: array<string, int>, files: list<array{source: string, dest: string}>}
      *          Work already done during validation, reused instead of repeated during import.
      *
      * @since  __DEPLOY_VERSION__
@@ -292,6 +310,7 @@ class Cwmcontentimporter
 
         $this->validateShape($payload);
 
+        $serverIds  = $this->validateServers($payload['servers'] ?? []);
         $teacherIds = $this->validateEntries($payload['teachers'] ?? [], '#__bsms_teachers', 'teachername', 'teachers');
         $serieIds   = $this->validateEntries($payload['series'] ?? [], '#__bsms_series', 'series_text', 'series');
 
@@ -366,13 +385,13 @@ class Cwmcontentimporter
             }
         }
 
-        $mediaServers = $this->validateMediaFiles($payload['mediafiles'] ?? [], $messageIds);
+        $this->validateMediaFiles($payload['mediafiles'] ?? [], $messageIds, $serverIds);
 
         $files = $this->validateFiles($payload['files'] ?? [], $sourceDir);
 
         $this->validateImages($payload);
 
-        return ['topics' => $topicMap, 'mediaServers' => $mediaServers, 'files' => $files];
+        return ['topics' => $topicMap, 'files' => $files];
     }
 
     /**
@@ -470,10 +489,8 @@ class Cwmcontentimporter
                 throw new \RuntimeException(\sprintf('mediafiles[%d].study_id must be an integer.', $i));
             }
 
-            if (!isset($mediafile['server_name']) || !\is_string($mediafile['server_name'])
-                || trim($mediafile['server_name']) === ''
-            ) {
-                throw new \RuntimeException(\sprintf('mediafiles[%d].server_name is required.', $i));
+            if (!isset($mediafile['server_id']) || !\is_int($mediafile['server_id'])) {
+                throw new \RuntimeException(\sprintf('mediafiles[%d].server_id must be an integer.', $i));
             }
 
             if (!isset($mediafile['params']) || !\is_array($mediafile['params'])) {
@@ -677,33 +694,116 @@ class Cwmcontentimporter
     }
 
     /**
-     * Validate every `mediafiles[]` entry and resolve each one's `server_name`
-     * to a real, existing `#__bsms_servers` row.
+     * Every `servers[]` entry: a positive, unique `id`; a plain-text name no
+     * other server here or on the site has; a type from
+     * {@see ALLOWED_SERVER_TYPES}; and nothing else.
      *
-     * `#__bsms_mediafiles` has no `alias` column, so this cannot reuse
-     * {@see validateEntries()} — there is nothing to check for a title/alias
-     * collision against, and the reference shape is different besides:
-     * `study_id` is a payload-internal reference (resolved through
-     * `$messageIds`, exactly like `series_id` on a message), but
-     * `server_name` and `podcast_id` name rows that must already exist on
-     * *this* site, because servers and the seeded podcast are configuration
-     * this importer does not create — they stay in `install.mysql.utf8.sql`
-     * as reference data a fresh install needs to function, unlike the demo
-     * content this importer replaces.
+     * @param   array  $servers  The payload's `servers` section.
      *
-     * @param   array              $mediafiles  The payload's `mediafiles` section.
-     * @param   array<int, true>   $messageIds  Valid source message ids, from {@see validateEntries()}.
-     *
-     * @return  array<string, int>  Every `server_name` referenced, resolved to its real server id —
-     *          reused by {@see importMediaFile()} so import does not re-run the same lookup.
+     * @return  array<int, true>  The valid source ids seen, as lookup keys.
      *
      * @since  __DEPLOY_VERSION__
      */
-    private function validateMediaFiles(array $mediafiles, array $messageIds): array
+    private function validateServers(array $servers): array
     {
         $db = $this->db();
 
-        $serverIds = [];
+        $seenIds   = [];
+        $seenNames = [];
+
+        foreach ($servers as $i => $server) {
+            $unknown = array_diff(array_keys($server), self::SERVER_KEYS);
+
+            if ($unknown !== []) {
+                throw new \RuntimeException(\sprintf(
+                    'servers[%d] has unrecognised key(s): %s. A server is created with no params.',
+                    $i,
+                    implode(', ', $unknown)
+                ));
+            }
+
+            $id = $server['id'] ?? null;
+
+            if (!\is_int($id) || $id <= 0) {
+                throw new \RuntimeException(\sprintf('servers[%d] is missing a positive integer id.', $i));
+            }
+
+            if (isset($seenIds[$id])) {
+                throw new \RuntimeException(\sprintf('servers[%d] reuses source id %d.', $i, $id));
+            }
+
+            $seenIds[$id] = true;
+
+            $name = $server['server_name'] ?? null;
+
+            // The server model refuses markup and script-like names, and the
+            // column holds 250 characters.
+            if (!\is_string($name) || $name === '' || CwmmediaCredit::cleanText($name) !== $name
+                || mb_strlen($name) > 250 || preg_match('/javascript:|on\w+\s*=/i', $name) === 1
+            ) {
+                throw new \RuntimeException(\sprintf(
+                    'servers[%d].server_name must be non-empty plain text of at most 250 characters.',
+                    $i
+                ));
+            }
+
+            if (isset($seenNames[$name])) {
+                throw new \RuntimeException(\sprintf('servers[%d] reuses server_name "%s".', $i, $name));
+            }
+
+            $seenNames[$name] = true;
+
+            if (!\in_array($server['type'] ?? null, self::ALLOWED_SERVER_TYPES, true)) {
+                throw new \RuntimeException(\sprintf(
+                    'servers[%d].type must be one of: %s.',
+                    $i,
+                    implode(', ', self::ALLOWED_SERVER_TYPES)
+                ));
+            }
+
+            $collision = (int) $db->setQuery(
+                $db->createQuery()
+                    ->select('COUNT(*)')
+                    ->from($db->quoteName('#__bsms_servers'))
+                    ->where($db->quoteName('server_name') . ' = :name')
+                    ->bind(':name', $name, ParameterType::STRING)
+            )->loadResult() > 0;
+
+            if ($collision) {
+                throw new CwmimportConflictException(
+                    \sprintf('servers[%d] "%s" already exists on this site.', $i, $name),
+                    'servers',
+                    'title',
+                    $name
+                );
+            }
+        }
+
+        return $seenIds;
+    }
+
+    /**
+     * Validate every `mediafiles[]` entry.
+     *
+     * `#__bsms_mediafiles` has no `alias` column, so this cannot reuse
+     * {@see validateEntries()} — there is nothing to check for a title/alias
+     * collision against. `study_id` and `server_id` are payload-internal
+     * references, resolved through `$messageIds` and `$serverIds`: a media
+     * file is only ever attached to a server the same import creates. Only
+     * `podcast_id` names rows that must already exist on *this* site, since
+     * the seeded podcast is configuration this importer does not create.
+     *
+     * @param   array              $mediafiles  The payload's `mediafiles` section.
+     * @param   array<int, true>   $messageIds  Valid source message ids, from {@see validateEntries()}.
+     * @param   array<int, true>   $serverIds   Valid source server ids, from {@see validateServers()}.
+     *
+     * @return  void
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private function validateMediaFiles(array $mediafiles, array $messageIds, array $serverIds): void
+    {
+        $db = $this->db();
 
         foreach ($mediafiles as $i => $mediafile) {
             $studyId = (int) $mediafile['study_id'];
@@ -716,38 +816,12 @@ class Cwmcontentimporter
                 ));
             }
 
-            $serverName = trim((string) $mediafile['server_name']);
-
-            if (!isset($serverIds[$serverName])) {
-                $matches = $db->setQuery(
-                    $db->createQuery()
-                        ->select($db->quoteName(['id', 'type']))
-                        ->from($db->quoteName('#__bsms_servers'))
-                        ->where($db->quoteName('server_name') . ' = :serverName')
-                        ->bind(':serverName', $serverName, ParameterType::STRING)
-                )->loadObjectList();
-
-                if (\count($matches) !== 1) {
-                    throw new \RuntimeException(\sprintf(
-                        'mediafiles[%d].server_name "%s" must match exactly one existing server on this site'
-                        . ' (found %d).',
-                        $i,
-                        $serverName,
-                        \count($matches)
-                    ));
-                }
-
-                if (!\in_array($matches[0]->type, self::ALLOWED_SERVER_TYPES, true)) {
-                    throw new \RuntimeException(\sprintf(
-                        'mediafiles[%d].server_name "%s" is a "%s" server — only %s servers are importable.',
-                        $i,
-                        $serverName,
-                        $matches[0]->type,
-                        implode(', ', self::ALLOWED_SERVER_TYPES)
-                    ));
-                }
-
-                $serverIds[$serverName] = (int) $matches[0]->id;
+            if (!isset($serverIds[$mediafile['server_id']])) {
+                throw new \RuntimeException(\sprintf(
+                    'mediafiles[%d].server_id %d does not match any servers[].id.',
+                    $i,
+                    $mediafile['server_id']
+                ));
             }
 
             foreach ((array) ($mediafile['podcast_id'] ?? []) as $podcastId) {
@@ -772,8 +846,6 @@ class Cwmcontentimporter
 
             $this->validateMediaParams((array) $mediafile['params'], $i);
         }
-
-        return $serverIds;
     }
 
     /**
@@ -990,6 +1062,43 @@ class Cwmcontentimporter
         }
 
         return $resolved;
+    }
+
+    /**
+     * Create one `servers[]` entry, with no params: no API key, token or path.
+     *
+     * Saved through `CwmserverModel`, like a server made in the admin. For a
+     * YouTube server that save also makes sure the platform stats task exists;
+     * the setup wizard schedules it anyway, and it skips a server with no key.
+     *
+     * @param   string  $tag      The import tag.
+     * @param   array   $server   One `servers[]` entry.
+     * @param   array   $summary  Running summary, updated in place.
+     *
+     * @return  int  The new server's id.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private function importServer(string $tag, array $server, array &$summary): int
+    {
+        $name = (string) $server['server_name'];
+
+        $data = [
+            'id'          => 0,
+            'server_name' => $name,
+            'type'        => (string) $server['type'],
+            'published'   => 1,
+            'access'      => 1,
+            'location_id' => 0,
+            'params'      => [],
+            'media'       => [],
+        ];
+
+        $newId = $this->saveAndRecover('Cwmserver', $data, $tag, '#__bsms_servers', $name, 'server', 'server_name');
+
+        $summary['servers']++;
+
+        return $newId;
     }
 
     /**
@@ -1327,7 +1436,7 @@ class Cwmcontentimporter
      * @param   string             $tag                    The import tag.
      * @param   array              $mediafile              One `mediafiles[]` entry.
      * @param   int[]              $messageIds             Source message id => new study id.
-     * @param   array<string, int> $serverIds              `server_name` => real server id, from {@see validate()}.
+     * @param   int[]              $serverIds              Source server id => new server id.
      * @param   array<int, true>   $recordedMediaFileIds   Ids this import has already recorded, by reference —
      *                                                      updated here so a later failure's orphan recovery
      *                                                      does not re-record this call's own success.
@@ -1346,7 +1455,7 @@ class Cwmcontentimporter
         array &$summary
     ): void {
         $studyId  = $messageIds[(int) $mediafile['study_id']];
-        $serverId = $serverIds[trim((string) $mediafile['server_name'])];
+        $serverId = $serverIds[(int) $mediafile['server_id']];
 
         $data = [
             'id'         => 0,
@@ -1362,12 +1471,8 @@ class Cwmcontentimporter
         /** @var CwmmediafileModel $model */
         $model = $this->model('Cwmmediafile');
 
-        // The guard against new legacy-server media exempts this caller by design:
-        // validate() admits legacy servers only, the one type verified free of
-        // side effects on save and on removal. Positional, so a stand-in model
-        // whose save() takes only $data still accepts the call.
         try {
-            $ok = $model->save($data, true);
+            $ok = $model->save($data);
         } catch (\Throwable $e) {
             $this->recordOrphanedMediaFiles($tag, $studyId, $recordedMediaFileIds);
 

@@ -1,4 +1,8 @@
 {
+    "servers": [
+        {"id": 1, "server_name": "Demo Direct Links", "type": "direct"},
+        {"id": 2, "server_name": "Demo YouTube", "type": "youtube"}
+    ],
     "teachers": [
         {
             "id": 1,
@@ -41,10 +45,10 @@
     "mediafiles": [
         {
             "study_id": 1,
-            "server_name": "Legacy MP3",
+            "server_id": 1,
             "podcast_id": [1],
             "params": {
-                "filename": "/MediaFiles/2015/2015-008.mp3",
+                "filename": "http://www.calvarychapelnewberg.net/MediaFiles/2015/2015-008.mp3",
                 "size": 5000000,
                 "mime_type": "audio/mp3",
                 "media_hours": "00",
@@ -59,9 +63,9 @@
         },
         {
             "study_id": 1,
-            "server_name": "Legacy PDF",
+            "server_id": 1,
             "params": {
-                "filename": "/images/growthgroupquestions/Colossians3_5-11Questions.pdf",
+                "filename": "http://calvarynewberg.org/images/growthgroupquestions/Colossians3_5-11Questions.pdf",
                 "size": 200000,
                 "mime_type": "application/pdf",
                 "media_hours": "00",
@@ -75,7 +79,7 @@
         },
         {
             "study_id": 1,
-            "server_name": "Legacy YouTube",
+            "server_id": 2,
             "params": {
                 "filename": "https://youtu.be/PsFo6MhAB9o",
                 "size": 5000000,

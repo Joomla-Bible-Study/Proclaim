@@ -149,7 +149,7 @@ class CwmsetupwizardControllerTest extends ProclaimTestCase
             \INI_SCANNER_RAW
         );
 
-        $this->assertCount(8, $keys);
+        $this->assertCount(9, $keys);
 
         foreach ($keys as $key) {
             $this->assertArrayHasKey($key, $strings, $key . ' is missing from en-GB.');

@@ -513,6 +513,10 @@ class CwmsetupwizardModel extends BaseDatabaseModel
         $userId  = Factory::getApplication()->getIdentity()->id ?? 0;
         $created = [];
 
+        // A server an import created, such as the demo content's, doesn't
+        // count: the site still needs its own, with the key given here.
+        $imported = Cwmimportmanifest::allRowIds('#__bsms_servers');
+
         foreach ($toCreate as $type) {
             // Check if a server of this type already exists
             $query = $db->createQuery()
@@ -521,6 +525,11 @@ class CwmsetupwizardModel extends BaseDatabaseModel
                 ->where($db->quoteName('type') . ' = :type')
                 ->where($db->quoteName('published') . ' >= 0')
                 ->bind(':type', $type, ParameterType::STRING);
+
+            if ($imported !== []) {
+                $query->whereNotIn($db->quoteName('id'), $imported);
+            }
+
             $db->setQuery($query);
 
             if ((int) $db->loadResult() > 0) {

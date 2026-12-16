@@ -77,8 +77,8 @@ final class Cwmdemocontentfetcher
      * @since  __DEPLOY_VERSION__
      */
     private const ?array PINNED_RELEASE = [
-        'url'    => 'https://github.com/Joomla-Bible-Study/proclaim-demo-content/releases/download/v1.1.0/proclaim-demo-content-1.1.0.zip',
-        'sha256' => '1f86f620555616688c1b2c628e77fa566aff5e8a03b1959e29fe1f2fd9ba13da',
+        'url'    => 'https://github.com/Joomla-Bible-Study/proclaim-demo-content/releases/download/v1.2.0/proclaim-demo-content-1.2.0.zip',
+        'sha256' => '8a2f301c20ce352e87ff05873cc2f98262fd82b839775a614eb27bb31f2c36cf',
     ];
 
     /**
