@@ -655,6 +655,11 @@ class CwmbackupController extends BaseController
             $this->sendJsonResponse(false, Text::_('JBS_IBM_NOT_DB'));
         }
 
+        // Refused before anything is dropped: see Cwmrestore::isFrom9x().
+        if (Cwmrestore::isFrom9x($content)) {
+            $this->sendJsonResponse(false, Text::_('JBS_IBM_9X_BACKUP_UNSUPPORTED'));
+        }
+
         // Splitting is the one step whose cost is the size of the whole file,
         // and it is measured in seconds per megabyte. The browser is told to
         // wait; PHP has to be told as well, or a large dump dies here on a

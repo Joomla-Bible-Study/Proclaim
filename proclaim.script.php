@@ -3521,21 +3521,8 @@ class com_proclaimInstallerScript extends InstallerScript
             $this->dbo->setQuery($query);
             $this->dbo->execute();
 
-            // Migrate Plugin Podcast to Tasks
-            $message                     = new \stdClass();
-            $message->title_key          = 'New Scheduled Task for Podcast RSS Rile Creation'; // Language string
-            $message->description_key    = 'You may now want to set up Podcast RSS Task to replace your old system. We could not migrate your old podcast plugin schedule'; // Language string
-            $message->type               = 'message'; // message | action
-            $message->version_introduced = '10.0.0';
-            CwmmigrationHelper::postInstallMessages($message);
-
-            // Migrate Plugin Backup to Tasks
-            $message                     = new \stdClass();
-            $message->title_key          = 'New Scheduled Task for Backups'; // Language string
-            $message->description_key    = 'You may now what to setup backups to replace your old system. We could not migrate your old backup plugin schedule'; // Language string
-            $message->type               = 'message'; // message | action
-            $message->version_introduced = '10.0.0';
-            CwmmigrationHelper::postInstallMessages($message);
+            // The old podcast and backup plugin schedules are not carried over:
+            // the setup wizard offers Proclaim's own scheduled tasks instead.
 
             // Delete Old stale com_biblestudy extension.
             $this->deleteExtension('component', 'com_biblestudy');

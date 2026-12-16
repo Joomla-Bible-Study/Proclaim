@@ -48,8 +48,7 @@ DROP TABLE IF EXISTS `#__bsms_books`;
 -- ⚠️ Joomla's ChangeSet builds a verification check only for ALTER TABLE,
 -- CREATE TABLE and RENAME TABLE. An INSERT has no check, so it is skipped and
 -- never replayed -- while every DROP COLUMN beside it is checked and IS
--- replayed. Database Maintenance -> Fix, and the 9.x upgrade wizard through
--- CwmupgradeHelper::runSchemaMigration(), would therefore run the drops without
+-- replayed. Database Maintenance -> Fix would therefore run the drops without
 -- the backfill and take every scripture reference with them.
 --
 -- proclaim.script.php does the whole retirement in postflight instead, where
