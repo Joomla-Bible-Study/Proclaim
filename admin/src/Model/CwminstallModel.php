@@ -349,14 +349,14 @@ class CwminstallModel extends ListModel
 
         // Determine install type for UI labels:
         // - install:   fresh install (no existing schema)
-        // - migration: major version jump (e.g. 9.x → 10.x) requiring data transformation
-        // - upgrade:   same major version, with or without DB changes
+        // - migration: coming from 9.x, whose data needed transforming
+        // - upgrade:   from 10.x on, with or without DB changes. 10.x to 11.x is
+        //   an ordinary update: 11.0 accepts only 10.5.8 or later.
         if ($this->callstack['subversiontype_version'] <= 000) {
             $this->callstack['install_type'] = 'install';
         } else {
             $installedMajor                  = (int) $this->callstack['subversiontype_version'];
-            $currentMajor                    = (int) CwmproclaimHelper::getVersion();
-            $this->callstack['install_type'] = ($installedMajor < $currentMajor) ? 'migration' : 'upgrade';
+            $this->callstack['install_type'] = ($installedMajor < 10) ? 'migration' : 'upgrade';
         }
 
         // Set finishing steps based on whether DB changes are needed.

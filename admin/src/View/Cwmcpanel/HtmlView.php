@@ -67,8 +67,9 @@ class HtmlView extends BaseHtmlView
      * Legacy servers still awaiting migration, and the media rows on them.
      *
      * Both zero when there is nothing to do, which is what the template gates
-     * on. A restored 9.x backup arrives with every server still `legacy`, and
-     * until they are migrated most media will not resolve.
+     * on. A restored backup from a site that never migrated its 9.x servers has
+     * them still `legacy`, and until they are migrated most media will not
+     * resolve.
      *
      * @var    array{servers: int, media: int}
      * @since  10.6.0

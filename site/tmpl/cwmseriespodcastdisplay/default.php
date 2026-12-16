@@ -92,7 +92,8 @@ $CWMedia = new Cwmmedia();
                                 </td>
                                 <td>
                                     <?php
-                                    echo HTMLHelper::Date($item->createdate); ?>
+                                    // A media file saved with no create date has none to show.
+                                    echo empty($item->createdate) ? '' : HTMLHelper::Date($item->createdate); ?>
                                 </td>
                                 <td>
                                     <?php

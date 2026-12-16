@@ -575,14 +575,6 @@ $piInstalled = strpos($this->pi, 'href=') !== false;
             </div>
         </div>
 
-        <!-- Post-upgrade notice: shown when arriving from the upgrade wizard -->
-        <div id="imagetools-post-upgrade-notice" class="alert alert-warning alert-dismissible fade show mb-4" role="alert" style="display:none;">
-            <i class="icon-warning-2 me-2" aria-hidden="true"></i>
-            <strong><?php echo Text::_('JBS_ADM_POST_UPGRADE_NOTICE_TITLE'); ?></strong>
-            <?php echo Text::_('JBS_ADM_POST_UPGRADE_NOTICE_DESC'); ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?php echo Text::_('JCLOSE'); ?>"></button>
-        </div>
-
         <!-- Image Migration Pipeline -->
         <div id="imagetools-pipeline-panel" class="cwmadmin-panel mb-4">
             <h3 class="tab-description"><?php echo Text::_('JBS_ADM_PIPELINE_TITLE'); ?></h3>

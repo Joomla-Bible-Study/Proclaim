@@ -14,18 +14,17 @@ namespace CWM\Component\Proclaim\Tests\Admin\Install;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
 
 /**
- * 11.0 must refuse to update a site whose scripture references have not moved.
+ * 11.0 refuses to update a site older than 10.5.8, the first release whose
+ * update moved the flat scripture columns on `#__bsms_studies` into
+ * `#__bsms_study_scriptures` and dropped them.
  *
- * The 9.x upgrade path went, and CwmscriptureMigration::retireLegacyColumns()
- * with it -- the routine that moved the flat columns on `#__bsms_studies` into
- * `#__bsms_study_scriptures` before dropping them. Nothing here does that any
- * more, so a site arriving with those columns populated would have the
- * references silently left behind: the data loss the retirement prevents,
- * reintroduced by deletion rather than by a bug.
+ * 11.0 removed the 9.x upgrade path and supports updates only from sites that
+ * have been through that move. The package and the component both refuse an
+ * older site, the package first, so a refused site is left as it was.
  *
- * ⚠️ The guard is what makes the removal safe. Removing the removal's guard is
- * an easy tidy-up to make while reading preflight() and noticing an early
- * return -- hence these.
+ * ⚠️ The guard is the supported-from boundary. Removing it is an easy tidy-up
+ * to make while reading preflight() and noticing an early return -- hence
+ * these.
  *
  * Source-inspection, like CwmrestoreTest: preflight() needs a database and an
  * application. What is checkable without either is that the gate is called
@@ -105,7 +104,9 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
      *
      * A version is a proxy: manifest_cache can be unreadable, and a -dev build
      * of the minimum compares lower than the release while carrying the fix.
-     * The column is the fact.
+     * The column is the fact. It is read through the database driver, never a
+     * component helper: preflight runs against the installed release's classes,
+     * and 10.5.8's CwmdbHelper has no columnExists(), which crashed the update.
      *
      * @return  void
      *
@@ -115,11 +116,18 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
     {
         $script = self::script();
 
-        $this->assertMatchesRegularExpression(
-            "/columnExists\(\s*'#__bsms_studies',\s*'booknumber'\s*\)/",
+        $check = substr(
             $script,
+            (int) strpos($script, 'private function studiesStillHaveScriptureColumns')
+        );
+        $check = substr($check, 0, (int) strpos($check, "\n    }"));
+
+        $this->assertMatchesRegularExpression(
+            "/getTableColumns\(\s*'#__bsms_studies'\s*\)/",
+            $check,
             'The precondition is that the flat columns are gone. Ask that.'
         );
+        $this->assertStringContainsString("'booknumber'", $check);
 
         $gate = substr(
             $script,
@@ -127,7 +135,13 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
         );
         $gate = substr($gate, 0, (int) strpos($gate, "\n    }"));
 
-        $columnAt  = strpos($gate, 'columnExists');
+        $this->assertStringNotContainsString(
+            'CwmdbHelper::',
+            $gate,
+            'Preflight runs against the installed release\'s classes; a helper method newer than 10.5.8 crashes the update.'
+        );
+
+        $columnAt  = strpos($gate, 'studiesStillHaveScriptureColumns');
         $messageAt = strpos($gate, 'abortUnsupportedSource');
 
         $this->assertNotFalse($columnAt);
@@ -162,5 +176,63 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
             'A CLI or cron update has no screen for enqueueMessage(), so the log line '
             . 'is the only record of why it stopped.'
         );
+    }
+
+    /**
+     * The package's install script declares the same minimum as the component's.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testThePackageDeclaresTheSameMinimum(): void
+    {
+        preg_match("/MINIMUM_UPGRADE_SOURCE\s*=\s*'([^']+)'/", self::script(), $component);
+        preg_match('/\$minimumUpgradeSource\s*=\s*\'([^\']+)\'/', self::packageScript(), $package);
+
+        $this->assertNotEmpty($component[1] ?? null);
+        $this->assertSame($component[1], $package[1] ?? null, 'The package and the component must refuse the same sites.');
+    }
+
+    /**
+     * The package refuses an unsupported site before it updates the scripture
+     * stack, so a refused site is left as it was. Before this, the scripture
+     * package was updated and only then did the component refuse.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testThePackageRefusesBeforeTheScriptureStackIsTouched(): void
+    {
+        $script = self::packageScript();
+
+        $gateAt      = strpos($script, '!$this->upgradeSourceIsSupported()');
+        $disarmAt    = strpos($script, '$this->disarmLegacyScriptureUninstallSql();');
+        $scriptureAt = strpos($script, '!$this->installScriptureStack($adapter)');
+
+        $this->assertNotFalse($gateAt);
+        $this->assertNotFalse($disarmAt);
+        $this->assertNotFalse($scriptureAt);
+        $this->assertLessThan($disarmAt, $gateAt);
+        $this->assertLessThan($scriptureAt, $gateAt);
+
+        $gate = substr($script, (int) strpos($script, 'private function upgradeSourceIsSupported'));
+        $gate = substr($gate, 0, (int) strpos($gate, "\n    }"));
+
+        $this->assertMatchesRegularExpression("/getTableColumns\(\s*'#__bsms_studies'\s*\)/", $gate);
+        $this->assertStringContainsString("'booknumber'", $gate);
+    }
+
+    /**
+     * Read the repository's package install script.
+     *
+     * @return  string  The script's source.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function packageScript(): string
+    {
+        return (string) file_get_contents(\dirname(__DIR__, 4) . '/build/script.install.php');
     }
 }

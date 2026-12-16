@@ -269,8 +269,9 @@
                 lines.push('', Joomla.Text._('JBS_IBM_SUMMARY_RESTORED'), ...restored);
             }
 
-            // A 9.x backup arrives with every server typed `legacy`, and the
-            // restore has no business re-pointing thousands of media rows
+            // A backup from a site that never migrated its 9.x servers arrives
+            // with them typed `legacy`, and the restore has no business
+            // re-pointing thousands of media rows
             // uninvited — but it should not report itself finished in silence.
             const attention = [];
             const pending = data.pending_migration;

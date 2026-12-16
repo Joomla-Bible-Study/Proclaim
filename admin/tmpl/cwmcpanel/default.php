@@ -322,8 +322,9 @@ echo Route::_('index.php?option=com_proclaim&view=cpanel'); ?>" method="post" na
         <?php
             // Servers still awaiting migration.
             //
-            // A restored 9.x backup arrives with every server typed `legacy`,
-            // and until they are migrated most media will not resolve. Nothing
+            // A restored backup from a site that never migrated its 9.x servers
+            // has them typed `legacy`, and until they are migrated most media
+            // will not resolve. Nothing
             // used to say so: the restore reported success and left the site
             // looking finished.
             //

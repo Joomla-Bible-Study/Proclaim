@@ -40,6 +40,7 @@
 
 declare(strict_types=1);
 
+use CWM\BuildTools\Dev\JoomlaCli;
 use CWM\BuildTools\Dev\PropertiesReader;
 use CWM\BuildTools\Dev\TestSite;
 
@@ -85,7 +86,9 @@ foreach ($installs as $install) {
     }
 
     try {
-        $site = TestSite::fromPath($install->path);
+        // fromInstall(), not fromPath(): a DDEV site's configuration.php names
+        // its database by a host only the container resolves.
+        $site = TestSite::fromInstall($install);
         $db   = $site->db();
     } catch (\RuntimeException $e) {
         fwrite(STDERR, '  cannot connect: ' . $e->getMessage() . "\n");
@@ -140,30 +143,60 @@ function seedInstall(TestSite $site, string $path, string $cli): void
         return;
     }
 
+    // A DDEV site runs its console in the container, which sees only the site's
+    // own files, so the fixture goes into the site's tmp/ for the run.
+    $joomla  = new JoomlaCli($path);
+    $fixture = $path . '/tmp/proclaim-demo-content-fixture.json';
+
     // proclaim:import only exists once plg_system_proclaim registers it, and
     // that only happens for a ConsoleApplication — confirm it is actually
     // there rather than let a missing command read as "the import found
     // nothing to do" further down.
-    exec('cd ' . escapeshellarg($path) . ' && php ' . escapeshellarg($cli) . ' list 2>&1', $listOutput, $listStatus);
+    [$listStatus, $listOutput] = runCommand($joomla->command(['list']), $path);
 
-    if ($listStatus !== 0 || !str_contains(implode("\n", $listOutput), 'proclaim:import')) {
+    if ($listStatus !== 0 || !str_contains($listOutput, 'proclaim:import')) {
         throw new \RuntimeException(
             'proclaim:import is not registered on this install — is plg_system_proclaim enabled?'
         );
     }
 
-    exec(
-        'cd ' . escapeshellarg($path) . ' && php ' . escapeshellarg($cli)
-        . ' proclaim:import ' . escapeshellarg(FIXTURE_PATH) . ' ' . escapeshellarg(IMPORT_TAG) . ' 2>&1',
-        $importOutput,
-        $importStatus
-    );
+    if (!copy(FIXTURE_PATH, $fixture)) {
+        throw new \RuntimeException("could not copy the fixture to {$fixture}");
+    }
 
-    $output = implode("\n", $importOutput);
+    try {
+        [$importStatus, $output] = runCommand(
+            $joomla->command(['proclaim:import', (string) $joomla->pathFor($fixture), IMPORT_TAG]),
+            $path
+        );
+    } finally {
+        @unlink($fixture);
+    }
 
     if ($importStatus !== 0) {
         throw new \RuntimeException("proclaim:import failed (exit {$importStatus}):\n{$output}");
     }
 
     echo "  {$output}\n";
+}
+
+/**
+ * Run a command in a directory and collect its exit status and output.
+ *
+ * @param   list<string>  $argv  The command, one argument per entry.
+ * @param   string        $cwd   The directory to run it in.
+ *
+ * @return  array{0: int, 1: string}  The exit status and the combined output
+ *
+ * @since __DEPLOY_VERSION__
+ */
+function runCommand(array $argv, string $cwd): array
+{
+    exec(
+        'cd ' . escapeshellarg($cwd) . ' && ' . implode(' ', array_map('escapeshellarg', $argv)) . ' 2>&1',
+        $lines,
+        $status
+    );
+
+    return [$status, implode("\n", $lines)];
 }

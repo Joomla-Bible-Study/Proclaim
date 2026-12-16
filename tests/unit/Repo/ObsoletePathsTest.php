@@ -161,4 +161,58 @@ class ObsoletePathsTest extends ProclaimTestCase
             }
         }
     }
+
+    /**
+     * Some scheduled paths differ from a shipped one only by case, such as the
+     * old CWMSermons view folder beside the current Cwmsermons. On a
+     * case-insensitive filesystem the old name finds the current folder, so
+     * the installer must delete only on an exact-case match, which it checks
+     * before removeFiles() runs.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('Obsolete paths are deleted only when their case matches exactly')]
+    public function testObsoletePathsAreMatchedCaseSensitively(): void
+    {
+        $root       = \dirname(__DIR__, 3);
+        $collisions = [];
+
+        foreach (self::lists() as $paths) {
+            foreach ($paths as $path) {
+                $source = self::sourcePath($path);
+
+                if ($source === null || !is_dir($root . '/' . \dirname($source))) {
+                    continue;
+                }
+
+                foreach (scandir($root . '/' . \dirname($source)) ?: [] as $entry) {
+                    if ($entry !== basename($source) && strcasecmp($entry, basename($source)) === 0) {
+                        $collisions[] = $path;
+                    }
+                }
+            }
+        }
+
+        $this->assertNotEmpty($collisions, 'No case-only collisions left: this guard can go, or the fixture moved.');
+
+        $script = (string) file_get_contents($root . '/proclaim.script.php');
+        $body   = substr($script, (int) strpos($script, 'private function removeObsoleteFiles'));
+        $body   = substr($body, 0, (int) strpos($body, "\n    }"));
+
+        foreach (['deleteFiles', 'deleteFolders'] as $property) {
+            $this->assertMatchesRegularExpression(
+                '/\$this->' . $property . '\s*=\s*array_values\(array_filter\(\$this->' . $property . ',[^;]*existsWithExactCase/',
+                $body,
+                $property . ' must be filtered to exact-case matches before anything is deleted.'
+            );
+        }
+
+        $this->assertLessThan(
+            strpos($body, '$this->removeFiles()'),
+            strpos($body, 'existsWithExactCase'),
+            'The filter has to run before removeFiles().'
+        );
+    }
 }

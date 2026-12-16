@@ -55,6 +55,19 @@ return new class () implements InstallerScriptInterface {
     private string $minimumJoomla = '5.4.0';
 
     /**
+     * The oldest Proclaim this package updates.
+     *
+     * ⚠️ Must match `MINIMUM_UPGRADE_SOURCE` in `proclaim.script.php`. The
+     * component refuses an older site too, but only after this package has
+     * already updated the scripture stack, which left a refused site
+     * half-upgraded. Guarded by `MinimumUpgradeSourceTest`.
+     *
+     * @var string
+     * @since __DEPLOY_VERSION__
+     */
+    private string $minimumUpgradeSource = '10.5.8';
+
+    /**
      * The ARS stream id Proclaim releases are announced on.
      *
      * @var string
@@ -100,6 +113,11 @@ return new class () implements InstallerScriptInterface {
             return false;
         }
 
+        // Before anything is written: a refused site must be left exactly as it was.
+        if ($type !== 'uninstall' && !$this->upgradeSourceIsSupported()) {
+            return false;
+        }
+
         // Must happen before the child extensions install — see the method docblock.
         $this->disarmLegacyScriptureUninstallSql();
 
@@ -117,6 +135,53 @@ return new class () implements InstallerScriptInterface {
         }
 
         return true;
+    }
+
+    /**
+     * Refuse to update a Proclaim older than {@see $minimumUpgradeSource}, the
+     * same rule `proclaim.script.php` enforces, but before this package updates
+     * anything.
+     *
+     * The test is the one the component uses: `#__bsms_studies` still has the
+     * legacy `booknumber` column, which 10.5.8 moved into the scripture junction
+     * table and dropped. Read through the database driver, because this runs
+     * against whatever release is installed.
+     *
+     * @return  bool  True to continue, false to abort
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private function upgradeSourceIsSupported(): bool
+    {
+        $installed = $this->installedVersion('com_proclaim', 'component');
+
+        if ($installed === null) {
+            return true;
+        }
+
+        try {
+            $columns = Factory::getContainer()->get(DatabaseInterface::class)->getTableColumns('#__bsms_studies');
+        } catch (\Throwable) {
+            return true;
+        }
+
+        if (!\array_key_exists('booknumber', $columns)) {
+            return true;
+        }
+
+        Factory::getApplication()->enqueueMessage(
+            \sprintf(
+                'This release of Proclaim cannot update a site running %s: #__bsms_studies still carries the '
+                . 'legacy scripture columns, so the references they hold have not been moved into '
+                . '#__bsms_study_scriptures yet. It requires %s or newer. Update to the latest 10.5.x first -- '
+                . 'that is what performs the move -- then update to this release. Nothing was changed.',
+                $installed,
+                $this->minimumUpgradeSource
+            ),
+            'error'
+        );
+
+        return false;
     }
 
     /**
