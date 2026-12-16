@@ -2283,6 +2283,13 @@ class com_proclaimInstallerScript extends InstallerScript
      */
     private function removeObsoleteFiles(): string
     {
+        // Only paths whose name matches exactly, case included. Several entries
+        // differ from a current path only by case (CWMSermons, Cwmsermons), and
+        // on a case-insensitive filesystem (macOS, Windows) is_dir() answers yes
+        // for the current folder, which removeFiles() then deleted.
+        $this->deleteFiles   = array_values(array_filter($this->deleteFiles, fn (string $path): bool => $this->existsWithExactCase($path)));
+        $this->deleteFolders = array_values(array_filter($this->deleteFolders, fn (string $path): bool => $this->existsWithExactCase($path)));
+
         $present = 0;
 
         foreach ($this->deleteFiles as $file) {
@@ -2322,6 +2329,33 @@ class com_proclaimInstallerScript extends InstallerScript
         return $left === 0
             ? $present . ' obsolete path(s) removed'
             : ($present - $left) . ' of ' . $present . ' removed, ' . $left . ' could not be deleted';
+    }
+
+    /**
+     * Whether a path under the site root exists with exactly this spelling,
+     * every segment compared case-sensitively against its directory listing.
+     *
+     * @param   string  $relative  Path from the site root, with a leading slash.
+     *
+     * @return  bool  True only when each segment is on disk as written
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function existsWithExactCase(string $relative): bool
+    {
+        $dir = rtrim(JPATH_ROOT, '/');
+
+        foreach (array_filter(explode('/', $relative), static fn (string $part): bool => $part !== '') as $part) {
+            $entries = @scandir($dir);
+
+            if ($entries === false || !\in_array($part, $entries, true)) {
+                return false;
+            }
+
+            $dir .= '/' . $part;
+        }
+
+        return true;
     }
 
     /**

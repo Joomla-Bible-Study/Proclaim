@@ -872,7 +872,7 @@ class CwmbackupController extends BaseController
             match ($step) {
                 0 => CwmmigrationHelper::fixTeacherAliases(),
                 1 => CwmmigrationHelper::populateStudyTeachers(),
-                2 => CwmscriptureMigration::migrate(),
+                2 => CwmmigrationHelper::retireLegacyStudyColumns() + CwmscriptureMigration::migrate(),
                 3 => CwmmigrationHelper::seedBibleTranslations(),
                 4 => CwmmigrationHelper::fixMediafileLegacyPaths(),
                 5 => (new CwmtemplatemigrationHelper())->migrateAll(),
@@ -1268,8 +1268,10 @@ class CwmbackupController extends BaseController
             Log::add('Post-restore study-teacher population failed: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
         }
 
-        // Populate scripture junction table from legacy flat columns
+        // A backup from before 10.5.8 brings back the legacy columns: retire
+        // them as postflight does, then fill in the references' display text.
         try {
+            CwmmigrationHelper::retireLegacyStudyColumns();
             CwmscriptureMigration::migrate();
         } catch (\Exception $e) {
             Log::add('Post-restore scripture migration failed: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
