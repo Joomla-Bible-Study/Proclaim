@@ -33,6 +33,24 @@ class CwmsetupwizardController extends BaseController
     use CwmJsonResponseTrait;
 
     /**
+     * The language keys for demo content refused over a duplicate, one for
+     * each importer section and the field the existing record shares.
+     *
+     * @var    list<string>
+     * @since  __DEPLOY_VERSION__
+     */
+    private const array DEMO_CONFLICT_KEYS = [
+        'JBS_WIZARD_DEMO_CONTENT_CONFLICT_TEACHERS_TITLE',
+        'JBS_WIZARD_DEMO_CONTENT_CONFLICT_TEACHERS_ALIAS',
+        'JBS_WIZARD_DEMO_CONTENT_CONFLICT_SERIES_TITLE',
+        'JBS_WIZARD_DEMO_CONTENT_CONFLICT_SERIES_ALIAS',
+        'JBS_WIZARD_DEMO_CONTENT_CONFLICT_MESSAGES_TITLE',
+        'JBS_WIZARD_DEMO_CONTENT_CONFLICT_MESSAGES_ALIAS',
+        'JBS_WIZARD_DEMO_CONTENT_CONFLICT_LOCATIONS_TITLE',
+        'JBS_WIZARD_DEMO_CONTENT_CONFLICT_FILES_DEST',
+    ];
+
+    /**
      * @var    string
      * @since  10.3.0
      */
@@ -202,10 +220,8 @@ class CwmsetupwizardController extends BaseController
             $warning    = null;
 
             if ($demoStatus === 'failed') {
-                $warning = Text::sprintf(
-                    'JBS_WIZARD_DEMO_CONTENT_FAILED',
-                    $summary['demo_content']['reason'] ?? 'unknown'
-                );
+                $warning = $this->demoConflictWarning($summary['demo_content']['conflict'] ?? null)
+                    ?? Text::sprintf('JBS_WIZARD_DEMO_CONTENT_FAILED', $summary['demo_content']['reason'] ?? 'unknown');
             } elseif ($demoStatus === 'skipped' && ($summary['demo_content']['reason'] ?? '') === 'already_imported') {
                 $warning = Text::_('JBS_WIZARD_DEMO_CONTENT_ALREADY');
             }
@@ -218,6 +234,34 @@ class CwmsetupwizardController extends BaseController
         } catch (\RuntimeException $e) {
             $this->sendJsonResponse(false, $e->getMessage() ?: Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
         }
+    }
+
+    /**
+     * The warning for demo content refused because the site already has a
+     * record or file one of its entries would duplicate: what it is, its
+     * name, and how to clear it.
+     *
+     * @param   mixed  $conflict  The fetcher's `conflict`: section, field and value.
+     *
+     * @return  ?string  The warning, or null when there is no conflict this
+     *                   method can describe.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function demoConflictWarning(mixed $conflict): ?string
+    {
+        if (!\is_array($conflict) || !\is_string($conflict['value'] ?? null)) {
+            return null;
+        }
+
+        $key = 'JBS_WIZARD_DEMO_CONTENT_CONFLICT_'
+            . strtoupper((string) ($conflict['section'] ?? '') . '_' . (string) ($conflict['field'] ?? ''));
+
+        if (!\in_array($key, self::DEMO_CONFLICT_KEYS, true)) {
+            return null;
+        }
+
+        return Text::sprintf($key, htmlspecialchars($conflict['value'], ENT_QUOTES, 'UTF-8'));
     }
 
     /**

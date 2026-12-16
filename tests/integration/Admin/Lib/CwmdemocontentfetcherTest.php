@@ -10,6 +10,7 @@ namespace CWM\Component\Proclaim\Tests\Integration\Admin\Lib;
 
 use CWM\Component\Proclaim\Administrator\Lib\Cwmcontentimporter;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmdemocontentfetcher;
+use CWM\Component\Proclaim\Administrator\Lib\CwmimportConflictException;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmimportmanifest;
 use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
 use Joomla\CMS\Factory;
@@ -703,5 +704,57 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
 
         $after = glob($tmpBase . '/proclaim-demo-*');
         $this->assertSame($before, $after, 'The finally block must clean up even when the importer itself throws.');
+    }
+
+    /**
+     * An importer that refuses a duplicate fails the import as conflict, with
+     * the section, field and value that collided, so the wizard can name it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testFetchAndImportReportsAConflictWithWhatCollided(): void
+    {
+        $zipBytes = $this->buildZip(['manifest.json' => '{}']);
+        $release  = ['url' => 'https://example.invalid/x.zip', 'sha256' => hash('sha256', $zipBytes)];
+
+        $importer = new class () extends Cwmcontentimporter {
+            /**
+             * Refuse the import as if a teacher of the same name were already on the site.
+             *
+             * @param   string  $tag        The import tag.
+             * @param   array   $payload    The decoded manifest.json.
+             * @param   string  $sourceDir  The directory the archive was extracted to.
+             *
+             * @return  array<string, int>  Never returned; the method always throws.
+             *
+             * @since   __DEPLOY_VERSION__
+             * @throws  CwmimportConflictException
+             */
+            #[\Override]
+            public function import(string $tag, array $payload, string $sourceDir): array
+            {
+                throw new CwmimportConflictException(
+                    'teachers[0] "Rebecca Lawson" already exists on this site.',
+                    'teachers',
+                    'title',
+                    'Rebecca Lawson'
+                );
+            }
+        };
+
+        $fetcher = new Cwmdemocontentfetcher($release, $importer, $this->fakeHttp($this->responseWithBody($zipBytes)));
+        $result  = $fetcher->fetchAndImport($this->tag());
+
+        $this->assertSame(
+            [
+                'status'   => 'failed',
+                'reason'   => 'conflict',
+                'conflict' => ['section' => 'teachers', 'field' => 'title', 'value' => 'Rebecca Lawson'],
+            ],
+            $result
+        );
     }
 }
