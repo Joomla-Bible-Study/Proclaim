@@ -17,13 +17,11 @@ namespace CWM\Component\Proclaim\Administrator\Console;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Lib\Cwmcontentimporter;
-use Joomla\CMS\Access\Access;
 use Joomla\CMS\Application\ConsoleApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Console\Command\AbstractCommand;
 use Joomla\Database\DatabaseInterface;
-use Joomla\Database\ParameterType;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -46,6 +44,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 final class ImportCommand extends AbstractCommand
 {
+    use CommandUserTrait;
+
     /**
      * @var string
      * @since  __DEPLOY_VERSION__
@@ -184,76 +184,5 @@ final class ImportCommand extends AbstractCommand
         ));
 
         return Command::SUCCESS;
-    }
-
-    /**
-     * @param   string  $identifier  A numeric user id, or a username.
-     *
-     * @return  int|null  The user's id, or null if no active user matches.
-     *
-     * @since  __DEPLOY_VERSION__
-     */
-    private function resolveNamedUser(string $identifier): ?int
-    {
-        $query = $this->db->createQuery()
-            ->select($this->db->quoteName('id'))
-            ->from($this->db->quoteName('#__users'))
-            ->where($this->db->quoteName('block') . ' = 0');
-
-        if (ctype_digit($identifier)) {
-            $id = (int) $identifier;
-            $query->where($this->db->quoteName('id') . ' = :id')->bind(':id', $id, ParameterType::INTEGER);
-        } else {
-            $query->where($this->db->quoteName('username') . ' = :username')
-                ->bind(':username', $identifier, ParameterType::STRING);
-        }
-
-        $id = $this->db->setQuery($query)->loadResult();
-
-        return $id !== null ? (int) $id : null;
-    }
-
-    /**
-     * The first active user in a group that carries `core.admin`.
-     *
-     * @return  int|null
-     *
-     * @since  __DEPLOY_VERSION__
-     */
-    private function resolveDefaultSuperUser(): ?int
-    {
-        $groupIds = $this->db->setQuery(
-            $this->db->createQuery()
-                ->select($this->db->quoteName('id'))
-                ->from($this->db->quoteName('#__usergroups'))
-        )->loadColumn();
-
-        // The (bool) cast is load-bearing: Access::checkGroup() can return
-        // null, which fatals a strict-typed closure return without it.
-        $superGroupIds = array_values(array_filter(
-            $groupIds,
-            static fn ($groupId): bool => (bool) Access::checkGroup((int) $groupId, 'core.admin')
-        ));
-
-        if ($superGroupIds === []) {
-            return null;
-        }
-
-        $id = $this->db->setQuery(
-            $this->db->createQuery()
-                ->select('DISTINCT ' . $this->db->quoteName('u.id'))
-                ->from($this->db->quoteName('#__users', 'u'))
-                ->join(
-                    'INNER',
-                    $this->db->quoteName('#__user_usergroup_map', 'm'),
-                    $this->db->quoteName('m.user_id') . ' = ' . $this->db->quoteName('u.id')
-                )
-                ->whereIn($this->db->quoteName('m.group_id'), array_map('intval', $superGroupIds))
-                ->where($this->db->quoteName('u.block') . ' = 0')
-                ->order($this->db->quoteName('u.id') . ' ASC')
-                ->setLimit(1)
-        )->loadResult();
-
-        return $id !== null ? (int) $id : null;
     }
 }

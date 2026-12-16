@@ -106,6 +106,23 @@ class Cwmimportremover
     private const array IMAGE_SIBLING_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
     /**
+     * Why a row was kept when its model would not delete it: permissions, or a
+     * reference the plan could not see. {@see releaseKept()} keeps tracking
+     * these, so a later run can try again.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const string REASON_REFUSED = 'refused by the model';
+
+    /**
+     * Why an entry was skipped: the plan named a row or file this import never
+     * recorded.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public const string REASON_NOT_IMPORTED = 'not part of this import';
+
+    /**
      * Overrides `bootComponent('com_proclaim')->getMVCFactory()` — see the
      * identical parameter on {@see Cwmcontentimporter}.
      *
@@ -277,9 +294,23 @@ class Cwmimportremover
         $kept    = [];
         $gone    = ['#__bsms_studies' => [], '#__bsms_series' => [], '#__bsms_mediafiles' => []];
 
+        // Only what this import recorded is ever deleted, whatever the plan says.
+        $recordedRows  = Cwmimportmanifest::rowsForTag($tag);
+        $recordedFiles = array_flip(Cwmimportmanifest::filesForTag($tag));
+
         foreach ($plan as $entry) {
             if ($entry['action'] === 'keep') {
                 $kept[] = $entry;
+
+                continue;
+            }
+
+            $recorded = $entry['file'] !== null
+                ? isset($recordedFiles[$entry['file']])
+                : \in_array((int) $entry['id'], $recordedRows[(string) $entry['table']] ?? [], true);
+
+            if (!$recorded) {
+                $kept[] = ['table' => $entry['table'], 'id' => $entry['id'], 'file' => $entry['file'], 'reason' => self::REASON_NOT_IMPORTED];
 
                 continue;
             }
@@ -321,7 +352,7 @@ class Cwmimportremover
                 // The model refused (ACL, or a reference this plan could not
                 // see) — report it as kept rather than silently leaving a
                 // manifest entry for a row that in fact still exists.
-                $kept[] = ['table' => $table, 'id' => $id, 'file' => null, 'reason' => 'refused by the model'];
+                $kept[] = ['table' => $table, 'id' => $id, 'file' => null, 'reason' => self::REASON_REFUSED];
             }
         }
 
@@ -332,6 +363,40 @@ class Cwmimportremover
         );
 
         return ['removed' => $removed, 'kept' => $kept];
+    }
+
+    /**
+     * Release what a removal kept from the import, so the site treats it as
+     * its own: rows and files kept because they were edited, or because
+     * something outside the import uses them, leave the manifest. Rows a model
+     * refused to delete stay recorded, so a later removal can try again.
+     *
+     * @param   string  $tag   The import tag.
+     * @param   array   $kept  The `kept` list {@see execute()} returned.
+     *
+     * @return  int  How many entries were released
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function releaseKept(string $tag, array $kept): int
+    {
+        $released = 0;
+
+        foreach ($kept as $entry) {
+            if (\in_array($entry['reason'] ?? null, [self::REASON_REFUSED, self::REASON_NOT_IMPORTED], true)) {
+                continue;
+            }
+
+            if (($entry['file'] ?? null) !== null) {
+                Cwmimportmanifest::clearFile($tag, (string) $entry['file']);
+            } else {
+                Cwmimportmanifest::clearRow($tag, (string) $entry['table'], (int) $entry['id']);
+            }
+
+            $released++;
+        }
+
+        return $released;
     }
 
     /**

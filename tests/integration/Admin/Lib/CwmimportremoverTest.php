@@ -1200,4 +1200,63 @@ class CwmimportremoverTest extends IntegrationTestCase
         $this->assertSame('keep', $entry['action'] ?? null);
         $this->assertSame('used by a playlist', $entry['reason'] ?? null);
     }
+
+    /**
+     * execute() never deletes a row its tag didn't record, whatever the plan
+     * says: the entry comes back as kept, and the row stays.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testExecuteSkipsARowTheImportNeverRecorded(): void
+    {
+        $tag       = 'cwm2620-tag-' . bin2hex(random_bytes(4));
+        $recorded  = $this->seedTeacher();
+        $stranger  = $this->seedTeacher();
+
+        Cwmimportmanifest::recordRow($tag, '#__bsms_teachers', $recorded);
+
+        $plan   = [['table' => '#__bsms_teachers', 'id' => $stranger, 'file' => null, 'action' => 'delete', 'reason' => null]];
+        $result = (new Cwmimportremover())->execute($tag, $plan);
+
+        $this->assertSame(Cwmimportremover::REASON_NOT_IMPORTED, $result['kept'][0]['reason'] ?? null);
+        $this->assertSame(0, $result['removed']['#__bsms_teachers']);
+        $this->assertSame(
+            1,
+            (int) $this->db->setQuery('SELECT COUNT(*) FROM #__bsms_teachers WHERE id = ' . $stranger)->loadResult()
+        );
+    }
+
+    /**
+     * releaseKept() releases rows and files kept because they were edited or
+     * used elsewhere, and keeps tracking a row its model refused to delete.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testReleaseKeptReleasesWhatTheSiteNowOwns(): void
+    {
+        $tag     = 'cwm2620-tag-' . bin2hex(random_bytes(4));
+        $edited  = $this->seedTeacher(true);
+        $refused = $this->seedTeacher();
+        $file    = 'images/biblestudy/teachers/cwm2620-' . bin2hex(random_bytes(4)) . '.png';
+
+        Cwmimportmanifest::recordRow($tag, '#__bsms_teachers', $edited);
+        Cwmimportmanifest::recordRow($tag, '#__bsms_teachers', $refused);
+        Cwmimportmanifest::recordFile($tag, $file);
+
+        $released = (new Cwmimportremover())->releaseKept($tag, [
+            ['table' => '#__bsms_teachers', 'id' => $edited, 'file' => null, 'reason' => 'edited since import'],
+            ['table' => '#__bsms_teachers', 'id' => $refused, 'file' => null, 'reason' => Cwmimportremover::REASON_REFUSED],
+            ['table' => null, 'id' => null, 'file' => $file, 'reason' => 'used by teacher #' . $edited],
+        ]);
+
+        $this->assertSame(2, $released);
+        $this->assertSame([$refused], Cwmimportmanifest::rowsForTag($tag)['#__bsms_teachers'] ?? []);
+        $this->assertSame([], Cwmimportmanifest::filesForTag($tag));
+    }
 }
