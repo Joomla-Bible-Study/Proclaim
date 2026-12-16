@@ -772,16 +772,18 @@ class Cwmrestore
                 continue;
             }
 
+            // Preserved tables are excluded from the DROP phase; skipping their
+            // statements here is what actually leaves the rows alone. Asked
+            // before the safety check, which refuses them: a backup from before
+            // the scripture tables moved to the library still carries them.
+            if (self::classifyStatement($query) === self::STATEMENT_PRESERVED) {
+                continue;
+            }
+
             if (!self::isSafeRestoreStatement($query)) {
                 $app->enqueueMessage(Text::_('JBS_IBM_NOT_DB'), 'error');
 
                 return false;
-            }
-
-            // Preserved tables are excluded from the DROP phase; skipping their
-            // statements here is what actually leaves the rows alone.
-            if (self::targetsPreservedTable($query)) {
-                continue;
             }
 
             $db->setQuery($query);
@@ -1028,16 +1030,18 @@ class Cwmrestore
                 continue;
             }
 
+            // Preserved tables are excluded from the DROP phase; skipping their
+            // statements here is what actually leaves the rows alone. Asked
+            // before the safety check, which refuses them: a backup from before
+            // the scripture tables moved to the library still carries them.
+            if (self::classifyStatement($query) === self::STATEMENT_PRESERVED) {
+                continue;
+            }
+
             if (!self::isSafeRestoreStatement($query)) {
                 $app->enqueueMessage(Text::_('JBS_IBM_NOT_DB'), 'error');
 
                 return false;
-            }
-
-            // Preserved tables are excluded from the DROP phase; skipping their
-            // statements here is what actually leaves the rows alone.
-            if (self::targetsPreservedTable($query)) {
-                continue;
             }
 
             $db->setQuery($query);
@@ -1129,8 +1133,12 @@ class Cwmrestore
             Log::add('Post-restore study-teacher population failed: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
         }
 
-        // Populate scripture junction table from legacy flat columns
+        // A backup from before 10.5.8 brings back the legacy scripture and
+        // teacher columns: move them into their junctions and drop them, as
+        // postflight does, then fill in the references' display text.
         try {
+            $retired = CwmmigrationHelper::retireLegacyStudyColumns();
+            Log::add('Post-restore: moved ' . $retired . ' legacy references into the junctions', Log::INFO, 'com_proclaim');
             $migrated = CwmscriptureMigration::migrate();
             Log::add('Post-restore: migrated ' . $migrated . ' scripture junction records', Log::INFO, 'com_proclaim');
         } catch (\Exception $e) {

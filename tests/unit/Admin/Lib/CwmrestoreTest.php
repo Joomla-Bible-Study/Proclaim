@@ -388,8 +388,11 @@ class CwmrestoreTest extends ProclaimTestCase
     }
 
     /**
-     * Both execution loops must skip preserved tables. Guarding only one leaves
-     * the other restore path overwriting the rows.
+     * Both execution loops must skip preserved tables, and before the safety
+     * check: it refuses them, so checking first rejected every backup that
+     * still carried a scripture table, which any backup from before the tables
+     * moved to the library does. Guarding only one loop leaves the other
+     * restore path overwriting the rows.
      *
      * @return  void
      *
@@ -401,10 +404,17 @@ class CwmrestoreTest extends ProclaimTestCase
         // The two statement-execution loops live in restoreDB() and installdb() —
         // the same pair the isSafeRestoreStatement() guards above are asserted on.
         foreach (['restoreDB', 'installdb'] as $method) {
-            $this->assertMatchesRegularExpression(
-                '/targetsPreservedTable\(/',
-                self::methodBody($method),
-                "{$method}() must skip statements targeting a preserved table"
+            $body = self::methodBody($method);
+
+            $skipAt  = strpos($body, '=== self::STATEMENT_PRESERVED');
+            $checkAt = strpos($body, 'self::isSafeRestoreStatement($query)');
+
+            $this->assertNotFalse($skipAt, "{$method}() must skip statements targeting a preserved table");
+            $this->assertNotFalse($checkAt, "{$method}() must still check every other statement");
+            $this->assertLessThan(
+                $checkAt,
+                $skipAt,
+                "{$method}() must skip a preserved table before the safety check refuses it"
             );
         }
     }
