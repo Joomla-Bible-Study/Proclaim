@@ -46,6 +46,24 @@ if [ -z "$MIN_JOOMLA" ] || [ -z "$MIN_PHP" ] || [ -z "$UPDATE_URL" ]; then
     exit 1
 fi
 
+# The oldest Proclaim this release updates, where the installer declares one.
+MIN_UPGRADE=$(sed -n "s/.*MINIMUM_UPGRADE_SOURCE = '\([^']*\)'.*/\1/p" proclaim.script.php | head -n 1)
+UPGRADE_LINE=""
+
+if [ -n "$MIN_UPGRADE" ]; then
+    UPGRADE_LINE="- Updates a site running Proclaim ${MIN_UPGRADE} or later"
+fi
+
+# The first release of a new major changes more than the version: its
+# requirements and features move, so the descriptions are replaced too.
+if [[ "$VERSION" =~ ^[0-9]+\.0\.0$ ]]; then
+    EACH_RELEASE="This is the first release of ${VERSION%%.*}.x. Change the Version field to ${VERSION},
+and also replace the short and full descriptions with the ones below, and
+check that the listing's Joomla and PHP compatibility match VERSION INFO."
+else
+    EACH_RELEASE="Change only the Version field, to: ${VERSION}"
+fi
+
 # --- Get release notes and date from GitHub ---
 RELEASE_NOTES=$(gh release view "$TAG" --repo Joomla-Bible-Study/Proclaim --json body --jq '.body' 2>/dev/null || echo "No release notes found for ${TAG}")
 RELEASE_DATE=$(gh release view "$TAG" --repo Joomla-Bible-Study/Proclaim --json publishedAt --jq '.publishedAt' 2>/dev/null | cut -d'T' -f1 || true)
@@ -60,7 +78,7 @@ cat << JEDEOF
 
 --- EACH RELEASE ---
 
-Change only the Version field, to: ${VERSION}
+${EACH_RELEASE}
 
   Edit:    ${EDIT_URL}
   Listing: ${LISTING_URL}
@@ -96,7 +114,9 @@ Proclaim (CWM Proclaim) is a comprehensive Joomla component for churches and min
 Features:
 - Sermon/message management with multiple teachers, scriptures, and media files
 - Teacher and series management with landing pages
-- YouTube integration with live stream support and quota management
+- A setup wizard, with optional demo content to explore and remove again
+- YouTube integration with live streams, playlist sync and quota management
+- A credit line under the player for recordings used with permission
 - Podcast RSS feed generation with Apple/Spotify/Google compatibility
 - Podcasting 2.0 namespace support (chapters, transcripts)
 - Interactive VTT-powered searchable transcripts
@@ -105,12 +125,16 @@ Features:
 - Multi-campus location-based access control
 - CSV import/export for bulk content management
 - Analytics dashboard with platform stats (YouTube views, etc.)
+- AI Assist for message summaries, topics and chapters, with your own provider and key
+- A REST API through Joomla's Web Services
+- System Health checks for setup, servers, podcasts and backups
 - Smart Search (Finder) integration
 - Joomla 5.x and 6.x native support (no backward compatibility layer needed)
 
 Requirements:
 - Joomla ${MIN_JOOMLA}+ or Joomla 6.x
 - PHP ${MIN_PHP}+
+${UPGRADE_LINE}
 
 Documentation: https://github.com/Joomla-Bible-Study/Proclaim/wiki
 Support: https://github.com/Joomla-Bible-Study/Proclaim/issues
