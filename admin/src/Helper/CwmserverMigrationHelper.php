@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
+use CWM\Component\Proclaim\Administrator\Lib\Cwmimportmanifest;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
@@ -514,6 +515,10 @@ class CwmserverMigrationHelper
     /**
      * Get existing published core servers grouped by type.
      *
+     * A server an import created, such as the demo content's, is left out:
+     * migrated media must not land on a server that removing the import
+     * would then have to keep.
+     *
      * @return  array<string, array>  Type => list of [id, server_name]
      *
      * @since   10.1.0
@@ -531,6 +536,12 @@ class CwmserverMigrationHelper
             ->where($db->quoteName('type') . ' != ' . $db->quote('legacy'))
             ->where($db->quoteName('published') . ' = 1')
             ->order($db->quoteName('type') . ', ' . $db->quoteName('server_name'));
+
+        $imported = Cwmimportmanifest::allRowIds('#__bsms_servers');
+
+        if ($imported !== []) {
+            $query->whereNotIn($db->quoteName('id'), $imported);
+        }
         $db->setQuery($query);
         $rows = $db->loadObjectList();
 

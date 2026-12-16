@@ -216,6 +216,50 @@ class CwmimportremoverTest extends IntegrationTestCase
     }
 
     /**
+     * Insert a Direct server with a unique name.
+     *
+     * @param   bool  $modified  Whether to mark the row edited since import (a nonzero modified_by).
+     *
+     * @return  int  The new server's id.
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    private function seedServer(bool $modified = false): int
+    {
+        $row = (object) [
+            'server_name' => $this->unique(),
+            'type'        => 'direct',
+            'params'      => '{}',
+            'media'       => '{}',
+            'modified_by' => $modified ? 99 : 0,
+        ];
+        $this->db->insertObject('#__bsms_servers', $row, 'id');
+
+        return (int) $this->db->insertid();
+    }
+
+    /**
+     * Point a media file at a server.
+     *
+     * @param   int  $mediaId   The media file's id.
+     * @param   int  $serverId  The server's id.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function setMediaServer(int $mediaId, int $serverId): void
+    {
+        $this->db->setQuery(
+            $this->db->createQuery()
+                ->update($this->db->quoteName('#__bsms_mediafiles'))
+                ->set($this->db->quoteName('server_id') . ' = ' . $serverId)
+                ->where($this->db->quoteName('id') . ' = ' . $mediaId)
+        )->execute();
+    }
+
+    /**
      * Insert a location with a unique name.
      *
      * @param   bool  $modified  Whether to mark the row edited since import (a nonzero modified_by).
@@ -262,7 +306,7 @@ class CwmimportremoverTest extends IntegrationTestCase
         $name = $this->unique();
         $row  = (object) [
             'server_name' => $name,
-            'type'        => 'legacy',
+            'type'        => 'direct',
             'location_id' => $locationId,
             'params'      => '{}',
             'media'       => '{}',
@@ -1060,5 +1104,100 @@ class CwmimportremoverTest extends IntegrationTestCase
         }
 
         return null;
+    }
+
+    /**
+     * A server imported with its media file, both untouched, is deleted with it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testPlanDeletesAServerImportedWithItsMediaFile(): void
+    {
+        $teacherId = $this->seedTeacher();
+        $seriesId  = $this->seedSeries($teacherId);
+        $studyId   = $this->seedStudy($seriesId);
+        $tag       = $this->seedCleanSet($teacherId, $seriesId, $studyId);
+        $serverId  = $this->seedServer();
+        $mediaId   = $this->seedMediafile($studyId);
+
+        $this->setMediaServer($mediaId, $serverId);
+        Cwmimportmanifest::recordRow($tag, '#__bsms_servers', $serverId);
+        Cwmimportmanifest::recordRow($tag, '#__bsms_mediafiles', $mediaId);
+
+        $plan = (new Cwmimportremover())->plan($tag);
+
+        $this->assertSame('delete', $this->actionFor($plan, '#__bsms_servers', $serverId));
+        $this->assertSame('delete', $this->actionFor($plan, '#__bsms_mediafiles', $mediaId));
+    }
+
+    /**
+     * An imported server that a media file from outside the import now uses is
+     * kept, and says why.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testPlanKeepsAServerUsedByAMediaFileOutsideTheImport(): void
+    {
+        $tag      = 'cwm2191-tag-' . bin2hex(random_bytes(4));
+        $serverId = $this->seedServer();
+        $outside  = $this->seedMediafile($this->seedStudy($this->seedSeries($this->seedTeacher())));
+
+        $this->setMediaServer($outside, $serverId);
+        Cwmimportmanifest::recordRow($tag, '#__bsms_servers', $serverId);
+
+        $entry = $this->entryFor((new Cwmimportremover())->plan($tag), '#__bsms_servers', $serverId);
+
+        $this->assertSame('keep', $entry['action'] ?? null);
+        $this->assertSame('used by a media file outside this import', $entry['reason'] ?? null);
+    }
+
+    /**
+     * An imported server edited since, as when someone adds an API key, is kept.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testPlanKeepsAnEditedServer(): void
+    {
+        $tag      = 'cwm2191-tag-' . bin2hex(random_bytes(4));
+        $serverId = $this->seedServer(true);
+
+        Cwmimportmanifest::recordRow($tag, '#__bsms_servers', $serverId);
+
+        $entry = $this->entryFor((new Cwmimportremover())->plan($tag), '#__bsms_servers', $serverId);
+
+        $this->assertSame('keep', $entry['action'] ?? null);
+        $this->assertSame('edited since import', $entry['reason'] ?? null);
+    }
+
+    /**
+     * An imported server that a playlist uses is kept, and says why.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     */
+    public function testPlanKeepsAServerAPlaylistUses(): void
+    {
+        $tag      = 'cwm2191-tag-' . bin2hex(random_bytes(4));
+        $serverId = $this->seedServer();
+        $playlist = (object) ['title' => $this->unique(), 'alias' => $this->unique(), 'server_id' => $serverId, 'params' => '{}'];
+
+        $this->db->insertObject('#__bsms_playlists', $playlist, 'id');
+        Cwmimportmanifest::recordRow($tag, '#__bsms_servers', $serverId);
+
+        $entry = $this->entryFor((new Cwmimportremover())->plan($tag), '#__bsms_servers', $serverId);
+
+        $this->assertSame('keep', $entry['action'] ?? null);
+        $this->assertSame('used by a playlist', $entry['reason'] ?? null);
     }
 }

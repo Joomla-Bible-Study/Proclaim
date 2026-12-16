@@ -40,6 +40,7 @@ class CwmsetupwizardController extends BaseController
      * @since  __DEPLOY_VERSION__
      */
     private const array DEMO_CONFLICT_KEYS = [
+        'JBS_WIZARD_DEMO_CONTENT_CONFLICT_SERVERS_TITLE',
         'JBS_WIZARD_DEMO_CONTENT_CONFLICT_TEACHERS_TITLE',
         'JBS_WIZARD_DEMO_CONTENT_CONFLICT_TEACHERS_ALIAS',
         'JBS_WIZARD_DEMO_CONTENT_CONFLICT_SERIES_TITLE',

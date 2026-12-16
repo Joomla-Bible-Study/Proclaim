@@ -216,10 +216,8 @@ class CwmmediafileModel extends AdminModel
             // migrated.
             // $allowLegacyServer is a method parameter, not a $data key,
             // specifically so it can never be set by anything reachable from
-            // form or API input -- only a trusted internal caller (e.g. the
-            // demo-content importer, which deliberately seeds legacy-server
-            // media because that addon is the only one verified side-effect-
-            // free on save) can opt in.
+            // form or API input -- only a trusted internal caller can opt in.
+            // Core has none: the content importer brings its own servers.
             if (!$allowLegacyServer && $table->type === 'legacy') {
                 $recordId    = (int) ($data['id'] ?? 0);
                 $oldServerId = 0;

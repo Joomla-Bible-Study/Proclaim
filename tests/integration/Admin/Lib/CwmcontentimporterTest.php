@@ -8,6 +8,7 @@
 
 namespace CWM\Component\Proclaim\Tests\Integration\Admin\Lib;
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmserverMigrationHelper;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmcontentimporter;
 use CWM\Component\Proclaim\Administrator\Lib\CwmimportConflictException;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmimportmanifest;
@@ -298,7 +299,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
         $summary = (new Cwmcontentimporter($this->factory))->import($tag, $fixture['payload'], $fixture['dir']);
 
         $this->assertSame(
-            ['teachers' => 1, 'series' => 1, 'locations' => 0, 'messages' => 1, 'mediafiles' => 0, 'files' => 1],
+            ['servers' => 0, 'teachers' => 1, 'series' => 1, 'locations' => 0, 'messages' => 1, 'mediafiles' => 0, 'files' => 1],
             $summary
         );
 
@@ -813,28 +814,19 @@ class CwmcontentimporterTest extends IntegrationTestCase
     }
 
     /**
-     * Insert a published legacy server under a unique name.
+     * A servers section holding one server: source id 1, a unique name, and
+     * the given type.
      *
-     * @return  string  The name of a freshly seeded, uniquely-named server row.
+     * @param   string  $type  The server's type.
+     *
+     * @return  array  A list holding that one `servers[]` entry.
      *
      * @since   __DEPLOY_VERSION__
      * @throws  \Random\RandomException
      */
-    private function seedFixtureServer(): string
+    private function fixtureServers(string $type = 'direct'): array
     {
-        $name = 'cwm2187-test-server-' . bin2hex(random_bytes(4));
-
-        $server = (object) [
-            'server_name' => $name,
-            'type'        => 'legacy',
-            'params'      => '{}',
-            'media'       => '{}',
-            'published'   => 1,
-            'access'      => 1,
-        ];
-        $this->db->insertObject('#__bsms_servers', $server, 'id');
-
-        return $name;
+        return [['id' => 1, 'server_name' => 'CWM2191 Test Server ' . bin2hex(random_bytes(4)), 'type' => $type]];
     }
 
     /**
@@ -862,6 +854,48 @@ class CwmcontentimporterTest extends IntegrationTestCase
     }
 
     /**
+     * A server entry becomes a server of its type with no params, published,
+     * recorded in the manifest, and left out of the servers a legacy
+     * migration or the setup wizard would reuse.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     * @throws  \JsonException
+     */
+    public function testImportsAServerWithNoParams(): void
+    {
+        $this->skipUnlessContentPluginsResolve();
+
+        $tag    = 'cwm2191-test-' . bin2hex(random_bytes(4));
+        $server = $this->fixtureServers('direct')[0];
+
+        $summary = (new Cwmcontentimporter($this->factory))->import($tag, ['servers' => [$server]], $this->fixture()['dir']);
+
+        $this->assertSame(1, $summary['servers']);
+
+        $ids = Cwmimportmanifest::rowsForTag($tag)['#__bsms_servers'] ?? [];
+        $this->assertCount(1, $ids);
+
+        $row = $this->db->setQuery(
+            $this->db->createQuery()
+                ->select($this->db->quoteName(['server_name', 'type', 'published', 'params', 'modified_by']))
+                ->from($this->db->quoteName('#__bsms_servers'))
+                ->where($this->db->quoteName('id') . ' = ' . (int) $ids[0])
+        )->loadAssoc();
+
+        $this->assertSame($server['server_name'], $row['server_name']);
+        $this->assertSame('direct', trim($row['type']));
+        $this->assertSame(1, (int) $row['published']);
+        $this->assertSame([], json_decode((string) $row['params'] ?: '{}', true));
+        $this->assertSame(0, (int) $row['modified_by']);
+
+        $reusable = CwmserverMigrationHelper::getExistingServersByType()['direct'] ?? [];
+        $this->assertNotContains((int) $ids[0], array_column($reusable, 'id'));
+    }
+
+    /**
      * A media file whose study_id matches no message in the payload is refused, and nothing is
      * recorded under the tag.
      *
@@ -875,11 +909,12 @@ class CwmcontentimporterTest extends IntegrationTestCase
     {
         $tag     = 'cwm2187-test-' . bin2hex(random_bytes(4));
         $payload = [
+            'servers'    => $this->fixtureServers(),
             'messages'   => $this->fixtureMessageOnly(),
             'mediafiles' => [[
-                'study_id'    => 999,
-                'server_name' => $this->seedFixtureServer(),
-                'params'      => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
+                'study_id'  => 999,
+                'server_id' => 1,
+                'params'    => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
             ]],
         ];
 
@@ -894,7 +929,123 @@ class CwmcontentimporterTest extends IntegrationTestCase
     }
 
     /**
-     * A media file whose server name matches no server on the site is refused, and nothing is
+     * A media file whose server_id matches no server in the payload is refused,
+     * and nothing is recorded under the tag.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     * @throws  \JsonException
+     */
+    public function testRejectsAMediaFileWhoseServerIdMatchesNoServer(): void
+    {
+        $tag     = 'cwm2191-test-' . bin2hex(random_bytes(4));
+        $payload = [
+            'servers'    => $this->fixtureServers(),
+            'messages'   => $this->fixtureMessageOnly(),
+            'mediafiles' => [[
+                'study_id'  => 1,
+                'server_id' => 5,
+                'params'    => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
+            ]],
+        ];
+
+        try {
+            (new Cwmcontentimporter($this->factory))->import($tag, $payload, $this->fixture()['dir']);
+            $this->fail('Expected a RuntimeException.');
+        } catch (\RuntimeException $e) {
+            $this->assertMatchesRegularExpression('/server_id 5 does not match any servers\[]\.id/', $e->getMessage());
+        }
+
+        $this->assertFalse(Cwmimportmanifest::exists($tag));
+    }
+
+    /**
+     * A media file that names a server the way earlier payloads did, by the
+     * name of one already on the site, is refused: an import brings its own.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     * @throws  \JsonException
+     */
+    public function testRejectsAMediaFileNamingASiteServer(): void
+    {
+        $tag     = 'cwm2191-test-' . bin2hex(random_bytes(4));
+        $payload = [
+            'messages'   => $this->fixtureMessageOnly(),
+            'mediafiles' => [[
+                'study_id'    => 1,
+                'server_name' => 'Legacy YouTube',
+                'params'      => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
+            ]],
+        ];
+
+        try {
+            (new Cwmcontentimporter($this->factory))->import($tag, $payload, $this->fixture()['dir']);
+            $this->fail('Expected a RuntimeException.');
+        } catch (\RuntimeException $e) {
+            $this->assertMatchesRegularExpression('/mediafiles\[0]\.server_id must be an integer/', $e->getMessage());
+        }
+
+        $this->assertFalse(Cwmimportmanifest::exists($tag));
+    }
+
+    /**
+     * Server entries an import refuses, with the message that names why.
+     *
+     * @return  array<string, array{array<string, mixed>, string}>  The entry, a pattern for the message
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function badServers(): array
+    {
+        return [
+            'a legacy server'    => [['type' => 'legacy'], '/servers\[0]\.type must be one of: youtube, direct/'],
+            'a local server'     => [['type' => 'local'], '/servers\[0]\.type must be one of: youtube, direct/'],
+            'no type'            => [['type' => null], '/servers\[0]\.type must be one of/'],
+            'params given'       => [['params' => ['api_key' => 'x']], '/servers\[0] has unrecognised key\(s\): params/'],
+            'no id'              => [['id' => 0], '/servers\[0] is missing a positive integer id/'],
+            'markup in the name' => [['server_name' => 'Demo <b>YouTube</b>'], '/servers\[0]\.server_name must be non-empty plain text/'],
+            'a script-like name' => [['server_name' => 'Demo onload=x'], '/servers\[0]\.server_name must be non-empty plain text/'],
+            'an empty name'      => [['server_name' => ''], '/servers\[0]\.server_name must be non-empty plain text/'],
+            'a name too long'    => [['server_name' => str_repeat('a', 251)], '/servers\[0]\.server_name must be non-empty plain text/'],
+        ];
+    }
+
+    /**
+     * A server entry that isn't a YouTube or Direct server with a plain-text
+     * name and nothing else is refused, and nothing is recorded under the tag.
+     *
+     * @param   array<string, mixed>  $change   What differs from a valid entry
+     * @param   string                $pattern  A pattern the refusal's message matches
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     * @throws  \JsonException
+     */
+    #[DataProvider('badServers')]
+    public function testRejectsABadServer(array $change, string $pattern): void
+    {
+        $tag     = 'cwm2191-test-' . bin2hex(random_bytes(4));
+        $payload = ['servers' => [array_merge($this->fixtureServers()[0], $change)]];
+
+        try {
+            (new Cwmcontentimporter($this->factory))->import($tag, $payload, $this->fixture()['dir']);
+            $this->fail('Expected a RuntimeException.');
+        } catch (\RuntimeException $e) {
+            $this->assertMatchesRegularExpression($pattern, $e->getMessage());
+        }
+
+        $this->assertFalse(Cwmimportmanifest::exists($tag));
+    }
+
+    /**
+     * Two servers in one payload with the same name are refused, and nothing is
      * recorded under the tag.
      *
      * @return  void
@@ -903,31 +1054,28 @@ class CwmcontentimporterTest extends IntegrationTestCase
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
-    public function testRejectsAMediaFileWhenTheServerNameMatchesNoServer(): void
+    public function testRejectsTwoServersWithTheSameName(): void
     {
-        $tag     = 'cwm2187-test-' . bin2hex(random_bytes(4));
-        $payload = [
-            'messages'   => $this->fixtureMessageOnly(),
-            'mediafiles' => [[
-                'study_id'    => 1,
-                'server_name' => 'cwm2187-no-such-server',
-                'params'      => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
-            ]],
-        ];
+        $tag    = 'cwm2191-test-' . bin2hex(random_bytes(4));
+        $server = $this->fixtureServers()[0];
 
         try {
-            (new Cwmcontentimporter($this->factory))->import($tag, $payload, $this->fixture()['dir']);
+            (new Cwmcontentimporter($this->factory))->import(
+                $tag,
+                ['servers' => [$server, ['id' => 2] + $server]],
+                $this->fixture()['dir']
+            );
             $this->fail('Expected a RuntimeException.');
         } catch (\RuntimeException $e) {
-            $this->assertMatchesRegularExpression('/must match exactly one existing server/', $e->getMessage());
+            $this->assertMatchesRegularExpression('/servers\[1] reuses server_name/', $e->getMessage());
         }
 
         $this->assertFalse(Cwmimportmanifest::exists($tag));
     }
 
     /**
-     * A media file whose server name is shared by two servers on the site is refused, and
-     * nothing is recorded under the tag.
+     * A server named like one already on the site is refused as a conflict,
+     * and nothing is recorded under the tag.
      *
      * @return  void
      *
@@ -935,80 +1083,26 @@ class CwmcontentimporterTest extends IntegrationTestCase
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
-    public function testRejectsAMediaFileWhenTheServerNameMatchesMoreThanOneServer(): void
+    public function testRejectsAServerNamedLikeOneOnTheSite(): void
     {
-        $duplicateName = 'cwm2187-dupe-server-' . bin2hex(random_bytes(4));
-
-        for ($i = 0; $i < 2; $i++) {
-            $server = (object) [
-                'server_name' => $duplicateName,
-                'type'        => 'legacy',
-                'params'      => '{}',
-                'media'       => '{}',
-                'published'   => 1,
-                'access'      => 1,
-            ];
-            $this->db->insertObject('#__bsms_servers', $server, 'id');
-        }
-
-        $tag     = 'cwm2187-test-' . bin2hex(random_bytes(4));
-        $payload = [
-            'messages'   => $this->fixtureMessageOnly(),
-            'mediafiles' => [[
-                'study_id'    => 1,
-                'server_name' => $duplicateName,
-                'params'      => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
-            ]],
-        ];
-
-        try {
-            (new Cwmcontentimporter($this->factory))->import($tag, $payload, $this->fixture()['dir']);
-            $this->fail('Expected a RuntimeException.');
-        } catch (\RuntimeException $e) {
-            $this->assertMatchesRegularExpression('/must match exactly one existing server/', $e->getMessage());
-        }
-
-        $this->assertFalse(Cwmimportmanifest::exists($tag));
-    }
-
-    /**
-     * A media file on a local server is refused, since only legacy servers are importable, and
-     * nothing is recorded under the tag.
-     *
-     * @return  void
-     *
-     * @since   __DEPLOY_VERSION__
-     * @throws  \Random\RandomException
-     * @throws  \JsonException
-     */
-    public function testRejectsAMediaFileOnAServerTypeOtherThanLegacy(): void
-    {
-        $name   = 'cwm2187-local-server-' . bin2hex(random_bytes(4));
-        $server = (object) [
-            'server_name' => $name,
-            'type'        => 'local',
+        $server = $this->fixtureServers()[0];
+        $row    = (object) [
+            'server_name' => $server['server_name'],
+            'type'        => 'direct',
             'params'      => '{}',
             'media'       => '{}',
             'published'   => 1,
             'access'      => 1,
         ];
-        $this->db->insertObject('#__bsms_servers', $server, 'id');
+        $this->db->insertObject('#__bsms_servers', $row, 'id');
 
-        $tag     = 'cwm2187-test-' . bin2hex(random_bytes(4));
-        $payload = [
-            'messages'   => $this->fixtureMessageOnly(),
-            'mediafiles' => [[
-                'study_id'    => 1,
-                'server_name' => $name,
-                'params'      => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
-            ]],
-        ];
+        $tag = 'cwm2191-test-' . bin2hex(random_bytes(4));
 
         try {
-            (new Cwmcontentimporter($this->factory))->import($tag, $payload, $this->fixture()['dir']);
-            $this->fail('Expected a RuntimeException.');
-        } catch (\RuntimeException $e) {
-            $this->assertMatchesRegularExpression('/only legacy servers are importable/', $e->getMessage());
+            (new Cwmcontentimporter($this->factory))->import($tag, ['servers' => [$server]], $this->fixture()['dir']);
+            $this->fail('Expected a CwmimportConflictException.');
+        } catch (CwmimportConflictException $e) {
+            $this->assertSame(['servers', 'title', $server['server_name']], [$e->section, $e->field, $e->value]);
         }
 
         $this->assertFalse(Cwmimportmanifest::exists($tag));
@@ -1028,11 +1122,12 @@ class CwmcontentimporterTest extends IntegrationTestCase
     {
         $tag     = 'cwm2187-test-' . bin2hex(random_bytes(4));
         $payload = [
+            'servers'    => $this->fixtureServers(),
             'messages'   => $this->fixtureMessageOnly(),
             'mediafiles' => [[
-                'study_id'    => 1,
-                'server_name' => $this->seedFixtureServer(),
-                'params'      => [
+                'study_id'  => 1,
+                'server_id' => 1,
+                'params'    => [
                     'filename'      => 'test.mp3',
                     'size'          => 5000,
                     'mime_type'     => 'audio/mpeg',
@@ -1066,12 +1161,13 @@ class CwmcontentimporterTest extends IntegrationTestCase
     {
         $tag     = 'cwm2187-test-' . bin2hex(random_bytes(4));
         $payload = [
+            'servers'    => $this->fixtureServers(),
             'messages'   => $this->fixtureMessageOnly(),
             'mediafiles' => [[
-                'study_id'    => 1,
-                'server_name' => $this->seedFixtureServer(),
-                'podcast_id'  => [999999],
-                'params'      => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
+                'study_id'   => 1,
+                'server_id'  => 1,
+                'podcast_id' => [999999],
+                'params'     => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
             ]],
         ];
 
@@ -1099,11 +1195,12 @@ class CwmcontentimporterTest extends IntegrationTestCase
     {
         $tag     = 'cwm2187-test-' . bin2hex(random_bytes(4));
         $payload = [
+            'servers'    => $this->fixtureServers(),
             'messages'   => $this->fixtureMessageOnly(),
             'mediafiles' => [[
-                'study_id'    => 1,
-                'server_name' => $this->seedFixtureServer(),
-                'params'      => [
+                'study_id'  => 1,
+                'server_id' => 1,
+                'params'    => [
                     'filename'              => 'test.mp3',
                     'size'                  => 5000,
                     'mime_type'             => 'audio/mpeg',
@@ -1137,11 +1234,12 @@ class CwmcontentimporterTest extends IntegrationTestCase
     {
         $tag     = 'cwm2187-test-' . bin2hex(random_bytes(4));
         $payload = [
+            'servers'    => $this->fixtureServers(),
             'messages'   => $this->fixtureMessageOnly(),
             'mediafiles' => [[
-                'study_id'    => 1,
-                'server_name' => $this->seedFixtureServer(),
-                'params'      => [
+                'study_id'  => 1,
+                'server_id' => 1,
+                'params'    => [
                     'filename'      => 'test.mp3',
                     'size'          => 5000,
                     'mime_type'     => 'audio/mpeg',
@@ -1200,11 +1298,12 @@ class CwmcontentimporterTest extends IntegrationTestCase
     {
         $tag     = 'cwm-credit-test-' . bin2hex(random_bytes(4));
         $payload = [
+            'servers'    => $this->fixtureServers(),
             'messages'   => $this->fixtureMessageOnly(),
             'mediafiles' => [[
-                'study_id'    => 1,
-                'server_name' => $this->seedFixtureServer(),
-                'params'      => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5] + $credit,
+                'study_id'  => 1,
+                'server_id' => 1,
+                'params'    => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5] + $credit,
             ]],
         ];
 
@@ -1232,24 +1331,24 @@ class CwmcontentimporterTest extends IntegrationTestCase
     public function testAcceptsAPlainTextCreditWithAnHttpsLink(): void
     {
         $tag     = 'cwm-credit-test-' . bin2hex(random_bytes(4));
-        $server  = $this->seedFixtureServer();
         $media   = ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5];
         $payload = [
+            'servers'    => $this->fixtureServers(),
             'messages'   => $this->fixtureMessageOnly(),
             'mediafiles' => [
                 [
-                    'study_id'    => 1,
-                    'server_name' => $server,
-                    'params'      => $media + [
+                    'study_id'  => 1,
+                    'server_id' => 1,
+                    'params'    => $media + [
                         'credit'     => 'Video courtesy of Jesus Film Project®',
                         'credit_url' => 'https://www.jesusfilm.org',
                     ],
                 ],
                 [
-                    'study_id'    => 1,
-                    'server_name' => $server,
-                    'podcast_id'  => [999999],
-                    'params'      => $media,
+                    'study_id'   => 1,
+                    'server_id'  => 1,
+                    'podcast_id' => [999999],
+                    'params'     => $media,
                 ],
             ],
         ];
@@ -1334,10 +1433,11 @@ class CwmcontentimporterTest extends IntegrationTestCase
     {
         $tag     = 'cwm2187-test-' . bin2hex(random_bytes(4));
         $payload = [
+            'servers'    => $this->fixtureServers(),
             'messages'   => $this->fixtureMessageOnly(),
             'mediafiles' => [[
-                'study_id'    => 1,
-                'server_name' => $this->seedFixtureServer(),
+                'study_id'  => 1,
+                'server_id' => 1,
                 // size is well under the 1000 floor CWMAddon::needsDetection()
                 // requires to consider it "already known".
                 'params' => ['filename' => 'test.mp3', 'size' => 10, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
@@ -1372,8 +1472,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      */
     public function testAnOrphanedMediaFileRowIsStillRecordedInTheManifestWhenSaveFails(): void
     {
-        $tag        = 'cwm2187-test-' . bin2hex(random_bytes(4));
-        $serverName = $this->seedFixtureServer();
+        $tag = 'cwm2187-test-' . bin2hex(random_bytes(4));
 
         $messageModel = $this->createStub(AdminModel::class);
         $messageModel->method('save')->willReturn(true);
@@ -1398,11 +1497,12 @@ class CwmcontentimporterTest extends IntegrationTestCase
         );
 
         $payload = [
+            'servers'    => $this->fixtureServers(),
             'messages'   => $this->fixtureMessageOnly(),
             'mediafiles' => [[
-                'study_id'    => 1,
-                'server_name' => $serverName,
-                'params'      => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
+                'study_id'  => 1,
+                'server_id' => 1,
+                'params'    => ['filename' => 'test.mp3', 'size' => 5000, 'mime_type' => 'audio/mpeg', 'media_minutes' => 5],
             ]],
         ];
 
