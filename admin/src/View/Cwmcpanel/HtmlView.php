@@ -15,6 +15,8 @@ use CWM\Component\Proclaim\Administrator\Health\Check\LegacyServersCheck;
 use CWM\Component\Proclaim\Administrator\Health\HealthQuietStore;
 use CWM\Component\Proclaim\Administrator\Helper\CwmcountHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmserverMigrationHelper;
+use CWM\Component\Proclaim\Administrator\Lib\Cwmdemocontent;
+use CWM\Component\Proclaim\Administrator\Lib\Cwmimportremover;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmstats;
 use CWM\Component\Proclaim\Administrator\Model\CwmcpanelModel;
 use Joomla\CMS\Component\ComponentHelper;
@@ -90,6 +92,16 @@ class HtmlView extends BaseHtmlView
     public bool $serverMigrationQuiet = false;
 
     /**
+     * What removing the setup wizard's demo content would do, while it is
+     * installed and the user may remove it; otherwise null. See
+     * {@see Cwmdemocontent::describe()}.
+     *
+     * @var    array{delete: array<string, int>, keep: list<array{type: string, name: string, reason: string}>}|null
+     * @since  __DEPLOY_VERSION__
+     */
+    public ?array $demoContent = null;
+
+    /**
      * The model state
      *
      * @var      ?Registry
@@ -157,6 +169,11 @@ class HtmlView extends BaseHtmlView
         if ($user && $user->authorise('core.admin', 'com_proclaim')) {
             $this->pendingServerMigration = CwmserverMigrationHelper::countPendingMigration();
             $this->serverMigrationQuiet   = HealthQuietStore::isQuiet((new LegacyServersCheck())->run());
+
+            // Removing the demo content is the wizard's own action, so the same check.
+            if (Cwmdemocontent::isInstalled()) {
+                $this->demoContent = Cwmdemocontent::describe((new Cwmimportremover())->plan(Cwmdemocontent::TAG));
+            }
         }
 
         // Display the template

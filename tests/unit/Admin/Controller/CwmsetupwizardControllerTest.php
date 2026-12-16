@@ -233,4 +233,34 @@ class CwmsetupwizardControllerTest extends ProclaimTestCase
 
         return (new \ReflectionMethod($controller, 'demoConflictWarning'))->invoke($controller, $conflict);
     }
+
+    /**
+     * The removal task is allowed, checks the form token and core.admin before
+     * it removes anything, and works out its own plan rather than reading one
+     * from the request.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testRemoveDemoContentChecksTokenAndPermissionFirst(): void
+    {
+        $source = (string) file_get_contents(\dirname(__DIR__, 4) . '/admin/src/Controller/CwmsetupwizardController.php');
+
+        $this->assertMatchesRegularExpression('/\$allowed = \[[^\]]*\'removeDemoContent\'/', $source);
+
+        $body = substr($source, (int) strpos($source, 'public function removeDemoContent'));
+        $body = substr($body, 0, (int) strpos($body, "\n    }"));
+
+        $tokenAt  = strpos($body, '$this->checkToken()');
+        $aclAt    = strpos($body, "authorise('core.admin', 'com_proclaim')");
+        $removeAt = strpos($body, 'Cwmdemocontent::remove()');
+
+        $this->assertNotFalse($tokenAt);
+        $this->assertNotFalse($aclAt);
+        $this->assertNotFalse($removeAt);
+        $this->assertLessThan($removeAt, $tokenAt);
+        $this->assertLessThan($removeAt, $aclAt);
+        $this->assertStringNotContainsString('getInput()', $body, 'The plan comes from the server, never the request.');
+    }
 }

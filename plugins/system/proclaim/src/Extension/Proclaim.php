@@ -15,9 +15,11 @@ namespace CWM\Plugin\System\Proclaim\Extension;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Console\ImportCommand;
+use CWM\Component\Proclaim\Administrator\Console\RemoveImportCommand;
 use CWM\Component\Proclaim\Administrator\Helper\CwmDebug;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlogHelper;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmcontentimporter;
+use CWM\Component\Proclaim\Administrator\Lib\Cwmimportremover;
 use Joomla\Application\ApplicationEvents;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Application\ConsoleApplication;
@@ -266,6 +268,11 @@ final class Proclaim extends CMSPlugin implements SubscriberInterface
 
         $app->addCommand(new ImportCommand(
             new Cwmcontentimporter(null),
+            Factory::getContainer()->get(DatabaseInterface::class)
+        ));
+
+        $app->addCommand(new RemoveImportCommand(
+            new Cwmimportremover(null),
             Factory::getContainer()->get(DatabaseInterface::class)
         ));
     }

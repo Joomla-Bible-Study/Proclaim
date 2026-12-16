@@ -15,6 +15,8 @@ namespace CWM\Component\Proclaim\Administrator\Controller;
 
 use CWM\Component\Proclaim\Administrator\Controller\Trait\CwmJsonResponseTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmproclaimHelper;
+use CWM\Component\Proclaim\Administrator\Lib\Cwmdemocontent;
+use CWM\Component\Proclaim\Administrator\Lib\Cwmimportremover;
 use CWM\Component\Proclaim\Administrator\Model\CwmsetupwizardModel;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -75,7 +77,7 @@ class CwmsetupwizardController extends BaseController
      */
     public function execute($task): mixed
     {
-        $allowed = ['display', 'apply', 'applyAi', 'dismiss', 'dismissAi', 'dismissChecklist', 'getStepData'];
+        $allowed = ['display', 'apply', 'applyAi', 'dismiss', 'dismissAi', 'dismissChecklist', 'getStepData', 'removeDemoContent'];
 
         if (!\in_array($task, $allowed, true)) {
             $task = 'display';
@@ -409,6 +411,73 @@ class CwmsetupwizardController extends BaseController
         $model->dismissChecklist();
 
         $this->setRedirect('index.php?option=com_proclaim&view=cwmcpanel');
+    }
+
+    /**
+     * Remove the demo content the wizard imported, then return to the control
+     * panel with what was deleted and what was kept.
+     *
+     * The removal works out its own plan; nothing from the request names what
+     * to delete.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    public function removeDemoContent(): void
+    {
+        $this->checkToken();
+
+        $app = Factory::getApplication();
+
+        if (!$app->getIdentity()->authorise('core.admin', 'com_proclaim')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $this->setRedirect('index.php?option=com_proclaim&view=cwmcpanel');
+
+        if (!Cwmdemocontent::isInstalled()) {
+            $app->enqueueMessage(Text::_('JBS_CPL_DEMO_CONTENT_NONE'), 'info');
+
+            return;
+        }
+
+        try {
+            $result = Cwmdemocontent::remove();
+        } catch (\Throwable $e) {
+            $app->enqueueMessage(Text::sprintf('JBS_CPL_DEMO_CONTENT_FAILED', htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8')), 'error');
+
+            return;
+        }
+
+        $app->enqueueMessage(Text::plural('JBS_CPL_DEMO_CONTENT_REMOVED_N', $result['removed']), 'message');
+
+        $refused = [];
+        $kept    = [];
+
+        foreach ($result['kept'] as $entry) {
+            // A kept record's image files are kept with it; name the records.
+            if ($entry['type'] === 'files') {
+                continue;
+            }
+
+            $line = htmlspecialchars($entry['name'], ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars($entry['reason'], ENT_QUOTES, 'UTF-8') . ')';
+
+            if (\in_array($entry['reason'], [Cwmimportremover::REASON_REFUSED, Cwmimportremover::REASON_NOT_IMPORTED], true)) {
+                $refused[] = $line;
+            } else {
+                $kept[] = $line;
+            }
+        }
+
+        if ($kept !== []) {
+            $app->enqueueMessage(Text::sprintf('JBS_CPL_DEMO_CONTENT_KEPT', implode('; ', $kept)), 'info');
+        }
+
+        if ($result['retry']) {
+            $app->enqueueMessage(Text::sprintf('JBS_CPL_DEMO_CONTENT_RETRY', implode('; ', $refused)), 'warning');
+        }
     }
 
     /**

@@ -371,6 +371,58 @@ echo Route::_('index.php?option=com_proclaim&view=cpanel'); ?>" method="post" na
                 </div>
             </div>
         <?php endif; ?>
+        <?php if ($this->demoContent !== null) :
+            $demoTypes = [
+                '#__bsms_teachers'   => 'JBS_CMN_TEACHERS',
+                '#__bsms_series'     => 'JBS_CMN_SERIES',
+                '#__bsms_studies'    => 'JBS_CMN_MESSAGES',
+                '#__bsms_locations'  => 'JBS_CMN_LOCATIONS',
+                '#__bsms_mediafiles' => 'JBS_CMN_MEDIA_FILES',
+                '#__bsms_servers'    => 'JBS_CMN_SERVERS',
+                'files'              => 'JBS_CPL_DEMO_CONTENT_FILES',
+            ];
+            ?>
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <span class="icon-info-circle" aria-hidden="true"></span>
+                    <strong><?php echo Text::_('JBS_CPL_DEMO_CONTENT_TITLE'); ?></strong>
+                    <p class="mb-2"><?php echo Text::_('JBS_CPL_DEMO_CONTENT_DESC'); ?></p>
+                    <?php // A details element, not a script: the plan shows before the button that acts on it. ?>
+                    <details>
+                        <summary class="btn btn-secondary btn-sm"><?php echo Text::_('JBS_CPL_DEMO_CONTENT_REVIEW'); ?></summary>
+                        <div class="mt-2">
+                            <?php if ($this->demoContent['delete'] !== []) : ?>
+                                <p class="mb-1"><?php echo Text::_('JBS_CPL_DEMO_CONTENT_DELETES'); ?></p>
+                                <ul class="mb-2">
+                                    <?php foreach ($this->demoContent['delete'] as $type => $count) : ?>
+                                        <li><?php echo Text::_($demoTypes[$type] ?? 'JBS_CPL_DEMO_CONTENT_FILES'); ?>: <?php echo (int) $count; ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                            <?php
+                            // Records only: a kept record's image files are kept with it.
+                            $keptRecords = array_filter($this->demoContent['keep'], static fn (array $kept): bool => $kept['type'] !== 'files');
+                            ?>
+                            <?php if ($keptRecords !== []) : ?>
+                                <p class="mb-1"><?php echo Text::_('JBS_CPL_DEMO_CONTENT_KEEPS'); ?></p>
+                                <ul class="mb-2">
+                                    <?php foreach ($keptRecords as $kept) : ?>
+                                        <li><?php echo htmlspecialchars($kept['name'], ENT_QUOTES, 'UTF-8'); ?>
+                                            <span class="text-body-secondary">(<?php echo htmlspecialchars($kept['reason'], ENT_QUOTES, 'UTF-8'); ?>)</span></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                            <form action="<?php echo Route::_('index.php?option=com_proclaim&task=cwmsetupwizard.removeDemoContent'); ?>" method="post">
+                                <?php echo HTMLHelper::_('form.token'); ?>
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <?php echo Text::_('JBS_CPL_DEMO_CONTENT_REMOVE'); ?>
+                                </button>
+                            </form>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        <?php endif; ?>
         <?php
             // Database schema out-of-sync warning
             $schemaGap = CwmupgradeHelper::isSchemaOutOfDate();

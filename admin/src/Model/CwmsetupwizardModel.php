@@ -18,6 +18,7 @@ use CWM\Component\Proclaim\Administrator\Helper\Cwmalias;
 use CWM\Component\Proclaim\Administrator\Helper\CwmDebug;
 use CWM\Component\Proclaim\Administrator\Helper\CwmsetupwizardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmstudyteacherHelper;
+use CWM\Component\Proclaim\Administrator\Lib\Cwmdemocontent;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmdemocontentfetcher;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmimportmanifest;
 use Joomla\CMS\Date\Date;
@@ -60,7 +61,7 @@ class CwmsetupwizardModel extends BaseDatabaseModel
      * @var string
      * @since  __DEPLOY_VERSION__
      */
-    private const string DEMO_CONTENT_TAG = 'wizard-remote-demo-content';
+    private const string DEMO_CONTENT_TAG = Cwmdemocontent::TAG;
 
     /**
      * The AI providers the wizard offers, the first being the default.

@@ -61,6 +61,29 @@ class Cwmimportmanifest
     }
 
     /**
+     * Every import set recorded on this site, with how many rows and files
+     * each still holds.
+     *
+     * @return  array<string, int>  Import tag => recorded entries, by tag
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    public static function tags(): array
+    {
+        $db = self::db();
+
+        $rows = $db->setQuery(
+            $db->createQuery()
+                ->select([$db->quoteName('import_tag'), 'COUNT(*) AS ' . $db->quoteName('entries')])
+                ->from($db->quoteName('#__bsms_import_manifest'))
+                ->group($db->quoteName('import_tag'))
+                ->order($db->quoteName('import_tag'))
+        )->loadAssocList('import_tag', 'entries');
+
+        return array_map('intval', $rows ?: []);
+    }
+
+    /**
      * Record a database row created by a tagged import.
      *
      * @param   string  $tag        The import tag.
