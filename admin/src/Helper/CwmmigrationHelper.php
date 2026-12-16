@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Lib\CwmscriptureMigration;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
@@ -1528,13 +1529,31 @@ class CwmmigrationHelper
     }
 
     /**
+     * Retire every legacy column on `#__bsms_studies`: the flat scripture
+     * columns and the teacher column, each copied into its junction table
+     * before it is dropped. Install and update do this in postflight; a restore
+     * must too, because a backup from before 10.5.8 brings the columns back,
+     * hides its references until they move, and leaves the site failing the
+     * next update's minimum-version check.
+     *
+     * Safe to call whenever: each part returns at once when its columns are gone.
+     *
+     * @return  int  References and attributions moved into the junctions
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function retireLegacyStudyColumns(): int
+    {
+        return CwmscriptureMigration::retireLegacyColumns() + self::retireLegacyTeacherColumn();
+    }
+
+    /**
      * Move the legacy teacher column into the junction and drop it.
      *
      * ⚠️ Deliberately not in migration SQL. Joomla's ChangeSet builds a check
      * only for ALTER TABLE, CREATE TABLE and RENAME TABLE, so an INSERT beside a
      * DROP COLUMN is skipped while the drop is replayed -- Database Maintenance
-     * → Fix, and the 9.x upgrade wizard, would run the drop alone and lose every
-     * teacher attribution.
+     * → Fix would run the drop alone and lose every teacher attribution.
      *
      * Safe to call whenever: it returns immediately once the column is gone.
      *

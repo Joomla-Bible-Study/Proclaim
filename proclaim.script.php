@@ -132,15 +132,16 @@ class com_proclaimInstallerScript extends InstallerScript
     /**
      * The oldest release this one can update a site from.
      *
-     * 10.5.8 is where CwmscriptureMigration::retireLegacyColumns() shipped --
-     * the routine that moved the flat scripture columns on `#__bsms_studies`
-     * into the junction table before dropping them. 11.0 removed that routine
-     * along with the 9.x upgrade path, so a site that has not been through it
-     * would lose those references.
+     * 10.5.8 is the first release whose update ran
+     * CwmscriptureMigration::retireLegacyColumns(), which moves the flat
+     * scripture columns on `#__bsms_studies` into the junction table and drops
+     * them. 11.0 removed the 9.x upgrade path and supports updates only from
+     * sites that have been through that move. postflight still runs the
+     * routine, and a restore runs it too, so it remains a safety net, not the
+     * supported path.
      *
-     * Declared rather than waited for: without a stated minimum the removal is
-     * blocked until every site in the field happens to have updated, which is
-     * never. A two-step upgrade is an ordinary thing to ask for.
+     * Declared rather than waited for: a stated minimum turns "every site in
+     * the field has updated", which is never, into an ordinary two-step upgrade.
      *
      * @var    string
      * @since  __DEPLOY_VERSION__
@@ -377,6 +378,9 @@ class com_proclaimInstallerScript extends InstallerScript
         '/administrator/language/no-NO/no-NO.com_proclaim.sys.ini',
         '/administrator/language/no-NO/no-NO.guidedtours.com_proclaim_getting_started.ini',
         '/administrator/language/no-NO/no-NO.guidedtours.com_proclaim_whats_new_10_1.ini',
+
+        // The 9.x template post-install check, which nothing registers any more.
+        '/administrator/components/com_proclaim/postinstall/template.php',
     ];
 
     /**
@@ -831,17 +835,11 @@ class com_proclaimInstallerScript extends InstallerScript
     /**
      * Refuse an upgrade from a release this one cannot safely migrate.
      *
-     * 11.0 dropped the 9.x upgrade path and, with it,
-     * CwmscriptureMigration::retireLegacyColumns(). That routine moved the flat
-     * scripture columns on `#__bsms_studies` into the junction table before
-     * dropping them. Nothing in 11.0 does that any more, so a site arriving with
-     * those columns still populated would have them silently left behind -- the
-     * data loss the retirement was written to prevent.
-     *
-     * The retirement shipped in 10.5.8, so that is the minimum supported source.
-     * A site older than this updates to a current 10.5.x first and then to 11.0,
-     * which is an ordinary two-step upgrade and the only one where the
-     * retirement is guaranteed to have run.
+     * 11.0 dropped the 9.x upgrade path and supports updates only from 10.5.8,
+     * the first release whose update moved the flat scripture columns on
+     * `#__bsms_studies` into the junction table and dropped them (see
+     * {@see MINIMUM_UPGRADE_SOURCE}). A site older than this updates to a
+     * current 10.5.x first and then to 11.0, an ordinary two-step upgrade.
      *
      * Two checks, because they fail differently:
      *
@@ -862,14 +860,16 @@ class com_proclaimInstallerScript extends InstallerScript
     {
         // The precondition itself, asked first because it is the authoritative
         // one: if the columns are gone the data was moved, whatever the version
-        // says. Cheap -- one information_schema lookup, only on the update route.
-        if (!CwmdbHelper::columnExists('#__bsms_studies', 'booknumber')) {
+        // says. Asked of the database driver, not a component helper: preflight
+        // runs against the installed release's classes, and 10.5.8's CwmdbHelper
+        // has no columnExists().
+        if (!$this->studiesStillHaveScriptureColumns()) {
             return true;
         }
 
         $from = $this->fromVersion !== '' ? $this->fromVersion : 'an unrecorded version';
 
-        $this->abortUnsupportedSource(sprintf(
+        $this->abortUnsupportedSource(\sprintf(
             'This release of Proclaim cannot update a site running %s: #__bsms_studies still '
             . 'carries the legacy scripture columns, so the references they hold have not been '
             . 'moved into #__bsms_study_scriptures yet. It requires %s or newer. Update to the '
@@ -880,6 +880,26 @@ class com_proclaimInstallerScript extends InstallerScript
         ));
 
         return false;
+    }
+
+    /**
+     * Whether `#__bsms_studies` still has the legacy `booknumber` column, read
+     * through Joomla's database driver only, so it works whatever release of
+     * Proclaim is installed when preflight runs.
+     *
+     * @return  bool  True when the column is there; false when it is gone or the table is.
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private function studiesStillHaveScriptureColumns(): bool
+    {
+        try {
+            $columns = Factory::getContainer()->get(DatabaseInterface::class)->getTableColumns('#__bsms_studies');
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return \array_key_exists('booknumber', $columns);
     }
 
     /**
@@ -2571,6 +2591,13 @@ class com_proclaimInstallerScript extends InstallerScript
      */
     private function removeObsoleteFiles(): string
     {
+        // Only paths whose name matches exactly, case included. Several entries
+        // differ from a current path only by case (CWMSermons, Cwmsermons), and
+        // on a case-insensitive filesystem (macOS, Windows) is_dir() answers yes
+        // for the current folder, which removeFiles() then deleted.
+        $this->deleteFiles   = array_values(array_filter($this->deleteFiles, fn (string $path): bool => $this->existsWithExactCase($path)));
+        $this->deleteFolders = array_values(array_filter($this->deleteFolders, fn (string $path): bool => $this->existsWithExactCase($path)));
+
         $present = 0;
 
         foreach ($this->deleteFiles as $file) {
@@ -2610,6 +2637,33 @@ class com_proclaimInstallerScript extends InstallerScript
         return $left === 0
             ? $present . ' obsolete path(s) removed'
             : ($present - $left) . ' of ' . $present . ' removed, ' . $left . ' could not be deleted';
+    }
+
+    /**
+     * Whether a path under the site root exists with exactly this spelling,
+     * every segment compared case-sensitively against its directory listing.
+     *
+     * @param   string  $relative  Path from the site root, with a leading slash.
+     *
+     * @return  bool  True only when each segment is on disk as written
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function existsWithExactCase(string $relative): bool
+    {
+        $dir = rtrim(JPATH_ROOT, '/');
+
+        foreach (array_filter(explode('/', $relative), static fn (string $part): bool => $part !== '') as $part) {
+            $entries = @scandir($dir);
+
+            if ($entries === false || !\in_array($part, $entries, true)) {
+                return false;
+            }
+
+            $dir .= '/' . $part;
+        }
+
+        return true;
     }
 
     /**
@@ -2961,7 +3015,8 @@ class com_proclaimInstallerScript extends InstallerScript
                 // Non-critical — help will fall back to default behavior
             }
         }
-        // Detect 9.x legacy schema and warn the user to run the upgrade wizard
+        // Detect 9.x legacy schema. This release has no 9.x upgrade path: the
+        // same advice as the system plugin's COM_PROCLAIM_UPGRADE_9X_UNSUPPORTED.
         if ($type === 'install') {
             try {
                 $db        = Factory::getContainer()->get(DatabaseInterface::class);
@@ -2973,9 +3028,9 @@ class com_proclaimInstallerScript extends InstallerScript
                     || \in_array($prefix . 'bsms_schemaversion', $tableList, true)
                 ) {
                     Factory::getApplication()->enqueueMessage(
-                        'Proclaim 9.x data detected in your database. After installation completes, '
-                        . 'go to <strong>Components &rarr; Proclaim &rarr; Admin Center</strong> and click the '
-                        . '<strong>9.x Upgrade</strong> tab to complete the migration.',
+                        'Proclaim 9.x data has been detected in your database. This version cannot migrate it. '
+                        . 'Install Proclaim ' . self::MINIMUM_UPGRADE_SOURCE . ' or later first to complete the '
+                        . 'migration, then update again.',
                         'warning'
                     );
                 }

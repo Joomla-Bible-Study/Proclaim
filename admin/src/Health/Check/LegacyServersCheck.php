@@ -26,8 +26,8 @@ use Joomla\CMS\Language\Text;
 /**
  * Servers still on the 9.x `legacy` type, and the media rows riding on them.
  *
- * A restored 9.x backup arrives with every server legacy, and most media will
- * not resolve until they are migrated.
+ * A site that never migrated its 9.x servers, or a restored backup of one, has
+ * them legacy, and most media will not resolve until they are migrated.
  *
  * @since  10.6.0
  */

@@ -872,7 +872,7 @@ class CwmbackupController extends BaseController
             match ($step) {
                 0 => CwmmigrationHelper::fixTeacherAliases(),
                 1 => CwmmigrationHelper::populateStudyTeachers(),
-                2 => CwmscriptureMigration::migrate(),
+                2 => CwmmigrationHelper::retireLegacyStudyColumns() + CwmscriptureMigration::migrate(),
                 3 => CwmmigrationHelper::seedBibleTranslations(),
                 4 => CwmmigrationHelper::fixMediafileLegacyPaths(),
                 5 => (new CwmtemplatemigrationHelper())->migrateAll(),
@@ -984,8 +984,9 @@ class CwmbackupController extends BaseController
             // Clean up tmp files left by the import
             $this->cleanupImportTmpFiles($importFilePath);
 
-            // What the restore could not do for the user. A 9.x backup arrives
-            // with every server typed `legacy`, and the restore has no business
+            // What the restore could not do for the user. A backup from a site
+            // that never migrated its 9.x servers arrives with them typed
+            // `legacy`, and the restore has no business
             // re-pointing thousands of media rows without being asked -- but it
             // should not report itself finished without saying so either.
             $pendingMigration = CwmserverMigrationHelper::countPendingMigration();
@@ -1268,8 +1269,10 @@ class CwmbackupController extends BaseController
             Log::add('Post-restore study-teacher population failed: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
         }
 
-        // Populate scripture junction table from legacy flat columns
+        // A backup from before 10.5.8 brings back the legacy columns: retire
+        // them as postflight does, then fill in the references' display text.
         try {
+            CwmmigrationHelper::retireLegacyStudyColumns();
             CwmscriptureMigration::migrate();
         } catch (\Exception $e) {
             Log::add('Post-restore scripture migration failed: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');

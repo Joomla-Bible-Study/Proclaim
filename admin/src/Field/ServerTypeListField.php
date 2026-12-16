@@ -24,8 +24,8 @@ use Joomla\CMS\Log\Log;
  *
  * Distinct values from the table rather than the set of installed addons: a
  * filter offering a type no row uses produces an empty list and reads as a
- * broken screen, and `legacy` is not an addon at all — it is the 9.x type a
- * migration retires, which is precisely the one worth filtering to.
+ * broken screen, and `legacy` is the 9.x type a migration retires, which is
+ * precisely the one worth filtering to.
  *
  * @since  10.6.3
  */
