@@ -9,6 +9,7 @@
 namespace CWM\Component\Proclaim\Tests\Integration\Admin\Lib;
 
 use CWM\Component\Proclaim\Administrator\Lib\Cwmcontentimporter;
+use CWM\Component\Proclaim\Administrator\Lib\CwmimportConflictException;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmimportmanifest;
 use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
 use Joomla\CMS\Factory;
@@ -551,9 +552,83 @@ class CwmcontentimporterTest extends IntegrationTestCase
 
         try {
             (new Cwmcontentimporter($this->factory))->import($tag, $this->fixture()['payload'], $this->fixture()['dir']);
-            $this->fail('Expected a RuntimeException.');
-        } catch (\RuntimeException $e) {
+            $this->fail('Expected a CwmimportConflictException.');
+        } catch (CwmimportConflictException $e) {
             $this->assertMatchesRegularExpression('/already exists on this site/', $e->getMessage());
+            $this->assertSame(['teachers', 'title', 'CWM2173 Demo Teacher'], [$e->section, $e->field, $e->value]);
+        }
+
+        $this->assertFalse(Cwmimportmanifest::exists($tag));
+    }
+
+    /**
+     * A teacher whose alias is already taken on the site, though its name is
+     * new, is refused as a conflict on the alias, and nothing is recorded.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     * @throws  \JsonException
+     */
+    public function testRejectsAnAliasCollisionAsAConflict(): void
+    {
+        $this->seedFixtureTopic();
+
+        $existing = (object) [
+            'teachername' => 'CWM2613 Someone Else',
+            'alias'       => 'cwm2173-demo-teacher',
+            'language'    => '*',
+            'address'     => '',
+        ];
+        $this->db->insertObject('#__bsms_teachers', $existing, 'id');
+
+        $tag = 'cwm2613-test-' . bin2hex(random_bytes(4));
+
+        try {
+            (new Cwmcontentimporter($this->factory))->import($tag, $this->fixture()['payload'], $this->fixture()['dir']);
+            $this->fail('Expected a CwmimportConflictException.');
+        } catch (CwmimportConflictException $e) {
+            $this->assertSame(['teachers', 'alias', 'cwm2173-demo-teacher'], [$e->section, $e->field, $e->value]);
+        }
+
+        $this->assertFalse(Cwmimportmanifest::exists($tag));
+    }
+
+    /**
+     * A file the import would place where a file already exists is refused as
+     * a conflict on its destination, and the existing file is left as it was.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException
+     * @throws  \JsonException
+     */
+    public function testRejectsAnExistingFileDestinationAsAConflict(): void
+    {
+        $this->seedFixtureTopic();
+
+        $dest = 'images/biblestudy/teachers/cwm2173-demo-teacher.png';
+        $path = JPATH_ROOT . '/' . $dest;
+        $made = !is_dir(\dirname($path)) && mkdir(\dirname($path), 0755, true);
+
+        file_put_contents($path, 'not the import');
+
+        $tag = 'cwm2613-test-' . bin2hex(random_bytes(4));
+
+        try {
+            (new Cwmcontentimporter($this->factory))->import($tag, $this->fixture()['payload'], $this->fixture()['dir']);
+            $this->fail('Expected a CwmimportConflictException.');
+        } catch (CwmimportConflictException $e) {
+            $this->assertSame(['files', 'dest', $dest], [$e->section, $e->field, $e->value]);
+            $this->assertSame('not the import', file_get_contents($path));
+        } finally {
+            @unlink($path);
+
+            if ($made) {
+                @rmdir(\dirname($path));
+            }
         }
 
         $this->assertFalse(Cwmimportmanifest::exists($tag));
@@ -1442,9 +1517,10 @@ class CwmcontentimporterTest extends IntegrationTestCase
 
         try {
             (new Cwmcontentimporter($this->factory))->import($tag, $payload, $this->fixture()['dir']);
-            $this->fail('Expected a RuntimeException.');
-        } catch (\RuntimeException $e) {
+            $this->fail('Expected a CwmimportConflictException.');
+        } catch (CwmimportConflictException $e) {
             $this->assertMatchesRegularExpression('/already exists on this site/', $e->getMessage());
+            $this->assertSame(['locations', 'title', $locationText], [$e->section, $e->field, $e->value]);
         }
 
         $this->assertFalse(Cwmimportmanifest::exists($tag));

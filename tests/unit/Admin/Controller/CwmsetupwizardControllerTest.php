@@ -12,7 +12,9 @@ namespace CWM\Component\Proclaim\Tests\Admin\Controller;
 
 use CWM\Component\Proclaim\Administrator\Controller\CwmsetupwizardController;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
+use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Controller\BaseController;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Test class for CwmsetupwizardController
@@ -128,5 +130,107 @@ class CwmsetupwizardControllerTest extends ProclaimTestCase
         $this->assertStringContainsString("'simple', 'full_media', 'multi_campus'", $source);
         // Verify whitelist validation for primary_media
         $this->assertStringContainsString("'local', 'youtube', 'vimeo', 'direct'", $source);
+    }
+
+    /**
+     * Every language key the demo content conflict warning can use is in
+     * en-GB with exactly one placeholder, for the name that collided.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testDemoConflictKeysAreDeclaredWithOnePlaceholder(): void
+    {
+        $keys    = (new \ReflectionClassConstant(CwmsetupwizardController::class, 'DEMO_CONFLICT_KEYS'))->getValue();
+        $strings = parse_ini_file(
+            \dirname(__DIR__, 4) . '/admin/language/en-GB/en-GB.com_proclaim.ini',
+            false,
+            \INI_SCANNER_RAW
+        );
+
+        $this->assertCount(8, $keys);
+
+        foreach ($keys as $key) {
+            $this->assertArrayHasKey($key, $strings, $key . ' is missing from en-GB.');
+            $this->assertSame(1, substr_count($strings[$key], '%s'), $key . ' needs exactly one %s.');
+        }
+    }
+
+    /**
+     * Anything but a conflict the wizard has words for gives no warning of its
+     * own, so the generic failure message is used instead.
+     *
+     * @return  array<string, array{mixed}>  The fetcher's conflict value
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function undescribedConflicts(): array
+    {
+        return [
+            'no conflict'      => [null],
+            'not an array'     => ['teachers'],
+            'no value'         => [['section' => 'teachers', 'field' => 'title']],
+            'a value not text' => [['section' => 'teachers', 'field' => 'title', 'value' => ['x']]],
+            'unknown section'  => [['section' => 'topics', 'field' => 'title', 'value' => 'Prayer']],
+            'unknown field'    => [['section' => 'files', 'field' => 'title', 'value' => 'x.png']],
+        ];
+    }
+
+    /**
+     * The conflict warning is null for anything it cannot describe.
+     *
+     * @param   mixed  $conflict  The fetcher's conflict value.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('undescribedConflicts')]
+    public function testDemoConflictWarningIsNullWhenItCannotDescribeTheConflict(mixed $conflict): void
+    {
+        $this->assertNull($this->demoConflictWarning($conflict));
+    }
+
+    /**
+     * A described conflict gives its sentence with the name in it, escaped,
+     * since the wizard renders its messages as HTML.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testDemoConflictWarningNamesTheRecordEscaped(): void
+    {
+        $key      = 'JBS_WIZARD_DEMO_CONTENT_CONFLICT_TEACHERS_TITLE';
+        $language = @Factory::getLanguage();
+        $strings  = new \ReflectionProperty($language, 'strings');
+        $saved    = $strings->getValue($language);
+
+        $strings->setValue($language, [$key => 'A teacher named "%s" exists.'] + $saved);
+
+        try {
+            $warning = $this->demoConflictWarning(['section' => 'teachers', 'field' => 'title', 'value' => 'A <b>"B"</b>']);
+        } finally {
+            $strings->setValue($language, $saved);
+        }
+
+        $this->assertSame('A teacher named "A &lt;b&gt;&quot;B&quot;&lt;/b&gt;" exists.', $warning);
+    }
+
+    /**
+     * Call the controller's private conflict warning without constructing it.
+     *
+     * @param   mixed  $conflict  The fetcher's conflict value.
+     *
+     * @return  ?string  What the controller returns
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function demoConflictWarning(mixed $conflict): ?string
+    {
+        $controller = (new \ReflectionClass(CwmsetupwizardController::class))->newInstanceWithoutConstructor();
+
+        return (new \ReflectionMethod($controller, 'demoConflictWarning'))->invoke($controller, $conflict);
     }
 }

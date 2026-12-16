@@ -142,9 +142,13 @@ final class Cwmdemocontentfetcher
      * an importer refusal — comes back as a status string instead, so a
      * caller (the setup wizard) can let the rest of setup finish regardless.
      *
+     * A refusal because the site already has a record or file an entry would
+     * duplicate comes back as reason `conflict`, with `conflict` saying which,
+     * so the admin can be told what to rename or delete.
+     *
      * @param   string  $tag  The import tag to record rows/files under.
      *
-     * @return  array{status: string, reason?: string, counts?: array}
+     * @return  array{status: string, reason?: string, counts?: array, conflict?: array{section: string, field: string, value: string}}
      *
      * @since  __DEPLOY_VERSION__
      */
@@ -152,6 +156,12 @@ final class Cwmdemocontentfetcher
     {
         try {
             return $this->attempt($tag);
+        } catch (CwmimportConflictException $e) {
+            return [
+                'status'   => 'failed',
+                'reason'   => 'conflict',
+                'conflict' => ['section' => $e->section, 'field' => $e->field, 'value' => $e->value],
+            ];
         } catch (\Throwable $e) {
             CwmDebug::error('Demo content fetch/import failed', $e, 'democontent');
 

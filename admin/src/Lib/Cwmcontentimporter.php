@@ -577,7 +577,12 @@ class Cwmcontentimporter
             )->loadResult() > 0;
 
             if ($titleCollision) {
-                throw new \RuntimeException(\sprintf('%s[%d] "%s" already exists on this site.', $section, $i, $title));
+                throw new CwmimportConflictException(
+                    \sprintf('%s[%d] "%s" already exists on this site.', $section, $i, $title),
+                    $section,
+                    'title',
+                    $title
+                );
             }
 
             $aliasCollision = (int) $db->setQuery(
@@ -589,7 +594,12 @@ class Cwmcontentimporter
             )->loadResult() > 0;
 
             if ($aliasCollision) {
-                throw new \RuntimeException(\sprintf('%s[%d] alias "%s" already exists on this site.', $section, $i, $alias));
+                throw new CwmimportConflictException(
+                    \sprintf('%s[%d] alias "%s" already exists on this site.', $section, $i, $alias),
+                    $section,
+                    'alias',
+                    $alias
+                );
             }
         }
 
@@ -654,11 +664,12 @@ class Cwmcontentimporter
             )->loadResult() > 0;
 
             if ($collision) {
-                throw new \RuntimeException(\sprintf(
-                    'locations[%d] "%s" already exists on this site.',
-                    $i,
+                throw new CwmimportConflictException(
+                    \sprintf('locations[%d] "%s" already exists on this site.', $i, $locationText),
+                    'locations',
+                    'title',
                     $locationText
-                ));
+                );
             }
         }
 
@@ -967,7 +978,12 @@ class Cwmcontentimporter
             $seenDestPaths[$resolvedDest] = true;
 
             if (is_file($resolvedDest)) {
-                throw new \RuntimeException(\sprintf('"%s" already exists; refusing to overwrite it.', $dest));
+                throw new CwmimportConflictException(
+                    \sprintf('"%s" already exists; refusing to overwrite it.', $dest),
+                    'files',
+                    'dest',
+                    $dest
+                );
             }
 
             $resolved[] = ['source' => $realSource, 'dest' => $resolvedDest, 'manifestPath' => $dest];
