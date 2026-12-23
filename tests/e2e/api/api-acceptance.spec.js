@@ -70,12 +70,16 @@ async function listServers(request, headers) {
 
 test.describe.serial('REST API acceptance (package install) @api', () => {
     test('Proclaim and its webservices plugin are installed and enabled', async ({ page }) => {
+        // Wait for the list, not for network quiet: the first admin page after
+        // an install can keep background requests open, such as Joomla's
+        // statistics prompt, past the test timeout.
         await page.goto(
             '/administrator/index.php?option=com_plugins&filter[search]=proclaim&filter[folder]=webservices',
-            { waitUntil: 'networkidle' },
+            { waitUntil: 'domcontentloaded' },
         );
 
         const rows = page.locator('#pluginList tbody tr');
+        await rows.first().waitFor();
 
         expect(
             await rows.count(),

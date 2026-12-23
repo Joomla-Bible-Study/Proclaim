@@ -2647,7 +2647,7 @@ class com_proclaimInstallerScript extends InstallerScript
      *
      * @return  bool  True only when each segment is on disk as written
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.17
      */
     private function existsWithExactCase(string $relative): bool
     {
