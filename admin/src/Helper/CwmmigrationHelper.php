@@ -1539,7 +1539,7 @@ class CwmmigrationHelper
      *
      * @return  int  References and attributions moved into the junctions
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.17
      */
     public static function retireLegacyStudyColumns(): int
     {
