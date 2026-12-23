@@ -171,7 +171,7 @@ class ObsoletePathsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.17
      */
     #[TestDox('Obsolete paths are deleted only when their case matches exactly')]
     public function testObsoletePathsAreMatchedCaseSensitively(): void
