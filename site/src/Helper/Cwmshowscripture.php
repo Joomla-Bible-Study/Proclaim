@@ -18,6 +18,7 @@ use CWM\Library\Scripture\Bible\BibleProviderFactory;
 use CWM\Library\Scripture\Helper\ScriptureHelper as CwmscriptureHelper;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use CWM\Library\Scripture\Helper\ScriptureReference;
+use CWM\Library\Scripture\Renderer\ScriptureRenderer;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -224,12 +225,9 @@ class Cwmshowscripture
         $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
         $wa->useStyle('lib_cwmscripture.scripture-text');
 
-        $copyrightHtml = '';
-
-        if (!empty($result->copyright)) {
-            $copyrightHtml = '<div class="scripture-copyright">'
-                . htmlspecialchars($result->copyright) . '</div>';
-        }
+        // The copyright line, plus the credit the passage's source asks for,
+        // such as API.Bible's linked credit.
+        $copyrightHtml = ScriptureRenderer::copyrightHtml($result);
 
         $passage = '';
 
