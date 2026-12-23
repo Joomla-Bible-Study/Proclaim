@@ -96,6 +96,17 @@ composer version -- -v 10.2.0-beta1
 composer version -- -v 10.2.0-dev -c "New Codename"
 ```
 
+### Releasing betas from 11.0.0-dev
+
+`main` stays the 10.x line until 11.0.0 stable. On this branch,
+`cwm-build.config.json` sets `github.releaseBranch` and
+`github.developmentBranch` to `11.0.0-dev`, so a beta such as
+`composer release -- 11.0.0-beta1` merges its release PR here, tags here as a
+GitHub pre-release, publishes to ARS with beta maturity (only sites whose
+Installer "Minimum Stability" allows beta are offered it) and leaves `main` and
+`versions.json` alone. At 11.0.0 stable, set both back to `main` and
+`development`; 10.x maintenance then moves to its own branch.
+
 ## Development Setup
 
 See the `dev-setup` skill for bootstrapping a fresh clone (dependency install, asset build, configuration, symlinking).
