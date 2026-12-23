@@ -62,6 +62,30 @@
     </changelog>
 
     <!-- ============================================================ -->
+    <!-- 10.7.17                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.17</version>
+        <date>2026-12-23</date>
+        <addition>
+            <item>API.Bible passages show Scripture provided by API.Bible, linked to api.bible, after the copyright line, as API.Bible's free plan requires.</item>
+        </addition>
+        <change>
+            <item>API.Bible passages are cached for at most 30 days, as its terms require, whatever the cache setting says.</item>
+            <item>Includes CWM Scripture library 1.1.34 and ScriptureLinks 1.2.30.</item>
+            <item>The YouTube add-on's Google API client is updated to 2.20.3.</item>
+        </change>
+        <fix>
+            <item>Updates no longer delete the current site views on a case-insensitive filesystem, such as macOS, Windows and some Docker setups, and updating puts back any that were lost.</item>
+            <item>Backups from before 10.5.8 restore with their scripture references, which are moved into the scripture references table as an update does.</item>
+            <item>Backups that still contain the Bible translations table restore, and the site keeps its own translations.</item>
+            <item>The series podcast page no longer shows a PHP notice for a media file without a create date.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.16                                                  -->
     <!-- ============================================================ -->
     <changelog>

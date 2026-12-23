@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Site\Helper;
 
 use CWM\Library\Scripture\Bible\AbstractBibleProvider;
 use CWM\Library\Scripture\Bible\BibleProviderFactory;
+use CWM\Library\Scripture\Renderer\ScriptureRenderer;
 use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 
@@ -116,10 +117,13 @@ class CwmscriptureLookupHelper
             $providerName = ($provider instanceof AbstractBibleProvider) ? $provider->getName() : 'unknown';
 
             if ($result->hasText()) {
+                // The library's tooltip and version switcher show `credit`,
+                // such as API.Bible's linked credit, after the copyright.
                 return [
                     'success'     => true,
                     'text'        => $result->text,
                     'copyright'   => $result->copyright,
+                    'credit'      => ScriptureRenderer::creditHtml($result),
                     'translation' => $usedVersion,
                     'fallback'    => $usedVersion !== $version,
                     'provider'    => $providerName,
