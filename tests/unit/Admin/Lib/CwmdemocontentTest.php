@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * What the control panel shows of a removal plan: counts of what goes, and
  * each thing that stays with its reason.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 #[CoversClass(Cwmdemocontent::class)]
 class CwmdemocontentTest extends ProclaimTestCase
@@ -30,7 +30,7 @@ class CwmdemocontentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testDescribeCountsDeletionsAndNamesWhatIsKept(): void
     {
@@ -56,7 +56,7 @@ class CwmdemocontentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testTheTagIsTheWizards(): void
     {

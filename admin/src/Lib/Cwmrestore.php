@@ -140,7 +140,7 @@ class Cwmrestore
      *
      * @return  bool  True when the backup creates or fills a 9.x version table
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function isFrom9x(string $sql): bool
     {

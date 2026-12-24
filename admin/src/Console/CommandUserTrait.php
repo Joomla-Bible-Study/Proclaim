@@ -26,7 +26,7 @@ use Joomla\Database\ParameterType;
  *
  * Expects a `$db` property holding the database driver.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 trait CommandUserTrait
 {
@@ -35,7 +35,7 @@ trait CommandUserTrait
      *
      * @return  int|null  The user's id, or null if no active user matches.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     protected function resolveNamedUser(string $identifier): ?int
     {
@@ -62,7 +62,7 @@ trait CommandUserTrait
      *
      * @return  int|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     protected function resolveDefaultSuperUser(): ?int
     {

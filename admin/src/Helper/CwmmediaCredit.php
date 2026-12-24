@@ -26,7 +26,7 @@ use Joomla\Registry\Registry;
  * cleans what an editor typed, the content importer refuses what doesn't pass,
  * and the site prints it escaped.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 final class CwmmediaCredit
 {
@@ -34,7 +34,7 @@ final class CwmmediaCredit
      * The longest credit text kept, in characters.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public const int MAX_TEXT = 255;
 
@@ -42,7 +42,7 @@ final class CwmmediaCredit
      * The longest credit link kept, in characters.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public const int MAX_URL = 2048;
 
@@ -54,7 +54,7 @@ final class CwmmediaCredit
      *
      * @return  string  The text to keep, or '' for none
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function cleanText(mixed $text): string
     {
@@ -77,7 +77,7 @@ final class CwmmediaCredit
      *
      * @return  bool  True when it may be kept
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function isValidUrl(mixed $url): bool
     {
@@ -109,7 +109,7 @@ final class CwmmediaCredit
      *
      * @return  string  HTML
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function render(Registry $params, bool $muted = true): string
     {

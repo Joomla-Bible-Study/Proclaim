@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * matching that one alias, so createSampleContent() has to record what it
  * creates or its own output would start counting as real.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 #[CoversClass(CwmsetupwizardModel::class)]
 class CwmsetupwizardSampleContentManifestTest extends IntegrationTestCase
@@ -35,7 +35,7 @@ class CwmsetupwizardSampleContentManifestTest extends IntegrationTestCase
      *
      * @var    DatabaseInterface|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?DatabaseInterface $db = null;
 
@@ -44,7 +44,7 @@ class CwmsetupwizardSampleContentManifestTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function setUp(): void
     {
@@ -63,7 +63,7 @@ class CwmsetupwizardSampleContentManifestTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function tearDown(): void
     {
@@ -86,7 +86,7 @@ class CwmsetupwizardSampleContentManifestTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      * @throws  \Random\RandomException
      */
@@ -136,7 +136,7 @@ class CwmsetupwizardSampleContentManifestTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      * @throws  \Random\RandomException
      */

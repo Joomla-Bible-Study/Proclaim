@@ -97,7 +97,7 @@ class HtmlView extends BaseHtmlView
      * {@see Cwmdemocontent::describe()}.
      *
      * @var    array{delete: array<string, int>, keep: list<array{type: string, name: string, reason: string}>}|null
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public ?array $demoContent = null;
 

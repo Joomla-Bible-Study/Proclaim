@@ -26,7 +26,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * The command lists import sets, refuses an unknown tag, changes nothing on a
  * dry run, and on a real run releases what was kept so the site owns it.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 #[CoversClass(RemoveImportCommand::class)]
 class RemoveImportCommandTest extends IntegrationTestCase
@@ -35,7 +35,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      * The database, with a transaction open for each test.
      *
      * @var    ?DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?DatabaseDriver $db = null;
 
@@ -44,7 +44,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function setUp(): void
     {
@@ -63,7 +63,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function tearDown(): void
     {
@@ -83,7 +83,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      *
      * @return  string  The tag.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function tag(): string
@@ -99,7 +99,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      *
      * @return  int  The teacher's id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function seedTeacher(string $tag, bool $modified = false): int
@@ -123,7 +123,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      *
      * @return  int  The user's id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function createUser(): int
@@ -150,7 +150,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      *
      * @return  RemoveImportCommand  The command.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     private function newCommand(Cwmimportremover $remover): RemoveImportCommand
@@ -166,7 +166,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testListsTheImportSets(): void
@@ -186,7 +186,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testRefusesAnUnknownTag(): void
@@ -203,7 +203,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testADryRunChangesNothing(): void
@@ -231,7 +231,7 @@ class RemoveImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testAKeptRowIsReleasedToTheSite(): void

@@ -59,7 +59,7 @@ use Joomla\Database\ParameterType;
  * remover can always clear it.
  *
  * @package  Proclaim.Admin
- * @since    __DEPLOY_VERSION__
+ * @since    11.0.0-beta1
  */
 class Cwmcontentimporter
 {
@@ -68,7 +68,7 @@ class Cwmcontentimporter
      * else is refused rather than silently ignored or blindly trusted.
      *
      * @var string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array ALLOWED_SECTIONS = ['servers', 'teachers', 'series', 'locations', 'messages', 'mediafiles', 'files'];
 
@@ -84,7 +84,7 @@ class Cwmcontentimporter
      * created with no params, so it carries no API key, token or path.
      *
      * @var string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array ALLOWED_SERVER_TYPES = ['youtube', 'direct'];
 
@@ -93,7 +93,7 @@ class Cwmcontentimporter
      * all, is refused.
      *
      * @var string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array SERVER_KEYS = ['id', 'server_name', 'type'];
 
@@ -109,7 +109,7 @@ class Cwmcontentimporter
      * content must never trigger.
      *
      * @var string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array MEDIA_PARAM_ALLOWLIST = [
         'filename', 'size', 'mime_type', 'media_hours', 'media_minutes', 'media_seconds',
@@ -123,7 +123,7 @@ class Cwmcontentimporter
      * the network (or, for now, from a local fixture).
      *
      * @var string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
@@ -133,7 +133,7 @@ class Cwmcontentimporter
      * the import deletes them.
      *
      * @var array<string, string[]>
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array IMAGE_COLUMNS = [
         '#__bsms_teachers' => ['image', 'teacher_image', 'teacher_thumbnail'],
@@ -150,14 +150,14 @@ class Cwmcontentimporter
      * `Factory::getLanguage()`, which needs a fully-booted application this
      * class is written to run without.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const string ALIAS_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
     /**
      * Matches the `import_tag` column's `VARCHAR(64)`.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const string TAG_PATTERN = '/^[a-z0-9][a-z0-9._-]{0,63}$/';
 
@@ -169,14 +169,14 @@ class Cwmcontentimporter
      * at one, as in this repository's own PHPUnit harness), and that stub
      * cannot resolve namespaced models.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?MVCFactoryInterface $factory;
 
     /**
      * @param   ?MVCFactoryInterface  $factory  See {@see $factory}. Null uses the real component in production.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function __construct(?MVCFactoryInterface $factory = null)
     {
@@ -194,7 +194,7 @@ class Cwmcontentimporter
      * @return  array{servers: int, teachers: int, series: int, locations: int, messages: int, mediafiles: int, files: int}
      *          Counts of what was created.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function import(string $tag, array $payload, string $sourceDir): array
     {
@@ -295,7 +295,7 @@ class Cwmcontentimporter
      * @return  array{topics: array<string, int>, files: list<array{source: string, dest: string}>}
      *          Work already done during validation, reused instead of repeated during import.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function validate(array $payload, string $sourceDir): array
     {
@@ -403,7 +403,7 @@ class Cwmcontentimporter
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function validateImages(array $payload): void
     {
@@ -442,7 +442,7 @@ class Cwmcontentimporter
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function validateShape(array $payload): void
     {
@@ -532,7 +532,7 @@ class Cwmcontentimporter
      *
      * @return  array<int, true>  The valid source ids seen, as lookup keys.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function validateEntries(array $entries, string $table, string $titleKey, string $section): array
     {
@@ -638,7 +638,7 @@ class Cwmcontentimporter
      *
      * @return  array<int, true>  The valid source ids seen, as lookup keys.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function validateLocations(array $locations): array
     {
@@ -702,7 +702,7 @@ class Cwmcontentimporter
      *
      * @return  array<int, true>  The valid source ids seen, as lookup keys.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function validateServers(array $servers): array
     {
@@ -799,7 +799,7 @@ class Cwmcontentimporter
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function validateMediaFiles(array $mediafiles, array $messageIds, array $serverIds): void
     {
@@ -868,7 +868,7 @@ class Cwmcontentimporter
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function validateMediaParams(array $params, int $index): void
     {
@@ -975,7 +975,7 @@ class Cwmcontentimporter
      * @return  list<array{source: string, dest: string}>  `source` is the real, resolved source path;
      *          `dest` is the real, resolved (but not-yet-existing) destination path.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function validateFiles(array $files, string $sourceDir): array
     {
@@ -1077,7 +1077,7 @@ class Cwmcontentimporter
      *
      * @return  int  The new server's id.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function importServer(string $tag, array $server, array &$summary): int
     {
@@ -1108,7 +1108,7 @@ class Cwmcontentimporter
      *
      * @return  int  The new teacher's id.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function importTeacher(string $tag, array $teacher, array &$summary): int
     {
@@ -1153,7 +1153,7 @@ class Cwmcontentimporter
      *
      * @return  int  The new series' id.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function importSerie(string $tag, array $serie, int $teacherId, array &$summary): int
     {
@@ -1198,7 +1198,7 @@ class Cwmcontentimporter
      *
      * @return  int  The new location's id.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function importLocation(string $tag, array $location, array &$summary): int
     {
@@ -1256,7 +1256,7 @@ class Cwmcontentimporter
      *          {@see importMediaFile()} can resolve `mediafiles[].study_id` the same way every
      *          other cross-section reference in this class is resolved.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function importMessage(
         string $tag,
@@ -1360,7 +1360,7 @@ class Cwmcontentimporter
      *
      * @return  int  The new row's id.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function saveAndRecover(
         string $modelName,
@@ -1404,7 +1404,7 @@ class Cwmcontentimporter
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function recordIfOrphaned(string $tag, string $table, string $key, string $keyColumn = 'alias'): void
     {
@@ -1444,7 +1444,7 @@ class Cwmcontentimporter
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function importMediaFile(
         string $tag,
@@ -1513,7 +1513,7 @@ class Cwmcontentimporter
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function recordOrphanedMediaFiles(string $tag, int $studyId, array &$recordedMediaFileIds): void
     {
@@ -1546,7 +1546,7 @@ class Cwmcontentimporter
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function importFile(string $tag, array $file, array &$summary): void
     {
@@ -1577,7 +1577,7 @@ class Cwmcontentimporter
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function recordImages(string $tag, string $table, int $id): void
     {
@@ -1632,7 +1632,7 @@ class Cwmcontentimporter
      *
      * @return  AdminModel
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function model(string $name): AdminModel
     {
@@ -1653,7 +1653,7 @@ class Cwmcontentimporter
     /**
      * @return  DatabaseInterface
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function db(): DatabaseInterface
     {

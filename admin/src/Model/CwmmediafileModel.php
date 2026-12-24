@@ -734,7 +734,7 @@ class CwmmediafileModel extends AdminModel
      *
      * @throws  \Exception
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function getCreditForm(): ?\Joomla\CMS\Form\Form
     {

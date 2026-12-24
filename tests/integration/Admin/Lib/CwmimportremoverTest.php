@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * tests cannot (see that test's skip reason). `execute()` needs the same full
  * model/plugin path #2173 needed, and is verified live instead; see the PR.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 #[CoversClass(Cwmimportremover::class)]
 class CwmimportremoverTest extends IntegrationTestCase
@@ -33,7 +33,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @var    DatabaseDriver|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?DatabaseDriver $db = null;
 
@@ -42,7 +42,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @var    int
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private int $seq = 0;
 
@@ -51,7 +51,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function setUp(): void
     {
@@ -70,7 +70,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function tearDown(): void
     {
@@ -91,7 +91,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  string  A fixed prefix, eight random hex digits and a running count.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function unique(): string
@@ -106,7 +106,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  int  The new teacher's id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function seedTeacher(bool $modified = false): int
@@ -132,7 +132,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  int  The new series' id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function seedSeries(int $teacherId, bool $modified = false): int
@@ -158,7 +158,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  int  The new study's id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function seedStudy(int $seriesId, bool $modified = false): int
@@ -184,7 +184,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function seedStudyTeacher(int $studyId, int $teacherId): void
     {
@@ -200,7 +200,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  int  The new media file's id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function seedMediafile(int $studyId, bool $modified = false): int
     {
@@ -222,7 +222,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  int  The new server's id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function seedServer(bool $modified = false): int
@@ -247,7 +247,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function setMediaServer(int $mediaId, int $serverId): void
     {
@@ -266,7 +266,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  int  The new location's id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function seedLocation(bool $modified = false): int
@@ -298,7 +298,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  int  The new server's id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function seedServerAtLocation(int $locationId): int
@@ -326,7 +326,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  string  The manifest tag the three rows were recorded under.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function seedCleanSet(int $teacherId, int $seriesId, int $studyId): string
@@ -351,7 +351,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  ?string  The planned action, or null when the plan doesn't include the row.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function actionFor(array $plan, string $table, int $id): ?string
     {
@@ -373,7 +373,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  ?array  The entry, or null when the plan doesn't include the row.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function entryFor(array $plan, string $table, int $id): ?array
     {
@@ -392,7 +392,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testPlanRejectsAnUnknownTag(): void
     {
@@ -408,7 +408,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanDeletesACleanSet(): void
@@ -431,7 +431,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsAnEditedSeriesButDeletesItsUntouchedMessage(): void
@@ -465,7 +465,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsATeacherPinnedByAKeptSeries(): void
@@ -496,7 +496,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsAStudyAndItsAncestorsWhenAMediaFileIsAttached(): void
@@ -538,7 +538,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanDeletesAMediaFileAndItsStudyWhenBothWereImportedTogether(): void
@@ -565,7 +565,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsAStudyPinnedByAModifiedMediaFileOfItsOwn(): void
@@ -600,7 +600,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsAStudyWithAComment(): void
@@ -641,7 +641,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanIncludesManifestFilesAsDeletable(): void
@@ -674,7 +674,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanDeletesALocationAndItsStudyWhenBothWereImportedTogether(): void
@@ -706,7 +706,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsALocationUsedByAServerOutsideTheImport(): void
@@ -743,7 +743,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsALocationInTheGroupMapping(): void
@@ -809,7 +809,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function seedAnalytics(?int $studyId, ?int $seriesId, ?int $mediaId): void
     {
@@ -842,7 +842,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  int  The row count.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function analyticsRows(string $table, string $column, int $id): int
     {
@@ -862,7 +862,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function dropRow(string $table, int $id): void
     {
@@ -879,7 +879,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testRemoveAnalyticsForDeletesOnlyRemovedContentsRows(): void
@@ -921,7 +921,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testRemoveAnalyticsForKeepsRowsOfContentThatStillExists(): void
@@ -955,7 +955,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function setTeacherImage(int $teacherId, string $image, string $thumbnail): void
     {
@@ -978,7 +978,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  array{image: string, imageWebp: string, thumbnail: string, thumbnailWebp: string}  The four files
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function recordTeacherImageFiles(string $tag, string $folder): array
     {
@@ -1002,7 +1002,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsTheImageFilesOfAKeptTeacher(): void
@@ -1033,7 +1033,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanDeletesTheImageFilesOfADeletedTeacher(): void
@@ -1061,7 +1061,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsAnImportedFileARecordOutsideTheImportUses(): void
@@ -1093,7 +1093,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  ?array  The entry, or null when the plan has none for it.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function fileEntryFor(array $plan, string $file): ?array
     {
@@ -1111,7 +1111,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanDeletesAServerImportedWithItsMediaFile(): void
@@ -1139,7 +1139,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsAServerUsedByAMediaFileOutsideTheImport(): void
@@ -1162,7 +1162,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsAnEditedServer(): void
@@ -1183,7 +1183,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testPlanKeepsAServerAPlaylistUses(): void
@@ -1207,7 +1207,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testExecuteSkipsARowTheImportNeverRecorded(): void
@@ -1235,7 +1235,7 @@ class CwmimportremoverTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testReleaseKeptReleasesWhatTheSiteNowOwns(): void

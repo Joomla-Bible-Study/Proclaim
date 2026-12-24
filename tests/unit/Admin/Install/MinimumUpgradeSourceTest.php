@@ -31,7 +31,7 @@ use CWM\Component\Proclaim\Tests\ProclaimTestCase;
  * before anything else happens on the update route, and that it asks the right
  * question.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 class MinimumUpgradeSourceTest extends ProclaimTestCase
 {
@@ -40,7 +40,7 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
      *
      * @return  string  The script's source.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private static function script(): string
     {
@@ -53,7 +53,7 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testTheMinimumIsDeclaredOnceAndIsTheReleaseThatRetiredTheColumns(): void
     {
@@ -71,7 +71,7 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testPreflightConsultsTheGateOnTheUpdateRoute(): void
     {
@@ -110,7 +110,7 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testTheGateAsksTheDatabaseNotJustTheVersion(): void
     {
@@ -160,7 +160,7 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testARefusalIsRecordedForHeadlessUpdatesToo(): void
     {
@@ -183,7 +183,7 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testThePackageDeclaresTheSameMinimum(): void
     {
@@ -201,7 +201,7 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testThePackageRefusesBeforeTheScriptureStackIsTouched(): void
     {
@@ -229,7 +229,7 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
      *
      * @return  string  The script's source.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private static function packageScript(): string
     {

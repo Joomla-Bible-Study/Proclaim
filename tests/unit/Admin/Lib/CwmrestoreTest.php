@@ -450,7 +450,7 @@ class CwmrestoreTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, bool}>  The SQL, whether it is from 9.x
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function backups(): array
     {
@@ -474,7 +474,7 @@ class CwmrestoreTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     #[DataProvider('backups')]
     public function testIsFrom9x(string $sql, bool $expected): void
@@ -490,7 +490,7 @@ class CwmrestoreTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testEveryRestorePathRefusesA9xBackupFirst(): void
     {

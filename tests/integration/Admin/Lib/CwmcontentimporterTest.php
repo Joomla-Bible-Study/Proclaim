@@ -42,7 +42,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * provider by hand, the way core's ExtensionManagerTrait::loadExtension()
  * does, gives Cwmcontentimporter a working MVCFactory without that fallback.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 #[CoversClass(Cwmcontentimporter::class)]
 #[CoversClass(Cwmimportmanifest::class)]
@@ -53,7 +53,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @var    DatabaseDriver|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?DatabaseDriver $db = null;
 
@@ -63,7 +63,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @var    MVCFactoryInterface|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?MVCFactoryInterface $factory = null;
 
@@ -72,7 +72,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @var    mixed
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private mixed $savedIdentity = null;
 
@@ -81,7 +81,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @var    string[]
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private array $filesToClean = [];
 
@@ -90,7 +90,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @var    mixed
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private mixed $previousLanguage = null;
 
@@ -99,7 +99,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @var    bool
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private bool $languageForced = false;
 
@@ -111,7 +111,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -154,7 +154,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -204,7 +204,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  array{payload: array, dir: string}  The payload and the folder's path.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \JsonException
      */
     private function fixture(): array
@@ -220,7 +220,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  string  The root's absolute path.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private static function root(): string
     {
@@ -234,7 +234,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function seedFixtureTopic(): void
     {
@@ -260,7 +260,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function skipUnlessContentPluginsResolve(): void
     {
@@ -282,7 +282,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -352,7 +352,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -381,7 +381,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -410,7 +410,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -442,7 +442,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -474,7 +474,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -505,7 +505,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -533,7 +533,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -568,7 +568,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -602,7 +602,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -641,7 +641,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testRejectsAnInvalidTag(): void
     {
@@ -656,7 +656,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \JsonException
      * @throws  \Random\RandomException
      */
@@ -684,7 +684,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \JsonException
      * @throws  \Random\RandomException
      */
@@ -717,7 +717,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \JsonException
      * @throws  \Random\RandomException
      */
@@ -754,7 +754,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -821,7 +821,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  array  A list holding that one `servers[]` entry.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function fixtureServers(string $type = 'direct'): array
@@ -835,7 +835,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  array  A list holding that one `messages[]` entry.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function fixtureMessageOnly(): array
@@ -860,7 +860,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -901,7 +901,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -934,7 +934,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -967,7 +967,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -998,7 +998,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  array<string, array{array<string, mixed>, string}>  The entry, a pattern for the message
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function badServers(): array
     {
@@ -1024,7 +1024,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1050,7 +1050,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1079,7 +1079,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1114,7 +1114,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1153,7 +1153,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1187,7 +1187,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1226,7 +1226,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1264,7 +1264,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  array<string, array{array<string, mixed>, string}>  The credit params, a pattern for the message
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function badCredits(): array
     {
@@ -1289,7 +1289,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1324,7 +1324,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1368,7 +1368,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  array<string, array{string, mixed}>  The section given the image, the image
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function badImages(): array
     {
@@ -1390,7 +1390,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1425,7 +1425,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1466,7 +1466,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1536,7 +1536,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1561,7 +1561,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1591,7 +1591,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1632,7 +1632,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1661,7 +1661,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \JsonException
      */
@@ -1735,7 +1735,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  mixed  The column's value, or null when no row matches.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function scalar(string $table, string $column, string $whereCol, int $whereValue): mixed
     {
@@ -1757,7 +1757,7 @@ class CwmcontentimporterTest extends IntegrationTestCase
      *
      * @return  int  The number of matching rows.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function countRows(string $table, string $whereCol, int $whereValue): int
     {

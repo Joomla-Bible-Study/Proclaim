@@ -35,7 +35,7 @@
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  *
- * @since __DEPLOY_VERSION__
+ * @since 11.0.0-beta1
  */
 
 declare(strict_types=1);
@@ -124,7 +124,7 @@ echo "Demo content seeded.\n";
  *
  * @throws  \RuntimeException  when the console command is unavailable or the import fails.
  *
- * @since __DEPLOY_VERSION__
+ * @since 11.0.0-beta1
  */
 function seedInstall(TestSite $site, string $path, string $cli): void
 {
@@ -188,7 +188,7 @@ function seedInstall(TestSite $site, string $path, string $cli): void
  *
  * @return  array{0: int, 1: string}  The exit status and the combined output
  *
- * @since __DEPLOY_VERSION__
+ * @since 11.0.0-beta1
  */
 function runCommand(array $argv, string $cwd): array
 {

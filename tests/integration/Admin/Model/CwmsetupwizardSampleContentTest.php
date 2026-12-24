@@ -138,7 +138,7 @@ class CwmsetupwizardSampleContentTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('Crediting the teacher leaves the sample content removable')]

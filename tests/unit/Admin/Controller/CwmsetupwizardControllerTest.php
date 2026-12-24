@@ -138,7 +138,7 @@ class CwmsetupwizardControllerTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testDemoConflictKeysAreDeclaredWithOnePlaceholder(): void
     {
@@ -163,7 +163,7 @@ class CwmsetupwizardControllerTest extends ProclaimTestCase
      *
      * @return  array<string, array{mixed}>  The fetcher's conflict value
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function undescribedConflicts(): array
     {
@@ -184,7 +184,7 @@ class CwmsetupwizardControllerTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     #[DataProvider('undescribedConflicts')]
     public function testDemoConflictWarningIsNullWhenItCannotDescribeTheConflict(mixed $conflict): void
@@ -198,7 +198,7 @@ class CwmsetupwizardControllerTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testDemoConflictWarningNamesTheRecordEscaped(): void
     {
@@ -225,7 +225,7 @@ class CwmsetupwizardControllerTest extends ProclaimTestCase
      *
      * @return  ?string  What the controller returns
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function demoConflictWarning(mixed $conflict): ?string
     {
@@ -241,7 +241,7 @@ class CwmsetupwizardControllerTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testRemoveDemoContentChecksTokenAndPermissionFirst(): void
     {

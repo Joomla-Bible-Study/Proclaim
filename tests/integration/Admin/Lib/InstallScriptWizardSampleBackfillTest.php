@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * them as real content the moment the update runs — the exact regression
  * #2175's own review caught.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 #[CoversNothing]
 class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
@@ -37,7 +37,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @var    DatabaseInterface|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?DatabaseInterface $db = null;
 
@@ -46,7 +46,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @var    int
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private int $seq = 0;
 
@@ -56,7 +56,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function setUpBeforeClass(): void
     {
@@ -72,7 +72,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function setUp(): void
     {
@@ -91,7 +91,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function tearDown(): void
     {
@@ -112,7 +112,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     private function backfill(): void
@@ -129,7 +129,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  string  The base alias with a random and a sequence suffix.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function alias(string $base): string
@@ -143,7 +143,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('Backfills a pre-existing welcome-to-proclaim study with no manifest row')]
@@ -165,7 +165,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('Backfills a pre-existing sample-series with no manifest row')]
@@ -186,7 +186,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('Running the backfill twice does not duplicate the manifest row or error')]
@@ -211,7 +211,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('A site with no such alias is a no-op')]
@@ -232,7 +232,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('Renamed copies of the sample, such as welcome-to-proclaim-2, are backfilled too')]
@@ -264,7 +264,7 @@ class InstallScriptWizardSampleBackfillTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('A suffixed alias whose title is not the sample\'s is real content, and is left alone')]
