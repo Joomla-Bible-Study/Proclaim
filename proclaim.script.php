@@ -135,13 +135,15 @@ class com_proclaimInstallerScript extends InstallerScript
      * 10.5.8 is the first release whose update ran
      * CwmscriptureMigration::retireLegacyColumns(), which moves the flat
      * scripture columns on `#__bsms_studies` into the junction table and drops
-     * them. 11.0 removed the 9.x upgrade path and supports updates only from
-     * sites that have been through that move. postflight still runs the
-     * routine, and a restore runs it too, so it remains a safety net, not the
-     * supported path.
+     * them. This floor is a support boundary, not a data-loss guard: postflight
+     * still runs that routine on every install and update, and a restore runs
+     * it too, so an older site would keep its references either way. What the
+     * floor buys is a bounded set of upgrade paths, each one tested: an update
+     * is supported only from a site that has already been through the move.
      *
-     * Declared rather than waited for: a stated minimum turns "every site in
-     * the field has updated", which is never, into an ordinary two-step upgrade.
+     * ⚠️ Joomla's updater offers only the newest release, so a refused site
+     * cannot reach 10.x through it once 11.0 is on the stream; the refusal
+     * message points the administrator to the downloads page instead.
      *
      * @var    string
      * @since  __DEPLOY_VERSION__
@@ -835,11 +837,11 @@ class com_proclaimInstallerScript extends InstallerScript
     /**
      * Refuse an upgrade from a release this one cannot safely migrate.
      *
-     * 11.0 dropped the 9.x upgrade path and supports updates only from 10.5.8,
-     * the first release whose update moved the flat scripture columns on
-     * `#__bsms_studies` into the junction table and dropped them (see
-     * {@see MINIMUM_UPGRADE_SOURCE}). A site older than this updates to a
-     * current 10.5.x first and then to 11.0, an ordinary two-step upgrade.
+     * 11.0 supports updates only from 10.5.8, the first release whose update
+     * moved the flat scripture columns on `#__bsms_studies` into the junction
+     * table and dropped them (see {@see MINIMUM_UPGRADE_SOURCE}). A site older
+     * than this installs the latest 10.x first and then updates to 11.0, an
+     * ordinary two-step upgrade.
      *
      * Two checks, because they fail differently:
      *
@@ -872,9 +874,10 @@ class com_proclaimInstallerScript extends InstallerScript
         $this->abortUnsupportedSource(\sprintf(
             'This release of Proclaim cannot update a site running %s: #__bsms_studies still '
             . 'carries the legacy scripture columns, so the references they hold have not been '
-            . 'moved into #__bsms_study_scriptures yet. It requires %s or newer. Update to the '
-            . 'latest 10.5.x first -- that is what performs the move -- then update to this '
-            . 'release.',
+            . 'moved into #__bsms_study_scriptures yet. It requires %s or newer. Install the '
+            . 'latest Proclaim 10.x first -- download it from '
+            . 'https://www.christianwebministries.org/downloads/proclaim.html -- then update to '
+            . 'this release. Nothing was changed.',
             $from,
             self::MINIMUM_UPGRADE_SOURCE
         ));
