@@ -123,7 +123,7 @@ class CwmsetupwizardModelBindTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     #[TestDox('createDefaultServers() creates the site its own server beside an imported one of the same type')]

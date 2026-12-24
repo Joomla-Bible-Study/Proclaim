@@ -25,7 +25,7 @@ use Joomla\Database\ParameterType;
  * The demo content the setup wizard downloads: whether it is installed, what
  * removing it would do, and the removal itself, through {@see Cwmimportremover}.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 final class Cwmdemocontent
 {
@@ -34,7 +34,7 @@ final class Cwmdemocontent
      * so a second run of the wizard finds the first import and skips it.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public const string TAG = 'wizard-remote-demo-content';
 
@@ -44,7 +44,7 @@ final class Cwmdemocontent
      * own, so its message's title is used.
      *
      * @var    array<string, string>
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array TITLE_COLUMNS = [
         '#__bsms_teachers'  => 'teachername',
@@ -59,7 +59,7 @@ final class Cwmdemocontent
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function isInstalled(): bool
     {
@@ -75,7 +75,7 @@ final class Cwmdemocontent
      * @return  array{delete: array<string, int>, keep: list<array{type: string, name: string, reason: string}>}
      *          `delete` and `type` use a table name, or `files`.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function describe(array $plan): array
     {
@@ -113,7 +113,7 @@ final class Cwmdemocontent
      *          How many rows and files were deleted, what was kept, and whether
      *          some of it is still tracked for another try.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function remove(?MVCFactoryInterface $factory = null): array
     {
@@ -154,7 +154,7 @@ final class Cwmdemocontent
      *
      * @return  string  Its name, or `#id` when it has none or is gone
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private static function rowName(string $table, int $id): string
     {

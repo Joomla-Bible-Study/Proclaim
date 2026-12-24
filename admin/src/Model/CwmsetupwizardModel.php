@@ -45,7 +45,7 @@ class CwmsetupwizardModel extends BaseDatabaseModel
      * distinct tags the way an imported demo set would be.
      *
      * @var string
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const string SAMPLE_CONTENT_TAG = 'wizard-sample';
 
@@ -59,7 +59,7 @@ class CwmsetupwizardModel extends BaseDatabaseModel
      * site the other path already touched.
      *
      * @var string
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const string DEMO_CONTENT_TAG = Cwmdemocontent::TAG;
 
@@ -682,7 +682,7 @@ class CwmsetupwizardModel extends BaseDatabaseModel
      *
      * @return  bool
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function isRemoteDemoContentAvailable(): bool
     {
@@ -695,7 +695,7 @@ class CwmsetupwizardModel extends BaseDatabaseModel
      * @return  array{status: string, reason?: string, counts?: array}  See
      *          {@see Cwmdemocontentfetcher::fetchAndImport()}.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function fetchRemoteDemoContent(): array
     {

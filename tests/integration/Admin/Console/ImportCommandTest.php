@@ -38,7 +38,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * own docblock for why) — so that branch is simply never exercised here,
  * by design, rather than skipped.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 #[CoversClass(ImportCommand::class)]
 class ImportCommandTest extends IntegrationTestCase
@@ -48,7 +48,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @var    DatabaseDriver|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?DatabaseDriver $db = null;
 
@@ -57,7 +57,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function setUp(): void
     {
@@ -77,7 +77,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function tearDown(): void
     {
@@ -105,7 +105,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private static function resetGroupCaches(): void
     {
@@ -122,7 +122,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  int  The new user's id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function createUser(string $username, bool $blocked = false): int
     {
@@ -145,7 +145,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  string  The payload file's path.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function fixturePayloadPath(): string
     {
@@ -162,7 +162,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  ImportCommand  The command, wired to the harness's console application.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     private function newCommand(Cwmcontentimporter $importer): ImportCommand
@@ -179,7 +179,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testFailsCleanlyWhenPayloadPathIsUnreadable(): void
@@ -202,7 +202,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testFailsCleanlyOnInvalidJson(): void
@@ -229,7 +229,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testFailsCleanlyWhenNamedUserDoesNotExist(): void
@@ -251,7 +251,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \Exception
      */
@@ -278,7 +278,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \Exception
      */
@@ -311,7 +311,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \Exception
      */
@@ -340,7 +340,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \Exception
      */
@@ -369,7 +369,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \Exception
      */
@@ -414,7 +414,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      * @throws  \Exception
      */
@@ -445,7 +445,7 @@ class ImportCommandTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function ensureASuperAdminGroupExists(): void

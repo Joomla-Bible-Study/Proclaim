@@ -48,7 +48,7 @@ use Joomla\Database\ParameterType;
  * `CwmmessageTable::delete()`'s own cascade would take out along with it.
  *
  * @package  Proclaim.Admin
- * @since    __DEPLOY_VERSION__
+ * @since    11.0.0-beta1
  */
 class Cwmimportremover
 {
@@ -56,7 +56,7 @@ class Cwmimportremover
      * Table => the model name that owns it, in child-first delete order.
      *
      * @var array<string, string>
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array TABLE_MODELS = [
         '#__bsms_mediafiles' => 'Cwmmediafile',
@@ -77,7 +77,7 @@ class Cwmimportremover
      * (see {@see deleteRow()}'s try/catch and {@see locationHasExternalContent()}).
      *
      * @var string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array REQUIRES_TRASH_FIRST = ['#__bsms_mediafiles', '#__bsms_series', '#__bsms_teachers'];
 
@@ -86,7 +86,7 @@ class Cwmimportremover
      * file names the record that still uses it.
      *
      * @var array<string, array{label: string, columns: string[]}>
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array IMAGE_REFERENCES = [
         '#__bsms_teachers'  => ['label' => 'teacher', 'columns' => ['image', 'teacher_image', 'teacher_thumbnail']],
@@ -101,7 +101,7 @@ class Cwmimportremover
      * when any file of the same name with one of these is.
      *
      * @var string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array IMAGE_SIBLING_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
@@ -110,7 +110,7 @@ class Cwmimportremover
      * reference the plan could not see. {@see releaseKept()} keeps tracking
      * these, so a later run can try again.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public const string REASON_REFUSED = 'refused by the model';
 
@@ -118,7 +118,7 @@ class Cwmimportremover
      * Why an entry was skipped: the plan named a row or file this import never
      * recorded.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public const string REASON_NOT_IMPORTED = 'not part of this import';
 
@@ -126,14 +126,14 @@ class Cwmimportremover
      * Overrides `bootComponent('com_proclaim')->getMVCFactory()` — see the
      * identical parameter on {@see Cwmcontentimporter}.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?MVCFactoryInterface $factory;
 
     /**
      * @param   ?MVCFactoryInterface  $factory  Null uses the real component in production.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function __construct(?MVCFactoryInterface $factory = null)
     {
@@ -148,7 +148,7 @@ class Cwmimportremover
      * @return  list<array{table: ?string, id: ?int, file: ?string, action: string, reason: ?string}>
      *          `action` is `delete` or `keep`. `table`/`id` are set for rows, `file` for files — never both.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function plan(string $tag): array
     {
@@ -278,7 +278,7 @@ class Cwmimportremover
      * @return  array{removed: array<string, int>, kept: list<array{table: ?string, id: ?int, file: ?string, reason: ?string}>}  Counts by
      *          table, including the analytics rows removed with the content.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function execute(string $tag, array $plan): array
     {
@@ -376,7 +376,7 @@ class Cwmimportremover
      *
      * @return  int  How many entries were released
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function releaseKept(string $tag, array $kept): int
     {
@@ -413,7 +413,7 @@ class Cwmimportremover
      *
      * @return  array{'#__bsms_analytics_events': int, '#__bsms_analytics_monthly': int}  Rows deleted from each table.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function removeAnalyticsFor(array $studyIds, array $seriesIds, array $mediaIds): array
     {
@@ -456,7 +456,7 @@ class Cwmimportremover
      *
      * @return  int[]
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function idsNoLongerIn(string $table, array $ids): array
     {
@@ -476,7 +476,7 @@ class Cwmimportremover
      *
      * @return  bool  True once the row is confirmed gone.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function deleteRow(string $table, int $id): bool
     {
@@ -518,7 +518,7 @@ class Cwmimportremover
      *
      * @return  bool  True if the file is gone (including if it already was).
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function deleteFile(string $relativePath): bool
     {
@@ -548,7 +548,7 @@ class Cwmimportremover
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function removeEmptyFolder(string $relativeFolder): void
     {
@@ -575,7 +575,7 @@ class Cwmimportremover
      *
      * @return  ?string  The reason to keep it, or null to delete it
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function fileStillUsed(string $path, array $deletableIds): ?string
     {
@@ -618,7 +618,7 @@ class Cwmimportremover
      *
      * @return  array{table: string, id: int, file: null, action: string, reason: ?string}
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function decision(string $table, int $id, ?string $reason): array
     {
@@ -644,7 +644,7 @@ class Cwmimportremover
      *
      * @return  ?string  A reason to keep the row, or null.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function wasModified(string $table, int $id): ?string
     {
@@ -678,7 +678,7 @@ class Cwmimportremover
      *
      * @return  ?string  A reason to keep the study, or null.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function studyHasExternalContent(int $studyId, array $deletableMediaFileIds): ?string
     {
@@ -715,7 +715,7 @@ class Cwmimportremover
      *
      * @return  ?string  A reason to keep the location, or null.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function locationHasExternalContent(int $locationId, array $deletableStudyIds): ?string
     {
@@ -762,7 +762,7 @@ class Cwmimportremover
      *
      * @return  bool
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function isInGroupMapping(int $locationId): bool
     {
@@ -815,7 +815,7 @@ class Cwmimportremover
      *
      * @return  ?string
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function hasExternalReference(
         string $refTable,
@@ -849,7 +849,7 @@ class Cwmimportremover
      *
      * @return  int
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function countWhere(string $table, string $column, int $value): int
     {
@@ -870,7 +870,7 @@ class Cwmimportremover
      *
      * @return  bool
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function rowExists(string $table, int $id): bool
     {
@@ -883,7 +883,7 @@ class Cwmimportremover
      *
      * @return  int  Its current `published` value, for restoring on refusal.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function currentPublishedState(string $table, int $id): int
     {
@@ -901,7 +901,7 @@ class Cwmimportremover
     /**
      * @return  DatabaseInterface
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function db(): DatabaseInterface
     {
@@ -913,7 +913,7 @@ class Cwmimportremover
      *
      * @return  AdminModel
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function model(string $name): AdminModel
     {

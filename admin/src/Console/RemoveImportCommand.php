@@ -37,7 +37,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * With no tag, lists the import sets on the site. With `--dry-run`, shows what
  * would be deleted and kept, and changes nothing.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 final class RemoveImportCommand extends AbstractCommand
 {
@@ -47,7 +47,7 @@ final class RemoveImportCommand extends AbstractCommand
      * The command's name.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     protected static $defaultName = 'proclaim:import:remove';
 
@@ -55,7 +55,7 @@ final class RemoveImportCommand extends AbstractCommand
      * @param   Cwmimportremover   $remover  Works out and carries out the removal.
      * @param   DatabaseInterface  $db       Finds the user to act as.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function __construct(private readonly Cwmimportremover $remover, private readonly DatabaseInterface $db)
     {
@@ -67,7 +67,7 @@ final class RemoveImportCommand extends AbstractCommand
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     protected function configure(): void
     {
@@ -102,7 +102,7 @@ final class RemoveImportCommand extends AbstractCommand
      *
      * @return  int  A Symfony Command::* exit code
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     protected function doExecute(InputInterface $input, OutputInterface $output): int
     {
@@ -200,7 +200,7 @@ final class RemoveImportCommand extends AbstractCommand
      *
      * @return  string
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function demoTag(): string
     {

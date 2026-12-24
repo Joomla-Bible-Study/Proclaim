@@ -57,7 +57,7 @@ class HtmlView extends BaseHtmlView
      * The media file's credit line, or '' for none
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public string $credit = '';
 

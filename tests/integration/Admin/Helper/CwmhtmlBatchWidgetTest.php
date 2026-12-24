@@ -47,7 +47,7 @@ class CwmhtmlBatchWidgetTest extends IntegrationTestCase
      *
      * @var    DatabaseDriver|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?DatabaseDriver $db = null;
 
@@ -58,7 +58,7 @@ class CwmhtmlBatchWidgetTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function setUp(): void
     {
@@ -83,7 +83,7 @@ class CwmhtmlBatchWidgetTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function tearDown(): void
     {
@@ -105,7 +105,7 @@ class CwmhtmlBatchWidgetTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function seedMediaFileWithDisplayConfig(): void
     {

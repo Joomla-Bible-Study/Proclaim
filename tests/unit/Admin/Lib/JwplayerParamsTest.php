@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * transformation is pure and is exercised here directly; the surrounding
  * #__bsms_admin read/write is left to the live install path.
  *
- * @since __DEPLOY_VERSION__
+ * @since 11.0.0-beta1
  */
 class JwplayerParamsTest extends ProclaimTestCase
 {
@@ -34,7 +34,7 @@ class JwplayerParamsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function setUpBeforeClass(): void
     {
@@ -56,7 +56,7 @@ class JwplayerParamsTest extends ProclaimTestCase
      *
      * @return  array<string, mixed>  The swept params.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     private static function strip(array $params): array
@@ -71,7 +71,7 @@ class JwplayerParamsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('A read jwplayer value is carried onto its player_* key when that is unset')]
@@ -90,7 +90,7 @@ class JwplayerParamsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('An existing player_* value wins over the jwplayer_* value')]
@@ -108,7 +108,7 @@ class JwplayerParamsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('All four read keys are carried across')]
@@ -133,7 +133,7 @@ class JwplayerParamsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('Every jwplayer_* key is removed, including the ten the front end never read')]
@@ -165,7 +165,7 @@ class JwplayerParamsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('Running the sweep twice changes nothing the second time')]
@@ -182,7 +182,7 @@ class JwplayerParamsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('Params with no jwplayer_* keys are returned unchanged')]
@@ -198,7 +198,7 @@ class JwplayerParamsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \ReflectionException
      */
     #[TestDox('An empty param set stays empty')]

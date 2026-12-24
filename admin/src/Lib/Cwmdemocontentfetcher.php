@@ -53,7 +53,7 @@ use Joomla\Http\HttpFactory;
  * must still be able to finish setup.
  *
  * @package  Proclaim.Admin
- * @since    __DEPLOY_VERSION__
+ * @since    11.0.0-beta1
  */
 final class Cwmdemocontentfetcher
 {
@@ -74,7 +74,7 @@ final class Cwmdemocontentfetcher
      * `ALLOWED_SECTIONS` in any case.
      *
      * @var  array{url: string, sha256: string}|null
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const ?array PINNED_RELEASE = [
         'url'    => 'https://github.com/Joomla-Bible-Study/proclaim-demo-content/releases/download/v1.2.0/proclaim-demo-content-1.2.0.zip',
@@ -82,7 +82,7 @@ final class Cwmdemocontentfetcher
     ];
 
     /**
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const int HTTP_TIMEOUT = 30;
 
@@ -90,7 +90,7 @@ final class Cwmdemocontentfetcher
      * The only file this archive's zip is ever expected to extract at its
      * root.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const string MANIFEST_FILENAME = 'manifest.json';
 
@@ -100,7 +100,7 @@ final class Cwmdemocontentfetcher
      * {@see Cwmcontentimporter::IMAGE_EXTENSIONS} already allows for an
      * imported `files[]` destination.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const string IMAGE_ENTRY_PATTERN = '#^images/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp|gif)$#i';
 
@@ -111,7 +111,7 @@ final class Cwmdemocontentfetcher
      *                                           construct with a fake `TransportInterface` to avoid
      *                                           any real network access.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function __construct(
         private readonly ?array $release = null,
@@ -127,7 +127,7 @@ final class Cwmdemocontentfetcher
      *
      * @return  bool
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function isReleaseAvailable(): bool
     {
@@ -150,7 +150,7 @@ final class Cwmdemocontentfetcher
      *
      * @return  array{status: string, reason?: string, counts?: array, conflict?: array{section: string, field: string, value: string}}
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function fetchAndImport(string $tag): array
     {
@@ -174,7 +174,7 @@ final class Cwmdemocontentfetcher
      *
      * @return  array{status: string, reason?: string, counts?: array}
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function attempt(string $tag): array
     {
@@ -269,7 +269,7 @@ final class Cwmdemocontentfetcher
      *
      * @return  string  No trailing slash.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function tmpBase(): string
     {
@@ -281,7 +281,7 @@ final class Cwmdemocontentfetcher
     /**
      * @return  array{url: string, sha256: string}|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function resolveRelease(): ?array
     {
@@ -309,7 +309,7 @@ final class Cwmdemocontentfetcher
      *
      * @throws  \Exception  If the request itself fails (connection, TLS, timeout, …).
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function download(string $url): string
     {
@@ -340,7 +340,7 @@ final class Cwmdemocontentfetcher
      *
      * @return  string|null  The extraction directory, or null on any problem.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function extract(string $zipPath, string $tmpBase): ?string
     {
@@ -408,7 +408,7 @@ final class Cwmdemocontentfetcher
      *
      * @return  bool
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function isSafeEntryName(string $name): bool
     {
@@ -437,7 +437,7 @@ final class Cwmdemocontentfetcher
      *
      * @return  bool
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function isSymlinkEntry(\ZipArchive $zip, int $index): bool
     {

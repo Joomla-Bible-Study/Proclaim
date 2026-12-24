@@ -60,7 +60,7 @@ class CwmsetupwizardChecklistTest extends IntegrationTestCase
      *
      * @var    DatabaseDriver|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?DatabaseDriver $db = null;
 
@@ -70,7 +70,7 @@ class CwmsetupwizardChecklistTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function setUp(): void
     {
@@ -89,7 +89,7 @@ class CwmsetupwizardChecklistTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function tearDown(): void
     {
@@ -111,7 +111,7 @@ class CwmsetupwizardChecklistTest extends IntegrationTestCase
      *
      * @return  int  A freshly-inserted study's id.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function seedStudy(bool $manifestTracked): int
@@ -344,7 +344,7 @@ class CwmsetupwizardChecklistTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     #[TestDox('The first-message step no longer special-cases the welcome-to-proclaim alias')]
     public function testFirstMessageStepDoesNotSpecialCaseTheOldAlias(): void
@@ -375,7 +375,7 @@ class CwmsetupwizardChecklistTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     #[TestDox('The first-message step excludes manifest-tracked studies, however many exist')]

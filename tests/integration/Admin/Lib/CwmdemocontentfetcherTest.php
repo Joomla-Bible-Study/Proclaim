@@ -36,7 +36,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * {@see CwmcontentimporterTest} does — {@see Cwmimportmanifest::exists()}
  * writes a real row for the "already imported" case.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 #[CoversClass(Cwmdemocontentfetcher::class)]
 class CwmdemocontentfetcherTest extends IntegrationTestCase
@@ -46,7 +46,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @var    DatabaseDriver|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?DatabaseDriver $db = null;
 
@@ -55,7 +55,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @var    string[]
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private array $zipFilesToClean = [];
 
@@ -64,7 +64,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function setUp(): void
     {
@@ -84,7 +84,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function tearDown(): void
     {
@@ -110,7 +110,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  string  The tag.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function tag(): string
@@ -124,7 +124,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  array{url: string, sha256: string}  The release.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function validRelease(): array
     {
@@ -143,7 +143,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  Http  A client that never opens a socket.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function fakeHttp(Response|\Throwable $response, ?object $spy = null): Http
     {
@@ -155,7 +155,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
              * @param   Response|\Throwable  $response  Returned, or thrown, for every request.
              * @param   ?object              $spy       When given, its calls property counts the requests made.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   11.0.0-beta1
              */
             public function __construct(
                 private readonly Response|\Throwable $response,
@@ -177,7 +177,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
              *
              * @return  Response  The response the transport was made with.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   11.0.0-beta1
              * @throws  \Throwable
              */
             public function request($method, UriInterface $uri, $data = null, array $headers = [], $timeout = null, $userAgent = null)
@@ -198,7 +198,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
              *
              * @return  bool  Always true.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   11.0.0-beta1
              */
             public static function isSupported()
             {
@@ -214,7 +214,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  object  An object whose calls property starts at 0.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function httpSpy(): object
     {
@@ -224,7 +224,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
              *
              * @var    int
              *
-             * @since  __DEPLOY_VERSION__
+             * @since  11.0.0-beta1
              */
             public int $calls = 0;
         };
@@ -238,7 +238,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  Response  The response.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function responseWithBody(string $body, int $status = 200): Response
     {
@@ -257,7 +257,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  string  The zip's bytes.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     private function buildZip(array $entries, array $symlinkEntries = []): string
@@ -289,7 +289,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  string  The folder, with no trailing slash
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function fetcherTmpBase(): string
     {
@@ -302,7 +302,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testThePinnedReleaseIsAvailable(): void
     {
@@ -316,7 +316,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testThePinnedReleaseIsAProclaimDemoContentAsset(): void
     {
@@ -336,7 +336,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testIsReleaseAvailableIsTrueWithAValidRelease(): void
     {
@@ -348,7 +348,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testIsReleaseAvailableRejectsAMalformedSha256(): void
     {
@@ -363,7 +363,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportSkipsAnUnusableReleaseWithoutTouchingTheNetwork(): void
@@ -384,7 +384,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportSkipsWithoutTouchingTheNetworkWhenAlreadyImported(): void
@@ -405,7 +405,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportRefusesAnInsecureUrlWithoutTouchingTheNetwork(): void
@@ -426,7 +426,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportFailsOnChecksumMismatch(): void
@@ -446,7 +446,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportReportsADownloadFailureWithoutThrowing(): void
@@ -467,7 +467,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportFailsWhenTheZipHasNoManifestJson(): void
@@ -492,7 +492,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportFailsWhenManifestJsonIsInvalidJson(): void
@@ -511,7 +511,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportFailsWhenManifestJsonIsNotAnObject(): void
@@ -535,7 +535,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportDropsTraversalAndSymlinkEntriesButImportsTheRest(): void
@@ -559,7 +559,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
              *
              * @var    string[]
              *
-             * @since  __DEPLOY_VERSION__
+             * @since  11.0.0-beta1
              */
             public array $seenEntries = [];
 
@@ -570,7 +570,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
              *
              * @var    string[]
              *
-             * @since  __DEPLOY_VERSION__
+             * @since  11.0.0-beta1
              */
             public array $seenImages = [];
 
@@ -584,7 +584,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
              *
              * @return  array<string, int>  A count of zero for each section.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   11.0.0-beta1
              */
             #[\Override]
             public function import(string $tag, array $payload, string $sourceDir): array
@@ -619,7 +619,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportPassesThroughImporterCountsOnSuccess(): void
@@ -638,7 +638,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
              *
              * @return  array<string, int>  Two teachers, one series, three messages and one file.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   11.0.0-beta1
              */
             #[\Override]
             public function import(string $tag, array $payload, string $sourceDir): array
@@ -665,7 +665,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportCleansUpTempFilesEvenWhenTheImporterThrows(): void
@@ -683,7 +683,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
              *
              * @return  array<string, int>  Never returned; the method always throws.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   11.0.0-beta1
              * @throws  \RuntimeException
              */
             #[\Override]
@@ -712,7 +712,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Random\RandomException
      */
     public function testFetchAndImportReportsAConflictWithWhatCollided(): void
@@ -730,7 +730,7 @@ class CwmdemocontentfetcherTest extends IntegrationTestCase
              *
              * @return  array<string, int>  Never returned; the method always throws.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   11.0.0-beta1
              * @throws  CwmimportConflictException
              */
             #[\Override]

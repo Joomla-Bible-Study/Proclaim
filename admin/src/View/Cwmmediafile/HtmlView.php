@@ -75,7 +75,7 @@ class HtmlView extends BaseHtmlView
      * The credit form: the text and link shown with the player
      *
      * @var    ?\Joomla\CMS\Form\Form
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public ?\Joomla\CMS\Form\Form $credit_form = null;
 

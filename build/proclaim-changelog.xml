@@ -19,6 +19,50 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 11.0.0-beta1                                                 -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>11.0.0-beta1</version>
+        <date>2026-12-24</date>
+        <note>
+            <item>This is a beta. Test it on a copy of your site, not the live one, and back up first.</item>
+            <item>Proclaim 11 requires PHP 8.4 or later. Proclaim 10.x is the last line for PHP 8.3, and the update is offered only to sites on PHP 8.4 or later.</item>
+            <item>Proclaim 11 updates sites running Proclaim 10.5.8 or later. An older site updates to the latest 10.x first; the installer refuses it without changing anything.</item>
+            <item>A Proclaim 9.x site can't update to 11 directly: install Proclaim 10.5.8 or later, let it finish the migration, then update to 11.</item>
+        </note>
+        <addition>
+            <item>The setup wizard can download and import demo content: three teachers with pictures, two campuses, two series, seven messages and two credited videos.</item>
+            <item>The demo content can be removed from the Control Panel, keeping anything you have edited or that your own content uses.</item>
+            <item>Media files have Credit and Credit link fields, shown under the player or in the popup's footer.</item>
+            <item>The proclaim:import and proclaim:import:remove console commands import and remove tagged content sets.</item>
+        </addition>
+        <change>
+            <item>The Squeezebox popup option is now called Popup (Lightbox).</item>
+            <item>The Legacy Player is no longer offered as a choice. Media and settings that already use it keep working.</item>
+            <item>Podcast artwork chosen with the image picker must be JPEG or PNG and at least 1400 x 1400 pixels, as other podcast artwork already had to be.</item>
+            <item>An update from Proclaim 10.x is labelled an upgrade on the post-install screen, not a migration.</item>
+        </change>
+        <remove>
+            <item>The 9.x Upgrade Wizard and the Admin Center's 9.x Upgrade tab are removed.</item>
+            <item>Backups made on Proclaim 9.x are refused. Restore them on Proclaim 10.5.8 or later first.</item>
+            <item>The JW Player settings are removed. Customized values are copied to the matching player settings first.</item>
+            <item>The alternate podcast subscribe link fields are removed. Their links were copied into the podcast's platform links.</item>
+            <item>The unused podcast subtitle, search keywords, episode subtitle and custom subtitle fields are removed.</item>
+            <item>The Legal Image Extensions option, which had no effect, is removed.</item>
+            <item>Comments no longer have an access level of their own. They follow their message's, as they always did.</item>
+            <item>Cwmmedia::convertVimeo() is removed. Use CWMAddonVimeo::convertVimeo() instead.</item>
+        </remove>
+        <fix>
+            <item>An update no longer deletes the site's views on a case-insensitive filesystem, such as macOS or Windows.</item>
+            <item>A backup made before Proclaim 10.5.8 restores with its scripture references.</item>
+            <item>A backup that still contains the Bible translations table restores instead of being refused.</item>
+            <item>The series podcast page no longer shows a PHP notice for a media file without a create date.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 11.0.0                                                       -->
     <!-- ============================================================ -->
     <changelog>
@@ -46,7 +90,7 @@
         <remove>
             <item>The 9.x Upgrade Wizard and the Admin Center's 9.x Upgrade tab are removed.</item>
             <item>Backups made on Proclaim 9.x are refused. Restore them on Proclaim 10.5.8 or later first.</item>
-            <item>The JW Player settings are removed. Customised values are copied to the matching player settings first.</item>
+            <item>The JW Player settings are removed. Customized values are copied to the matching player settings first.</item>
             <item>The alternate podcast subscribe link fields are removed. Their links were copied into the podcast's platform links.</item>
             <item>The unused podcast subtitle, search keywords, episode subtitle and custom subtitle fields are removed.</item>
             <item>The Legal Image Extensions option, which had no effect, is removed.</item>

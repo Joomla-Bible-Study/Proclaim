@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * A media file's credit is kept as plain text with an optional https link,
  * and printed escaped under its player.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 #[CoversClass(CwmmediaCredit::class)]
 class CwmmediaCreditTest extends ProclaimTestCase
@@ -32,7 +32,7 @@ class CwmmediaCreditTest extends ProclaimTestCase
      *
      * @return  array<string, array{mixed, string}>  What was entered, what is kept
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function texts(): array
     {
@@ -58,7 +58,7 @@ class CwmmediaCreditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     #[DataProvider('texts')]
     #[TestDox('cleanText() keeps the words of $_dataName')]
@@ -72,7 +72,7 @@ class CwmmediaCreditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testCleanTextCutsToTheLimitByCharacters(): void
     {
@@ -87,7 +87,7 @@ class CwmmediaCreditTest extends ProclaimTestCase
      *
      * @return  array<string, array{mixed, bool}>  The link, whether it may be kept
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public static function urls(): array
     {
@@ -121,7 +121,7 @@ class CwmmediaCreditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     #[DataProvider('urls')]
     #[TestDox('isValidUrl() on $_dataName')]
@@ -135,7 +135,7 @@ class CwmmediaCreditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testRenderPrintsNothingWithoutText(): void
     {
@@ -148,7 +148,7 @@ class CwmmediaCreditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testRenderEscapesAndLinks(): void
     {
@@ -171,7 +171,7 @@ class CwmmediaCreditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testRenderNeverPrintsMarkupOrABadLink(): void
     {
@@ -191,7 +191,7 @@ class CwmmediaCreditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function testRenderUnmutedForAPopup(): void
     {

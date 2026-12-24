@@ -40,7 +40,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * real HTTP request.
  *
  * @package  Proclaim.Admin
- * @since    __DEPLOY_VERSION__
+ * @since    11.0.0-beta1
  */
 final class ImportCommand extends AbstractCommand
 {
@@ -48,7 +48,7 @@ final class ImportCommand extends AbstractCommand
 
     /**
      * @var string
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     protected static $defaultName = 'proclaim:import';
 
@@ -58,7 +58,7 @@ final class ImportCommand extends AbstractCommand
      *                                         the plugin registration this command is added from.
      * @param   DatabaseInterface   $db        Used only to resolve the default --user.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public function __construct(private readonly Cwmcontentimporter $importer, private readonly DatabaseInterface $db)
     {
@@ -68,7 +68,7 @@ final class ImportCommand extends AbstractCommand
     /**
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     protected function configure(): void
     {
@@ -99,7 +99,7 @@ final class ImportCommand extends AbstractCommand
      *
      * @return  int  A Symfony Command::* exit code
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     protected function doExecute(InputInterface $input, OutputInterface $output): int
     {

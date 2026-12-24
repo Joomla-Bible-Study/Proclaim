@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  *
  * A button inside an outer form that needs another target uses `formaction`.
  *
- * @since __DEPLOY_VERSION__
+ * @since 11.0.0-beta1
  */
 class FormsAreNotNestedTest extends ProclaimTestCase
 {
@@ -33,7 +33,7 @@ class FormsAreNotNestedTest extends ProclaimTestCase
      * Trees whose markup reaches a browser.
      *
      * @var    array<int, string>
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array ROOTS = ['site', 'admin/tmpl', 'admin/layouts', 'modules', 'plugins'];
 
@@ -42,7 +42,7 @@ class FormsAreNotNestedTest extends ProclaimTestCase
      *
      * @return  array<int, string>  Absolute paths, vendor and library folders skipped
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private static function templates(): array
     {
@@ -80,7 +80,7 @@ class FormsAreNotNestedTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     #[TestDox('No template opens a form inside another form')]
     public function testNoTemplateNestsAForm(): void

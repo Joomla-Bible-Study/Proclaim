@@ -50,7 +50,7 @@ class CwmpodcastTableCheckTest extends IntegrationTestCase
      * The folder under JPATH_ROOT that a test wrote artwork to, removed afterwards.
      *
      * @var    string|null
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private ?string $artworkDir = null;
 
@@ -78,7 +78,7 @@ class CwmpodcastTableCheckTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     protected function tearDown(): void
     {
@@ -197,7 +197,7 @@ class CwmpodcastTableCheckTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testCheckRefusesSmallArtworkPickedWithTheMediaField(): void
@@ -216,7 +216,7 @@ class CwmpodcastTableCheckTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testCheckRefusesArtworkThatIsNotJpegOrPng(): void
@@ -235,7 +235,7 @@ class CwmpodcastTableCheckTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testCheckAcceptsCompliantArtworkPickedWithTheMediaField(): void
@@ -253,7 +253,7 @@ class CwmpodcastTableCheckTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     public function testCheckLeavesMissingArtworkToTheReport(): void
@@ -274,7 +274,7 @@ class CwmpodcastTableCheckTest extends IntegrationTestCase
      *
      * @return  string  The path relative to JPATH_ROOT, percent-encoded
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      * @throws  \Exception
      */
     private function artwork(string $name, int $width, int $height): string

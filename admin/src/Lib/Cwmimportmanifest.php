@@ -29,7 +29,7 @@ use Joomla\Database\ParameterType;
  * themselves.
  *
  * @package  Proclaim.Admin
- * @since    __DEPLOY_VERSION__
+ * @since    11.0.0-beta1
  */
 class Cwmimportmanifest
 {
@@ -43,7 +43,7 @@ class Cwmimportmanifest
      *
      * @return  bool
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public static function exists(string $tag): bool
     {
@@ -66,7 +66,7 @@ class Cwmimportmanifest
      *
      * @return  array<string, int>  Import tag => recorded entries, by tag
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public static function tags(): array
     {
@@ -92,7 +92,7 @@ class Cwmimportmanifest
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public static function recordRow(string $tag, string $tableName, int $rowId): void
     {
@@ -120,7 +120,7 @@ class Cwmimportmanifest
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public static function recordFile(string $tag, string $filePath): void
     {
@@ -145,7 +145,7 @@ class Cwmimportmanifest
      *
      * @return  int[]
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public static function allRowIds(string $tableName): array
     {
@@ -168,7 +168,7 @@ class Cwmimportmanifest
      *
      * @return  array<string, int[]>  Table name => row ids.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public static function rowsForTag(string $tag): array
     {
@@ -199,7 +199,7 @@ class Cwmimportmanifest
      *
      * @return  string[]
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public static function filesForTag(string $tag): array
     {
@@ -226,7 +226,7 @@ class Cwmimportmanifest
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public static function clearRow(string $tag, string $tableName, int $rowId): void
     {
@@ -254,7 +254,7 @@ class Cwmimportmanifest
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public static function clearFile(string $tag, string $filePath): void
     {
@@ -274,7 +274,7 @@ class Cwmimportmanifest
     /**
      * @return  DatabaseInterface
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private static function db(): DatabaseInterface
     {

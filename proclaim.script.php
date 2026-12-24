@@ -146,7 +146,7 @@ class com_proclaimInstallerScript extends InstallerScript
      * message points the administrator to the downloads page instead.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const string MINIMUM_UPGRADE_SOURCE = '10.5.8';
 
@@ -856,7 +856,7 @@ class com_proclaimInstallerScript extends InstallerScript
      *
      * @return  bool  False to abort the update.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function upgradeSourceIsSupported(): bool
     {
@@ -892,7 +892,7 @@ class com_proclaimInstallerScript extends InstallerScript
      *
      * @return  bool  True when the column is there; false when it is gone or the table is.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function studiesStillHaveScriptureColumns(): bool
     {
@@ -915,7 +915,7 @@ class com_proclaimInstallerScript extends InstallerScript
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function abortUnsupportedSource(string $message): void
     {
@@ -1536,7 +1536,7 @@ class com_proclaimInstallerScript extends InstallerScript
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function migrateJwplayerParams(): void
     {
@@ -1606,7 +1606,7 @@ class com_proclaimInstallerScript extends InstallerScript
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function backfillWizardSampleManifest(): void
     {
@@ -1647,7 +1647,7 @@ class com_proclaimInstallerScript extends InstallerScript
      *
      * @return  int[]
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function wizardSampleIds(string $table, string $titleColumn, string $alias, string $title): array
     {
@@ -1684,7 +1684,7 @@ class com_proclaimInstallerScript extends InstallerScript
      *
      * @return  array<string, mixed>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private static function stripJwplayerParams(array $params): array
     {
@@ -3869,7 +3869,7 @@ class com_proclaimInstallerScript extends InstallerScript
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function dropPodcastAlternateColumns(): void
     {

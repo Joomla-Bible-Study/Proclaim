@@ -63,7 +63,7 @@ return new class () implements InstallerScriptInterface {
      * half-upgraded. Guarded by `MinimumUpgradeSourceTest`.
      *
      * @var string
-     * @since __DEPLOY_VERSION__
+     * @since 11.0.0-beta1
      */
     private string $minimumUpgradeSource = '10.5.8';
 
@@ -149,7 +149,7 @@ return new class () implements InstallerScriptInterface {
      *
      * @return  bool  True to continue, false to abort
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private function upgradeSourceIsSupported(): bool
     {

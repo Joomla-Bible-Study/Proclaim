@@ -52,7 +52,7 @@ class HtmlView extends BaseHtmlView
      * all, per {@see \CWM\Component\Proclaim\Administrator\Model\CwmsetupwizardModel::isRemoteDemoContentAvailable()}.
      *
      * @var    bool
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     public bool $demoContentAvailable = false;
 

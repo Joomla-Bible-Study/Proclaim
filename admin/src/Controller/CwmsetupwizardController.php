@@ -39,7 +39,7 @@ class CwmsetupwizardController extends BaseController
      * each importer section and the field the existing record shares.
      *
      * @var    list<string>
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta1
      */
     private const array DEMO_CONFLICT_KEYS = [
         'JBS_WIZARD_DEMO_CONTENT_CONFLICT_SERVERS_TITLE',
@@ -249,7 +249,7 @@ class CwmsetupwizardController extends BaseController
      * @return  ?string  The warning, or null when there is no conflict this
      *                   method can describe.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     private function demoConflictWarning(mixed $conflict): ?string
     {
@@ -423,7 +423,7 @@ class CwmsetupwizardController extends BaseController
      * @return  void
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function removeDemoContent(): void
     {

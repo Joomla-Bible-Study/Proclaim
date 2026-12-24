@@ -24,7 +24,7 @@ namespace CWM\Component\Proclaim\Administrator\Lib;
  * catches this one; a caller that can tell the admin what to rename or delete
  * catches it first and reads the section, field and value.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta1
  */
 final class CwmimportConflictException extends \RuntimeException
 {
@@ -34,7 +34,7 @@ final class CwmimportConflictException extends \RuntimeException
      * @param   string  $field    `title`, `alias` or `dest`: what the existing record shares.
      * @param   string  $value    The name, alias or path that is already taken.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta1
      */
     public function __construct(
         string $message,
