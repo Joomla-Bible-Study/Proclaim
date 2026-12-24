@@ -333,11 +333,12 @@
             "extensions": ["php", "js", "sh"]
         }
     },
+    "_github_comment": "11.0.0-dev only. Betas release from this branch and leave main alone: main is still the 10.x line, and a release fast-forwards its releaseBranch, so pointing a beta at main would stop the next 10.7.x release from updating it. With both branches set to 11.0.0-dev, the release PR merges here, the tag and GitHub pre-release point here, and nothing else moves. At 11.0.0 stable, set these back to main and development: main then fast-forwards to v11, and 10.x maintenance moves to its own branch.",
     "github": {
         "owner": "Joomla-Bible-Study",
         "repo": "Proclaim",
-        "releaseBranch": "main",
-        "developmentBranch": "development"
+        "releaseBranch": "11.0.0-dev",
+        "developmentBranch": "11.0.0-dev"
     },
     "versionsFile": "build/versions.json",
     "changelog": {
