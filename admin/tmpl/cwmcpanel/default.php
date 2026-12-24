@@ -412,12 +412,11 @@ echo Route::_('index.php?option=com_proclaim&view=cpanel'); ?>" method="post" na
                                     <?php endforeach; ?>
                                 </ul>
                             <?php endif; ?>
-                            <form action="<?php echo Route::_('index.php?option=com_proclaim&task=cwmsetupwizard.removeDemoContent'); ?>" method="post">
-                                <?php echo HTMLHelper::_('form.token'); ?>
-                                <button type="submit" class="btn btn-danger btn-sm">
-                                    <?php echo Text::_('JBS_CPL_DEMO_CONTENT_REMOVE'); ?>
-                                </button>
-                            </form>
+                            <?php // This card sits inside adminForm, and a form cannot hold a form, so the button targets the task itself; adminForm carries the token. ?>
+                            <button type="submit" class="btn btn-danger btn-sm" formmethod="post"
+                                    formaction="<?php echo Route::_('index.php?option=com_proclaim&task=cwmsetupwizard.removeDemoContent'); ?>">
+                                <?php echo Text::_('JBS_CPL_DEMO_CONTENT_REMOVE'); ?>
+                            </button>
                         </div>
                     </details>
                 </div>
