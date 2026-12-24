@@ -173,8 +173,9 @@ return new class () implements InstallerScriptInterface {
             \sprintf(
                 'This release of Proclaim cannot update a site running %s: #__bsms_studies still carries the '
                 . 'legacy scripture columns, so the references they hold have not been moved into '
-                . '#__bsms_study_scriptures yet. It requires %s or newer. Update to the latest 10.5.x first -- '
-                . 'that is what performs the move -- then update to this release. Nothing was changed.',
+                . '#__bsms_study_scriptures yet. It requires %s or newer. Install the latest Proclaim 10.x first -- '
+                . 'download it from https://www.christianwebministries.org/downloads/proclaim.html -- '
+                . 'then update to this release. Nothing was changed.',
                 $installed,
                 $this->minimumUpgradeSource
             ),

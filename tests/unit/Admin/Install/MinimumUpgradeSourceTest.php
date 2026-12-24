@@ -60,8 +60,8 @@ class MinimumUpgradeSourceTest extends ProclaimTestCase
         $this->assertMatchesRegularExpression(
             "/MINIMUM_UPGRADE_SOURCE\s*=\s*'10\.5\.8'/",
             self::script(),
-            'retireLegacyColumns() shipped in 10.5.8. A lower minimum lets through a site '
-            . 'that never ran it.'
+            'retireLegacyColumns() shipped in 10.5.8. The tested upgrade paths start there; '
+            . 'changing the floor means testing the new oldest source first.'
         );
     }
 
