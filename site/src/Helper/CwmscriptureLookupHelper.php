@@ -32,9 +32,9 @@ class CwmscriptureLookupHelper
      * Fetch a passage, falling back through local providers when the
      * configured provider has no text for the requested translation.
      *
-     * Fallback order: configured provider → local provider (same version)
-     * → local provider (admin default version) → local provider (KJV,
-     * bundled and always available).
+     * The library's lookup serves it: each copy of the requested text, the
+     * site's own first, then the admin default version and the bundled KJV
+     * locally.
      *
      * @param   string    $reference        Scripture reference (e.g. "John 3:16")
      * @param   string    $version          Requested translation code
@@ -48,84 +48,38 @@ class CwmscriptureLookupHelper
     {
         try {
             AbstractBibleProvider::registerLogger();
-            $provider  = BibleProviderFactory::getProviderForTranslation($version, $scriptureParams);
-            $cacheDays = (int) $scriptureParams->get('cache_days', 30);
 
-            if ($cacheDays > 0 && method_exists($provider, 'setCacheTtl')) {
-                $provider->setCacheTtl($cacheDays * 86400);
+            if (method_exists(BibleProviderFactory::class, 'lookup')) {
+                // The library tries each copy of the text, the site's own first,
+                // then the default version and the KJV locally.
+                $lookup       = BibleProviderFactory::lookup($reference, $version, $scriptureParams);
+                $result       = $lookup->result;
+                $usedVersion  = $lookup->version;
+                $providerName = $lookup->provider;
+                $fallback     = $lookup->fallback;
+                $transient    = $lookup->transient;
+            } else {
+                // A library older than the one Proclaim ships with.
+                $provider     = BibleProviderFactory::getProviderForTranslation($version, $scriptureParams);
+                $result       = $provider->getPassage($reference, $version);
+                $usedVersion  = $version;
+                $providerName = $provider->getName();
+                $fallback     = false;
+                $transient    = ($provider instanceof AbstractBibleProvider) && $provider->isLastErrorTransient();
             }
-
-            $result      = $provider->getPassage($reference, $version);
-            $transient   = ($provider instanceof AbstractBibleProvider) && $provider->isLastErrorTransient();
-            $usedVersion = $version;
-
-            // Fallback 1: try same version via Local provider
-            if (!$result->hasText() && $provider->getName() !== 'local') {
-                try {
-                    $localProvider = BibleProviderFactory::getProvider('local');
-                    $localResult   = $localProvider->getPassage($reference, $version);
-
-                    if ($localResult->hasText()) {
-                        $result    = $localResult;
-                        $transient = false;
-                    }
-                } catch (\Throwable $e) {
-                    // Continue to next fallback
-                }
-            }
-
-            // Fallback 2: try admin default version locally
-            if (!$result->hasText()) {
-                $defaultVersion = (string) $scriptureParams->get('default_version', 'kjv');
-
-                if ($defaultVersion === '') {
-                    $defaultVersion = 'kjv';
-                }
-
-                if ($defaultVersion !== $version) {
-                    try {
-                        $localProvider = BibleProviderFactory::getProvider('local');
-                        $defaultResult = $localProvider->getPassage($reference, $defaultVersion);
-
-                        if ($defaultResult->hasText()) {
-                            $result      = $defaultResult;
-                            $usedVersion = $defaultVersion;
-                            $transient   = false;
-                        }
-                    } catch (\Throwable $e) {
-                        // Continue to hard fallback
-                    }
-                }
-            }
-
-            // Fallback 3: hard fallback to KJV (bundled, always auto-downloaded)
-            if ($usedVersion !== 'kjv' && !$result->hasText()) {
-                try {
-                    $localProvider = BibleProviderFactory::getProvider('local');
-                    $kjvResult     = $localProvider->getPassage($reference, 'kjv');
-
-                    if ($kjvResult->hasText()) {
-                        $result      = $kjvResult;
-                        $usedVersion = 'kjv';
-                        $transient   = false;
-                    }
-                } catch (\Throwable $e) {
-                    // Even KJV failed
-                }
-            }
-
-            $providerName = ($provider instanceof AbstractBibleProvider) ? $provider->getName() : 'unknown';
 
             if ($result->hasText()) {
                 // The library's tooltip and version switcher show `credit`,
                 // such as API.Bible's linked credit, after the copyright.
+                // `translation` is the copy that served the text, which may be
+                // another copy of the requested one, such as "kjv" for "engkjv".
                 return [
                     'success'     => true,
                     'text'        => $result->text,
                     'copyright'   => $result->copyright,
                     'credit'      => ScriptureRenderer::creditHtml($result),
                     'translation' => $usedVersion,
-                    'fallback'    => $usedVersion !== $version,
+                    'fallback'    => $fallback,
                     'provider'    => $providerName,
                     'requested'   => $version,
                 ];

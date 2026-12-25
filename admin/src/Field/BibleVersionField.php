@@ -91,7 +91,7 @@ class BibleVersionField extends ListField
 
         $options = array_map(
             static fn (array $option) => (object) $option,
-            CwmbibleVersionHelper::getVersionOptions($servableOnly)
+            CwmbibleVersionHelper::getVersionOptions($servableOnly, (string) $this->value)
         );
 
         return array_merge(parent::getOptions(), $options);
