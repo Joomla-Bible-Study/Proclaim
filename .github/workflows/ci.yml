@@ -575,8 +575,8 @@ jobs:
           site/language/en-GB
           admin/src/Addons/Servers/*/language/en-GB
           plugins/*/proclaim/language/en-GB
-          plugins/content/scripturelinks/language/en-GB
-          plugins/content/scripturelinks/plg_*/language/en-GB
+          plugins/content/cwmscripture/language/en-GB
+          plugins/content/cwmscripture/plg_*/language/en-GB
           libraries/lib_cwmscripture/language/en-GB
           modules/*/*/language/en-GB
           admin/tmpl site/tmpl admin/layouts site/layouts admin/forms

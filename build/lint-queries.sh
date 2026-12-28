@@ -11,7 +11,7 @@
 # Only the no-argument form is legal here. `getQuery()` returns the *current*
 # query rather than a new one — a different operation, and deliberately untouched.
 #
-# The scripturelinks submodule is a separate repository and is not our standard
+# The cwmscripture submodule is a separate repository and is not our standard
 # to enforce.
 #
 # Usage: sh build/lint-queries.sh
@@ -23,7 +23,7 @@ PATHS='admin api site modules plugins'
 NEEDLE='->getQuery(true)'
 
 # grep exits 1 when it finds nothing, which is the success case here.
-if matches=$(grep -rn --include='*.php' --exclude-dir=scripturelinks -F -- "$NEEDLE" $PATHS 2>/dev/null); then
+if matches=$(grep -rn --include='*.php' --exclude-dir=cwmscripture -F -- "$NEEDLE" $PATHS 2>/dev/null); then
     count=$(printf '%s\n' "$matches" | wc -l | tr -d ' ')
 
     printf '%s\n' "$matches"

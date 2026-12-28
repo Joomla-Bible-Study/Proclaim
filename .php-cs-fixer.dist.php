@@ -56,8 +56,8 @@ $finder = PhpCsFixer\Finder::create()
     // with their own lint in their own CI. Linting them here cannot fix them --
     // an edit either dirties the submodule or is lost at the next pin move --
     // and it lets this project's rules dictate another project's style.
-    // (relative to each in() root, so this is 'plugins/content/scripturelinks')
-    ->notPath('#^content/scripturelinks/#')
+    // (relative to each in() root, so this is 'plugins/content/cwmscripture')
+    ->notPath('#^content/cwmscripture/#')
     // Ignore generated build output. build/dist is gitignored, but Finder does
     // not read .gitignore, so packaged copies of our own sources (and the
     // install_* temp dirs cwm-package leaves behind) would be linted as if

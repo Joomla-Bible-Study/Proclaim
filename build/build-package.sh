@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Build the full installable pkg_proclaim-<version>.zip end to end:
-#   1. build the sibling sub-packages (lib_cwmscripture, scripturelinks) fresh
+#   1. build the sibling sub-packages (lib_cwmscripture, cwmscripture) fresh
 #   2. build com_proclaim's assets + component zip  (cwm-build)
 #   3. assemble the package wrapper                 (cwm-package)
 #
