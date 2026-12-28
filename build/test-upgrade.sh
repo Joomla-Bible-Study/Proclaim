@@ -351,10 +351,10 @@ if [ -n "$OTHER_CONSUMERS" ]; then
         # the newest file is how a package once shipped a zip that was not the
         # pinned one.
         SCRIPTUREVER="$(php -r '
-            $m = @simplexml_load_file("plugins/content/scripturelinks/build/pkg_cwmscripture.xml");
+            $m = @simplexml_load_file("plugins/content/cwmscripture/build/pkg_cwmscripture.xml");
             echo $m === false ? "" : (string) $m->version;
         ')"
-        SCRIPTUREZIP="plugins/content/scripturelinks/build/dist/pkg_cwmscripture-${SCRIPTUREVER}.zip"
+        SCRIPTUREZIP="plugins/content/cwmscripture/build/dist/pkg_cwmscripture-${SCRIPTUREVER}.zip"
 
         if [ -z "$SCRIPTUREVER" ] || [ ! -f "$SCRIPTUREZIP" ]; then
             echo "ERROR: pkg_cwmscripture build artifact not found: '${SCRIPTUREZIP}'." >&2

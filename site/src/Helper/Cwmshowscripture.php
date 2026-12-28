@@ -76,7 +76,7 @@ class Cwmshowscripture
             $version = 'kjv';
         }
 
-        // Provider settings live in the scripturelinks plugin params (not Proclaim admin).
+        // Provider settings live in the CWM Scripture content plugin's params (not Proclaim admin).
         try {
             $adminParams = ScriptureParamsHelper::getParams();
         } catch (\Exception $e) {

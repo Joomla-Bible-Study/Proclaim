@@ -442,8 +442,8 @@ class HtmlView extends BaseHtmlView
         if ($linkit === 1) {
             PluginHelper::importPlugin('content');
         } else {
-            // Always load at least the scripture links plugin for inline tags
-            PluginHelper::importPlugin('content', 'scripturelinks');
+            // Always load at least the CWM Scripture content plugin for inline tags
+            PluginHelper::importPlugin('content', 'cwmscripture');
         }
 
         $limitstart = (int) $app->getInput()->get('limitstart', 0, 'int');

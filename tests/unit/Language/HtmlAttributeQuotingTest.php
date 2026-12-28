@@ -43,7 +43,7 @@ class HtmlAttributeQuotingTest extends TestCase
      * @var    string[]
      * @since  10.7.12
      */
-    private const array SKIP = ['/libraries/', '/vendor/', '/node_modules/', '/build/dist/', '/plugins/content/scripturelinks/'];
+    private const array SKIP = ['/libraries/', '/vendor/', '/node_modules/', '/build/dist/', '/plugins/content/cwmscripture/'];
 
     /**
      * Every language file this repository ships, en-GB included.

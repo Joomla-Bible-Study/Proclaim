@@ -355,11 +355,11 @@ if (\in_array($mode, ['site-path', 'ext-id', 'other-consumer-ids', 'missing-scri
             exit(1);
         }
 
-        // folder is '' for a library and distinguishes the two plugins that
-        // share the element 'cwmscripture' (task and system).
+        // folder is '' for a library and distinguishes the three plugins that
+        // share the element 'cwmscripture' (content, task and system).
         $stack = [
             ['library', '', 'cwmscripture'],
-            ['plugin', 'content', 'scripturelinks'],
+            ['plugin', 'content', 'cwmscripture'],
             ['plugin', 'task', 'cwmscripture'],
             ['plugin', 'system', 'cwmscripture'],
         ];
@@ -454,7 +454,7 @@ if (\in_array($mode, ['site-path', 'ext-id', 'other-consumer-ids', 'missing-scri
             foreach ($rowsOrNone($db, "SELECT e.`extension_id` FROM `{$consumersTable}` c
                  JOIN `{$prefix}extensions` e
                    ON e.`element` = c.`element` AND e.`type` = c.`type`
-                 WHERE c.`element` NOT IN ('com_proclaim', 'scripturelinks', 'cwmscripture')") as $row) {
+                 WHERE c.`element` NOT IN ('com_proclaim', 'cwmscripture')") as $row) {
                 if (!\in_array($row[0], $ids, true)) {
                     $ids[] = $row[0];
                 }
@@ -566,7 +566,7 @@ foreach ($installs as $install) {
      * had no way to say so.
      */
     $otherConsumers = static function (?PDO $db, string $consumers, string $extensions) use ($tableExists, $rowsOrNone): array {
-        $ownChildren = "'com_proclaim', 'scripturelinks', 'cwmscripture'";
+        $ownChildren = "'com_proclaim', 'cwmscripture'";
         $blockers    = [];
 
         if ($tableExists($consumers)) {
@@ -693,7 +693,7 @@ foreach ($installs as $install) {
                 break;
             }
 
-            // com_proclaim only. scripturelinks is no longer removed with
+            // com_proclaim only. The CWM Scripture content plugin is no longer removed with
             // Proclaim (#1675), so its registry row is correct and must stay.
             foreach ([['com_proclaim', 'component']] as [$element, $type]) {
                 $row = $rowOrNull(
@@ -1021,7 +1021,7 @@ foreach ($installs as $install) {
 
             $expected = [
                 ['element' => 'com_proclaim',   'type' => 'component', 'folder' => ''],
-                ['element' => 'scripturelinks', 'type' => 'plugin',    'folder' => 'content'],
+                ['element' => 'cwmscripture',   'type' => 'plugin',    'folder' => 'content'],
                 ['element' => 'cwmscripture',   'type' => 'plugin',    'folder' => 'task'],
             ];
 
@@ -1074,7 +1074,7 @@ foreach ($installs as $install) {
             $execOrWarn($db, "DELETE FROM `{$extensions}` WHERE `element` = ?", [FAKE_ELEMENT], 'removing probe rows');
 
             // Precondition: nothing OTHER than this package's own children may be able
-            // to account for the tables surviving. com_proclaim and scripturelinks are
+            // to account for the tables surviving. com_proclaim and the CWM Scripture plugins are
             // fine — they register themselves, and the package excludes them from its
             // own "is anyone left" question. Anything else (a leftover fixture, or a
             // FIRST_PARTY entry that happens to be installed) would keep the tables on

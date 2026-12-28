@@ -33,7 +33,7 @@ class ValueQuotingTest extends TestCase
      * @var    string[]
      * @since  10.7.12
      */
-    private const array SKIP = ['/libraries/', '/vendor/', '/node_modules/', '/build/dist/', '/plugins/content/scripturelinks/'];
+    private const array SKIP = ['/libraries/', '/vendor/', '/node_modules/', '/build/dist/', '/plugins/content/cwmscripture/'];
 
     /**
      * A key line whose quoted value is followed by a comment.

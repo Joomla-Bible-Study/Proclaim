@@ -2327,7 +2327,7 @@ class CwmadminController extends FormController
     // Scripture AJAX methods (getScriptureStatusXHR, getTranslationsXHR,
     // downloadTranslationXHR, removeTranslationXHR, removeAllTranslationsXHR,
     // updateAllTranslationsXHR, syncApiBibleTranslationsXHR, cleanupProviderXHR)
-    // moved to plg_content_scripturelinks onAjaxScripturelinks handler in 10.3.0.
+    // moved to the scripture content plugin's com_ajax handler in 10.3.0, and to the CWM Scripture system plugin since.
 
 
     /**

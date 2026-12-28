@@ -44,7 +44,7 @@ class StringKeyExistsTest extends TestCase
      * @var    string[]
      * @since 10.6.0
      */
-    private const array OWNED_MARKERS = ['PROCLAIM', 'SCRIPTURELINKS'];
+    private const array OWNED_MARKERS = ['PROCLAIM', 'CWMSCRIPTURE'];
 
     /**
      * The folders scanned for string keys.

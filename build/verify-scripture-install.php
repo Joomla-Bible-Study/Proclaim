@@ -14,7 +14,7 @@
  *   - The translation catalog seed is part of that same install SQL — a
  *     site can have the tables and an empty catalog (the nfsda.org manual
  *     fix). Asserted here as a non-empty bsms_bible_translations.
- *   - plg_content_scripturelinks installed but disabled, so scripture
+ *   - plg_content_cwmscripture installed but disabled, so scripture
  *     references never render. enablePlugin() in the package script fixes
  *     it; asserted here as an enabled #__extensions row.
  *
@@ -125,19 +125,19 @@ foreach ($installs as $install) {
         $failures++;
     }
 
-    // --- scripturelinks installed AND enabled -------------------------------
-    $row = $query->find('plugin', 'scripturelinks', 'content');
+    // --- cwmscripture (content) installed AND enabled -----------------------
+    $row = $query->find('plugin', 'cwmscripture', 'content');
 
     if ($row === null) {
-        fwrite(STDERR, "  FAIL plg_content_scripturelinks has no #__extensions row —\n");
+        fwrite(STDERR, "  FAIL plg_content_cwmscripture has no #__extensions row —\n");
         fwrite(STDERR, "       the package never installed it.\n");
         $failures++;
     } elseif ((int) $row['enabled'] !== 1) {
-        fwrite(STDERR, "  FAIL plg_content_scripturelinks is installed but disabled —\n");
+        fwrite(STDERR, "  FAIL plg_content_cwmscripture is installed but disabled —\n");
         fwrite(STDERR, "       enablePlugin() in build/script.install.php must switch it on.\n");
         $failures++;
     } else {
-        echo "  OK   plg_content_scripturelinks installed and enabled\n";
+        echo "  OK   plg_content_cwmscripture installed and enabled\n";
     }
 
 }

@@ -40,7 +40,7 @@ final class PluginEnabledCheck implements HealthCheckInterface
      * Constructor.
      *
      * @param   string       $folder    The plugin group, e.g. `content`.
-     * @param   string       $element   The plugin element, e.g. `scripturelinks`.
+     * @param   string       $element   The plugin element, e.g. `cwmscripture`.
      * @param   string       $titleKey  Language key naming the plugin.
      * @param   HealthStatus $severity  What a missing or disabled plugin means here.
      *
