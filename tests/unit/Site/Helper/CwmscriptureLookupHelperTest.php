@@ -70,20 +70,21 @@ class CwmscriptureLookupHelperTest extends ProclaimTestCase
     }
 
     /**
-     * lookupPassage() keeps its three-tier fallback chain.
+     * lookupPassage() hands the lookup to the library, which tries each copy
+     * of the text and then the local fallbacks: the default version and the
+     * KJV. The library's PassageLookupTest covers that order.
      *
      * @return  void
      *
-     * @since   10.5.6
+     * @since   __DEPLOY_VERSION__
      * @throws  \ReflectionException
      */
-    public function testLookupPassagePreservesThreeTierFallbackChain(): void
+    public function testLookupPassageUsesTheLibraryLookupWithFallbacks(): void
     {
         $body = self::methodBody('lookupPassage');
 
-        $this->assertStringContainsString('Fallback 1', $body, 'see #1445 — same version via local provider');
-        $this->assertStringContainsString('Fallback 2', $body, 'see #1445 — admin default version via local provider');
-        $this->assertStringContainsString('Fallback 3', $body, 'see #1445 — hard fallback to KJV');
+        $this->assertStringContainsString('BibleProviderFactory::lookup($reference, $version, $scriptureParams)', $body);
+        $this->assertStringContainsString('\'fallback\'    => $fallback,', $body);
     }
 
     /**

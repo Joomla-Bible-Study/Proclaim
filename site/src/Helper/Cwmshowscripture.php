@@ -15,6 +15,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmDebug;
 use CWM\Library\Scripture\Bible\AbstractBibleProvider;
 use CWM\Library\Scripture\Bible\BiblePassageResult;
 use CWM\Library\Scripture\Bible\BibleProviderFactory;
+use CWM\Library\Scripture\Bible\TranslationCatalog;
 use CWM\Library\Scripture\Helper\ScriptureHelper as CwmscriptureHelper;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use CWM\Library\Scripture\Helper\ScriptureReference;
@@ -83,91 +84,28 @@ class Cwmshowscripture
             $adminParams = new Registry();
         }
 
-        // Resolve which provider can serve this version
-        $result           = null;
-        $provider         = null;
         $requestedVersion = $version;
+        $result           = null;
+        $providerName     = 'unknown';
+        $isFallback       = false;
 
         try {
-            $provider = BibleProviderFactory::getProviderForTranslation($version, $adminParams);
-
-            // Configure cache TTL from admin params
-            $cacheDays = (int) $adminParams->get('cache_days', 30);
-
-            if ($cacheDays > 0 && method_exists($provider, 'setCacheTtl')) {
-                $provider->setCacheTtl($cacheDays * 86400);
+            if (method_exists(BibleProviderFactory::class, 'lookup')) {
+                // The library tries each copy of the text, the site's own first,
+                // then the default version and the KJV locally.
+                $lookup       = BibleProviderFactory::lookup($reference, $version, $adminParams, $ref);
+                $result       = $lookup->result;
+                $version      = $lookup->version;
+                $providerName = $lookup->provider;
+                $isFallback   = $lookup->fallback;
+            } else {
+                // A library older than the one Proclaim ships with.
+                $provider     = BibleProviderFactory::getProviderForTranslation($version, $adminParams);
+                $result       = $this->fetchPassage($provider, $ref, $reference, $version);
+                $providerName = $provider->getName();
             }
-
-            $result = $this->fetchPassage($provider, $ref, $reference, $version);
         } catch (\Exception $e) {
             Log::add('Provider error for "' . $reference . '" (' . $version . '): ' . $e->getMessage(), Log::ERROR, 'com_proclaim.bible');
-        }
-
-        // Fallback 1: try the same version via Local provider
-        if (($result === null || !$result->hasText()) && ($provider === null || $provider->getName() !== 'local')) {
-            try {
-                $localProvider = BibleProviderFactory::getProvider('local');
-                $localResult   = $this->fetchPassage($localProvider, $ref, $reference, $version);
-
-                if ($localResult->hasText()) {
-                    Log::add('Fallback to local provider for "' . $reference . '" (' . $version . ')', Log::INFO, 'com_proclaim.bible');
-                    $result = $localResult;
-                }
-            } catch (\Exception $e) {
-                // Local fallback failed too — try default version next
-            }
-        }
-
-        // Fallback 2: try the admin default bible version locally
-        if ($result === null || !$result->hasText()) {
-            $defaultVersion = (string) $adminParams->get('default_version', 'kjv');
-
-            if ($defaultVersion === '') {
-                $defaultVersion = 'kjv';
-            }
-
-            if ($defaultVersion !== $version) {
-                try {
-                    $localProvider = BibleProviderFactory::getProvider('local');
-                    $defaultResult = $this->fetchPassage($localProvider, $ref, $reference, $defaultVersion);
-
-                    if ($defaultResult->hasText()) {
-                        Log::add(
-                            'Fallback to default version "' . $defaultVersion . '" for "' . $reference . '" (requested: ' . $version . ')',
-                            Log::INFO,
-                            'com_proclaim.bible'
-                        );
-                        $result  = $defaultResult;
-                        $version = $defaultVersion;
-                    }
-                } catch (\Exception $e) {
-                    // Default version fallback failed too
-                }
-            }
-        }
-
-        // Fallback 3: hard fallback to KJV (bundled, always auto-downloaded)
-        if ($result === null || !$result->hasText()) {
-            $coreDefault = 'kjv';
-
-            if ($coreDefault !== $version) {
-                try {
-                    $localProvider = BibleProviderFactory::getProvider('local');
-                    $kjvResult     = $this->fetchPassage($localProvider, $ref, $reference, $coreDefault);
-
-                    if ($kjvResult->hasText()) {
-                        Log::add(
-                            'Hard fallback to KJV for "' . $reference . '" (requested: ' . $requestedVersion . ')',
-                            Log::WARNING,
-                            'com_proclaim.bible'
-                        );
-                        $result  = $kjvResult;
-                        $version = $coreDefault;
-                    }
-                } catch (\Exception $e) {
-                    // Even KJV failed — nothing we can do
-                }
-            }
         }
 
         if ($result === null || !$result->hasText()) {
@@ -192,8 +130,9 @@ class Cwmshowscripture
 
         $output = '';
 
-        // Show fallback notice if serving a different version than requested
-        if ($version !== $requestedVersion) {
+        // Say so when a different translation is shown. Another copy of the
+        // same text, such as the site's own KJV for "engkjv", isn't a fallback.
+        if ($isFallback) {
             $output .= '<div class="scripture-fallback-notice text-muted small mb-1">'
                 . '<em>' . Text::sprintf('JBS_CMN_SCRIPTURE_FALLBACK', strtoupper($version)) . '</em>'
                 . '</div>';
@@ -201,8 +140,7 @@ class Cwmshowscripture
 
         $output .= $this->renderTextPassage($result, $choice, $params, $switcherHtml);
 
-        $providerName = $provider ? $provider->getName() : 'unknown';
-        $fallback     = $version !== $requestedVersion ? ' fallback=' . $version : '';
+        $fallback = $version !== $requestedVersion ? ' served=' . $version . ($isFallback ? ' fallback' : '') : '';
         CwmDebug::stopTimer('buildPassage', 'ref=' . $reference . ' provider=' . $providerName . $fallback);
 
         return $output;
@@ -381,65 +319,15 @@ class Cwmshowscripture
         // Detect the site's active language (ISO 2-letter code)
         $siteLang = substr(Factory::getApplication()->getLanguage()->getTag(), 0, 2);
 
-        // Determine which providers can actually serve passages right now.
-        // Locally-installed translations (installed=1) always work; rows backed
-        // by an external provider only work when that provider is enabled and
-        // GDPR mode isn't blocking external calls.
-        $gdprMode          = (int) $adminParams->get('gdpr_mode', 0) === 1;
-        $enabledSources    = [];
+        // The library lists what the site can serve, one entry per text: the
+        // site's own copy, else GetBible, else API.Bible. With an older
+        // library the list holds just the current version (below).
+        $translations = class_exists(TranslationCatalog::class) ? TranslationCatalog::offered($adminParams) : [];
 
-        if (!$gdprMode) {
-            if ((int) $adminParams->get('provider_getbible', 1) === 1) {
-                $enabledSources[] = 'getbible';
-            }
-
-            if ((int) $adminParams->get('provider_api_bible', 0) === 1) {
-                $enabledSources[] = 'api_bible';
-            }
-
-            if ((int) $adminParams->get('provider_biblebrain', 0) === 1) {
-                $enabledSources[] = 'biblebrain';
-            }
+        // A saved version that isn't listed, such as "engkjv", selects the copy that is.
+        if ($translations !== [] && !\in_array($version, array_column($translations, 'abbreviation'), true)) {
+            $version = TranslationCatalog::preferred($version, $adminParams);
         }
-
-        // Collect translations from DB with language info (cached per-request,
-        // keyed by the enabled-provider set so cache invalidates across calls).
-        static $translationsCacheByKey = [];
-        $cacheKey                      = ($gdprMode ? 'gdpr' : implode(',', $enabledSources)) ?: 'none';
-
-        if (!isset($translationsCacheByKey[$cacheKey])) {
-            $translationsCacheByKey[$cacheKey] = [];
-
-            try {
-                $db    = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-                $query = $db->createQuery()
-                    ->select($db->quoteName(['abbreviation', 'name', 'language']))
-                    ->from($db->quoteName('#__bsms_bible_translations'))
-                    ->order($db->quoteName('language') . ' ASC, ' . $db->quoteName('name') . ' ASC');
-
-                $clauses = [$db->quoteName('installed') . ' = 1'];
-
-                if (!empty($enabledSources)) {
-                    $quoted    = array_map([$db, 'quote'], $enabledSources);
-                    $clauses[] = $db->quoteName('source') . ' IN (' . implode(',', $quoted) . ')';
-                }
-
-                // installed = 1 is always present and seeds the WHERE the
-                // optional source arm extends with OR.
-                $query->where(array_shift($clauses));
-
-                if ($clauses !== []) {
-                    $query->orWhere($clauses, 'OR');
-                }
-
-                $db->setQuery($query);
-                $translationsCacheByKey[$cacheKey] = $db->loadObjectList() ?: [];
-            } catch (\Exception $e) {
-                // DB not available
-            }
-        }
-
-        $translations = $translationsCacheByKey[$cacheKey];
 
         // Fallback if nothing found
         if (empty($translations)) {
