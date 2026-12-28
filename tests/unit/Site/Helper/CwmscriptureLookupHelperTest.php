@@ -76,7 +76,7 @@ class CwmscriptureLookupHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.18
      * @throws  \ReflectionException
      */
     public function testLookupPassageUsesTheLibraryLookupWithFallbacks(): void
