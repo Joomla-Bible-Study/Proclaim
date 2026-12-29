@@ -65,6 +65,40 @@ abstract class CwmformguardHelper
     }
 
     /**
+     * Save a new record unpublished when the user may not change state.
+     *
+     * Locking the field drops a submitted value, which would leave the column
+     * default, and that is published on most tables. Called from a model's
+     * prepareTable(), after the data is bound. An existing record keeps its
+     * stored state, and so does anything saved with no signed-in user, such as
+     * a console job.
+     *
+     * @param   object  $table  The table about to be stored.
+     * @param   ?User   $user   The user; null for the current user.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function holdNewRecord(object $table, ?User $user = null): void
+    {
+        if (!empty($table->id) || !property_exists($table, 'published')) {
+            return;
+        }
+
+        if ($user === null) {
+            $app  = Factory::getApplication();
+            $user = method_exists($app, 'getIdentity') ? $app->getIdentity() : null;
+        }
+
+        if ($user === null || $user->guest || $user->authorise('core.edit.state', 'com_proclaim')) {
+            return;
+        }
+
+        $table->published = 0;
+    }
+
+    /**
      * Lock the access level and owner fields unless the user's permissions cover them.
      *
      * The access level needs `core.edit` on the record, or on the component for

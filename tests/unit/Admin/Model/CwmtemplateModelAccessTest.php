@@ -34,6 +34,14 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
     private mixed $previousApp = null;
 
     /**
+     * Permissions the stub user holds.
+     *
+     * @var    string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    private array $granted = [];
+
+    /**
      * Install an application whose identity is a stub user.
      *
      * @return  void
@@ -46,8 +54,12 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
 
         $this->previousApp = Factory::$application;
 
-        $user     = $this->createStub(User::class);
-        $user->id = 4;
+        $user        = $this->createStub(User::class);
+        $user->id    = 4;
+        $user->guest = 0;
+        $user->method('authorise')->willReturnCallback(
+            fn (string $action): bool => \in_array($action, $this->granted, true)
+        );
 
         $app = $this->createStub(CMSApplicationInterface::class);
         $app->method('getIdentity')->willReturn($user);
@@ -73,15 +85,16 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      * Run prepareTable() on a plain row.
      *
      * @param   int  $access  The row's access value.
+     * @param   int  $id      The row's id; 0 for a new row.
      *
      * @return  \stdClass  The prepared row
      *
      * @since   __DEPLOY_VERSION__
      */
-    private function prepare(int $access): \stdClass
+    private function prepare(int $access, int $id = 0): \stdClass
     {
         $model = (new \ReflectionClass(CwmtemplateModel::class))->newInstanceWithoutConstructor();
-        $row   = (object) ['id' => 0, 'created' => '', 'created_by' => 0, 'access' => $access];
+        $row   = (object) ['id' => $id, 'created' => '', 'created_by' => 0, 'access' => $access, 'published' => 1];
 
         (new \ReflectionMethod($model, 'prepareTable'))->invoke($model, $row);
 
@@ -98,6 +111,36 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
     public function testZeroAccessIsStoredAsPublic(): void
     {
         $this->assertSame(1, $this->prepare(0)->access);
+    }
+
+    /**
+     * A new template from a user without edit.state is stored unpublished.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testNewTemplateWithoutEditStateIsUnpublished(): void
+    {
+        $this->assertSame(0, $this->prepare(1)->published);
+    }
+
+    /**
+     * A user with edit.state saves a new template published; an existing one keeps its state.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testEditStateKeepsTemplatePublished(): void
+    {
+        $this->granted = ['core.edit.state'];
+
+        $this->assertSame(1, $this->prepare(1)->published);
+
+        $this->granted = [];
+
+        $this->assertSame(1, $this->prepare(1, 7)->published);
     }
 
     /**

@@ -208,6 +208,90 @@ class CwmformguardHelperTest extends ProclaimTestCase
     }
 
     /**
+     * A signed-in user with the listed permissions.
+     *
+     * @param   string[]  $granted  Permissions the user holds.
+     *
+     * @return  User  A user that is not a guest
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function memberWith(array $granted): User
+    {
+        $user        = $this->userWith($granted);
+        $user->guest = 0;
+
+        return $user;
+    }
+
+    /**
+     * A new record from a user who may not change state is unpublished.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testNewRecordWithoutEditStateIsUnpublished(): void
+    {
+        $row = (object) ['id' => 0, 'published' => 1];
+
+        CwmformguardHelper::holdNewRecord($row, $this->memberWith(['core.create']));
+
+        $this->assertSame(0, $row->published);
+    }
+
+    /**
+     * A user with edit.state saves a new record as published.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testNewRecordWithEditStateStaysPublished(): void
+    {
+        $row = (object) ['id' => 0, 'published' => 1];
+
+        CwmformguardHelper::holdNewRecord($row, $this->memberWith(['core.edit.state']));
+
+        $this->assertSame(1, $row->published);
+    }
+
+    /**
+     * An existing record keeps its stored state.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testExistingRecordKeepsItsState(): void
+    {
+        $row = (object) ['id' => 9, 'published' => 1];
+
+        CwmformguardHelper::holdNewRecord($row, $this->memberWith([]));
+
+        $this->assertSame(1, $row->published);
+    }
+
+    /**
+     * Every model's prepareTable() applies the hold.
+     *
+     * @param   string  $class  The model class.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('modelProvider')]
+    public function testModelHoldsNewRecords(string $class): void
+    {
+        $method = new \ReflectionMethod($class, 'prepareTable');
+        $lines  = file($method->getFileName());
+        $body   = implode('', \array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
+
+        $this->assertStringContainsString('CwmformguardHelper::holdNewRecord($table)', $body);
+    }
+
+    /**
      * Every model whose form carries an access level or owner.
      *
      * @return  array<string, array{0: string}>  The model class name, keyed by entity
