@@ -230,8 +230,11 @@ class CwmbackupController extends BaseController
         $app    = Factory::getApplication();
         $config = $app->getConfig();
 
+        // Exports that were started and never downloaded
+        self::sweepStaleScratchFiles((string) $config->get('tmp_path'));
+
         // Create a unique export ID for this session
-        $exportId = md5(uniqid((string) mt_rand(), true));
+        $exportId = bin2hex(random_bytes(16));
         $tmpPath  = $config->get('tmp_path') . '/proclaim_export_' . $exportId . '.sql';
 
         // Initialize an empty file
@@ -296,7 +299,7 @@ class CwmbackupController extends BaseController
             $this->sendJsonResponse(false, 'No table specified');
         }
 
-        if (empty($exportId)) {
+        if (!self::isValidExportId($exportId)) {
             $this->sendJsonResponse(false, 'No export ID specified');
         }
 
@@ -364,7 +367,7 @@ class CwmbackupController extends BaseController
             $session  = $app->getSession();
             $config   = $app->getConfig();
 
-            if (empty($exportId)) {
+            if (!self::isValidExportId($exportId)) {
                 $this->sendJsonResponse(false, 'No export ID specified');
             }
 
@@ -554,7 +557,7 @@ class CwmbackupController extends BaseController
         }
 
         // Generate session ID and store a file path
-        $sessionId = md5(uniqid((string) mt_rand(), true));
+        $sessionId = bin2hex(random_bytes(16));
         $session   = $app->getSession();
         $session->set('proclaim_import_' . $sessionId, $tmpPath, 'CWM');
 
@@ -608,7 +611,7 @@ class CwmbackupController extends BaseController
         }
 
         // Generate session ID and store a file path
-        $sessionId = md5(uniqid((string) mt_rand(), true));
+        $sessionId = bin2hex(random_bytes(16));
         $session   = $app->getSession();
         $session->set('proclaim_import_' . $sessionId, $filePath, 'CWM');
 
@@ -1170,6 +1173,14 @@ class CwmbackupController extends BaseController
         $db      = Factory::getContainer()->get(DatabaseInterface::class);
         $created = 0;
 
+        // Template code runs as PHP, so only a Super User-class admin may have a
+        // restore write it.
+        if (!Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_proclaim')) {
+            Log::add('Skipped recreating templatecode files: user lacks core.admin', Log::WARNING, 'com_proclaim');
+
+            return 0;
+        }
+
         try {
             // Get all templatecode records
             $query = $db->createQuery();
@@ -1328,18 +1339,51 @@ class CwmbackupController extends BaseController
 
         // Clean up stale exports, and uploads and unpacked dumps from imports
         // that never finished
+        self::sweepStaleScratchFiles($tmpPath);
+    }
+
+    /**
+     * Whether a value has the shape of an export id this controller issued.
+     *
+     * @param   string  $exportId  The id taken from the request
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isValidExportId(string $exportId): bool
+    {
+        return preg_match('/^[a-f0-9]{32}$/D', $exportId) === 1;
+    }
+
+    /**
+     * Delete export, upload and restore scratch files older than an hour.
+     *
+     * @param   string  $tmpPath  The folder to sweep
+     * @param   int     $maxAge   Age in seconds past which a file is removed
+     *
+     * @return  int  How many files were removed
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function sweepStaleScratchFiles(string $tmpPath, int $maxAge = 3600): int
+    {
+        $removed = 0;
+
         try {
             $staleFiles = Folder::files($tmpPath, '^proclaim_(export|upload|restore)_.*\.(sql|zip)$', false, true);
 
             foreach ($staleFiles as $staleFile) {
-                // Only delete files older than 1 hour
-                if (filemtime($staleFile) < time() - 3600) {
+                if (filemtime($staleFile) < time() - $maxAge) {
                     File::delete($staleFile);
+                    $removed++;
                 }
             }
         } catch (\Exception $e) {
             Log::add('Failed to clean stale export files: ' . $e->getMessage(), Log::WARNING, 'com_proclaim');
         }
+
+        return $removed;
     }
 
     /**
