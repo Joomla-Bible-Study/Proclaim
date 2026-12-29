@@ -215,4 +215,55 @@ class ObsoletePathsTest extends ProclaimTestCase
             'The filter has to run before removeFiles().'
         );
     }
+
+    /**
+     * Files that 10.0.x shipped and 10.1.0 deleted from source must be named
+     * for removal, since Joomla's update only deletes what the manifest lists.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('Files shipped by 10.0.x and dropped since are scheduled for deletion')]
+    public function testFilesDroppedAfterTenZeroAreScheduled(): void
+    {
+        $lists = self::lists();
+        $admin = '/administrator/components/com_proclaim/';
+
+        $files = [
+            $admin . 'src/Controller/CwmuploadController.php',
+            $admin . 'src/Model/CwmdirModel.php',
+            '/components/com_proclaim/src/Model/CwmpodcastlistModel.php',
+            $admin . 'src/Addons/Servers/Legacy/Field/PluploadField.php',
+            $admin . 'src/Field/UploadField.php',
+            $admin . 'src/Field/ServerField.php',
+            $admin . 'src/Field/StudyImageField.php',
+            $admin . 'src/Field/ListOptionsField.php',
+            $admin . 'src/Field/SeriesOptionsField.php',
+            $admin . 'src/Field/SeriesLinkOptionsField.php',
+            $admin . 'src/Field/TeacherLinkOptionsField.php',
+            $admin . 'src/Field/Modal/LocationField.php',
+        ];
+
+        $folders = [
+            $admin . 'src/View/Cwmdir',
+            $admin . 'src/View/Cwmupload',
+            $admin . 'tmpl/cwmdir',
+            $admin . 'tmpl/cwmupload',
+            $admin . 'src/Api',
+            '/components/com_proclaim/layouts/field',
+            '/components/com_proclaim/layouts/fields',
+            '/components/com_proclaim/tmpl/cwmsqueezebox',
+            $admin . 'src/Addons/Servers/Youtube/vendor/phpseclib',
+            $admin . 'src/Addons/Servers/Youtube/vendor/paragonie',
+        ];
+
+        foreach ($files as $path) {
+            $this->assertContains($path, $lists['deleteFiles'], $path . ' is not scheduled for deletion.');
+        }
+
+        foreach ($folders as $path) {
+            $this->assertContains($path, $lists['deleteFolders'], $path . ' is not scheduled for deletion.');
+        }
+    }
 }
