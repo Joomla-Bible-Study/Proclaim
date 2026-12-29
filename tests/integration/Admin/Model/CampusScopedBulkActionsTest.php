@@ -279,7 +279,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @param   string  $name  The model name, such as Cwmmessage
      *
-     * @return  AdminModel
+     * @return  AdminModel  The named admin model
      *
      * @since   __DEPLOY_VERSION__
      * @throws  \Exception
@@ -422,7 +422,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @param   string  $kind  message or series
      *
-     * @return  string
+     * @return  string  The table name, with its prefix
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -437,7 +437,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      * @param   string  $kind  message or series
      * @param   int     $id    The id
      *
-     * @return  int
+     * @return  int  The record's published state
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -457,7 +457,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      * @param   string  $kind  message or series
      * @param   int     $id    The id
      *
-     * @return  bool
+     * @return  bool  Whether the row still exists
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -477,7 +477,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      * @param   string  $table  The table
      * @param   int     $id     The id
      *
-     * @return  int
+     * @return  int  The record's view level
      *
      * @since   __DEPLOY_VERSION__
      */
