@@ -92,7 +92,7 @@ class WritableAllowEditTest extends ProclaimTestCase
             /**
              * Table stand-in: the field exists.
              *
-             * @return  bool
+             * @return  bool  True, the field exists
              *
              * @since   __DEPLOY_VERSION__
              */
@@ -104,7 +104,7 @@ class WritableAllowEditTest extends ProclaimTestCase
             /**
              * Table stand-in: the record loads.
              *
-             * @return  bool
+             * @return  bool  True, the record loads
              *
              * @since   __DEPLOY_VERSION__
              */
