@@ -92,7 +92,7 @@ class CwmplaylistsController extends AdminController
         try {
             $stats = $this->importScoped($serverId, true, false, false);
         } catch (\Exception $e) {
-            $this->setMessage(Text::sprintf('JBS_PLAYLIST_IMPORT_FAILED', $e->getMessage()), 'error');
+            $this->setMessage(Text::sprintf('JBS_PLAYLIST_IMPORT_FAILED', $this->escapeMessage($e->getMessage())), 'error');
             $this->setRedirect($redirect);
 
             return;
@@ -112,11 +112,11 @@ class CwmplaylistsController extends AdminController
         );
 
         foreach ($stats['conflicts'] as $conflict) {
-            $this->app->enqueueMessage($conflict, 'warning');
+            $this->app->enqueueMessage($this->escapeMessage((string) $conflict), 'warning');
         }
 
         foreach ($stats['errors'] as $error) {
-            $this->app->enqueueMessage($error, 'warning');
+            $this->app->enqueueMessage($this->escapeMessage((string) $error), 'warning');
         }
 
         $this->setRedirect($redirect);
@@ -177,7 +177,7 @@ class CwmplaylistsController extends AdminController
             // A preview writes nothing, not even the local sync a push starts with.
             $stats = $this->importScoped($serverId, false, true, $dryRun);
         } catch (\Exception $e) {
-            $this->setMessage(Text::sprintf('JBS_PLAYLIST_PUSH_FAILED', $e->getMessage()), 'error');
+            $this->setMessage(Text::sprintf('JBS_PLAYLIST_PUSH_FAILED', $this->escapeMessage($e->getMessage())), 'error');
             $this->setRedirect($redirect);
 
             return;
@@ -197,7 +197,7 @@ class CwmplaylistsController extends AdminController
             );
 
             foreach ($would as $line) {
-                $this->app->enqueueMessage($line, 'info');
+                $this->app->enqueueMessage($this->escapeMessage((string) $line), 'info');
             }
         } else {
             $clean = $stats['pushErrors'] === [];
@@ -209,11 +209,11 @@ class CwmplaylistsController extends AdminController
         }
 
         foreach ($stats['pushErrors'] as $error) {
-            $this->app->enqueueMessage($error, 'warning');
+            $this->app->enqueueMessage($this->escapeMessage((string) $error), 'warning');
         }
 
         foreach ($stats['errors'] as $error) {
-            $this->app->enqueueMessage($error, 'warning');
+            $this->app->enqueueMessage($this->escapeMessage((string) $error), 'warning');
         }
 
         $this->setRedirect($redirect);
@@ -267,5 +267,22 @@ class CwmplaylistsController extends AdminController
         }
 
         return $total;
+    }
+
+    /**
+     * Escape text that originates from a remote platform before it is placed in a system message.
+     *
+     * Joomla prints message text without escaping it, and the playlist sync reports carry
+     * remote playlist and video titles.
+     *
+     * @param   string  $text  Plain text, such as a remote title or an exception message.
+     *
+     * @return  string  The text, safe to place in message markup.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function escapeMessage(string $text): string
+    {
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
     }
 }

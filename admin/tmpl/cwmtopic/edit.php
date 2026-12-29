@@ -65,9 +65,10 @@ if (str_starts_with($string, 'JBS')) { ?>
                     <div class="mb-3">
                         <label id="topic_text-lbl" for="topic_text" class="form-label">Translated:</label>
                         <?php
+                        $translated = htmlspecialchars(Text::_($string), ENT_QUOTES, 'UTF-8');
                         echo '<input type="text" id="topic_text_translated" name="topic_text_translated" value="'
-                            . Text::_($string) . '" class="form-control" readonly data-alt-value="'
-                            . Text::_($string) . '" autocomplete="off" aria-invalid="false">'; ?>
+                            . $translated . '" class="form-control" readonly data-alt-value="'
+                            . $translated . '" autocomplete="off" aria-invalid="false">'; ?>
                     </div>
                     <?php
 } ?>
