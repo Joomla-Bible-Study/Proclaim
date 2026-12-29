@@ -19,6 +19,22 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 10.7.20                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.20</version>
+        <date>2026-12-29</date>
+        <fix>
+            <item>Downloaded Bible translations are checked and updated with GDPR mode on or GetBible turned off. Those settings apply to live passage lookups; updating a downloaded copy sends no visitor data.</item>
+        </fix>
+        <change>
+            <item>Includes CWM Scripture library 1.1.38 and CWM Scripture 1.3.4.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.19                                                  -->
     <!-- ============================================================ -->
     <changelog>
