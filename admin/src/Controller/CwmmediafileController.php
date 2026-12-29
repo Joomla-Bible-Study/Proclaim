@@ -711,6 +711,12 @@ class CwmmediafileController extends FormController
             return;
         }
 
+        if (!$this->allowAdd() && !$this->allowSectionEdit()) {
+            $this->denyCaptionRequest();
+
+            return;
+        }
+
         $input    = Factory::getApplication()->getInput();
         $userfile = $input->files->get('vttfile', null, 'raw');
 
@@ -831,6 +837,24 @@ class CwmmediafileController extends FormController
         $url = Uri::root() . 'media/com_proclaim/captions/' . $fileName;
 
         echo json_encode(['success' => true, 'url' => $url, 'filename' => $fileName]);
+        Factory::getApplication()->close();
+    }
+
+    /**
+     * Answer a caption request from a user who may not write captions.
+     *
+     * Sends HTTP 403 with the JSON error shape the caption upload UI reads,
+     * then closes the application.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    private function denyCaptionRequest(): void
+    {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => Text::_('JERROR_ALERTNOAUTHOR')]);
         Factory::getApplication()->close();
     }
 
@@ -990,6 +1014,12 @@ class CwmmediafileController extends FormController
         if ($mediaFileId <= 0) {
             echo json_encode(['success' => false, 'error' => Text::_('JBS_MED_GENERATE_CAPTIONS_NO_TRANSCRIPT')]);
             Factory::getApplication()->close();
+
+            return;
+        }
+
+        if (!$this->allowEdit(['id' => $mediaFileId])) {
+            $this->denyCaptionRequest();
 
             return;
         }
