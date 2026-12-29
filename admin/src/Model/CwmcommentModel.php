@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmcommentTable;
 use Joomla\CMS\Date\Date;
@@ -58,6 +59,13 @@ class CwmcommentModel extends AdminModel
      */
     public function save($data): bool
     {
+        // A comment can only be attached to a message the user may see.
+        if (!empty($data['study_id']) && !CwmcampusAccess::userMaySeeRecord('#__bsms_studies', (int) $data['study_id'])) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'));
+
+            return false;
+        }
+
         if (parent::save($data)) {
             return true;
         }
@@ -222,6 +230,42 @@ class CwmcommentModel extends AdminModel
     {
         parent::cleanCache('com_proclaim');
         parent::cleanCache('mod_proclaim');
+    }
+
+    /**
+     * Whether the comment's parent message is at a view level the current user holds.
+     *
+     * Comments are stored with access 0, so the message decides.
+     *
+     * @param   object|array|null  $record  The comment, as a table row or form data
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function isRecordInUserViewLevel(object|array|null $record): bool
+    {
+        $record = (object) ($record ?? []);
+
+        if (empty($record->id)) {
+            return true;
+        }
+
+        return $this->filterPksByViewLevel([(int) $record->id]) !== [];
+    }
+
+    /**
+     * Keep the comment IDs whose parent message the current user may see.
+     *
+     * @param   int[]  $pks  The selected comment primary keys
+     *
+     * @return  int[]  The permitted primary keys
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function filterPksByViewLevel(array $pks): array
+    {
+        return CwmcampusAccess::filterCommentIdsByMessageLevel($pks);
     }
 
     /**

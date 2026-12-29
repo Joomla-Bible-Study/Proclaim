@@ -68,7 +68,7 @@ trait CampusScopedModelTrait
     protected function scopePksToUserViewLevel(array $pks): array
     {
         $pks     = array_values(array_unique(ArrayHelper::toInteger($pks)));
-        $allowed = CwmcampusAccess::filterIdsByViewLevel($this->getTable()->getTableName(), $pks);
+        $allowed = $this->filterPksByViewLevel($pks);
 
         foreach (array_diff($pks, $allowed) as $refused) {
             Factory::getApplication()->enqueueMessage(
@@ -78,6 +78,23 @@ trait CampusScopedModelTrait
         }
 
         return $allowed;
+    }
+
+    /**
+     * Keep the IDs whose access level the current user holds.
+     *
+     * Models whose records inherit their level from a parent record override
+     * this.
+     *
+     * @param   int[]  $pks  The selected record primary keys
+     *
+     * @return  int[]  The permitted primary keys
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function filterPksByViewLevel(array $pks): array
+    {
+        return CwmcampusAccess::filterIdsByViewLevel($this->getTable()->getTableName(), $pks);
     }
 
     /**

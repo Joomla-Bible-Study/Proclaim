@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Field;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\Database\ParameterType;
@@ -90,6 +91,21 @@ class ServerListField extends ListField
             );
         } else {
             $query->where($db->quoteName('type') . ' != ' . $db->quote('legacy'));
+        }
+
+        // Another campus's servers are not offered. The server the record is
+        // already bound to stays in the list so rendering keeps its value.
+        $user = Factory::getApplication()->getIdentity();
+
+        if (!$user->authorise('core.admin')) {
+            $levels  = array_map('intval', $user->getAuthorisedViewLevels()) ?: [0];
+            $visible = [$db->quoteName('access') . ' IN (' . implode(',', $levels) . ')'];
+
+            if ($currentId > 0) {
+                $visible[] = $db->quoteName('id') . ' = ' . $currentId;
+            }
+
+            $query->andWhere($visible, 'OR');
         }
 
         // Optional `capability` attribute restricts the list to servers whose

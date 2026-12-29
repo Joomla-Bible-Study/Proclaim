@@ -96,6 +96,9 @@ class CwmtemplateModel extends AdminModel
         $user   = Factory::getApplication()->getIdentity();
         $userId = (int) $user->id;
 
+        // Only templates at a view level the user holds can be copied
+        $cid = $this->scopePksToUserViewLevel($cid);
+
         // Non-admin users get their first accessible location assigned to copies
         $copyLocationId = null;
 

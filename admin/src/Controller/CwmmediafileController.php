@@ -455,6 +455,10 @@ class CwmmediafileController extends FormController
                 CWMAddon::outputJson(['success' => false, 'error' => 'No server_id provided']);
             }
 
+            if (!CwmcampusAccess::userMaySeeRecord('#__bsms_servers', $serverId)) {
+                CWMAddon::outputJson(['success' => false, 'error' => Text::_('JERROR_ALERTNOAUTHOR')]);
+            }
+
             // Set server_id in user state so the model picks it up via populateState()
             $app->setUserState('com_proclaim.edit.mediafile.server_id', $serverId);
 
@@ -1050,6 +1054,13 @@ class CwmmediafileController extends FormController
         }
 
         $serverId = (int) ($row['server_id'] ?? 0);
+
+        if (!CwmcampusAccess::userMaySeeRecord('#__bsms_servers', $serverId)) {
+            echo json_encode(['success' => false, 'error' => Text::_('JERROR_ALERTNOAUTHOR')]);
+            Factory::getApplication()->close();
+
+            return;
+        }
 
         try {
             /** @var \CWM\Component\Proclaim\Administrator\Addons\Servers\Youtube\CWMAddonYoutube $addon */

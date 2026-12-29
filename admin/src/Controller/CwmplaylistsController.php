@@ -16,7 +16,9 @@ namespace CWM\Component\Proclaim\Administrator\Controller;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Controller\Trait\CwmActionlogListTrait;
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use CWM\Component\Proclaim\Administrator\Helper\CwmplaylistSyncHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\AdminController;
@@ -88,7 +90,7 @@ class CwmplaylistsController extends AdminController
         $redirect = Route::_('index.php?option=com_proclaim&view=cwmplaylists', false);
 
         try {
-            $stats = CwmplaylistSyncHelper::import($serverId);
+            $stats = $this->importScoped($serverId, true, false, false);
         } catch (\Exception $e) {
             $this->setMessage(Text::sprintf('JBS_PLAYLIST_IMPORT_FAILED', $e->getMessage()), 'error');
             $this->setRedirect($redirect);
@@ -173,7 +175,7 @@ class CwmplaylistsController extends AdminController
 
         try {
             // A preview writes nothing, not even the local sync a push starts with.
-            $stats = CwmplaylistSyncHelper::import($serverId, false, true, $dryRun, readOnly: $dryRun);
+            $stats = $this->importScoped($serverId, false, true, $dryRun);
         } catch (\Exception $e) {
             $this->setMessage(Text::sprintf('JBS_PLAYLIST_PUSH_FAILED', $e->getMessage()), 'error');
             $this->setRedirect($redirect);
@@ -215,5 +217,55 @@ class CwmplaylistsController extends AdminController
         }
 
         $this->setRedirect($redirect);
+    }
+
+    /**
+     * Run a playlist sync over the servers the current user may use.
+     *
+     * A named server must be at a view level the user holds. With no server
+     * named, only the playlist-capable servers the user may use are synced.
+     *
+     * @param   int   $serverId      Server ID, or 0 for every permitted playlist-capable server
+     * @param   bool  $discoverNew   Whether to create playlists not seen locally yet
+     * @param   bool  $pushChanges   Whether to push local changes to the remote
+     * @param   bool  $dryRun        Report would-push changes without writing to the remote
+     *
+     * @return  array  The sync statistics, summed across the servers
+     *
+     * @throws  \Exception  When no server is permitted
+     * @since   __DEPLOY_VERSION__
+     */
+    private function importScoped(int $serverId, bool $discoverNew, bool $pushChanges, bool $dryRun): array
+    {
+        if ($serverId > 0) {
+            if (!CwmcampusAccess::userMaySeeRecord('#__bsms_servers', $serverId)) {
+                throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+
+            return CwmplaylistSyncHelper::import($serverId, $discoverNew, $pushChanges, $dryRun, readOnly: $dryRun);
+        }
+
+        if ($this->app->getIdentity()->authorise('core.admin')) {
+            return CwmplaylistSyncHelper::import(0, $discoverNew, $pushChanges, $dryRun, readOnly: $dryRun);
+        }
+
+        $capable = array_map(static fn ($srv): int => (int) $srv['id'], CWMAddon::getPlaylistCapableServers());
+        $allowed = CwmcampusAccess::filterIdsByViewLevel('#__bsms_servers', $capable);
+
+        if ($allowed === []) {
+            throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $total = [];
+
+        foreach ($allowed as $id) {
+            foreach (CwmplaylistSyncHelper::import($id, $discoverNew, $pushChanges, $dryRun, readOnly: $dryRun) as $key => $value) {
+                $total[$key] = isset($total[$key])
+                    ? (\is_array($value) ? array_merge($total[$key], $value) : $total[$key] + $value)
+                    : $value;
+            }
+        }
+
+        return $total;
     }
 }

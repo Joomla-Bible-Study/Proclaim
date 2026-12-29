@@ -110,4 +110,53 @@ final class CwmcampusAccess
                 || self::userMaySeeLevel((int) $rows[$id]['access'], $user)
         ));
     }
+
+    /**
+     * Keep only the comment IDs whose parent message's view level the user may see.
+     *
+     * A comment's own access level defaults to 0, which carries no
+     * restriction, so the message the comment belongs to decides. A comment
+     * with no matching message is kept, so the caller's own load reports it.
+     *
+     * @param   array      $ids   The comment primary keys
+     * @param   User|null  $user  The user to test; the current identity when null
+     *
+     * @return  int[]  The permitted IDs, in their original order
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function filterCommentIdsByMessageLevel(array $ids, ?User $user = null): array
+    {
+        $ids   = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        $user ??= Factory::getApplication()->getIdentity();
+
+        if ($ids === [] || $user->authorise('core.admin')) {
+            return $ids;
+        }
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select([
+                $db->quoteName('c.id'),
+                $db->quoteName('c.access', 'comment_access'),
+                $db->quoteName('s.access', 'message_access'),
+            ])
+            ->from($db->quoteName('#__bsms_comments', 'c'))
+            ->join(
+                'LEFT',
+                $db->quoteName('#__bsms_studies', 's') . ' ON ' . $db->quoteName('s.id') . ' = ' . $db->quoteName('c.study_id')
+            )
+            ->whereIn($db->quoteName('c.id'), $ids, ParameterType::INTEGER);
+        $rows = $db->setQuery($query)->loadAssocList('id') ?: [];
+
+        return array_values(array_filter(
+            $ids,
+            static fn (int $id): bool => !isset($rows[$id])
+                || (
+                    ($rows[$id]['message_access'] === null
+                        || self::userMaySeeLevel((int) $rows[$id]['message_access'], $user))
+                    && self::userMaySeeLevel((int) $rows[$id]['comment_access'], $user)
+                )
+        ));
+    }
 }

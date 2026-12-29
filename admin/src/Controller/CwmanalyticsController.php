@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Controller;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Controller\Trait\CwmJsonResponseTrait;
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use CWM\Component\Proclaim\Administrator\Model\CwmanalyticsModel;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -96,6 +97,11 @@ class CwmanalyticsController extends BaseController
         $start      = $app->getInput()->getString('date_start', date('Y-m-d', strtotime('-29 days')));
         $end        = $app->getInput()->getString('date_end', date('Y-m-d'));
         $locationId = $app->getInput()->getInt('location_id', 0);
+
+        // A campus the user's view levels do not include is ignored
+        if ($locationId > 0 && !CwmcampusAccess::userMaySeeRecord('#__bsms_locations', $locationId)) {
+            $locationId = 0;
+        }
 
         /** @var CwmanalyticsModel $model */
         $model    = $this->getModel('Cwmanalytics', 'Administrator');

@@ -315,6 +315,11 @@ class CwmlocationModel extends AdminModel
             throw new \RuntimeException(Text::sprintf('JLIB_APPLICATION_ERROR_BATCH_MOVE_ROW_NOT_FOUND', $targetId));
         }
 
+        // Both locations must be at a view level the user holds
+        if (!$this->isRecordInUserViewLevel($sourceTable) || !$this->isRecordInUserViewLevel($targetTable)) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'));
+        }
+
         // Target must be published
         if ((int) $targetTable->published !== 1) {
             throw new \RuntimeException(Text::_('JBS_LOC_MERGE_TARGET_UNPUBLISHED'));
