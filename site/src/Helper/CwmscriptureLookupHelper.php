@@ -19,6 +19,7 @@ use CWM\Library\Scripture\Bible\AbstractBibleProvider;
 use CWM\Library\Scripture\Bible\BibleProviderFactory;
 use CWM\Library\Scripture\Renderer\ScriptureRenderer;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\Registry\Registry;
 
 /**
@@ -93,10 +94,16 @@ class CwmscriptureLookupHelper
                 'requested' => $version,
             ];
         } catch (\Throwable $e) {
+            Log::add(
+                'Passage lookup failed for "' . $reference . '" (' . $version . '): ' . $e->getMessage(),
+                Log::ERROR,
+                'com_proclaim.bible'
+            );
+
             return [
                 'success'   => false,
                 'retryable' => false,
-                'message'   => Text::sprintf('COM_PROCLAIM_SCRIPTURE_AJAX_PROVIDER_ERROR', $e->getMessage()),
+                'message'   => Text::_('COM_PROCLAIM_SCRIPTURE_AJAX_PROVIDER_ERROR_GENERIC'),
                 'requested' => $version,
             ];
         }

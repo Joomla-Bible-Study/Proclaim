@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
+use CWM\Component\Proclaim\Administrator\Helper\CwmcsvHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -832,10 +833,10 @@ class CwmanalyticsModel extends BaseDatabaseModel
 
         if (!empty($rows)) {
             // Explicit escape: PHP 8.5 deprecates relying on the default.
-            fputcsv($tmp, array_keys($rows[0]), ',', '"', '\\');
+            fputcsv($tmp, CwmcsvHelper::safeRow(array_keys($rows[0])), ',', '"', '\\');
 
             foreach ($rows as $row) {
-                fputcsv($tmp, $row, ',', '"', '\\');
+                fputcsv($tmp, CwmcsvHelper::safeRow($row), ',', '"', '\\');
             }
         }
 
