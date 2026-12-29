@@ -121,6 +121,12 @@ abstract class AbstractWritableController extends ApiController
         $title    = $this->recordTitle($recordId);
 
         try {
+            foreach ($this->deleteTargets($id) as $targetId) {
+                if (!$this->allowDelete(['id' => $targetId], 'id')) {
+                    throw new NotAllowed('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED', 403);
+                }
+            }
+
             $result = parent::delete($id);
         } catch (NotAllowed $e) {
             $this->logDenied('delete', $recordId, $e);
@@ -316,6 +322,95 @@ abstract class AbstractWritableController extends ApiController
     }
 
     /**
+     * The record ids a delete request names.
+     *
+     * @param   mixed  $id  Record id or ids, or null to read the request.
+     *
+     * @return  int[]  The ids, none of them zero
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function deleteTargets(mixed $id): array
+    {
+        $ids = (array) ($id ?? $this->input->get('id', 0, 'int'));
+
+        return array_values(array_filter(array_map('intval', $ids)));
+    }
+
+    /**
+     * The asset name of the section this controller's records belong to.
+     *
+     * @return  string  `com_proclaim.<section>`, or the component when the controller has no section
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function sectionAsset(): string
+    {
+        return $this->logType === '' ? $this->option : $this->option . '.' . $this->logType;
+    }
+
+    /**
+     * Method to check if you can add a new record.
+     *
+     * Needs the API permission on the component and `core.create` on the
+     * resource's section, so a deny set on the section is honoured.
+     *
+     * @param   array  $data  An array of input data.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function allowAdd($data = [])
+    {
+        $user = $this->app->getIdentity();
+
+        return $user->authorise('core.api', $this->option)
+            && $user->authorise('core.create', $this->sectionAsset());
+    }
+
+    /**
+     * Method to check if it's allowed to delete a record.
+     *
+     * Needs the API permission on the component, `core.delete` on the section
+     * and on the record's own asset, and, for an existing record, that the
+     * resource's list would show it to the caller (their view levels).
+     *
+     * @param   array   $data  An array of input data.
+     * @param   string  $key   The name of the key for the primary key; default is id.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function allowDelete($data = [], $key = 'id'): bool
+    {
+        $user = $this->app->getIdentity();
+
+        if (!$user->authorise('core.api', $this->option)) {
+            return false;
+        }
+
+        $section = $this->sectionAsset();
+
+        if (!$user->authorise('core.delete', $section)) {
+            return false;
+        }
+
+        $recordId = isset($data[$key]) ? (int) $data[$key] : $this->input->getInt('id', 0);
+
+        if ($recordId <= 0 || $this->logType === '') {
+            return true;
+        }
+
+        if (!$user->authorise('core.delete', $section . '.' . $recordId)) {
+            return false;
+        }
+
+        return $this->itemVisible($recordId);
+    }
+
+    /**
      * Method to check if you can edit an existing record.
      *
      * Core derives the record's asset name from the pluralised content type,
@@ -367,7 +462,8 @@ abstract class AbstractWritableController extends ApiController
      * Remove fields that should not be set directly via API.
      *
      * Prevents mass assignment of ownership, internal state, and
-     * system-managed fields. Published state requires core.edit.state.
+     * system-managed fields. Published state requires core.edit.state on the
+     * section, and on the record when one is being updated.
      * Subclasses with extra protected fields of their own (Locations'
      * email_to/user_id/contact_id, Media's podcast_id) call this first and
      * layer their own unset()/normalization on top.
@@ -390,8 +486,11 @@ abstract class AbstractWritableController extends ApiController
             $data['modified_by'],
         );
 
-        // The access level is a setting for those who may edit records
-        if (isset($data['access']) && !$user->authorise('core.edit', 'com_proclaim')) {
+        $section  = $this->sectionAsset();
+        $recordId = isset($data['id']) ? (int) $data['id'] : 0;
+
+        // The access level is a setting for those who may edit records of this section
+        if (isset($data['access']) && !$user->authorise('core.edit', $section)) {
             unset($data['access']);
         }
 
@@ -407,7 +506,10 @@ abstract class AbstractWritableController extends ApiController
         // deliberately unpublishing something. Both leave published = 0, so
         // counting that alone reports drafts and retired sermons as pending
         // review and never reaches zero on a site that unpublishes routinely.
-        if (!$user->authorise('core.edit.state', 'com_proclaim')) {
+        $mayPublish = $user->authorise('core.edit.state', $section)
+            && ($recordId <= 0 || $this->logType === '' || $user->authorise('core.edit.state', $section . '.' . $recordId));
+
+        if (!$mayPublish) {
             $data['published'] = 0;
             $data['params']    = self::markPendingReview($data['params'] ?? null);
         }

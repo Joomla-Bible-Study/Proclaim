@@ -244,7 +244,7 @@ class WritableAllowEditTest extends ProclaimTestCase
         $input = ['title' => 'T', 'access' => 3];
 
         $plain  = $this->makeController(SermonsController::class, $this->userWith(['com_proclaim' => ['core.api', 'core.create']]));
-        $editor = $this->makeController(SermonsController::class, $this->userWith(['com_proclaim' => ['core.api', 'core.edit']]));
+        $editor = $this->makeController(SermonsController::class, $this->userWith(['com_proclaim' => ['core.api'], 'com_proclaim.message' => ['core.edit']]));
 
         $this->assertArrayNotHasKey('access', $strip->invoke($plain, $input));
         $this->assertSame(3, $strip->invoke($editor, $input)['access']);
