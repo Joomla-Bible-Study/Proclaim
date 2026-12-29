@@ -252,6 +252,11 @@ class HtmlView extends BaseHtmlView
                             . ' ON ' . $db->quoteName('t.id') . ' = ' . $db->quoteName('stj.teacher_id'))
                         ->where($db->quoteName('s.published') . ' = 1')
                         ->whereIn($db->quoteName('s.access'), $user->getAuthorisedViewLevels())
+                        ->where(
+                            '(' . $db->quoteName('se.id') . ' IS NULL OR '
+                            . $db->quoteName('se.access') . ' IN ('
+                            . implode(',', array_map('intval', $user->getAuthorisedViewLevels())) . '))'
+                        )
                         ->order($db->quoteName('s.studydate') . ' DESC')
                         ->setLimit(5);
                     $db->setQuery($query);

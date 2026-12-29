@@ -212,8 +212,15 @@ class CwmsermonModel extends FormModel
 
                 // Implement View Level Access
                 if (!$user->authorise('core.admin')) {
-                    $groups = implode(',', $user->getAuthorisedViewLevels());
+                    $levels = array_map('intval', $user->getAuthorisedViewLevels());
+                    $groups = implode(',', $levels);
                     $query->where($db->quoteName('s.access') . ' IN (' . $groups . ')');
+
+                    // A message in a series also needs the series' view level; no series stays visible.
+                    $query->where(
+                        '(' . $db->quoteName('se.id') . ' IS NULL OR '
+                        . $db->quoteName('se.access') . ' IN (' . $groups . '))'
+                    );
                 }
 
                 // Filter by published state.

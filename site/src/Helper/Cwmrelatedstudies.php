@@ -391,6 +391,13 @@ class Cwmrelatedstudies
             ->where($db->quoteName('s.id') . ' != ' . $studyId)
             ->andWhere([$db->quoteName('ser.published') . ' = 1', $db->quoteName('s.series_id') . ' <= 0']);
 
+        // A series' own view level applies to its messages; messages without a series stay listed.
+        $levels = array_map('intval', Factory::getApplication()->getIdentity()->getAuthorisedViewLevels());
+        $query->where(
+            '(' . $db->quoteName('ser.id') . ' IS NULL OR '
+            . $db->quoteName('ser.access') . ' IN (' . implode(',', $levels) . '))'
+        );
+
         // Cascading series date window for non-admin users
         $user = Factory::getApplication()->getIdentity();
 
