@@ -37,6 +37,18 @@ class CwmmessagetypeModel extends AdminModel
     use CampusScopedModelTrait;
 
     /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function assetSection(): string
+    {
+        return 'messagetype';
+    }
+
+    /**
      * Abstract method for getting the form from the model.
      *
      * @param   array  $data      Data for the form.
