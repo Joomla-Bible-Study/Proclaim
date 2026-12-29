@@ -392,12 +392,12 @@ if (\in_array($mode, ['site-path', 'ext-id', 'other-consumer-ids', 'missing-scri
         // so the uninstall phases can clear the field before asserting that a
         // package removal drops the shared tables.
         //
-        // Deliberately not hardcoded to com_livingword: the phases broke once
+        // Deliberately not hardcoded to com_cwmreadingplans: the phases broke once
         // already because they assumed which consumers a test site carries
         // (lib_cwmscripture#37). Anything FIRST_PARTY or registered counts.
         //
-        // Prefers the parent package where one exists — removing com_livingword
-        // while pkg_livingword still owns it leaves a broken package behind.
+        // Prefers the parent package where one exists — removing com_cwmreadingplans
+        // while pkg_cwmreadingplans still owns it leaves a broken package behind.
         [$site, $prefix] = $connect($install);
         $db              = $site?->db();
 
@@ -413,8 +413,8 @@ if (\in_array($mode, ['site-path', 'ext-id', 'other-consumer-ids', 'missing-scri
         // It is also a package child, and Joomla refuses to remove one
         // individually, which aborted this phase when it was listed.
         $wanted = [
-            ['pkg_livingword', 'package', ''],
-            ['com_livingword', 'component', ''],
+            ['pkg_cwmreadingplans', 'package', ''],
+            ['com_cwmreadingplans', 'component', ''],
         ];
 
         $ids  = [];
@@ -435,12 +435,12 @@ if (\in_array($mode, ['site-path', 'ext-id', 'other-consumer-ids', 'missing-scri
                 continue;
             }
 
-            // pkg_livingword covers com_livingword; do not remove both.
-            if ($element === 'pkg_livingword') {
+            // pkg_cwmreadingplans covers com_cwmreadingplans; do not remove both.
+            if ($element === 'pkg_cwmreadingplans') {
                 $seen = true;
             }
 
-            if ($element === 'com_livingword' && $seen) {
+            if ($element === 'com_cwmreadingplans' && $seen) {
                 continue;
             }
 
@@ -560,7 +560,7 @@ foreach ($installs as $install) {
      * registry row.
      *
      * lib_cwmscripture#37 was filed because step 11 asserted the tables were
-     * dropped on a site with com_livingword installed. Living Word is
+     * dropped on a site with com_cwmreadingplans installed. Living Word is
      * FIRST_PARTY and genuinely uses the tables, so keeping them was correct —
      * the probe was asserting an outcome its own preconditions ruled out, and
      * had no way to say so.
@@ -576,7 +576,7 @@ foreach ($installs as $install) {
         }
 
         foreach ($rowsOrNone($db, "SELECT `element` FROM `{$extensions}`
-             WHERE (`type` = 'component' AND `element` = 'com_livingword')
+             WHERE (`type` = 'component' AND `element` = 'com_cwmreadingplans')
                 OR (`type` = 'plugin' AND `folder` = 'task' AND `element` = 'cwmscripture')") as $row) {
             $blockers[] = $row[0] . ' (first-party, installed)';
         }
@@ -1061,7 +1061,7 @@ foreach ($installs as $install) {
             break;
 
         case 'seed-detected-consumer':
-            // The CWMLivingWord scenario: an extension that uses the library, is in
+            // The reading-plans scenario: an extension that uses the library, is in
             // #__extensions, and is in neither the registry nor FIRST_PARTY. Only
             // ConsumerScanner can see it — it has to find the namespace reference on
             // disk. Deliberately NOT registered, or this would test the registry again.

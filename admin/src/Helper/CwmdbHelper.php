@@ -368,7 +368,7 @@ class CwmdbHelper
      * The scripture stack: tables that carry the `bsms_` prefix but belong to
      * lib_cwmscripture, not to Proclaim.
      *
-     * They are shared. Any consumer of the library -- Proclaim, CWMLivingWord,
+     * They are shared. Any consumer of the library -- Proclaim, CWM Reading Plans,
      * a third party -- reads and writes them, and the library alone decides
      * when they are created or dropped. The same ownership question was
      * settled for uninstall: Proclaim leaves the stack alone there too.
