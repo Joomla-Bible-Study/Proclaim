@@ -18,10 +18,10 @@
     "@rollup/plugin-terser": "^1.1.0",
     "csso": "^5.0.5",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "intl-tel-input": "^29.5.13",
     "jsdom": "^31.3.0",
-    "rollup": "^5.0.4",
+    "rollup": "^5.2.1",
     "rollup-plugin-gzip": "^4.2.1",
     "sortablejs": "^1.15.7",
     "terser": "^5.51.4"
@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@fancyapps/ui": "^6.1.15",
-    "chart.js": "^4.6.3"
+    "chart.js": "^4.6.4"
   },
   "overrides": {
     "serialize-javascript": "^7.0.3",
