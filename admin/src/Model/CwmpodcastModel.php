@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Table\CwmpodcastTable;
 use CWM\Component\Proclaim\Site\Helper\Cwmpodcast;
@@ -71,7 +72,12 @@ class CwmpodcastModel extends AdminModel
     public function getForm($data = [], $loadData = true): Form
     {
         // Get the form.
-        return $this->loadForm('com_proclaim.podcast', 'podcast', ['control' => 'jform', 'load_data' => $loadData]);
+        $form = $this->loadForm('com_proclaim.podcast', 'podcast', ['control' => 'jform', 'load_data' => $loadData]);
+
+        CwmformguardHelper::restrictState($form, 'podcast');
+        CwmformguardHelper::restrictOwnership($form, 'podcast');
+
+        return $form;
     }
 
     /**

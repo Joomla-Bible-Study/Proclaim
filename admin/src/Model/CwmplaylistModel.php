@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlogHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -112,7 +113,14 @@ class CwmplaylistModel extends AdminModel
             ['control' => 'jform', 'load_data' => $loadData]
         );
 
-        return $form ?? false;
+        if (!$form) {
+            return false;
+        }
+
+        CwmformguardHelper::restrictState($form, 'playlist');
+        CwmformguardHelper::restrictOwnership($form, 'playlist');
+
+        return $form;
     }
 
     /**

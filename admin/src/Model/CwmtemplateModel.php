@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Table\CwmtemplateTable;
 use Joomla\CMS\Date\Date;
@@ -173,7 +174,14 @@ class CwmtemplateModel extends AdminModel
             ['control' => 'jform', 'load_data' => $loadData]
         );
 
-        return $form ?? false;
+        if (!$form) {
+            return false;
+        }
+
+        CwmformguardHelper::restrictState($form, 'template');
+        CwmformguardHelper::restrictOwnership($form, 'template');
+
+        return $form;
     }
 
     /**

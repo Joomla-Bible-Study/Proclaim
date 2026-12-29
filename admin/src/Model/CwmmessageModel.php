@@ -19,6 +19,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmalias;
 use CWM\Component\Proclaim\Administrator\Helper\CwmDebug;
 use CWM\Component\Proclaim\Administrator\Helper\CwmepisodenumberHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageMigration;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
@@ -990,7 +991,7 @@ class CwmmessageModel extends AdminModel
             $form->setFieldAttribute('ordering', 'disabled', 'true');
             $form->setFieldAttribute('publish_up', 'disabled', 'true');
             $form->setFieldAttribute('publish_down', 'disabled', 'true');
-            $form->setFieldAttribute('state', 'disabled', 'true');
+            $form->setFieldAttribute('published', 'disabled', 'true');
 
             // Disable fields while saving.
             // The controller has already verified this is a message you can edit.
@@ -1000,8 +1001,10 @@ class CwmmessageModel extends AdminModel
             $form->setFieldAttribute('ordering', 'filter', 'unset');
             $form->setFieldAttribute('publish_up', 'filter', 'unset');
             $form->setFieldAttribute('publish_down', 'filter', 'unset');
-            $form->setFieldAttribute('state', 'filter', 'unset');
+            $form->setFieldAttribute('published', 'filter', 'unset');
         }
+
+        CwmformguardHelper::restrictOwnership($form, 'message');
 
         return $form;
     }

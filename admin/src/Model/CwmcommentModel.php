@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Table\CwmcommentTable;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -102,13 +103,15 @@ class CwmcommentModel extends AdminModel
         ) {
             // Disable fields for display.
             $form->setFieldAttribute('ordering', 'disabled', 'true');
-            $form->setFieldAttribute('state', 'disabled', 'true');
+            $form->setFieldAttribute('published', 'disabled', 'true');
 
             // Disable fields while saving.
             // The controller has already verified this is an article you can edit.
             $form->setFieldAttribute('ordering', 'filter', 'unset');
-            $form->setFieldAttribute('state', 'filter', 'unset');
+            $form->setFieldAttribute('published', 'filter', 'unset');
         }
+
+        CwmformguardHelper::restrictOwnership($form, 'comment');
 
         return $form;
     }
