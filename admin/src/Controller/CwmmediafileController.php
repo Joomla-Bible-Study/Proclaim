@@ -270,6 +270,15 @@ class CwmmediafileController extends FormController
         $addonType = $input->get('type', 'Legacy', 'string');
         $handler   = (string) $input->get('handler', '', 'cmd');
 
+        // Writing a file into the site is a media file permission, not the root component's.
+        if (
+            $handler === 'upload'
+            && !$user->authorise('core.create', 'com_proclaim.mediafile')
+            && !$user->authorise('core.edit', 'com_proclaim.mediafile')
+        ) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
         // Load the addon
         $addon = CWMAddon::getInstance($addonType);
 
