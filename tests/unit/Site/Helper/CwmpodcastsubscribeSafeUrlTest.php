@@ -11,6 +11,7 @@
 
 namespace CWM\Component\Proclaim\Tests\Site\Helper;
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmpodcastPlatformHelper;
 use CWM\Component\Proclaim\Site\Helper\Cwmpodcastsubscribe;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,6 +24,34 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class CwmpodcastsubscribeSafeUrlTest extends ProclaimTestCase
 {
+    /**
+     * Start each test with an empty platform list, so no test reads the installed platforms file.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        (new \ReflectionProperty(CwmpodcastPlatformHelper::class, 'cache'))->setValue(null, []);
+    }
+
+    /**
+     * Clear the platform list setUp() put in place, so later tests load the file again.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function tearDown(): void
+    {
+        (new \ReflectionProperty(CwmpodcastPlatformHelper::class, 'cache'))->setValue(null, null);
+
+        parent::tearDown();
+    }
+
     /**
      * Link targets and what the allow-list keeps of them.
      *
