@@ -213,6 +213,42 @@ class CwmtemplatecodeModel extends AdminModel
     }
 
     /**
+     * Whether the record may be deleted by the current user.
+     *
+     * Template code is PHP the front end runs, so only a Super User may remove
+     * it.
+     *
+     * @param   object  $record  A record object
+     *
+     * @return  bool
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function canDelete($record): bool
+    {
+        return CwmtemplatecodeTable::userMayWriteCode(Factory::getApplication()->getIdentity()) && parent::canDelete($record);
+    }
+
+    /**
+     * Whether the record's state may be changed by the current user.
+     *
+     * Publishing template code switches PHP on for the front end, so it takes a
+     * Super User as well.
+     *
+     * @param   object  $record  A record object
+     *
+     * @return  bool
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function canEditState($record): bool
+    {
+        return CwmtemplatecodeTable::userMayWriteCode(Factory::getApplication()->getIdentity()) && parent::canEditState($record);
+    }
+
+    /**
      * Prepare and sanitise the table prior to saving.
      *
      * @param   CwmtemplatecodeTable  $table  A reference to a Table object.
