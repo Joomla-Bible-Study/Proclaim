@@ -160,6 +160,66 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
     }
 
     /**
+     * A ticked Clear empties the stored secret; the marker is not kept.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('a ticked Clear empties the saved secret')]
+    public function testTickedClearEmptiesSecret(): void
+    {
+        $out = $this->carry([
+            'id'     => $this->serverId,
+            'type'   => 'youtube',
+            'params' => ['api_key' => '', 'api_key_clear' => '1', 'client_secret' => ''],
+        ]);
+
+        $this->assertSame('', $out['params']['api_key']);
+        $this->assertSame('SECRET-1', $out['params']['client_secret']);
+        $this->assertArrayNotHasKey('api_key_clear', $out['params']);
+    }
+
+    /**
+     * A typed value wins over a ticked Clear.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('a typed secret wins over a ticked Clear')]
+    public function testTypedSecretWinsOverClear(): void
+    {
+        $out = $this->carry([
+            'id'     => $this->serverId,
+            'type'   => 'youtube',
+            'params' => ['api_key' => 'KEY-2', 'api_key_clear' => '1'],
+        ]);
+
+        $this->assertSame('KEY-2', $out['params']['api_key']);
+        $this->assertArrayNotHasKey('api_key_clear', $out['params']);
+    }
+
+    /**
+     * A Clear marker never survives, for a new server either.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('a Clear marker never lands in the saved params')]
+    public function testClearMarkerIsAlwaysStripped(): void
+    {
+        $out = $this->carry([
+            'id'     => 0,
+            'type'   => 'youtube',
+            'params' => ['api_key' => '', 'api_key_clear' => '1', 'client_secret_clear' => '1'],
+        ]);
+
+        $this->assertSame(['api_key' => ''], $out['params']);
+    }
+
+    /**
      * Changing the server type does not carry the old type's values over.
      *
      * @return  void

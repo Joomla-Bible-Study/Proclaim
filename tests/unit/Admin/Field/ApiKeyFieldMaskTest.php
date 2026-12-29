@@ -100,6 +100,27 @@ class ApiKeyFieldMaskTest extends ProclaimTestCase
     }
 
     /**
+     * The Clear tick renders only when a masked field holds a stored value.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testClearTickRendersOnlyWithStoredValue(): void
+    {
+        $with    = $this->makeField('masked="true"', 'SECRET-123');
+        $without = $this->makeField('masked="true"', '');
+        $plain   = $this->makeField('', 'SECRET-123');
+
+        $html = (new \ReflectionMethod($with, 'getInput'))->invoke($with);
+        $this->assertStringContainsString('name="api_key_clear"', $html);
+        $this->assertStringNotContainsString('SECRET-123', $html);
+
+        $this->assertStringNotContainsString('_clear', (new \ReflectionMethod($without, 'getInput'))->invoke($without));
+        $this->assertStringNotContainsString('_clear', (new \ReflectionMethod($plain, 'getInput'))->invoke($plain));
+    }
+
+    /**
      * Every server add-on secret field is declared masked.
      *
      * @return  void

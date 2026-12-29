@@ -30,7 +30,7 @@ class DisplayControllerFormLayoutsTest extends ProclaimTestCase
     /**
      * Layouts that render the server form.
      *
-     * @return  array<string, array{string}>
+     * @return  array<string, array{string}>  The layout names, keyed for the test names
      *
      * @since   __DEPLOY_VERSION__
      */

@@ -283,6 +283,14 @@ class CwmserverModel extends AdminModel
     }
 
     /**
+     * Suffix of the param name that carries a secret's Clear tick.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    public const SECRET_CLEAR_SUFFIX = '_clear';
+
+    /**
      * Names of the params an add-on type stores as secrets (its `ApiKey` fields).
      *
      * @param   string  $type  The server type key.
@@ -314,8 +322,9 @@ class CwmserverModel extends AdminModel
      * Carry the stored secret params forward when the submission leaves them blank.
      *
      * The edit form never prints a stored secret, so an untouched save submits
-     * an empty value for it. A blank value keeps what is stored; only the same
-     * server type keeps its own values.
+     * an empty value for it. A blank value keeps what is stored, unless the
+     * `<name>_clear` marker was ticked, which empties it; a typed value replaces
+     * it. Only the same server type keeps its own values.
      *
      * @param   array  $data  The submitted form data.
      *
@@ -325,9 +334,28 @@ class CwmserverModel extends AdminModel
      */
     protected function keepStoredSecrets(array $data): array
     {
-        $id = (int) ($data['id'] ?? 0);
+        if (!isset($data['params']) || !\is_array($data['params'])) {
+            return $data;
+        }
 
-        if ($id <= 0 || !isset($data['params']) || !\is_array($data['params'])) {
+        $id   = (int) ($data['id'] ?? 0);
+        $type = (string) ($data['type'] ?? '');
+        $keys = $this->getSecretParamKeys($type);
+
+        // The Clear tick posts beside the secret; it is read here and never saved.
+        $clear = [];
+
+        foreach ($keys as $key) {
+            $marker = $key . self::SECRET_CLEAR_SUFFIX;
+
+            if (!empty($data['params'][$marker])) {
+                $clear[$key] = true;
+            }
+
+            unset($data['params'][$marker]);
+        }
+
+        if ($id <= 0) {
             return $data;
         }
 
@@ -343,18 +371,25 @@ class CwmserverModel extends AdminModel
             return $data;
         }
 
-        $type = (string) ($data['type'] ?? $stored->type);
-
-        if ($type !== (string) $stored->type) {
+        if ($type === '') {
+            $type = (string) $stored->type;
+            $keys = $this->getSecretParamKeys($type);
+        } elseif ($type !== (string) $stored->type) {
             return $data;
         }
 
         $storedParams = (new Registry((string) $stored->params))->toArray();
 
-        foreach ($this->getSecretParamKeys($type) as $key) {
+        foreach ($keys as $key) {
             $submitted = $data['params'][$key] ?? '';
 
-            if (($submitted === '' || $submitted === null) && !empty($storedParams[$key])) {
+            if ($submitted !== '' && $submitted !== null) {
+                continue;
+            }
+
+            if (isset($clear[$key])) {
+                $data['params'][$key] = '';
+            } elseif (!empty($storedParams[$key])) {
                 $data['params'][$key] = $storedParams[$key];
             }
         }
