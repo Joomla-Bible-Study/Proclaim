@@ -69,6 +69,8 @@ class CwmcommentController extends FormController
      */
     public function batch($model = null): bool
     {
+        $this->checkToken();
+
         // Set the model
         if ($model === null) {
             $model = $this->getModel('Cwmcomment', '', []);
