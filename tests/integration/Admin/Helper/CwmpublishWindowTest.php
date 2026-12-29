@@ -31,6 +31,14 @@ use PHPUnit\Framework\Attributes\TestDox;
 class CwmpublishWindowTest extends IntegrationTestCase
 {
     /**
+     * Factory::$language as it was before silenceDateLanguageWarnings() replaced it.
+     *
+     * @var    mixed
+     * @since  __DEPLOY_VERSION__
+     */
+    private mixed $previousFactoryLanguage = null;
+
+    /**
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver|null
@@ -53,6 +61,9 @@ class CwmpublishWindowTest extends IntegrationTestCase
             $this->markTestSkipped('Database not available for integration tests');
         }
 
+        // Table stores stamp dates through Factory::getDate().
+        $this->previousFactoryLanguage = $this->silenceDateLanguageWarnings();
+
         $this->db = Factory::getContainer()->get(DatabaseDriver::class);
         $this->db->transactionStart(true);
     }
@@ -73,6 +84,8 @@ class CwmpublishWindowTest extends IntegrationTestCase
                 // Connection lost; nothing to roll back.
             }
         }
+
+        Factory::$language = $this->previousFactoryLanguage;
 
         parent::tearDown();
     }
@@ -157,7 +170,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @param   int  $mediaId  Media file id.
      *
-     * @return  bool
+     * @return  bool  Whether a guest can reach the media file
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -172,7 +185,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      * @param   int   $mediaId  Media file id.
      * @param   bool  $dates    Whether the publish dates apply.
      *
-     * @return  bool
+     * @return  bool  Whether the media file passes the publish rule
      *
      * @since   __DEPLOY_VERSION__
      */

@@ -35,9 +35,11 @@ class DisplayControllerWizardGateTest extends ProclaimTestCase
         $lines  = file($method->getFileName());
         $body   = implode('', \array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
 
-        $this->assertMatchesRegularExpression(
-            "/in_array\\(\\\$lName, \\[[^\\]]*'wizard'[^\\]]*\\], true\\)\\s*&& isset\\(self::EDIT_VIEW_LISTS/",
-            $body
-        );
+        // The gate lists its layouts inline or in the FORM_LAYOUTS constant; either way it must include the wizard.
+        $inline   = (bool) preg_match("/in_array\\(\\\$lName, \\[[^\\]]*'wizard'[^\\]]*\\], true\\)\\s*&& isset\\(self::EDIT_VIEW_LISTS/", $body);
+        $constant = (bool) preg_match('/in_array\\(\\$lName, self::FORM_LAYOUTS, true\\)\\s*&& isset\\(self::EDIT_VIEW_LISTS/', $body)
+            && \in_array('wizard', (new \ReflectionClassConstant(DisplayController::class, 'FORM_LAYOUTS'))->getValue(), true);
+
+        $this->assertTrue($inline || $constant, 'The edit-form gate in display() does not cover the wizard layout.');
     }
 }
