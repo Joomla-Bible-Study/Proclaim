@@ -41,7 +41,7 @@ class AdminTaskAuthorisationTest extends ProclaimTestCase
      * Each guarded task: controller, method, a pattern for its permission check,
      * and the first statement of the work the check has to precede.
      *
-     * @return  array<string, array{0: class-string, 1: string, 2: string, 3: string}>
+     * @return  array<string, array{0: class-string, 1: string, 2: string, 3: string}>  Cases keyed by task name
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -70,7 +70,7 @@ class AdminTaskAuthorisationTest extends ProclaimTestCase
     /**
      * The tasks that must also carry a token check ahead of their work.
      *
-     * @return  array<string, array{0: class-string, 1: string}>
+     * @return  array<string, array{0: class-string, 1: string}>  Cases keyed by task name
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -166,7 +166,7 @@ class AdminTaskAuthorisationTest extends ProclaimTestCase
      * @param   string  $class   The controller class
      * @param   string  $method  The method
      *
-     * @return  string
+     * @return  string  The method's source
      *
      * @since   __DEPLOY_VERSION__
      * @throws  \ReflectionException
