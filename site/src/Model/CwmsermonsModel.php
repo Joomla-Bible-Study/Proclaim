@@ -689,16 +689,16 @@ class CwmsermonsModel extends ListModel
         $search = $this->getState('filter.search');
 
         if (!empty($search)) {
-            $like = $db->quote('%' . trim($search) . '%');
+            $like = '%' . addcslashes(trim($search), '\\%_') . '%';
             $query->where(
-                '(' . $db->quoteName('study.studytitle') . ' LIKE ' . $like
-                . ' OR ' . $db->quoteName('study.studytext') . ' LIKE ' . $like
-                . ' OR ' . $db->quoteName('study.studyintro') . ' LIKE ' . $like
-                . ' OR ' . $db->quoteName('series.series_text') . ' LIKE ' . $like
-                . ' OR ' . $db->quoteName('series.description') . ' LIKE ' . $like
-                . ' OR ' . $db->quoteName('t.topic_text') . ' LIKE ' . $like
+                '(' . $db->quoteName('study.studytitle') . ' LIKE :search'
+                . ' OR ' . $db->quoteName('study.studytext') . ' LIKE :search'
+                . ' OR ' . $db->quoteName('study.studyintro') . ' LIKE :search'
+                . ' OR ' . $db->quoteName('series.series_text') . ' LIKE :search'
+                . ' OR ' . $db->quoteName('series.description') . ' LIKE :search'
+                . ' OR ' . $db->quoteName('t.topic_text') . ' LIKE :search'
                 . ')'
-            );
+            )->bind(':search', $like);
         }
 
         // Add the list ordering clause.

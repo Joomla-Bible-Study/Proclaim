@@ -190,6 +190,17 @@ class CwmmessageController extends FormController
             return;
         }
 
+        $user = Factory::getApplication()->getIdentity();
+
+        if (!$user->authorise('core.edit', 'com_proclaim.message') && !$user->authorise('core.create', 'com_proclaim.message')) {
+            header('Content-Type: application/json; charset=utf-8');
+            http_response_code(403);
+            echo json_encode(['error' => Text::_('JERROR_ALERTNOAUTHOR')]);
+            Factory::getApplication()->close();
+
+            return;
+        }
+
         $input     = $this->input;
         $introText = $input->post->getString('studyintro', '');
         $studyText = $input->post->getString('studytext', '');
@@ -436,6 +447,14 @@ class CwmmessageController extends FormController
 
         $mediaFileId = $this->input->post->getInt('media_file_id', 0);
 
+        if (!$this->mayEditMediaFile($mediaFileId)) {
+            http_response_code(403);
+            echo json_encode(['error' => Text::_('JERROR_ALERTNOAUTHOR')], JSON_THROW_ON_ERROR);
+            Factory::getApplication()->close();
+
+            return;
+        }
+
         try {
             $result = CwmaiHelper::syncFromYouTube($mediaFileId);
 
@@ -449,6 +468,34 @@ class CwmmessageController extends FormController
         }
 
         Factory::getApplication()->close();
+    }
+
+    /**
+     * Whether the current user may edit a media file and sees its view level.
+     *
+     * @param   int  $mediaFileId  The media file id.
+     *
+     * @return  bool  True when the media file exists and the user may edit it
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    private function mayEditMediaFile(int $mediaFileId): bool
+    {
+        if ($mediaFileId <= 0) {
+            return false;
+        }
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'access', 'asset_id']))
+            ->from($db->quoteName('#__bsms_mediafiles'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $mediaFileId, ParameterType::INTEGER);
+
+        $row = $db->setQuery($query)->loadObject();
+
+        return $row && CwmdurationHelper::mayFill(Factory::getApplication()->getIdentity(), (int) $row->access, (int) $row->id, (int) $row->asset_id);
     }
 
     /**
