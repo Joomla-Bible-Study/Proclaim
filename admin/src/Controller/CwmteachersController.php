@@ -81,6 +81,12 @@ class CwmteachersController extends AdminController
     {
         Session::checkToken() or die(Text::_('JINVALID_TOKEN'));
 
+        if (!Factory::getApplication()->getIdentity()->authorise('core.edit.state', 'com_proclaim.teacher')) {
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmteachers', Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return;
+        }
+
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
         // Get all teacher IDs ordered alphabetically

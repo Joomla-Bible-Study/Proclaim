@@ -119,6 +119,18 @@ class CwmtemplateController extends FormController
      */
     public function copy(): void
     {
+        $this->checkToken();
+
+        if (!Factory::getApplication()->getIdentity()->authorise('core.create', 'com_proclaim.template')) {
+            $this->setRedirect(
+                'index.php?option=com_proclaim&view=cwmtemplates',
+                Text::_('JERROR_ALERTNOAUTHOR'),
+                'error'
+            );
+
+            return;
+        }
+
         $input = Factory::getApplication()->getInput();
         $cid   = $input->get('cid', '', 'array');
         ArrayHelper::toInteger($cid);

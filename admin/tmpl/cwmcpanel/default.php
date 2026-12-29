@@ -238,7 +238,7 @@ echo Route::_('index.php?option=com_proclaim&view=cpanel'); ?>" method="post" na
                     <i class="fa-solid fa-circle-check me-2"></i>
                     <strong><?php echo Text::_('JBS_CHECKLIST_ALL_DONE'); ?></strong>
                     <?php echo Text::_('JBS_CHECKLIST_ALL_DONE_DESC'); ?>
-                    <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmsetupwizard.dismissChecklist'); ?>"
+                    <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmsetupwizard.dismissChecklist&' . Session::getFormToken() . '=1'); ?>"
                        class="btn btn-success btn-sm ms-2"><?php echo Text::_('JBS_CHECKLIST_DISMISS'); ?></a>
                 </div>
             </div>
@@ -251,7 +251,7 @@ echo Route::_('index.php?option=com_proclaim&view=cpanel'); ?>" method="post" na
                             <strong><?php echo Text::_('JBS_CHECKLIST_TITLE'); ?></strong>
                             <span class="badge bg-white text-success ms-2"><?php echo $completedCount; ?>/<?php echo $totalCount; ?></span>
                         </span>
-                        <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmsetupwizard.dismissChecklist'); ?>"
+                        <a href="<?php echo Route::_('index.php?option=com_proclaim&task=cwmsetupwizard.dismissChecklist&' . Session::getFormToken() . '=1'); ?>"
                            class="btn btn-sm btn-outline-light"
                            onclick="return confirm('<?php echo Text::_('JBS_CHECKLIST_DISMISS_CONFIRM'); ?>')">
                             <?php echo Text::_('JBS_CHECKLIST_DISMISS'); ?>

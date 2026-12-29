@@ -20,6 +20,7 @@ use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 
 /**
@@ -58,6 +59,16 @@ class CwminstallController extends BaseController
      */
     public function execute($task): mixed
     {
+        if (!Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_proclaim')) {
+            $this->setRedirect(
+                Route::_('index.php?option=com_proclaim&view=cwmcpanel', false),
+                Text::_('JERROR_ALERTNOAUTHOR'),
+                'warning'
+            );
+
+            return null;
+        }
+
         if ($task !== 'run' && $task !== 'clear' && $task !== 'browse') {
             $task = 'browse';
         }

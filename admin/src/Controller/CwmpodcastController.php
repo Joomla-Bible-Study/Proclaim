@@ -91,6 +91,8 @@ class CwmpodcastController extends FormController
      */
     public function batch($model = null): bool
     {
+        $this->checkToken();
+
         $this->setRedirect(
             Route::_('index.php?option=com_proclaim&view=cwmpodcasts' . $this->getRedirectToListAppend(), false)
         );
@@ -142,6 +144,18 @@ class CwmpodcastController extends FormController
 
         $app = Factory::getApplication();
         $id  = $this->input->getInt('id', 0);
+
+        if ($id > 0 && !$this->allowEdit(['id' => $id])) {
+            $app->setHeader('Content-Type', 'application/json; charset=utf-8');
+            $app->setHeader('Status', '403');
+            echo json_encode([
+                'success' => false,
+                'message' => Text::_('JERROR_ALERTNOAUTHOR'),
+            ]);
+            $app->close();
+
+            return;
+        }
 
         try {
             if ($id <= 0) {

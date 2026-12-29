@@ -90,6 +90,16 @@ class CwmmessageController extends FormController
         $msg   = null;
         $input = $this->input;
         $id    = $input->get('id', 0, 'int');
+
+        if (
+            $this->checkRecordAccessLevel($id) === false
+            || !Factory::getApplication()->getIdentity()->authorise('core.edit.state', $this->sectionAsset($id))
+        ) {
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmmessages', Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return;
+        }
+
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->createQuery();
         $query->update($db->quoteName('#__bsms_studies'))
@@ -215,6 +225,16 @@ class CwmmessageController extends FormController
 
         if (!Session::checkToken('get') && !Session::checkToken('post')) {
             echo json_encode(['error' => Text::_('JINVALID_TOKEN')]);
+            Factory::getApplication()->close();
+
+            return;
+        }
+
+        $user = Factory::getApplication()->getIdentity();
+
+        if (!$user->authorise('core.edit', 'com_proclaim.message') && !$user->authorise('core.create', 'com_proclaim.message')) {
+            http_response_code(403);
+            echo json_encode(['error' => Text::_('JERROR_ALERTNOAUTHOR')]);
             Factory::getApplication()->close();
 
             return;
