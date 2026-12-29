@@ -438,9 +438,11 @@ class CwmsermonController extends FormController
         }
 
         if ($user->authorise('core.edit.own', 'com_proclaim.message.' . $recordId)) {
-            $ownerId = (int) ($data['created_by'] ?? 0);
+            // An existing record's owner is read from the database, never from
+            // the submitted form.
+            $ownerId = 0;
 
-            if (empty($ownerId) && $recordId) {
+            if ($recordId) {
                 $record = $this->getModel()->getItem($recordId);
 
                 if (empty($record)) {

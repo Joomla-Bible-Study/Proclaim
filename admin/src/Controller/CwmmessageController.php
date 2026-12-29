@@ -572,9 +572,11 @@ class CwmmessageController extends FormController
         // First test if the permission is available.
         if ($user->authorise('core.edit.own', 'com_proclaim.message.' . $recordId)) {
             // Now test the owner is the user.
-            $ownerId = (int) isset($data['created_by']) ? $data['created_by'] : 0;
+            // A new record has no stored owner; an existing one is read from the
+            // database, never from the submitted form.
+            $ownerId = 0;
 
-            if (empty($ownerId) && $recordId) {
+            if ($recordId) {
                 // Need to do a lookup from the model.
                 $record = $this->getModel()->getItem($recordId);
 
@@ -582,11 +584,11 @@ class CwmmessageController extends FormController
                     return false;
                 }
 
-                $ownerId = $record->created_by;
+                $ownerId = (int) $record->created_by;
             }
 
             // If the owner matches 'me' then do the test.
-            if ($ownerId === $userId) {
+            if ($ownerId === (int) $userId) {
                 return true;
             }
         }

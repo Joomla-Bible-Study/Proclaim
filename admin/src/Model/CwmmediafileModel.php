@@ -19,6 +19,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Field\MediaFileImagesField;
 use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageCleanup;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
 use CWM\Component\Proclaim\Administrator\Helper\CwmplaylistSyncHelper;
@@ -927,13 +928,15 @@ class CwmmediafileModel extends AdminModel
         ) {
             // Disable fields for display.
             $form->setFieldAttribute('ordering', 'disabled', 'true');
-            $form->setFieldAttribute('state', 'disabled', 'true');
+            $form->setFieldAttribute('published', 'disabled', 'true');
 
             // Disable fields while saving.
             // The controller has already verified this is an article you can edit.
             $form->setFieldAttribute('ordering', 'filter', 'unset');
-            $form->setFieldAttribute('state', 'filter', 'unset');
+            $form->setFieldAttribute('published', 'filter', 'unset');
         }
+
+        CwmformguardHelper::restrictOwnership($form, 'mediafile');
 
         return $form;
     }
@@ -1284,6 +1287,8 @@ class CwmmediafileModel extends AdminModel
      */
     protected function prepareTable($table): void
     {
+        CwmformguardHelper::holdNewRecord($table);
+
         $date = new Date();
         $user = Factory::getApplication()->getIdentity();
 

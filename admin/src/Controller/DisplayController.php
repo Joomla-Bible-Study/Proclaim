@@ -100,7 +100,7 @@ class DisplayController extends BaseController
      * @var    string[]
      * @since  __DEPLOY_VERSION__
      */
-    private const FORM_LAYOUTS = ['edit', 'modal', 'tabs'];
+    private const FORM_LAYOUTS = ['edit', 'modal', 'tabs', 'wizard'];
 
     /**
      * Method to display a view.

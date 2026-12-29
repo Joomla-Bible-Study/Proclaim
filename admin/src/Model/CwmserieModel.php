@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\Cwmalias;
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageMigration;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
@@ -137,6 +138,8 @@ class CwmserieModel extends AdminModel
             $form->setFieldAttribute('ordering', 'filter', 'unset');
             $form->setFieldAttribute('published', 'filter', 'unset');
         }
+
+        CwmformguardHelper::restrictOwnership($form, 'serie');
 
         return $form;
     }
@@ -490,6 +493,8 @@ class CwmserieModel extends AdminModel
      */
     protected function prepareTable($table): void
     {
+        CwmformguardHelper::holdNewRecord($table);
+
         $date = new Date();
         $user = Factory::getApplication()->getIdentity();
 

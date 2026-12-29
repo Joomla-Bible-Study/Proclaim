@@ -316,6 +316,54 @@ abstract class AbstractWritableController extends ApiController
     }
 
     /**
+     * Method to check if you can edit an existing record.
+     *
+     * Core derives the record's asset name from the pluralised content type,
+     * which gives names such as com_proclaim.sermon.5 and com_proclaim.medium.5.
+     * The component's assets are named after its sections (message, mediafile,
+     * serie), so the record's permission is checked on the asset it really has.
+     * The owner is read from the stored record.
+     *
+     * @param   array   $data  An array of input data.
+     * @param   string  $key   The name of the key for the primary key; default is id.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function allowEdit($data = [], $key = 'id')
+    {
+        $user     = $this->app->getIdentity();
+        $recordId = isset($data[$key]) ? (int) $data[$key] : 0;
+
+        if (!$user->authorise('core.api', $this->option)) {
+            return false;
+        }
+
+        if (!$recordId || $this->logType === '') {
+            return $user->authorise('core.edit', $this->option);
+        }
+
+        $asset = $this->option . '.' . $this->logType . '.' . $recordId;
+
+        if ($user->authorise('core.edit', $asset)) {
+            return true;
+        }
+
+        if (!$user->authorise('core.edit.own', $asset)) {
+            return false;
+        }
+
+        $table = $this->factory->createTable('Cwm' . $this->logType, 'Administrator');
+
+        if (!$table || !$table->hasField('created_by') || !$table->load($recordId)) {
+            return false;
+        }
+
+        return (int) $user->id === (int) $table->created_by;
+    }
+
+    /**
      * Remove fields that should not be set directly via API.
      *
      * Prevents mass assignment of ownership, internal state, and
@@ -341,6 +389,11 @@ abstract class AbstractWritableController extends ApiController
             $data['checked_out_time'],
             $data['modified_by'],
         );
+
+        // The access level is a setting for those who may edit records
+        if (isset($data['access']) && !$user->authorise('core.edit', 'com_proclaim')) {
+            unset($data['access']);
+        }
 
         // Only admins can set created_by (creating on behalf of someone)
         if (isset($data['created_by']) && !$user->authorise('core.admin', 'com_proclaim')) {

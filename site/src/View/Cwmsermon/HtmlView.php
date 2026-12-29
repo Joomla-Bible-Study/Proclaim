@@ -18,6 +18,7 @@ namespace CWM\Component\Proclaim\Site\View\Cwmsermon;
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmanalyticsHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmpublishHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmschemaorgHelper;
 use CWM\Component\Proclaim\Site\Helper\Cwmlisting;
 use CWM\Component\Proclaim\Site\Helper\Cwmpagebuilder;
@@ -251,6 +252,7 @@ class HtmlView extends BaseHtmlView
                         ->join('LEFT', $db->quoteName('#__bsms_teachers', 't')
                             . ' ON ' . $db->quoteName('t.id') . ' = ' . $db->quoteName('stj.teacher_id'))
                         ->where($db->quoteName('s.published') . ' = 1')
+                        ->where(CwmpublishHelper::messageSql($db, 's', 'se'))
                         ->whereIn($db->quoteName('s.access'), $user->getAuthorisedViewLevels())
                         ->where(
                             '(' . $db->quoteName('se.id') . ' IS NULL OR '
