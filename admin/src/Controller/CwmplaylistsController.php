@@ -82,7 +82,7 @@ class CwmplaylistsController extends AdminController
     {
         $this->checkToken();
 
-        if (!$this->app->getIdentity()->authorise('core.create', 'com_proclaim')) {
+        if (!$this->app->getIdentity()->authorise('core.create', 'com_proclaim.playlist')) {
             throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -166,7 +166,7 @@ class CwmplaylistsController extends AdminController
     {
         $this->checkToken();
 
-        if (!$this->app->getIdentity()->authorise('core.edit', 'com_proclaim')) {
+        if (!$this->app->getIdentity()->authorise('core.edit', 'com_proclaim.playlist')) {
             throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
