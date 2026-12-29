@@ -215,6 +215,47 @@
     }
 
     /**
+     * Rebuild generated HTML from an allow-list of formatting tags.
+     *
+     * The markup is parsed into an inert document, so nothing in it loads or
+     * runs. Only the listed tags are recreated, without attributes; any other
+     * element is replaced by its text, and script-like elements are dropped.
+     *
+     * @param {string} html  Markup returned by the AI provider
+     * @returns {DocumentFragment}
+     */
+    function safePreviewFragment(html) {
+        const allowed = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'BLOCKQUOTE', 'H3', 'H4', 'UL', 'OL', 'LI']);
+        const dropped = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT']);
+        const doc = new DOMParser().parseFromString(`<body>${String(html || '')}</body>`, 'text/html');
+        const out = document.createDocumentFragment();
+
+        const copy = (source, target) => {
+            Array.from(source.childNodes).forEach((node) => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    target.appendChild(document.createTextNode(node.nodeValue));
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    if (dropped.has(node.tagName)) {
+                        return;
+                    }
+
+                    if (allowed.has(node.tagName)) {
+                        const el = document.createElement(node.tagName.toLowerCase());
+                        copy(node, el);
+                        target.appendChild(el);
+                    } else {
+                        copy(node, target);
+                    }
+                }
+            });
+        };
+
+        copy(doc.body, out);
+
+        return out;
+    }
+
+    /**
      * Flash a success badge next to a button to confirm the action.
      *
      * @param {HTMLElement} btn  The button element
@@ -807,11 +848,11 @@
                 const textPreview  = document.getElementById('ai-studytext-preview');
 
                 if (introPreview) {
-                    introPreview.innerHTML = data.studyintro || '';
+                    introPreview.replaceChildren(safePreviewFragment(data.studyintro));
                 }
 
                 if (textPreview) {
-                    textPreview.innerHTML = data.studytext || '';
+                    textPreview.replaceChildren(safePreviewFragment(data.studytext));
                 }
 
                 // Handle suggested chapters (only show if user opted in)
