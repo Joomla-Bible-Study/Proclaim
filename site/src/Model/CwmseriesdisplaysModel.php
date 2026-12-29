@@ -36,6 +36,14 @@ use Joomla\Database\QueryInterface;
 class CwmseriesdisplaysModel extends ListModel
 {
     /**
+     * Request filter keys that may not be copied into model state.
+     *
+     * @var    string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    protected $filterForbiddenList = ['access', 'viewlevels', 'show_archived', 'published'];
+
+    /**
      * Constructor.
      *
      * @param   array  $config  An optional associative array of configuration settings.
@@ -150,12 +158,6 @@ class CwmseriesdisplaysModel extends ListModel
         $teacher = $this->getUserStateFromRequest($this->context . '.filter.teacher', 'filter_teacher');
         $this->setState('filter.teacher', $teacher);
 
-        // Process show_noauth parameter
-        if (!$params->get('show_noauth')) {
-            $this->setState('filter.access', true);
-        } else {
-            $this->setState('filter.access', false);
-        }
         $orderCol = $input->get('filter_order');
 
         if (!\in_array($orderCol, $this->filter_fields, true)) {
@@ -188,10 +190,14 @@ class CwmseriesdisplaysModel extends ListModel
         if ($showArchived === '' || $showArchived === null) {
             $showArchived = $params->get('sdefault_show_archived', '0');
         }
-        $this->setState('filter.show_archived', $showArchived);
 
         $this->setState('layout', $input->get('layout', '', 'cmd'));
         parent::populateState($ordering, $direction);
+
+        // Access rules and the archive scope come from the menu item and the
+        // component settings only; request filter values never reach them.
+        $this->setState('filter.access', !$params->get('show_noauth'));
+        $this->setState('filter.show_archived', $showArchived);
 
         // Force a language
         if (!empty($forcedLanguage)) {
@@ -274,7 +280,7 @@ class CwmseriesdisplaysModel extends ListModel
 
         // Filter by access level.
         if ($this->getState('filter.access', true)) {
-            $groups = $this->getState('filter.viewlevels', $user->getAuthorisedViewLevels());
+            $groups = array_map('intval', $user->getAuthorisedViewLevels());
             $query->whereIn($db->quoteName('se.access'), $groups);
         }
 

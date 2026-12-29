@@ -39,6 +39,14 @@ use Joomla\Registry\Registry;
 class CwmsermonsModel extends ListModel
 {
     /**
+     * Request filter keys that may not be copied into model state.
+     *
+     * @var    string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    protected $filterForbiddenList = ['access', 'viewlevels', 'show_archived', 'published'];
+
+    /**
      * @var   Input
      *
      * @since 7.0.0
@@ -310,9 +318,12 @@ class CwmsermonsModel extends ListModel
         if ($showArchived === '' || $showArchived === null) {
             $showArchived = $params->get('default_show_archived', '0');
         }
-        $this->setState('filter.show_archived', $showArchived);
 
         parent::populateState($ordering, $direction);
+
+        // The archive scope comes from the menu item and the component
+        // settings only; a request filter value never reaches it.
+        $this->setState('filter.show_archived', $showArchived);
 
         // Force a language
         if (!empty($forcedLanguage)) {
