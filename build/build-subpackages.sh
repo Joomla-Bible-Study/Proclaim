@@ -6,7 +6,7 @@
 #
 # The two siblings are independent repos with different build shapes:
 #   - lib_cwmscripture      → cwm-build   (component-shaped cwm-build.config.json)
-#   - content/scripturelinks → cwm-package (package-shaped cwm-build.config.json)
+#   - content/cwmscripture → cwm-package (package-shaped cwm-build.config.json)
 #
 # Both are driven with Proclaim's own build-tools binary (it reads the CWD's
 # config), non-interactively, at each submodule's own manifest version. Their
@@ -23,7 +23,7 @@ export PATH="${BIN}:${PATH}"
 export CWM_NONINTERACTIVE=1
 
 LIB_DIR="${ROOT}/libraries/lib_cwmscripture"
-PLG_DIR="${ROOT}/plugins/content/scripturelinks"
+PLG_DIR="${ROOT}/plugins/content/cwmscripture"
 NESTED_LIB_DIR="${PLG_DIR}/libraries/lib_cwmscripture"
 
 if [ ! -f "${LIB_DIR}/cwm-build.config.json" ] || [ ! -f "${PLG_DIR}/cwm-build.config.json" ]; then
@@ -41,7 +41,7 @@ fi
 # install while its composer.lock pinned v1.15.1.
 #
 # Called for every sub-project the packager enters, not only those with npm
-# assets. pkg_proclaim subBuilds into content/scripturelinks, which has no
+# assets. pkg_proclaim subBuilds into content/cwmscripture, which has no
 # package.json — so while this lived inside build_npm_assets() that submodule's
 # vendor was never installed, and a clean-install build died on
 # "buildScript not found: .../scripts/package.php" (#1758).
@@ -88,16 +88,16 @@ ensure_vendor "${LIB_DIR}" "scripts/build.php"
 build_npm_assets "${LIB_DIR}"
 ( cd "${LIB_DIR}" && "${BIN}/cwm-build" )
 
-# scripturelinks bundles its own nested lib_cwmscripture checkout as a
+# cwmscripture bundles its own nested lib_cwmscripture checkout as a
 # `prebuilt` include — so that nested submodule must be built first, or a
 # clean clone dies with "no zip matched" (or worse, silently bundles a
 # stale zip a local tree happened to retain).
-echo "-- building scripturelinks' nested lib_cwmscripture (npm + cwm-build)"
+echo "-- building cwmscripture's nested lib_cwmscripture (npm + cwm-build)"
 ensure_vendor "${NESTED_LIB_DIR}" "scripts/build.php"
 build_npm_assets "${NESTED_LIB_DIR}"
 ( cd "${NESTED_LIB_DIR}" && "${BIN}/cwm-build" )
 
-echo "-- building content/scripturelinks (cwm-package)"
+echo "-- building content/cwmscripture (cwm-package)"
 ensure_vendor "${PLG_DIR}" "scripts/package.php"
 ( cd "${PLG_DIR}" && "${BIN}/cwm-package" )
 

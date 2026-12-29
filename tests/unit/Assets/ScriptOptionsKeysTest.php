@@ -77,7 +77,7 @@ class ScriptOptionsKeysTest extends TestCase
     private const JS_ROOTS = [
         'build/media_source/js',
         'libraries/lib_cwmscripture/build/media_source/js',
-        'plugins/content/scripturelinks/libraries/lib_cwmscripture/build/media_source/js',
+        'plugins/content/cwmscripture/libraries/lib_cwmscripture/build/media_source/js',
     ];
 
     /**

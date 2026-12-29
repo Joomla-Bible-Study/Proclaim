@@ -82,7 +82,7 @@ class ScriptureLibraryContractTest extends ProclaimTestCase
      * @var    list<string>
      * @since  10.5.9
      */
-    private const GUARDED_CALLS = ['setCacheTtl', 'getPassageFor'];
+    private const GUARDED_CALLS = ['getPassageFor'];
 
     /**
      * Every `LibraryClass::symbol` Proclaim writes, found in the source.

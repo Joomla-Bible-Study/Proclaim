@@ -38,7 +38,7 @@ class WhereClauseContractTest extends TestCase
      * @var    string[]
      * @since  10.5.8
      */
-    private const SKIP = ['vendor', 'node_modules', 'tests', 'scripturelinks/libraries'];
+    private const SKIP = ['vendor', 'node_modules', 'tests', 'cwmscripture/libraries'];
 
     /**
      * Every PHP file the contract covers.

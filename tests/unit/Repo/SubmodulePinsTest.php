@@ -21,9 +21,9 @@ use PHPUnit\Framework\Attributes\TestDox;
  *       Pinned by Proclaim. composer.json maps CWM\Library\Scripture\ at its
  *       src/, so this is the copy the tests and the running site load.
  *
- *   plugins/content/scripturelinks/libraries/lib_cwmscripture
- *       Pinned by ScriptureLinks. cwm-build.config.json declares a subBuild on
- *       plugins/content/scripturelinks, which runs the ScriptureLinks package
+ *   plugins/content/cwmscripture/libraries/lib_cwmscripture
+ *       Pinned by CWM Scripture. cwm-build.config.json declares a subBuild on
+ *       plugins/content/cwmscripture, which runs the CWM Scripture package
  *       build against *its* submodule to produce pkg_cwmscripture.zip.
  *
  * So Proclaim tests one checkout and ships the other. While the two pins agree
@@ -93,7 +93,7 @@ class SubmodulePinsTest extends ProclaimTestCase
         $root = self::repoRoot();
 
         $ours   = self::pinnedCommit($root, 'libraries/lib_cwmscripture');
-        $theirs = self::pinnedCommit($root . '/plugins/content/scripturelinks', 'libraries/lib_cwmscripture');
+        $theirs = self::pinnedCommit($root . '/plugins/content/cwmscripture', 'libraries/lib_cwmscripture');
 
         // Never let an unreadable pin pass as agreement — that is the failure
         // this test exists to catch, wearing a different hat.
@@ -105,7 +105,7 @@ class SubmodulePinsTest extends ProclaimTestCase
 
         self::assertNotNull(
             $theirs,
-            'Could not read the ScriptureLinks lib_cwmscripture pin. The scripturelinks submodule is probably '
+            'Could not read the CWM Scripture lib_cwmscripture pin. The cwmscripture submodule is probably '
             . 'not checked out; this test cannot verify anything without it.'
         );
 
@@ -114,8 +114,8 @@ class SubmodulePinsTest extends ProclaimTestCase
             $theirs,
             "The two lib_cwmscripture checkouts pin different commits.\n"
             . "  libraries/lib_cwmscripture                      = $ours  (what the tests load)\n"
-            . "  plugins/content/scripturelinks/libraries/…      = $theirs  (what the release ships)\n"
-            . 'Update both pins together — lib, then scripturelinks, then Proclaim. See #1933.'
+            . "  plugins/content/cwmscripture/libraries/…      = $theirs  (what the release ships)\n"
+            . 'Update both pins together — lib, then cwmscripture, then Proclaim. See #1933.'
         );
     }
 }

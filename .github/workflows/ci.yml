@@ -488,7 +488,7 @@ jobs:
       # libraries/vendor/cwm/build-tools/templates/eslint.config.base.mjs, and
       # Composer is what puts that file on disk. Without this the lint step dies
       # with ERR_MODULE_NOT_FOUND before reading a single source file — which is
-      # exactly how it failed in CWMLivingWord and lib_cwmscripture when the
+      # exactly how it failed in CWMReadingPlans and lib_cwmscripture when the
       # shared pipeline first tried to lint JS in a job with no PHP setup
       # (cwm-build-tools v1.16.1).
       - name: Setup PHP
@@ -561,8 +561,8 @@ jobs:
           site/language/en-GB
           admin/src/Addons/Servers/*/language/en-GB
           plugins/*/proclaim/language/en-GB
-          plugins/content/scripturelinks/language/en-GB
-          plugins/content/scripturelinks/plg_*/language/en-GB
+          plugins/content/cwmscripture/language/en-GB
+          plugins/content/cwmscripture/plg_*/language/en-GB
           libraries/lib_cwmscripture/language/en-GB
           modules/*/*/language/en-GB
           admin/tmpl site/tmpl admin/layouts site/layouts admin/forms

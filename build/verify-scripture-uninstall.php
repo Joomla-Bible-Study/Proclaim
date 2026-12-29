@@ -355,11 +355,11 @@ if (\in_array($mode, ['site-path', 'ext-id', 'other-consumer-ids', 'missing-scri
             exit(1);
         }
 
-        // folder is '' for a library and distinguishes the two plugins that
-        // share the element 'cwmscripture' (task and system).
+        // folder is '' for a library and distinguishes the three plugins that
+        // share the element 'cwmscripture' (content, task and system).
         $stack = [
             ['library', '', 'cwmscripture'],
-            ['plugin', 'content', 'scripturelinks'],
+            ['plugin', 'content', 'cwmscripture'],
             ['plugin', 'task', 'cwmscripture'],
             ['plugin', 'system', 'cwmscripture'],
         ];
@@ -392,12 +392,12 @@ if (\in_array($mode, ['site-path', 'ext-id', 'other-consumer-ids', 'missing-scri
         // so the uninstall phases can clear the field before asserting that a
         // package removal drops the shared tables.
         //
-        // Deliberately not hardcoded to com_livingword: the phases broke once
+        // Deliberately not hardcoded to com_cwmreadingplans: the phases broke once
         // already because they assumed which consumers a test site carries
         // (lib_cwmscripture#37). Anything FIRST_PARTY or registered counts.
         //
-        // Prefers the parent package where one exists — removing com_livingword
-        // while pkg_livingword still owns it leaves a broken package behind.
+        // Prefers the parent package where one exists — removing com_cwmreadingplans
+        // while pkg_cwmreadingplans still owns it leaves a broken package behind.
         [$site, $prefix] = $connect($install);
         $db              = $site?->db();
 
@@ -413,8 +413,8 @@ if (\in_array($mode, ['site-path', 'ext-id', 'other-consumer-ids', 'missing-scri
         // It is also a package child, and Joomla refuses to remove one
         // individually, which aborted this phase when it was listed.
         $wanted = [
-            ['pkg_livingword', 'package', ''],
-            ['com_livingword', 'component', ''],
+            ['pkg_cwmreadingplans', 'package', ''],
+            ['com_cwmreadingplans', 'component', ''],
         ];
 
         $ids  = [];
@@ -435,12 +435,12 @@ if (\in_array($mode, ['site-path', 'ext-id', 'other-consumer-ids', 'missing-scri
                 continue;
             }
 
-            // pkg_livingword covers com_livingword; do not remove both.
-            if ($element === 'pkg_livingword') {
+            // pkg_cwmreadingplans covers com_cwmreadingplans; do not remove both.
+            if ($element === 'pkg_cwmreadingplans') {
                 $seen = true;
             }
 
-            if ($element === 'com_livingword' && $seen) {
+            if ($element === 'com_cwmreadingplans' && $seen) {
                 continue;
             }
 
@@ -454,7 +454,7 @@ if (\in_array($mode, ['site-path', 'ext-id', 'other-consumer-ids', 'missing-scri
             foreach ($rowsOrNone($db, "SELECT e.`extension_id` FROM `{$consumersTable}` c
                  JOIN `{$prefix}extensions` e
                    ON e.`element` = c.`element` AND e.`type` = c.`type`
-                 WHERE c.`element` NOT IN ('com_proclaim', 'scripturelinks', 'cwmscripture')") as $row) {
+                 WHERE c.`element` NOT IN ('com_proclaim', 'cwmscripture')") as $row) {
                 if (!\in_array($row[0], $ids, true)) {
                     $ids[] = $row[0];
                 }
@@ -560,13 +560,13 @@ foreach ($installs as $install) {
      * registry row.
      *
      * lib_cwmscripture#37 was filed because step 11 asserted the tables were
-     * dropped on a site with com_livingword installed. Living Word is
+     * dropped on a site with com_cwmreadingplans installed. Living Word is
      * FIRST_PARTY and genuinely uses the tables, so keeping them was correct —
      * the probe was asserting an outcome its own preconditions ruled out, and
      * had no way to say so.
      */
     $otherConsumers = static function (?PDO $db, string $consumers, string $extensions) use ($tableExists, $rowsOrNone): array {
-        $ownChildren = "'com_proclaim', 'scripturelinks', 'cwmscripture'";
+        $ownChildren = "'com_proclaim', 'cwmscripture'";
         $blockers    = [];
 
         if ($tableExists($consumers)) {
@@ -576,7 +576,7 @@ foreach ($installs as $install) {
         }
 
         foreach ($rowsOrNone($db, "SELECT `element` FROM `{$extensions}`
-             WHERE (`type` = 'component' AND `element` = 'com_livingword')
+             WHERE (`type` = 'component' AND `element` = 'com_cwmreadingplans')
                 OR (`type` = 'plugin' AND `folder` = 'task' AND `element` = 'cwmscripture')") as $row) {
             $blockers[] = $row[0] . ' (first-party, installed)';
         }
@@ -693,7 +693,7 @@ foreach ($installs as $install) {
                 break;
             }
 
-            // com_proclaim only. scripturelinks is no longer removed with
+            // com_proclaim only. The CWM Scripture content plugin is no longer removed with
             // Proclaim (#1675), so its registry row is correct and must stay.
             foreach ([['com_proclaim', 'component']] as [$element, $type]) {
                 $row = $rowOrNull(
@@ -1021,7 +1021,7 @@ foreach ($installs as $install) {
 
             $expected = [
                 ['element' => 'com_proclaim',   'type' => 'component', 'folder' => ''],
-                ['element' => 'scripturelinks', 'type' => 'plugin',    'folder' => 'content'],
+                ['element' => 'cwmscripture',   'type' => 'plugin',    'folder' => 'content'],
                 ['element' => 'cwmscripture',   'type' => 'plugin',    'folder' => 'task'],
             ];
 
@@ -1061,7 +1061,7 @@ foreach ($installs as $install) {
             break;
 
         case 'seed-detected-consumer':
-            // The CWMLivingWord scenario: an extension that uses the library, is in
+            // The reading-plans scenario: an extension that uses the library, is in
             // #__extensions, and is in neither the registry nor FIRST_PARTY. Only
             // ConsumerScanner can see it — it has to find the namespace reference on
             // disk. Deliberately NOT registered, or this would test the registry again.
@@ -1074,7 +1074,7 @@ foreach ($installs as $install) {
             $execOrWarn($db, "DELETE FROM `{$extensions}` WHERE `element` = ?", [FAKE_ELEMENT], 'removing probe rows');
 
             // Precondition: nothing OTHER than this package's own children may be able
-            // to account for the tables surviving. com_proclaim and scripturelinks are
+            // to account for the tables surviving. com_proclaim and the CWM Scripture plugins are
             // fine — they register themselves, and the package excludes them from its
             // own "is anyone left" question. Anything else (a leftover fixture, or a
             // FIRST_PARTY entry that happens to be installed) would keep the tables on

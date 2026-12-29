@@ -1,12 +1,12 @@
 {
     "_comment": "Development version tracking - semantic versioning: major.minor.patch",
-    "_updated": "2026-12-23",
+    "_updated": "2026-12-29",
     "current": {
-        "version": "10.7.17",
+        "version": "10.7.19",
         "description": "Last stable release (from GitHub releases)"
     },
     "next": {
-        "patch": "10.7.18",
+        "patch": "10.7.20",
         "minor": "10.8.0",
         "major": "11.0.0"
     },

@@ -61,7 +61,7 @@ class JoomlaFloorTest extends TestCase
      * Both checkouts of the scripture library, relative to the repository root.
      *
      * The nested one is what the shipped package is built from
-     * (`subBuild` runs the ScriptureLinks package build); the top-level one is
+     * (`subBuild` runs the CWM Scripture package build); the top-level one is
      * what this repository develops against. They are pinned separately and
      * have drifted before.
      *
@@ -70,7 +70,7 @@ class JoomlaFloorTest extends TestCase
      */
     private const array LIBRARY_SCRIPTS = [
         '/libraries/lib_cwmscripture/script.php',
-        '/plugins/content/scripturelinks/libraries/lib_cwmscripture/script.php',
+        '/plugins/content/cwmscripture/libraries/lib_cwmscripture/script.php',
     ];
 
     /**
@@ -220,7 +220,7 @@ class JoomlaFloorTest extends TestCase
         $checked = 0;
 
         // ⚠️ Both copies. The library is a submodule of this repository AND a
-        // submodule of the ScriptureLinks one, and the shipped package is
+        // submodule of the CWM Scripture one, and the shipped package is
         // built from the nested checkout -- so testing the top-level copy
         // alone would pass while the zip carried a different number.
         foreach (self::LIBRARY_SCRIPTS as $relative) {

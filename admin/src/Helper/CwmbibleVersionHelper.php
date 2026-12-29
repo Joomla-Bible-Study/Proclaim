@@ -15,6 +15,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Library\Scripture\Bible\TranslationCatalog;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
@@ -105,57 +106,45 @@ class CwmbibleVersionHelper
      *
      * When $servableOnly is true, only translations that can actually be
      * served are included (locally installed + translations from enabled
-     * providers).
+     * providers). A translation carried by more than one source is listed
+     * once, as the library's catalog decides.
      *
-     * @param   bool  $servableOnly  Restrict to servable translations only.
+     * @param   bool    $servableOnly  Restrict to servable translations only.
+     * @param   string  $keep          A saved version to list even when the catalog hides it.
      *
      * @return  array<int, array{value: string, text: string}>
      *
      * @since   10.5.6
      */
-    public static function getVersionOptions(bool $servableOnly = false): array
+    public static function getVersionOptions(bool $servableOnly = false, string $keep = ''): array
     {
-        $enabledSources = $servableOnly ? self::getEnabledProviderSources() : [];
+        // The library's catalog lists one entry per text, and in servable mode
+        // only what can be served. With an older library the list is empty and
+        // buildOptions() offers its defaults.
+        $rows = [];
 
-        return self::buildOptions(
-            self::fetchTranslationRows(),
-            $servableOnly,
-            $enabledSources,
-            self::detectCurrentLanguage()
-        );
-    }
+        if (class_exists(TranslationCatalog::class)) {
+            try {
+                $pluginParams = ScriptureParamsHelper::getParams();
+            } catch (\Exception $e) {
+                $pluginParams = new Registry();
+            }
 
-    /**
-     * Determine which online provider sources are enabled (GDPR-aware),
-     * for filtering to servable-only translations.
-     *
-     * @return  string[]
-     *
-     * @since   10.5.6
-     */
-    private static function getEnabledProviderSources(): array
-    {
-        try {
-            $pluginParams = ScriptureParamsHelper::getParams();
-        } catch (\Exception $e) {
-            $pluginParams = new Registry();
+            $rows = TranslationCatalog::offered($pluginParams, $servableOnly);
+
+            // A saved version stays selectable, so saving the form doesn't change it.
+            if ($keep !== '' && !\in_array($keep, array_column($rows, 'abbreviation'), true)) {
+                foreach (TranslationCatalog::rows() as $row) {
+                    if ($row->abbreviation === $keep) {
+                        $rows[] = $row;
+
+                        break;
+                    }
+                }
+            }
         }
 
-        $gdprMode       = (int) $pluginParams->get('gdpr_mode', 0) === 1;
-        $enabledSources = [];
-
-        if (!$gdprMode && (int) $pluginParams->get('provider_getbible', 1) === 1) {
-            $enabledSources[] = 'getbible';
-        }
-
-        if (
-            !$gdprMode && (int) $pluginParams->get('provider_api_bible', 0) === 1
-            && !empty($pluginParams->get('api_bible_api_key', ''))
-        ) {
-            $enabledSources[] = 'api_bible';
-        }
-
-        return $enabledSources;
+        return self::buildOptions($rows, false, [], self::detectCurrentLanguage());
     }
 
     /**
@@ -174,30 +163,6 @@ class CwmbibleVersionHelper
             return $tag !== null ? substr($tag, 0, 2) : 'en';
         } catch (\Exception $e) {
             return 'en';
-        }
-    }
-
-    /**
-     * Load raw translation rows from the database.
-     *
-     * @return  array<int, \stdClass>
-     *
-     * @since   10.5.6
-     */
-    private static function fetchTranslationRows(): array
-    {
-        try {
-            $db    = Factory::getContainer()->get(DatabaseInterface::class);
-            $query = $db->createQuery()
-                ->select($db->quoteName(['abbreviation', 'name', 'language', 'installed', 'source']))
-                ->from($db->quoteName('#__bsms_bible_translations'))
-                ->order($db->quoteName('language') . ' ASC, ' . $db->quoteName('name') . ' ASC');
-            $db->setQuery($query);
-
-            return $db->loadObjectList() ?: [];
-        } catch (\Exception $e) {
-            // Database table might not exist yet during install
-            return [];
         }
     }
 

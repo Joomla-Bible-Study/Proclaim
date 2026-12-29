@@ -20,9 +20,9 @@
         PackageAdapter::removeExtensionFiles() walks this list and uninstalls
         every entry by element + type lookup. It never consults package_id, so a
         package removes whatever it names regardless of who installed it. While
-        lib_cwmscripture and plg_content_scripturelinks were listed, removing
-        Proclaim removed them too — out from under ScriptureLinks or Living Word
-        on any site that also runs those, and taking the downloaded Bible
+        lib_cwmscripture and the scripture content plugin were listed, removing
+        Proclaim removed them too — out from under any other CWM extension
+        that shares them on the site, and taking the downloaded Bible
         translations with them.
 
         There is no supported way to install a child here and keep it: a child
