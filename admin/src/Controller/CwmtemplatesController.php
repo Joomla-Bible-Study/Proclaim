@@ -19,6 +19,7 @@ namespace CWM\Component\Proclaim\Administrator\Controller;
 use CWM\Component\Proclaim\Administrator\Controller\Trait\CwmActionlogListTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmcountHelper;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmbackup;
+use CWM\Component\Proclaim\Administrator\Table\CwmtemplatecodeTable;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\AdminController;
@@ -116,7 +117,9 @@ class CwmtemplatesController extends AdminController
         // must require the same section permission as editing it directly, not
         // merely backend access to the component. Without this, a user who
         // cannot create template code in the editor could still do so by import.
-        if (!$this->userCanWriteTemplateCode('core.create')) {
+        if (!CwmtemplatecodeTable::userMayWriteCode($this->app->getIdentity())) {
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates', Text::_('JBS_TPC_SUPER_USER_ONLY'), 'error');
+
             return 0;
         }
 
@@ -194,7 +197,13 @@ class CwmtemplatesController extends AdminController
                 return 0;
             }
 
-            $templateId = $this->importTemplateQueries($queries);
+            try {
+                $templateId = $this->importTemplateQueries($queries);
+            } catch (\InvalidArgumentException $e) {
+                $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates', $e->getMessage(), 'error');
+
+                return 0;
+            }
 
             $this->setRedirect('index.php?option=com_proclaim&view=cwmtemplates', Text::_('JBS_TPL_IMPORT_SUCCESS'));
 
@@ -232,69 +241,67 @@ class CwmtemplatesController extends AdminController
 
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
-        foreach ($queries as $querie) {
-            $querie = trim($querie);
+        // Every statement is checked before the first one runs, so a refused
+        // file changes nothing.
+        $inserts = self::parseImportStatements($queries);
 
-            if (substr_count($querie, 'INSERT')) {
-                if ($querie !== '' && $querie[0] !== '#') {
-                    // Check for duplicate names and change
-                    if (substr_count($querie, '#__bsms_templatecode')) {
-                        // Start to insert new Record
-                        $this->performDB($querie);
+        foreach ($inserts as $insert) {
+            // Check for duplicate names and change
+            if ($insert['table'] === '#__bsms_templatecode') {
+                // Start to insert new Record
+                $db->insertObject($insert['table'], (object) $insert['row']);
 
-                        // Get new  record insert to change name
-                        $query = $db->createQuery();
-                        $query->select($db->quoteName(['filename', 'id', 'type']))
-                            ->from($db->quoteName('#__bsms_templatecode'))
-                            ->order($db->quoteName('id') . ' DESC');
-                        $db->setQuery($query, 0, 1);
-                        $data     = $db->loadObject();
-                        $filename = $data->filename . '_copy' . $data->id;
-                        $query    = $db->createQuery();
-                        $query->update($db->quoteName('#__bsms_templatecode'))
-                            ->set($db->quoteName('filename') . ' = ' . $db->q($filename))
-                            ->where($db->quoteName('id') . ' = ' . (int)$data->id);
-                        $this->performDB($query);
+                // Get new  record insert to change name
+                $query = $db->createQuery();
+                $query->select($db->quoteName(['filename', 'id', 'type']))
+                    ->from($db->quoteName('#__bsms_templatecode'))
+                    ->order($db->quoteName('id') . ' DESC');
+                $db->setQuery($query, 0, 1);
+                $data     = $db->loadObject();
+                $filename = $data->filename . '_copy' . $data->id;
+                $query    = $db->createQuery();
+                $query->update($db->quoteName('#__bsms_templatecode'))
+                    ->set($db->quoteName('filename') . ' = ' . $db->q($filename))
+                    ->where($db->quoteName('id') . ' = ' . (int)$data->id);
+                $this->performDB($query);
 
-                        $codes[] = (object) ['type' => $data->type, 'filename' => $filename];
+                $codes[] = (object) ['type' => $data->type, 'filename' => $filename];
 
-                        // Store new Recorded so it can be seen.
-                        $table = Factory::getApplication()->bootComponent('com_proclaim')
-                            ->getMVCFactory()->createTable('Cwmtemplatecode', 'Administrator');
+                // Store new Recorded so it can be seen.
+                $table = Factory::getApplication()->bootComponent('com_proclaim')
+                    ->getMVCFactory()->createTable('Cwmtemplatecode', 'Administrator');
 
-                        try {
-                            $table->load($data->id);
-                            $table->store();
-                        } catch (\Exception $e) {
-                            echo 'Caught exception: ', $e->getMessage(), "\n";
-                        }
-                    } elseif (substr_count($querie, '#__bsms_templates')) {
-                        // Start to insert new Record
-                        $this->performDB($querie);
-
-                        // Get new  record insert to change name
-                        $query = $db->createQuery();
-                        $query->select($db->quoteName(['id', 'title', 'params', 'access']))
-                            ->from($db->quoteName('#__bsms_templates'))
-                            ->order($db->quoteName('id') . ' DESC');
-                        $db->setQuery($query, 0, 1);
-                        $data  = $db->loadObject();
-                        $query = $db->createQuery();
-                        $query->update($db->quoteName('#__bsms_templates'))
-                            ->set($db->quoteName('title') . ' = ' . $db->q($data->title . '_copy' . $data->id))
-                            ->where($db->quoteName('id') . ' = ' . (int)$data->id);
-
-                        // An export carries no access level, so the copy gets the
-                        // one a new template gets.
-                        if ((int) $data->access === 0) {
-                            $query->set($db->quoteName('access') . ' = ' . ((int) Factory::getApplication()->get('access', 1) ?: 1));
-                        }
-
-                        $this->performDB($query);
-
-                        $templateId = (int) $data->id;
-                    }
+                try {
+                    $table->load($data->id);
+                    $table->store();
+                } catch (\Exception $e) {
+                    echo 'Caught exception: ', $e->getMessage(), "\n";
                 }
+            } else {
+                // Start to insert new Record
+                $db->insertObject($insert['table'], (object) $insert['row']);
+
+                // Get new  record insert to change name
+                $query = $db->createQuery();
+                $query->select($db->quoteName(['id', 'title', 'params', 'access']))
+                    ->from($db->quoteName('#__bsms_templates'))
+                    ->order($db->quoteName('id') . ' DESC');
+                $db->setQuery($query, 0, 1);
+                $data  = $db->loadObject();
+                $query = $db->createQuery();
+                $query->update($db->quoteName('#__bsms_templates'))
+                    ->set($db->quoteName('title') . ' = ' . $db->q($data->title . '_copy' . $data->id))
+                    ->where($db->quoteName('id') . ' = ' . (int)$data->id);
+
+                // An export carries no access level, so the copy gets the
+                // one a new template gets.
+                if ((int) $data->access === 0) {
+                    $query->set($db->quoteName('access') . ' = ' . ((int) Factory::getApplication()->get('access', 1) ?: 1));
+                }
+
+                $this->performDB($query);
+
+                $templateId = (int) $data->id;
             }
         }
 
@@ -367,6 +374,134 @@ class CwmtemplatesController extends AdminController
         $table->store();
 
         return $templateId;
+    }
+
+    /**
+     * Parse an export's statements into the rows the import inserts.
+     *
+     * Only a single-row `INSERT INTO` the template or template code table,
+     * written with `SET col = value` or `(cols) VALUES (values)`, is accepted,
+     * and every value must be a quoted string, a number or NULL. Anything else
+     * (another table, a function, a sub-select, a stacked statement) refuses the
+     * whole file.
+     *
+     * @param   string[]  $statements  The export's statements, split.
+     *
+     * @return  array<int, array{table: string, row: array<string, mixed>}>
+     *
+     * @throws  \InvalidArgumentException  When a statement is not an accepted insert
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function parseImportStatements(array $statements): array
+    {
+        $inserts = [];
+
+        foreach ($statements as $statement) {
+            $statement = trim($statement);
+
+            if ($statement === '' || $statement[0] === '#') {
+                continue;
+            }
+
+            $insert = self::parseImportInsert($statement);
+
+            if ($insert === null) {
+                throw new \InvalidArgumentException(Text::_('JBS_TPL_IMPORT_INVALID'));
+            }
+
+            $inserts[] = $insert;
+        }
+
+        return $inserts;
+    }
+
+    /**
+     * Parse one export statement.
+     *
+     * @param   string  $statement  A trimmed statement
+     *
+     * @return  array{table: string, row: array<string, mixed>}|null  Null when it is not an accepted insert
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function parseImportInsert(string $statement): ?array
+    {
+        $ident  = '(?:`[A-Za-z_][A-Za-z0-9_]*`|[A-Za-z_][A-Za-z0-9_]*)';
+        $value  = '(?:\'(?:[^\'\\\\]++|\\\\.|\'\')*+\'|-?[0-9]+(?:\.[0-9]+)?|NULL)';
+        $table  = '(?<table>`?#__bsms_templatecode`?|`?#__bsms_templates`?)(?![A-Za-z0-9_`])';
+        $assign = $ident . '\s*=\s*' . $value;
+        $setted = 'SET\s+' . $assign . '(?:\s*,\s*' . $assign . ')*';
+        $listed = '\(\s*' . $ident . '(?:\s*,\s*' . $ident . ')*\s*\)\s*VALUES\s*\(\s*' . $value . '(?:\s*,\s*' . $value . ')*\s*\)';
+        $whole  = '/\AINSERT\s+INTO\s+' . $table . '\s*(?:' . $setted . '|' . $listed . ')\s*;?\z/is';
+
+        $matched = preg_match($whole, $statement, $head);
+
+        if ($matched !== 1) {
+            return null;
+        }
+
+        $body = substr($statement, (int) strpos($statement, $head['table']) + \strlen($head['table']));
+
+        if (preg_match('/\A\s*SET\s/i', $body) === 1) {
+            preg_match_all('/(' . $ident . ')\s*=\s*(' . $value . ')/s', $body, $pairs);
+            $columns = $pairs[1];
+            $values  = $pairs[2];
+        } else {
+            [$columnList, $valueList] = preg_split('/\)\s*VALUES\s*\(/i', $body, 2) + [1 => ''];
+            preg_match_all('/' . $ident . '/', $columnList, $found);
+            $columns = $found[0];
+            preg_match_all('/' . $value . '/s', $valueList, $found);
+            $values = $found[0];
+        }
+
+        if ($columns === [] || \count($columns) !== \count($values)) {
+            return null;
+        }
+
+        $row = [];
+
+        foreach ($columns as $index => $column) {
+            $name = trim($column, '`');
+
+            // The new row takes the next id and builds its own asset.
+            if ($name === 'id' || $name === 'asset_id') {
+                continue;
+            }
+
+            $row[$name] = self::importValue($values[$index]);
+        }
+
+        $tableName = str_replace('`', '', $head['table']);
+
+        return ['table' => $tableName, 'row' => $row];
+    }
+
+    /**
+     * The PHP value of one literal in an export statement.
+     *
+     * @param   string  $literal  A quoted string, a number or NULL, as matched by the parser
+     *
+     * @return  string|int|float|null
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function importValue(string $literal): string|int|float|null
+    {
+        if (strtoupper($literal) === 'NULL') {
+            return null;
+        }
+
+        if ($literal[0] !== '\'') {
+            return str_contains($literal, '.') ? (float) $literal : (int) $literal;
+        }
+
+        $escapes = ['0' => "\0", 'n' => "\n", 'r' => "\r", 't' => "\t", 'b' => "\x08", 'Z' => "\x1a"];
+
+        return (string) preg_replace_callback(
+            '/\\\\(.)|\'\'/s',
+            static fn (array $m): string => !isset($m[1]) ? '\'' : ($escapes[$m[1]] ?? (($m[1] === '%' || $m[1] === '_') ? $m[0] : $m[1])),
+            substr($literal, 1, -1)
+        );
     }
 
     /**
