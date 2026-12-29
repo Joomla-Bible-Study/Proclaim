@@ -35,6 +35,18 @@ class CwmtopicModel extends AdminModel
     use CampusScopedModelTrait;
 
     /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function assetSection(): string
+    {
+        return 'topic';
+    }
+
+    /**
      * Get the form data
      *
      * @param   array  $data      Data for the form.

@@ -129,7 +129,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
     }
 
     /**
-     * Roll the seeded rows back and restore the identity.
+     * Roll the seeded rows back, delete the rows a commit kept, and restore the identity.
      *
      * @return  void
      *
@@ -139,7 +139,12 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
     protected function tearDown(): void
     {
         if (isset($this->db)) {
-            $this->db->transactionRollback();
+            try {
+                $this->db->transactionRollback();
+            } finally {
+                $this->purgeTrackedRows();
+            }
+
             Factory::getApplication()->loadIdentity($this->savedIdentity);
             Access::clearStatics();
             (new \ReflectionProperty(PluginHelper::class, 'plugins'))->setValue(null, $this->savedPlugins);
@@ -380,14 +385,50 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
         ]);
 
         $before = $this->rowCount('#__bsms_templates', "title LIKE 'Campus Template%'");
+        $known  = $this->templateIds();
 
         $this->model('Cwmtemplate')->copy([$other]);
+        $this->trackNewTemplates($known);
 
         $this->assertSame($before, $this->rowCount('#__bsms_templates', "title LIKE 'Campus Template%'"));
 
         $this->model('Cwmtemplate')->copy([$own]);
+        $this->trackNewTemplates($known);
 
         $this->assertSame($before + 1, $this->rowCount('#__bsms_templates', "title LIKE 'Campus Template%'"));
+    }
+
+    /**
+     * The IDs of the campus test templates, copies included.
+     *
+     * @return  int[]  The template IDs
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function templateIds(): array
+    {
+        $query = $this->db->createQuery()
+            ->select($this->db->quoteName('id'))
+            ->from($this->db->quoteName('#__bsms_templates'))
+            ->where($this->db->quoteName('title') . ' LIKE ' . $this->db->quote('Campus Template%'));
+
+        return array_map('intval', $this->db->setQuery($query)->loadColumn());
+    }
+
+    /**
+     * Track the campus test templates a copy added since a snapshot.
+     *
+     * @param   int[]  $known  The template IDs present before the copy
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function trackNewTemplates(array $known): void
+    {
+        foreach (array_diff($this->templateIds(), $known) as $id) {
+            $this->trackRow('#__bsms_templates', $id);
+        }
     }
 
     /**
@@ -506,7 +547,11 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
 
         $this->db->insertObject($table, $object);
 
-        return (int) $this->db->insertid();
+        $id = (int) $this->db->insertid();
+
+        $this->trackRow($table, $id);
+
+        return $id;
     }
 
     /**

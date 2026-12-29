@@ -41,6 +41,18 @@ class CwmpodcastModel extends AdminModel
     use CampusScopedModelTrait;
 
     /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function assetSection(): string
+    {
+        return 'podcast';
+    }
+
+    /**
      * Protect prefix
      *
      * @var      string    The prefix to use with controller messages.

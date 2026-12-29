@@ -45,6 +45,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Workflow\Workflow;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 
 /**
@@ -56,6 +57,57 @@ use Joomla\Registry\Registry;
 class CwmmessageModel extends AdminModel
 {
     use CampusScopedModelTrait;
+
+    /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function assetSection(): string
+    {
+        return 'message';
+    }
+
+    /**
+     * Whether every media file of the message may be deleted by the current user.
+     *
+     * Deleting a message removes its media files and their stored files, so a
+     * message whose media files the user may not delete is refused whole
+     * rather than deleted in part.
+     *
+     * @param   object  $record  The message record
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function canDeleteChildren(object $record): bool
+    {
+        $db    = $this->getDatabase();
+        $id    = (int) ($record->id ?? 0);
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'asset_id']))
+            ->from($db->quoteName('#__bsms_mediafiles'))
+            ->where($db->quoteName('study_id') . ' = :studyId')
+            ->bind(':studyId', $id, ParameterType::INTEGER);
+
+        $user = $this->getCurrentUser();
+
+        foreach ($db->setQuery($query)->loadObjectList() as $mediaFile) {
+            if (!$user->authorise('core.delete', $this->recordAssetId('mediafile', $mediaFile))) {
+                Factory::getApplication()->enqueueMessage(
+                    Text::sprintf('JBS_CMN_MESSAGE_DELETE_MEDIA_REFUSED', $id),
+                    'warning'
+                );
+
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /**
      * The type alias for this content type (for example, 'com_content.article').

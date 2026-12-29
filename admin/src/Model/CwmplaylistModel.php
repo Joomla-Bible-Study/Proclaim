@@ -37,6 +37,18 @@ class CwmplaylistModel extends AdminModel
     use CampusScopedModelTrait;
 
     /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function assetSection(): string
+    {
+        return 'playlist';
+    }
+
+    /**
      * Method to get a table object, load it if necessary.
      *
      * @param   string  $name     The table name. Optional.
