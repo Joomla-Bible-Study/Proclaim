@@ -215,6 +215,10 @@ class CwmpodcastTrackHelper
             . $db->quoteName('s.series_id') . ' <= 0)'
         );
 
+        // The same publish rule the message list applies, dates included: a feed
+        // reader holds no session, so no one is exempt from the dates here.
+        $query->where(CwmpublishHelper::messageSql($db, 's', 'se'));
+
         $query->whereIn($db->quoteName('mf.access'), $levels)
             ->whereIn($db->quoteName('s.access'), $levels)
             ->where(

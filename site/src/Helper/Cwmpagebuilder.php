@@ -447,6 +447,8 @@ class Cwmpagebuilder
             'LEFT',
             $db->quoteName('#__bsms_mediafiles', 'mediafile') . ' ON '
             . $db->quoteName('mediafile.study_id') . ' = ' . $db->quoteName('study.id')
+            . ' AND ' . $db->quoteName('mediafile.published') . ' IN (1, 2)'
+            . ' AND ' . $db->quoteName('mediafile.access') . ' IN (' . $groups . ')'
         );
 
         // Join over Locations

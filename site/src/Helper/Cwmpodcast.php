@@ -24,6 +24,7 @@ use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
 use CWM\Component\Proclaim\Administrator\Helper\CwmpodcastFeedFile;
 use CWM\Component\Proclaim\Administrator\Helper\CwmpodcastTrackHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmprotectedStorage;
+use CWM\Component\Proclaim\Administrator\Helper\CwmpublishHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmschemaorgHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmscriptureHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
@@ -1363,6 +1364,9 @@ class Cwmpodcast
             Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById(0)->getAuthorisedViewLevels()
         );
         $levels = $levels ?: [0];
+
+        // Publish dates of the message and its series, as the message list applies them.
+        $query->where(CwmpublishHelper::messageSql($db, 's', 'se'));
 
         $query->whereIn($db->quoteName('mf.access'), $levels)
             ->whereIn($db->quoteName('s.access'), $levels)
