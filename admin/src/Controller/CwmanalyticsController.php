@@ -58,6 +58,13 @@ class CwmanalyticsController extends BaseController
             return;
         }
 
+        if (!$app->getIdentity()->authorise('core.admin', 'com_proclaim')) {
+            $app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmanalytics');
+
+            return;
+        }
+
         /** @var CwmanalyticsModel $model */
         $model  = $this->getModel('Cwmanalytics', 'Administrator');
         $result = $model->seedFromLegacy();

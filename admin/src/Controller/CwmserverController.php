@@ -184,10 +184,27 @@ class CwmserverController extends FormController
 
     public function setType(): void
     {
+        $this->checkToken();
+
         $app   = Factory::getApplication();
         $input = $app->getInput();
 
         $data  = $input->get('jform', [], 'post');
+
+        $authorised = (int) ($data['id'] ?? 0) > 0
+            ? $this->allowEdit($data)
+            : $this->allowAdd($data);
+
+        if (!$authorised) {
+            $this->setRedirect(
+                Route::_('index.php?option=' . $this->option . '&view=' . $this->view_list, false),
+                Text::_('JERROR_ALERTNOAUTHOR'),
+                'error'
+            );
+
+            return;
+        }
+
         $sname = $data['server_name'] ?? '';
 
         // ⚠️ A plain server-type key, e.g. "youtube". It used to be decoded as
@@ -302,12 +319,32 @@ class CwmserverController extends FormController
      */
     public function youtubeOAuth(): void
     {
+        if (!Session::checkToken('get') && !Session::checkToken()) {
+            $this->setRedirect(
+                Route::_('index.php?option=com_proclaim&view=cwmservers', false),
+                Text::_('JINVALID_TOKEN'),
+                'error'
+            );
+
+            return;
+        }
+
         $app      = Factory::getApplication();
         $serverId = $app->getInput()->getInt('server_id', 0);
 
         if (!$serverId) {
             $app->enqueueMessage(Text::_('JBS_ADDON_YOUTUBE_OAUTH_NO_SERVER'), 'error');
             $this->setRedirect(Route::_('index.php?option=com_proclaim&view=cwmservers', false));
+
+            return;
+        }
+
+        if (!$this->allowEdit(['id' => $serverId])) {
+            $this->setRedirect(
+                Route::_('index.php?option=com_proclaim&view=cwmservers', false),
+                Text::_('JERROR_ALERTNOAUTHOR'),
+                'error'
+            );
 
             return;
         }
@@ -378,6 +415,12 @@ class CwmserverController extends FormController
 
         if (!$serverId) {
             $this->renderPopupClose(Text::_('JBS_ADDON_YOUTUBE_OAUTH_NO_SERVER'), false);
+
+            return;
+        }
+
+        if (!$this->allowEdit(['id' => $serverId])) {
+            $this->renderPopupClose(Text::_('JERROR_ALERTNOAUTHOR'), false);
 
             return;
         }
