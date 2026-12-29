@@ -16,6 +16,8 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmcommentTable;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -31,6 +33,8 @@ use Joomla\CMS\Table\Table;
  */
 class CwmcommentModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * The type alias for this content type (for example, 'com_proclaim.cwmcomment').
      *
@@ -55,6 +59,13 @@ class CwmcommentModel extends AdminModel
      */
     public function save($data): bool
     {
+        // A comment can only be attached to a message the user may see.
+        if (!empty($data['study_id']) && !CwmcampusAccess::userMaySeeRecord('#__bsms_studies', (int) $data['study_id'])) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'));
+
+            return false;
+        }
+
         if (parent::save($data)) {
             return true;
         }
@@ -222,6 +233,42 @@ class CwmcommentModel extends AdminModel
     }
 
     /**
+     * Whether the comment's parent message is at a view level the current user holds.
+     *
+     * Comments are stored with access 0, so the message decides.
+     *
+     * @param   object|array|null  $record  The comment, as a table row or form data
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function isRecordInUserViewLevel(object|array|null $record): bool
+    {
+        $record = (object) ($record ?? []);
+
+        if (empty($record->id)) {
+            return true;
+        }
+
+        return $this->filterPksByViewLevel([(int) $record->id]) !== [];
+    }
+
+    /**
+     * Keep the comment IDs whose parent message the current user may see.
+     *
+     * @param   int[]  $pks  The selected comment primary keys
+     *
+     * @return  int[]  The permitted primary keys
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function filterPksByViewLevel(array $pks): array
+    {
+        return CwmcampusAccess::filterCommentIdsByMessageLevel($pks);
+    }
+
+    /**
      * Method to test whether a record can be deleted.
      *
      * @param   object  $record  A record object.
@@ -233,6 +280,10 @@ class CwmcommentModel extends AdminModel
      */
     protected function canDelete($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         if (!empty($record->id)) {
             if ($record->published != -2) {
                 return false;
@@ -259,6 +310,10 @@ class CwmcommentModel extends AdminModel
      */
     protected function canEditState($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         $user = Factory::getApplication()->getIdentity();
 
         // Check for existing article.

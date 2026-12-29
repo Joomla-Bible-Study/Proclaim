@@ -44,8 +44,13 @@ class PlaylistPushPreviewReadOnlyTest extends ProclaimTestCase
         $this->assertMatchesRegularExpression('/function pushpreview\(\): void\s*\{\s*\$this->runPush\(true\);/', $source);
         $this->assertMatchesRegularExpression('/function push\(\): void\s*\{\s*\$this->runPush\(false\);/', $source);
         $this->assertMatchesRegularExpression(
-            '/CwmplaylistSyncHelper::import\(\$serverId, false, true, \$dryRun, readOnly: \$dryRun\);/',
+            '/\$this->importScoped\(\$serverId, false, true, \$dryRun\);/',
             $source
         );
+
+        // Every sync call the controller makes passes the preview flag through as readOnly.
+        $calls = substr_count($source, 'CwmplaylistSyncHelper::import(');
+        $this->assertGreaterThan(0, $calls);
+        $this->assertSame($calls, substr_count($source, ', readOnly: $dryRun)'));
     }
 }

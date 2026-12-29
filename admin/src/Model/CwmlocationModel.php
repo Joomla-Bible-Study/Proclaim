@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmlocationTable;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
@@ -36,6 +37,8 @@ use Joomla\Database\ParameterType;
  */
 class CwmlocationModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * Method to get a table object, load it if necessary.
      *
@@ -310,6 +313,11 @@ class CwmlocationModel extends AdminModel
 
         if (!$targetTable->load($targetId) || !$targetTable->id) {
             throw new \RuntimeException(Text::sprintf('JLIB_APPLICATION_ERROR_BATCH_MOVE_ROW_NOT_FOUND', $targetId));
+        }
+
+        // Both locations must be at a view level the user holds
+        if (!$this->isRecordInUserViewLevel($sourceTable) || !$this->isRecordInUserViewLevel($targetTable)) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'));
         }
 
         // Target must be published

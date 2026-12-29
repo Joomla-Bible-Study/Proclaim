@@ -20,6 +20,7 @@ use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Controller\Trait\MultiCampusAccessTrait;
 use CWM\Component\Proclaim\Administrator\Controller\Trait\SectionAccessTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmactionlogHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use CWM\Component\Proclaim\Administrator\Helper\CwmcaptionValidator;
 use CWM\Component\Proclaim\Administrator\Helper\CwmprotectedMove;
 use CWM\Component\Proclaim\Administrator\Model\CwmmediafileModel;
@@ -105,6 +106,13 @@ class CwmmediafileController extends FormController
 
         if (!$app->getIdentity()->authorise('core.edit', 'com_proclaim.mediafile')) {
             $app->enqueueMessage(Text::_('JLIB_APPLICATION_ERROR_ACCESS_FORBIDDEN'), 'error');
+            $this->setRedirect($return);
+
+            return;
+        }
+
+        if (!CwmcampusAccess::userMaySeeRecord('#__bsms_mediafiles', $id)) {
+            $app->enqueueMessage(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'), 'error');
             $this->setRedirect($return);
 
             return;
@@ -445,6 +453,10 @@ class CwmmediafileController extends FormController
 
             if (empty($serverId)) {
                 CWMAddon::outputJson(['success' => false, 'error' => 'No server_id provided']);
+            }
+
+            if (!CwmcampusAccess::userMaySeeRecord('#__bsms_servers', $serverId)) {
+                CWMAddon::outputJson(['success' => false, 'error' => Text::_('JERROR_ALERTNOAUTHOR')]);
             }
 
             // Set server_id in user state so the model picks it up via populateState()
@@ -1072,6 +1084,13 @@ class CwmmediafileController extends FormController
         }
 
         $serverId = (int) ($row['server_id'] ?? 0);
+
+        if (!CwmcampusAccess::userMaySeeRecord('#__bsms_servers', $serverId)) {
+            echo json_encode(['success' => false, 'error' => Text::_('JERROR_ALERTNOAUTHOR')]);
+            Factory::getApplication()->close();
+
+            return;
+        }
 
         try {
             /** @var \CWM\Component\Proclaim\Administrator\Addons\Servers\Youtube\CWMAddonYoutube $addon */

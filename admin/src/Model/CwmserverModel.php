@@ -18,6 +18,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmserverTable;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -38,6 +39,8 @@ use Joomla\Registry\Registry;
  */
 class CwmserverModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * The type alias for this content type (for example, 'com_content.article').
      *
@@ -546,6 +549,10 @@ class CwmserverModel extends AdminModel
      */
     protected function canDelete($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         return Factory::getApplication()->getIdentity()->authorise(
             'core.delete',
             'com_proclaim.server.' . (int)$record->id
@@ -565,6 +572,10 @@ class CwmserverModel extends AdminModel
      */
     protected function canEditState($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         $user = Factory::getApplication()->getIdentity();
 
         // Check for existing server record

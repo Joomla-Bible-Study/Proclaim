@@ -20,6 +20,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmImageMigration;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
 use CWM\Component\Proclaim\Administrator\Helper\CwmschemaorgHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmteacherTable;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Date\Date;
@@ -41,6 +42,8 @@ use Joomla\Utilities\ArrayHelper;
  */
 class CwmteacherModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * The type alias for this content type (for example, 'com_content.article').
      *
@@ -88,7 +91,7 @@ class CwmteacherModel extends AdminModel
     #[\Override]
     public function batch($commands, $pks, $contexts)
     {
-        $pks = array_unique(ArrayHelper::toInteger($pks));
+        $pks = $this->scopePksToUserViewLevel((array) $pks);
 
         if (($zeroKey = array_search(0, $pks, true)) !== false) {
             unset($pks[$zeroKey]);
@@ -308,6 +311,10 @@ class CwmteacherModel extends AdminModel
      */
     protected function canEditState($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         $db   = Factory::getContainer()->get(DatabaseInterface::class);
         $text = '';
 
@@ -504,6 +511,10 @@ class CwmteacherModel extends AdminModel
      */
     protected function canDelete($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         // Trash, then delete -- the two-step every core list uses, and the same
         // shape as com_content's ArticleModel: a record is only ever deleted out
         // of the trash, and the permission is checked on the record's own asset

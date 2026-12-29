@@ -18,9 +18,11 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Field\MediaFileImagesField;
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageCleanup;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
 use CWM\Component\Proclaim\Administrator\Helper\CwmplaylistSyncHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmmediafileTable;
 use CWM\Component\Proclaim\Site\Helper\Cwmmedia;
 use CWM\Component\Proclaim\Site\Helper\Cwmpodcast;
@@ -46,6 +48,8 @@ use Joomla\Registry\Registry;
  */
 class CwmmediafileModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * The type alias for this content type (for example, 'com_content.article').
      *
@@ -107,7 +111,11 @@ class CwmmediafileModel extends AdminModel
     #[\Override]
     public function batch($commands, $pks, $contexts): bool
     {
-        return parent::batch(self::markDirectLinkPlayer((array) $commands), $pks, $contexts);
+        return parent::batch(
+            self::markDirectLinkPlayer((array) $commands),
+            $this->scopePksToUserViewLevel((array) $pks),
+            $contexts
+        );
     }
 
     /**
@@ -155,6 +163,41 @@ class CwmmediafileModel extends AdminModel
         }
 
         return true;
+    }
+
+    /**
+     * Whether the current user may attach a media file to a server.
+     *
+     * A media file may keep the server it already has. Any other server has
+     * to be at a view level the user holds.
+     *
+     * @param   int  $recordId  The media file primary key, 0 for a new one
+     * @param   int  $serverId  The server the file is to use
+     *
+     * @return  bool  True when the server is allowed
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function mayUseServer(int $recordId, int $serverId): bool
+    {
+        if ($serverId <= 0 || CwmcampusAccess::userMaySeeRecord('#__bsms_servers', $serverId)) {
+            return true;
+        }
+
+        if ($recordId <= 0) {
+            return false;
+        }
+
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('server_id'))
+                ->from($db->quoteName('#__bsms_mediafiles'))
+                ->where($db->quoteName('id') . ' = :serverCheckId')
+                ->bind(':serverCheckId', $recordId, ParameterType::INTEGER)
+        );
+
+        return (int) $db->loadResult() === $serverId;
     }
 
     /**
@@ -219,6 +262,14 @@ class CwmmediafileModel extends AdminModel
             // demo-content importer, which deliberately seeds legacy-server
             // media because that addon is the only one verified side-effect-
             // free on save) can opt in.
+            // A record can stay on the server it has, but a user can only point
+            // it at a server whose view level they hold.
+            if (!$allowLegacyServer && !$this->mayUseServer((int) ($data['id'] ?? 0), (int) $data['server_id'])) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'));
+
+                return false;
+            }
+
             if (!$allowLegacyServer && $table->type === 'legacy') {
                 $recordId    = (int) ($data['id'] ?? 0);
                 $oldServerId = 0;
@@ -1188,6 +1239,10 @@ class CwmmediafileModel extends AdminModel
      */
     protected function canDelete($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         if (!empty($record->id)) {
             if ($record->published !== -2) {
                 return false;

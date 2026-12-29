@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmpodcastTable;
 use CWM\Component\Proclaim\Site\Helper\Cwmpodcast;
 use Joomla\CMS\Date\Date;
@@ -36,6 +37,8 @@ use Joomla\CMS\Uri\Uri;
  */
 class CwmpodcastModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * Protect prefix
      *

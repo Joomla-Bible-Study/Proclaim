@@ -30,6 +30,7 @@ use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
 use CWM\Component\Proclaim\Administrator\Helper\CwmtopicSuggestionHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmtranslated;
 use CWM\Component\Proclaim\Administrator\Helper\CwmyoutubeFileCache;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmmessageTable;
 use CWM\Library\Scripture\Helper\ScriptureReference;
 use Joomla\CMS\Application\ApplicationHelper;
@@ -53,6 +54,8 @@ use Joomla\Registry\Registry;
  */
 class CwmmessageModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * The type alias for this content type (for example, 'com_content.article').
      *
@@ -134,7 +137,7 @@ class CwmmessageModel extends AdminModel
     {
         $this->batchTeacherMode = self::resolveTeacherMode($commands);
 
-        return parent::batch($commands, $pks, $contexts);
+        return parent::batch($commands, $this->scopePksToUserViewLevel((array) $pks), $contexts);
     }
 
     /**
