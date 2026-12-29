@@ -302,14 +302,14 @@ if [ -n "$OTHER_CONSUMERS" ]; then
     # through _getExtensionId($type, $element, $client, $group) -- by element.
     # package_id is never consulted on that path.
     #
-    # pkg_livingword <= 5.7.0 declared lib_cwmscripture, plg_content_scripturelinks
+    # An earlier reading-plans package (5.7.0 and before) declared lib_cwmscripture, plg_content_scripturelinks
     # and plg_task_cwmscripture as its own children, so all three went with it.
     # plg_system_cwmscripture, which it did not declare, survived -- the
     # correlation was exact (#1860, and the same damage as #1820).
     #
     # So the stack is restored afterwards rather than defended beforehand, and
     # only when something is actually gone. That holds for any consumer whose
-    # manifest overlaps ours, not just LivingWord.
+    # manifest overlaps ours.
     echo "   clearing other scripture consumers before the uninstall phases:"
 
     for CID in $OTHER_CONSUMERS; do
@@ -324,7 +324,7 @@ if [ -n "$OTHER_CONSUMERS" ]; then
 
     # Only restore what was actually taken. A consumer that declares our
     # extensions as its own children takes them with it; one packaged correctly
-    # (LivingWord >= 5.7.1 ships pkg_cwmscripture whole, undeclared) takes none.
+    # (CWM Reading Plans ships pkg_cwmscripture whole, undeclared) takes none.
     #
     # ⚠️ The restore is a *library* install, so it routes through
     # LibraryAdapter::install() -> checkExtensionInFilesystem() -> uninstall(),
