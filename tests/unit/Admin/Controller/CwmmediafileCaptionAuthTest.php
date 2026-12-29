@@ -43,7 +43,7 @@ class CwmmediafileCaptionAuthTest extends ProclaimTestCase
      *
      * @param   string  $method  Method name
      *
-     * @return  string
+     * @return  string  The method's source
      *
      * @since   __DEPLOY_VERSION__
      * @throws  \ReflectionException
