@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Site\View\Cwmpopup;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmproclaimHelper;
 use CWM\Component\Proclaim\Site\Helper\Cwmimages;
 use CWM\Component\Proclaim\Site\Helper\Cwmlisting;
 use CWM\Component\Proclaim\Site\Helper\Cwmmedia;
@@ -259,7 +260,7 @@ class HtmlView extends BaseHtmlView
     private function titles(string $text, object $media, string $scripture, string $date): string
     {
         if (isset($media->teachername)) {
-            $text = str_replace('{{teacher}}', $media->teachername, $text);
+            $text = str_replace('{{teacher}}', htmlspecialchars((string) $media->teachername, ENT_QUOTES, 'UTF-8'), $text);
         }
 
 
@@ -267,15 +268,15 @@ class HtmlView extends BaseHtmlView
 
 
         if ($this->params->get('filename')) {
-            $text = str_replace('{{filename}}', $this->params->get('filename'), $text);
+            $text = str_replace('{{filename}}', htmlspecialchars((string) $this->params->get('filename'), ENT_QUOTES, 'UTF-8'), $text);
         }
 
         if (isset($media->studyintro)) {
-            $text = str_replace('{{description}}', $media->studyintro, $text);
+            $text = str_replace('{{description}}', htmlspecialchars(CwmproclaimHelper::stripMarkup((string) $media->studyintro), ENT_QUOTES, 'UTF-8', false), $text);
         }
 
         if (isset($media->studytitle)) {
-            $text = str_replace('{{title}}', $media->studytitle, $text);
+            $text = str_replace('{{title}}', htmlspecialchars((string) $media->studytitle, ENT_QUOTES, 'UTF-8'), $text);
         }
 
         $text = str_replace('{{scripture}}', $scripture, $text);
@@ -285,7 +286,7 @@ class HtmlView extends BaseHtmlView
         }
 
         if (isset($media->series_text)) {
-            $text = str_replace('{{series}}', $media->series_text, $text);
+            $text = str_replace('{{series}}', htmlspecialchars((string) $media->series_text, ENT_QUOTES, 'UTF-8'), $text);
         }
 
         if (isset($media->series_thumbnail)) {

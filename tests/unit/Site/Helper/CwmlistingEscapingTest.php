@@ -271,6 +271,8 @@ class CwmlistingEscapingTest extends ProclaimTestCase
             'location name'  => ['location_text', ['location_text' => self::HOSTILE], self::ESCAPED],
             'message number' => ['studynumber', ['studynumber' => self::HOSTILE], self::ESCAPED],
             'submitted by'   => ['submitted', ['submitted' => self::HOSTILE], self::ESCAPED],
+            'secondary'      => ['secondary', ['secondary_reference' => self::HOSTILE], self::ESCAPED],
+            'plain title'    => ['studytitle', ['studytitle' => self::HOSTILE], self::ESCAPED],
         ];
     }
 
