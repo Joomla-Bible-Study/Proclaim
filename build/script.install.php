@@ -191,9 +191,9 @@ return new class () implements InstallerScriptInterface {
      * pkg_cwmscripture ships inside this archive but `pkg_proclaim.xml` does not
      * declare it — see the comment there. A package uninstalls exactly what its
      * `<files>` list names, so anything declared would be removed along with
-     * Proclaim, and the scripture stack is shared with ScriptureLinks and Living
-     * Word. Installing it here instead of declaring it is what lets Proclaim
-     * bundle it without owning its removal (#1675).
+     * Proclaim, and the scripture stack is shared with other CWM extensions.
+     * Installing it here instead of declaring it is what lets Proclaim bundle it
+     * without owning its removal (#1675).
      *
      * Runs in preflight rather than postflight because ordering matters:
      * com_proclaim's own preflight aborts when `CWM\Library\Scripture` cannot be
@@ -396,8 +396,8 @@ return new class () implements InstallerScriptInterface {
             @unlink($cacheFile);
         }
 
-        // Ensure the scripture links plugin is enabled
-        $this->enablePlugin('scripturelinks', 'content');
+        // Ensure the CWM Scripture content plugin is enabled
+        $this->enablePlugin('cwmscripture', 'content');
 
         // Retire update sites left registered against com_proclaim
         $this->removeComponentUpdateSites();
@@ -585,8 +585,8 @@ return new class () implements InstallerScriptInterface {
      *
      * Proclaim no longer removes anything scripture-related. pkg_cwmscripture is
      * not a child of this package (see build/pkg_proclaim.xml), so uninstalling
-     * Proclaim cannot reach it — which is the point: ScriptureLinks and Living
-     * Word share that stack, and the downloaded Bible translations in
+     * Proclaim cannot reach it — which is the point: other CWM extensions share
+     * that stack, and the downloaded Bible translations in
      * #__bsms_bible_verses can run to hundreds of megabytes that nobody else
      * would ever put back.
      *
@@ -609,7 +609,6 @@ return new class () implements InstallerScriptInterface {
                 ->from($db->quoteName('#__extensions'))
                 ->where($db->quoteName('element') . ' IN (' . implode(',', $db->quote([
                     'cwmscripture',
-                    'scripturelinks',
                     'pkg_cwmscripture',
                 ])) . ')');
 

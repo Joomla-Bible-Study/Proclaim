@@ -63,7 +63,7 @@ php build/seed-demo-content.php
 #
 # Under `set -e` a bare check aborts the run, so the first failure hid the other
 # six: a known registration drift would mask an unrelated schema regression, and
-# the fix for one would only reveal the next. Adopted from CWMLivingWord's copy
+# the fix for one would only reveal the next. Adopted from CWMReadingPlans's copy
 # of this script, which already worked this way -- comparing the two for
 # Joomla-Bible-Study/cwm-build-tools#142 is what surfaced the difference.
 FAILURES=()

@@ -24,7 +24,6 @@ use CWM\Component\Proclaim\Site\Helper\Cwmpagebuilder;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
 
@@ -225,17 +224,6 @@ class HtmlView extends BaseHtmlView
         }
 
         $input->set('returnid', $items->id);
-
-        // Scripture links plugin
-        $plugin = PluginHelper::getPlugin('content', 'scripturelinks');
-
-        if ($plugin) {
-            // Convert parameter fields to objects.
-            $registry = new Registry();
-            $registry->loadString($plugin->params);
-            $stParams = $registry;
-            $version  = $stParams->get('bible_version');
-        }
 
         // End process prepare content plugins
         $this->params     = $params;

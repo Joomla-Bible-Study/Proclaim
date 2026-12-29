@@ -70,7 +70,7 @@ class com_proclaimInstallerScript extends InstallerScript
      * @since  9.0.18
      */
     private static array $installActionQueue = [
-        // Libraries and plg_content_scripturelinks are now installed by pkg_proclaim (Joomla package).
+        // Libraries and the CWM Scripture plugins are now installed by pkg_proclaim (Joomla package).
         // Only plugins/modules still bundled inside com_proclaim.zip are listed here.
 
         // -- modules => { (folder) => { (module) => { (position), (published) } }* }*
@@ -2296,7 +2296,7 @@ class com_proclaimInstallerScript extends InstallerScript
         $this->status->modules = [];
         $this->status->plugins = [];
 
-        // Libraries and plg_content_scripturelinks are managed by pkg_proclaim (Joomla package).
+        // Libraries and the CWM Scripture plugins are managed by pkg_proclaim (Joomla package).
         // Joomla's package uninstaller handles their cleanup.
 
         // Modules uninstalling
@@ -3082,7 +3082,7 @@ class com_proclaimInstallerScript extends InstallerScript
         $this->status->modules   = [];
         $this->status->plugins   = [];
 
-        // Libraries and plg_content_scripturelinks are installed by pkg_proclaim (Joomla package installer).
+        // Libraries and the CWM Scripture plugins are installed by pkg_proclaim (Joomla package installer).
 
         // Modules installation
         if (!empty(self::$installActionQueue['modules'])) {
@@ -4531,13 +4531,16 @@ class com_proclaimInstallerScript extends InstallerScript
     }
 
     /**
-     * Migrate scripture settings from #__bsms_admin.params to plg_content_scripturelinks params.
+     * Migrate scripture settings from #__bsms_admin.params to the CWM Scripture content plugin's params.
      *
      * Copies provider_getbible, gdpr_mode, provider_api_bible, api_bible_api_key,
      * scripture_cache_days, and default_bible_version from the component admin row
      * to the plugin's #__extensions.params, then removes them from the component.
      *
      * Idempotent — skips if plugin row doesn't exist or keys aren't present.
+     * The plugin is plg_content_cwmscripture, which the bundled scripture
+     * package installs before this runs. Another extension uses the plugin's
+     * earlier element, so that element is never written to.
      *
      * @return  void
      *
@@ -4592,7 +4595,7 @@ class com_proclaimInstallerScript extends InstallerScript
                 ->from($db->quoteName('#__extensions'))
                 ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
                 ->where($db->quoteName('folder') . ' = ' . $db->quote('content'))
-                ->where($db->quoteName('element') . ' = ' . $db->quote('scripturelinks'));
+                ->where($db->quoteName('element') . ' = ' . $db->quote('cwmscripture'));
             $db->setQuery($query);
             $pluginJson = $db->loadResult();
 
@@ -4624,7 +4627,7 @@ class com_proclaimInstallerScript extends InstallerScript
                 ->set($db->quoteName('params') . ' = ' . $db->quote($pluginParams->toString()))
                 ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
                 ->where($db->quoteName('folder') . ' = ' . $db->quote('content'))
-                ->where($db->quoteName('element') . ' = ' . $db->quote('scripturelinks'));
+                ->where($db->quoteName('element') . ' = ' . $db->quote('cwmscripture'));
             $db->setQuery($query);
             $db->execute();
 
@@ -4637,7 +4640,7 @@ class com_proclaimInstallerScript extends InstallerScript
             $db->execute();
 
             Factory::getApplication()->enqueueMessage(
-                'Scripture settings migrated to ScriptureLinks plugin.',
+                'Scripture settings migrated to the CWM Scripture content plugin.',
                 'message'
             );
         } catch (\Exception $e) {

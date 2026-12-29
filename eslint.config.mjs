@@ -7,7 +7,7 @@ export default [
         // submodules — lib_cwmscripture and CWMScriptureLinks are maintained in
         // their own repositories and linted by their own CI.
         //
-        // The whole scripturelinks submodule, not just its libraries/: it
+        // The whole cwmscripture submodule, not just its libraries/: it
         // carries an eslint.config.mjs of its own, and ESLint 10 looks up the
         // nearest config per file rather than using only the root one. That
         // config extends a base out of the submodule's own vendor/, which
@@ -18,7 +18,7 @@ export default [
         ignores: [
             '**/*.min.js',
             '**/lib_cwmscripture/**',
-            'plugins/content/scripturelinks/**',
+            'plugins/content/cwmscripture/**',
         ],
     },
     {

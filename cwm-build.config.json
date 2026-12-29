@@ -3,7 +3,7 @@
         "type": "package",
         "name": "pkg_proclaim"
     },
-    "_profile_comment": "Component-shaped versionTracking despite the package wrapper — Proclaim owns its own versions.json + package.json on a single cadence. The substituteTokens.paths override drops 'language/' (no top-level language/ here) and matches what was previously hand-authored. plugins/ is enumerated per plugin-type directory rather than as a bare prefix so it never walks into plugins/content/scripturelinks — a separate repo's git submodule, versioned on its own cadence (#1419).",
+    "_profile_comment": "Component-shaped versionTracking despite the package wrapper — Proclaim owns its own versions.json + package.json on a single cadence. The substituteTokens.paths override drops 'language/' (no top-level language/ here) and matches what was previously hand-authored. plugins/ is enumerated per plugin-type directory rather than as a bare prefix so it never walks into plugins/content/cwmscripture — a separate repo's git submodule, versioned on its own cadence (#1419).",
     "profile": "component",
     "manifests": {
         "package": "build/pkg_proclaim.xml",
@@ -74,7 +74,7 @@
             "media/js/joomla.d.ts",
             "libraries/vendor",
             "libraries/lib_cwmscripture",
-            "plugins/content/scripturelinks"
+            "plugins/content/cwmscripture"
         ],
         "excludeExtensions": ["map"],
         "_excludePaths_comment": "A development site writes into media/ at runtime, and the build packs media/ from disk. So backups (.sql or .sql.zip) and the YouTube cache stay out. The .htaccess and web.config that keep media/backup off the web still ship.",
@@ -121,11 +121,11 @@
             { "from": "build/language/nl-NL/nl-NL.pkg_proclaim.sys.ini",
               "to":   "language/nl-NL/nl-NL.pkg_proclaim.sys.ini" }
         ],
-        "_includes_comment": "The scripture stack ships as pkg_cwmscripture but is deliberately NOT a child of pkg_proclaim — build/pkg_proclaim.xml does not list it. A package removes exactly what its <files> declares, by element+type lookup and without consulting package_id, so listing it would make uninstalling Proclaim remove a stack that ScriptureLinks or Living Word may still be using (#1675). It rides along in packages/ and script.install.php's preflight installs it. `includes` decides what goes INTO the zip; <files> decides what Joomla installs and removes — the two lists are independent, which is what makes this possible. Built via `subBuild`, which runs the ScriptureLinks package build itself. It used to be a `prebuilt` artifact relying on build/build-subpackages.sh having run first — but cwm-release invokes `build.command` (plain cwm-package), never that script, so releases bundled whatever pkg_cwmscripture zip was newest on disk rather than the pinned submodule (#1757).",
+        "_includes_comment": "The scripture stack ships as pkg_cwmscripture but is deliberately NOT a child of pkg_proclaim — build/pkg_proclaim.xml does not list it. A package removes exactly what its <files> declares, by element+type lookup and without consulting package_id, so listing it would make uninstalling Proclaim remove a stack that other CWM extensions may still be using (#1675). It rides along in packages/ and script.install.php's preflight installs it. `includes` decides what goes INTO the zip; <files> decides what Joomla installs and removes — the two lists are independent, which is what makes this possible. Built via `subBuild`, which runs the CWM Scripture package build itself. It used to be a `prebuilt` artifact relying on build/build-subpackages.sh having run first — but cwm-release invokes `build.command` (plain cwm-package), never that script, so releases bundled whatever pkg_cwmscripture zip was newest on disk rather than the pinned submodule (#1757).",
         "includes": [
             {
                 "type":        "subBuild",
-                "path":        "plugins/content/scripturelinks",
+                "path":        "plugins/content/cwmscripture",
                 "buildScript": "vendor/cwm/build-tools/scripts/package.php",
                 "distGlob":    "build/dist/pkg_cwmscripture-*.zip",
                 "outputName":  "pkg_cwmscripture.zip"
@@ -149,14 +149,14 @@
     "_languages_comment": "cwm-sync-languages keeps each protected term as written in every language: it masks the term before translation and rejects a translation that drops it. Machine translation had renamed Proclaim to Verkündet, Proclamar and Proklamer, in plugin titles and in the component's own name. Other products' names are listed too, but not ones a translation declines (Joomla, Vimeo, Wistia: Czech \"Joomly\", \"Vimea\"), which the check can't tell from a lost name, nor Google Drive, whose Czech name is \"Disk Google\". Needs a cwm-build-tools with protectedTerms; older versions ignore the key.",
     "languages": {
         "protectedTerms": [
-            "Proclaim", "CWM", "ScriptureLinks", "Scripture Links", "Christian Web Ministries",
+            "Proclaim", "CWM", "CWM Scripture", "Christian Web Ministries",
             "Sermon Speaker", "SermonSpeaker", "PreachIt", "PreachIT", "AddToAny", "Podcast Index", "podcastindex.org",
             "Apple Podcasts", "TuneIn", "FontAwesome", "VirtueMart", "BibleGateway", "Schema.org", "API.Bible"
         ]
     },
-    "_lint_comment": "cwm-lint-language skips the scripturelinks submodule: it is a separate repository that checks its own language files, as build/lint-queries.sh and build/lint-comments.php already treat it. The lib_cwmscripture copy under libraries/ is skipped by default.",
+    "_lint_comment": "cwm-lint-language skips the cwmscripture submodule: it is a separate repository that checks its own language files, as build/lint-queries.sh and build/lint-comments.php already treat it. The lib_cwmscripture copy under libraries/ is skipped by default.",
     "lint": {
-        "excludeDirs": ["scripturelinks"]
+        "excludeDirs": ["cwmscripture"]
     },
     "gitignore": {
         "_comment": "Override the auto-derived media paths because pkg_proclaim is a package wrapper around com_proclaim, which DOES own /media/. Without this, sync-configs skips media patterns (package wrappers don't usually own a media dir). Paths align with package.json OUTPUT_DIR settings.",
@@ -205,7 +205,7 @@
                 "plugins/system/proclaim",
                 "plugins/task/proclaim",
                 "plugins/webservices/proclaim",
-                "plugins/content/scripturelinks",
+                "plugins/content/cwmscripture",
                 "plugins/task/cwmscripture",
                 "administrator/manifests/packages/proclaim",
                 "administrator/manifests/packages/cwmscripture"
@@ -218,7 +218,7 @@
                 "administrator/logs/*proclaim*",
                 "administrator/language/*/*proclaim*",
                 "administrator/language/*/*cwmscripture*",
-                "administrator/language/*/*scripturelinks*",
+                "administrator/language/*/*plg_content_cwmscripture*",
                 "language/*/*proclaim*",
                 "language/*/*cwmscripture*",
                 "api/language/*/*proclaim*",
@@ -314,7 +314,7 @@
             "advanceOnRelease": true,
             "devSuffix": ""
         },
-        "_substituteTokens_comment": "Every place a @since placeholder can sit, because a release dates only what this list reaches and a placeholder anywhere else stays one for good. extensions is set because the default is php alone, which skips the JS tests and the shell scripts. plugins/ is listed group by group because plugins/content/scripturelinks is a submodule, and a submodule must stamp its own version, not Proclaim's. proclaim.script.php is listed by name: it is the component's install script and ships, and the only other way to it is dev-setup's untracked admin/ symlink, which a fresh clone does not have. tests/unit/Repo/SincePlaceholderStampingTest fails when a placeholder lands somewhere this list does not reach.",
+        "_substituteTokens_comment": "Every place a @since placeholder can sit, because a release dates only what this list reaches and a placeholder anywhere else stays one for good. extensions is set because the default is php alone, which skips the JS tests and the shell scripts. plugins/ is listed group by group because plugins/content/cwmscripture is a submodule, and a submodule must stamp its own version, not Proclaim's. proclaim.script.php is listed by name: it is the component's install script and ships, and the only other way to it is dev-setup's untracked admin/ symlink, which a fresh clone does not have. tests/unit/Repo/SincePlaceholderStampingTest fails when a placeholder lands somewhere this list does not reach.",
         "substituteTokens": {
             "paths": [
                 "proclaim.script.php",

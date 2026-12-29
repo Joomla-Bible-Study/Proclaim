@@ -131,7 +131,7 @@ jobs:
 
       - name: Setup PHP
         # 8.5, like the rest of development. Building the package also
-        # composer-installs plugins/content/scripturelinks, whose composer.json
+        # composer-installs plugins/content/cwmscripture, whose composer.json
         # requires php >=8.4. ci.yml's PHP Lint & Tests job is the one on the
         # 8.4 floor, which composer.json's platform pin also stays at.
         uses: shivammathur/setup-php@v2

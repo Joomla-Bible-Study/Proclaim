@@ -56,7 +56,7 @@ class LanguageInstallTest extends ProclaimTestCase
         '/vendor/',
         '/node_modules/',
         '/build/dist/',
-        '/plugins/content/scripturelinks/',
+        '/plugins/content/cwmscripture/',
     ];
 
     /**
@@ -107,7 +107,7 @@ class LanguageInstallTest extends ProclaimTestCase
         foreach (array_merge(glob($root . '/modules/*/*/*.xml') ?: [], glob($root . '/plugins/*/*/*.xml') ?: []) as $file) {
             $manifest = substr($file, \strlen($root) + 1);
 
-            if (str_starts_with($manifest, 'plugins/content/scripturelinks/')) {
+            if (str_starts_with($manifest, 'plugins/content/cwmscripture/')) {
                 continue;
             }
 

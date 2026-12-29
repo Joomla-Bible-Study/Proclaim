@@ -22,7 +22,7 @@
  * numbering passed 1000 years ago, and three would collide with the CSS
  * shorthand colours (`#000`, `#666`, `#999`) that appear in comments.
  *
- * Vendored trees, the scripturelinks submodule and minified output are other
+ * Vendored trees, the cwmscripture submodule and minified output are other
  * projects' code and not this standard's to enforce.
  *
  * Usage: php build/lint-comments.php
@@ -39,7 +39,7 @@ $skip = [
     '/vendor/',
     '/node_modules/',
     '/libraries/',
-    'scripturelinks',
+    'cwmscripture',
     '.min.',
 ];
 

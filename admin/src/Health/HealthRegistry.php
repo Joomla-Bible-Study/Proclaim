@@ -72,7 +72,7 @@ final class HealthRegistry
     {
         $checks = [
             new MaxInputVarsCheck(),
-            new PluginEnabledCheck('content', 'scripturelinks', 'JBS_HEALTH_PLUGIN_SCRIPTURELINKS'),
+            new PluginEnabledCheck('content', 'cwmscripture', 'JBS_HEALTH_PLUGIN_CWMSCRIPTURE'),
             // Translation management runs through this one from pkg_cwmscripture
             // 1.2.29, so it keeps working while the content plugin is off.
             new PluginEnabledCheck('system', 'cwmscripture', 'JBS_HEALTH_PLUGIN_SCRIPTURE_SYSTEM'),
