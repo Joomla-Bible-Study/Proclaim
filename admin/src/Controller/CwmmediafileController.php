@@ -20,6 +20,7 @@ use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Controller\Trait\MultiCampusAccessTrait;
 use CWM\Component\Proclaim\Administrator\Controller\Trait\SectionAccessTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmactionlogHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use CWM\Component\Proclaim\Administrator\Helper\CwmcaptionValidator;
 use CWM\Component\Proclaim\Administrator\Helper\CwmprotectedMove;
 use CWM\Component\Proclaim\Administrator\Model\CwmmediafileModel;
@@ -105,6 +106,13 @@ class CwmmediafileController extends FormController
 
         if (!$app->getIdentity()->authorise('core.edit', 'com_proclaim.mediafile')) {
             $app->enqueueMessage(Text::_('JLIB_APPLICATION_ERROR_ACCESS_FORBIDDEN'), 'error');
+            $this->setRedirect($return);
+
+            return;
+        }
+
+        if (!CwmcampusAccess::userMaySeeRecord('#__bsms_mediafiles', $id)) {
+            $app->enqueueMessage(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'), 'error');
             $this->setRedirect($return);
 
             return;

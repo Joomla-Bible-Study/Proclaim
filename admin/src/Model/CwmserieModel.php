@@ -21,6 +21,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmImageMigration;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmserieTable;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Date\Date;
@@ -41,6 +42,8 @@ use Joomla\Registry\Registry;
  */
 class CwmserieModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * The type alias for this content type (for example, 'com_content.article').
      *
@@ -430,6 +433,10 @@ class CwmserieModel extends AdminModel
      */
     protected function canDelete($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         if (!empty($record->id)) {
             if ($record->published != -2) {
                 return false;
@@ -456,6 +463,10 @@ class CwmserieModel extends AdminModel
      */
     protected function canEditState($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         $user = Factory::getApplication()->getIdentity();
 
         // Check for existing series.

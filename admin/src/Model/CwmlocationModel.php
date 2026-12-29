@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmlocationTable;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
@@ -36,6 +37,8 @@ use Joomla\Database\ParameterType;
  */
 class CwmlocationModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * Method to get a table object, load it if necessary.
      *

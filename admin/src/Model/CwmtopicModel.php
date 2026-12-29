@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmtopicTable;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -30,6 +31,8 @@ use Joomla\CMS\Table\Table;
  */
 class CwmtopicModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * Get the form data
      *

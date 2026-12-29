@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmcommentTable;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -31,6 +32,8 @@ use Joomla\CMS\Table\Table;
  */
 class CwmcommentModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * The type alias for this content type (for example, 'com_proclaim.cwmcomment').
      *
@@ -233,6 +236,10 @@ class CwmcommentModel extends AdminModel
      */
     protected function canDelete($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         if (!empty($record->id)) {
             if ($record->published != -2) {
                 return false;
@@ -259,6 +266,10 @@ class CwmcommentModel extends AdminModel
      */
     protected function canEditState($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         $user = Factory::getApplication()->getIdentity();
 
         // Check for existing article.

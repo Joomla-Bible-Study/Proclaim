@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Controller;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Controller\Trait\CwmActionlogListTrait;
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use CWM\Component\Proclaim\Administrator\Helper\CwmcountHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmmediafilesHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmprotectedMove;
@@ -188,6 +189,15 @@ class CwmmediafilesController extends AdminController
         $moved = 0;
 
         foreach ($ids as $id) {
+            if (!CwmcampusAccess::userMaySeeRecord('#__bsms_mediafiles', $id)) {
+                $app->enqueueMessage(
+                    Text::sprintf('JBS_MED_PROTECT_SKIPPED', '#' . $id, Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED')),
+                    'warning'
+                );
+
+                continue;
+            }
+
             $result = $into
                 ? CwmprotectedMove::moveIn($db, $id)
                 : CwmprotectedMove::moveOut($db, $id);

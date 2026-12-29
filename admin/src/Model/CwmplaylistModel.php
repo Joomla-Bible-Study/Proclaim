@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmlogHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
@@ -32,6 +33,8 @@ use Joomla\CMS\Table\Table;
  */
 class CwmplaylistModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
     /**
      * Method to get a table object, load it if necessary.
      *
