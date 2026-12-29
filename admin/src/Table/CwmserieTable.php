@@ -374,7 +374,7 @@ class CwmserieTable extends Table
         $imagePath = $this->image ?: $this->series_thumbnail;
         if (!empty($imagePath) && str_contains($imagePath, 'images/biblestudy/series/')) {
             $folderPath = \dirname($imagePath);
-            Cwmthumbnail::deleteFolder($folderPath);
+            Cwmthumbnail::deleteFolder($folderPath, (int) $pk);
         }
 
         return parent::delete($pk);

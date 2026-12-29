@@ -490,6 +490,9 @@ class CwmmessageModel extends AdminModel
 
         $data['image']  = Cwmthumbnail::mediaFieldPath((string) $data['image']);
         $submittedImage = $data['image'];
+
+        // The thumbnail path is always generated here, never taken from the form.
+        unset($data['thumbnailm']);
         $this->cleanCache();
 
         // The front end calls this model and uses a_id to avoid id clashes,

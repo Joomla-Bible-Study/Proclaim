@@ -200,7 +200,7 @@ class CwmthumbnailSafetyTest extends IntegrationTestCase
     public function testDeleteFolderStillAcceptsInScopePaths(): void
     {
         $this->assertTrue(
-            Cwmthumbnail::deleteFolder('images/biblestudy/studies/cwm1570-nonexistent'),
+            Cwmthumbnail::deleteFolder('images/biblestudy/studies/cwm1570-nonexistent-1570', 1570),
             'An in-scope folder that does not exist is a no-op success, not a scope rejection'
         );
     }

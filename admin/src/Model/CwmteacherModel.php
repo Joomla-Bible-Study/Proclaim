@@ -419,6 +419,9 @@ class CwmteacherModel extends AdminModel
         $data['image']  = Cwmthumbnail::mediaFieldPath($data['image']);
         $submittedImage = $data['image'];
 
+        // The thumbnail path is always generated here, never taken from the form.
+        unset($data['teacher_thumbnail']);
+
         // Set contact to be an Int to work with Database
         $data['contact'] = (int) $data['contact'];
 

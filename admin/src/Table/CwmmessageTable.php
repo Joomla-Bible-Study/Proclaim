@@ -752,7 +752,7 @@ class CwmmessageTable extends Table
         // Delete associated image folder if exists
         if (!empty($this->thumbnailm) && str_contains($this->thumbnailm, 'images/biblestudy/studies/')) {
             $folderPath = \dirname($this->thumbnailm);
-            Cwmthumbnail::deleteFolder($folderPath);
+            Cwmthumbnail::deleteFolder($folderPath, (int) $pk);
         }
 
         // Delete associated scripture references from junction table

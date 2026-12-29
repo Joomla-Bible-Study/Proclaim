@@ -347,7 +347,7 @@ class CwmteacherTable extends Table
         // Delete associated image folder if exists
         if (!empty($this->teacher_thumbnail) && str_contains($this->teacher_thumbnail, 'images/biblestudy/teachers/')) {
             $folderPath = \dirname($this->teacher_thumbnail);
-            Cwmthumbnail::deleteFolder($folderPath);
+            Cwmthumbnail::deleteFolder($folderPath, (int) $pk);
         }
 
         return parent::delete($pk);

@@ -12,6 +12,7 @@ namespace CWM\Component\Proclaim\Tests\Integration\Admin\Helper;
 
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
 use CWM\Component\Proclaim\Tests\Integration\IntegrationTestCase;
+use Joomla\Filesystem\Folder;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -72,7 +73,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
     {
         // Folder doesn't exist on disk, so deleteFolder returns true (idempotent)
         $this->assertTrue(
-            Cwmthumbnail::deleteFolder('images/biblestudy/studies/test-alias-123')
+            Cwmthumbnail::deleteFolder('images/biblestudy/studies/test-alias-123', 123)
         );
     }
 
@@ -86,7 +87,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
     public function testAcceptsTeachersPath(): void
     {
         $this->assertTrue(
-            Cwmthumbnail::deleteFolder('images/biblestudy/teachers/pastor-john')
+            Cwmthumbnail::deleteFolder('images/biblestudy/teachers/pastor-john-7', 7)
         );
     }
 
@@ -100,7 +101,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
     public function testAcceptsSeriesPath(): void
     {
         $this->assertTrue(
-            Cwmthumbnail::deleteFolder('images/biblestudy/series/romans-study')
+            Cwmthumbnail::deleteFolder('images/biblestudy/series/romans-study-4', 4)
         );
     }
 
@@ -115,7 +116,152 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
     {
         // Leading slash is trimmed, then path matches allowed prefix
         $this->assertTrue(
-            Cwmthumbnail::deleteFolder('/images/biblestudy/studies/test')
+            Cwmthumbnail::deleteFolder('/images/biblestudy/studies/test-5', 5)
         );
+    }
+
+    /**
+     * deleteFolder() refuses an allowed base folder itself, whatever the id.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testRefusesABaseFolder(): void
+    {
+        $this->assertFalse(Cwmthumbnail::deleteFolder('images/biblestudy/studies', 1));
+        $this->assertFalse(Cwmthumbnail::deleteFolder('images/biblestudy/teachers/', 1));
+    }
+
+    /**
+     * deleteFolder() refuses a folder two levels below a base, a folder that is another
+     * record's, a path that climbs out with dots, and any folder without a record id.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testRefusesFoldersThatAreNotTheRecordsOwn(): void
+    {
+        $this->assertFalse(Cwmthumbnail::deleteFolder('images/biblestudy/studies/a/b-5', 5));
+        $this->assertFalse(Cwmthumbnail::deleteFolder('images/biblestudy/studies/other-9', 5));
+        $this->assertFalse(Cwmthumbnail::deleteFolder('images/biblestudy/studies/other-15', 5));
+        $this->assertFalse(Cwmthumbnail::deleteFolder('images/biblestudy/studies/../../../administrator', 5));
+        $this->assertFalse(Cwmthumbnail::deleteFolder('images/biblestudy/studies/x-5', 0));
+    }
+
+    /**
+     * deleteFolderBelow() deletes the record's own folder, named by its id or ending in
+     * a dash and its id, with everything in it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testDeletesTheRecordsOwnFolder(): void
+    {
+        $base = $this->makeBase();
+
+        foreach (['sermon-12', '12'] as $name) {
+            mkdir($base . '/' . $name . '/nested', 0777, true);
+            file_put_contents($base . '/' . $name . '/nested/thumb.jpg', 'x');
+
+            $this->assertTrue(Cwmthumbnail::deleteFolderBelow($base, $base . '/' . $name, 12));
+            $this->assertDirectoryDoesNotExist($base . '/' . $name);
+        }
+
+        $this->assertDirectoryExists($base);
+    }
+
+    /**
+     * deleteFolderBelow() leaves the base, a deeper folder and another record's folder
+     * in place.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testLeavesTheBaseAndOtherFoldersAlone(): void
+    {
+        $base = $this->makeBase();
+        mkdir($base . '/sermon-12/deeper-12', 0777, true);
+        mkdir($base . '/sermon-13');
+        file_put_contents($base . '/keep.jpg', 'x');
+
+        $this->assertFalse(Cwmthumbnail::deleteFolderBelow($base, $base, 12));
+        $this->assertFalse(Cwmthumbnail::deleteFolderBelow($base, $base . '/sermon-12/deeper-12', 12));
+        $this->assertFalse(Cwmthumbnail::deleteFolderBelow($base, $base . '/sermon-13', 12));
+        $this->assertFalse(Cwmthumbnail::deleteFolderBelow($base, $base . '/sermon-12/../sermon-13', 12));
+
+        $this->assertDirectoryExists($base . '/sermon-12/deeper-12');
+        $this->assertDirectoryExists($base . '/sermon-13');
+        $this->assertFileExists($base . '/keep.jpg');
+    }
+
+    /**
+     * deleteFolderBelow() refuses a link named for the record, and leaves what it points
+     * at alone.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testRefusesALinkToAnotherFolder(): void
+    {
+        $base   = $this->makeBase();
+        $target = $this->makeBase();
+        file_put_contents($target . '/precious.txt', 'x');
+        symlink($target, $base . '/sermon-12');
+
+        $this->assertFalse(Cwmthumbnail::deleteFolderBelow($base, $base . '/sermon-12', 12));
+        $this->assertFileExists($target . '/precious.txt');
+    }
+
+    /**
+     * Folders the test made, removed in tearDown().
+     *
+     * @var    string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    private array $tempDirs = [];
+
+    /**
+     * Make an empty base folder under the system temporary folder, removed after the test.
+     *
+     * @return  string  The folder's real path
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function makeBase(): string
+    {
+        $dir = sys_get_temp_dir() . '/cwm-thumb-' . bin2hex(random_bytes(6));
+        mkdir($dir, 0777, true);
+        $this->tempDirs[] = (string) realpath($dir);
+
+        return (string) realpath($dir);
+    }
+
+    /**
+     * Remove the temporary folders, unlinking any symbolic link in them first.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function tearDown(): void
+    {
+        foreach ($this->tempDirs as $dir) {
+            foreach (glob($dir . '/*') ?: [] as $entry) {
+                if (is_link($entry)) {
+                    unlink($entry);
+                }
+            }
+
+            Folder::delete($dir);
+        }
+
+        $this->tempDirs = [];
+
+        parent::tearDown();
     }
 }
