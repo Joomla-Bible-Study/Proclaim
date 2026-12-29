@@ -554,7 +554,7 @@ class Cwmpagebuilder
             );
         }
 
-        $query->order($db->quoteName('studydate') . ' ' . $order);
+        $query->order($db->quoteName('studydate') . ' ' . (strtoupper((string) $order) === 'ASC' ? 'ASC' : 'DESC'));
 
         // Filter only for authorized view
         $query->andWhere([

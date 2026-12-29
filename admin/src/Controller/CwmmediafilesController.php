@@ -277,6 +277,7 @@ class CwmmediafilesController extends AdminController
         $ids = array_filter($ids);
 
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $ids   = CwmmediafilesHelper::deletableIds($db, $app->getIdentity(), 'mediafile', $ids);
         $files = CwmmediafilesHelper::findFilesForDelete($db, $ids, 'id');
 
         header('Content-Type: application/json; charset=utf-8');

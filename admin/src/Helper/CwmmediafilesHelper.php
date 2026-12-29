@@ -15,6 +15,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
 
@@ -28,6 +29,58 @@ use Joomla\Registry\Registry;
  */
 class CwmmediafilesHelper
 {
+    /**
+     * Keep the ids of the records the user may delete.
+     *
+     * A record is kept when the user's view levels include its access level and
+     * the user holds core.delete on its own asset, or on the section asset when
+     * the record has none.
+     *
+     * @param   DatabaseInterface  $db       Database driver
+     * @param   User               $user     The user who asks
+     * @param   string             $section  The access.xml section: 'message' or 'mediafile'
+     * @param   int[]              $ids      Record ids to check
+     *
+     * @return  int[]  The ids the user may delete
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function deletableIds(DatabaseInterface $db, User $user, string $section, array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $table = match ($section) {
+            'message'   => '#__bsms_studies',
+            'mediafile' => '#__bsms_mediafiles',
+            default     => throw new \InvalidArgumentException('Invalid section: ' . $section),
+        };
+
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'access', 'asset_id']))
+            ->from($db->quoteName($table))
+            ->whereIn($db->quoteName('id'), $ids);
+
+        $allowed = [];
+
+        foreach ($db->setQuery($query)->loadObjectList() as $row) {
+            if (!CwmcampusAccess::userMaySeeLevel((int) $row->access, $user)) {
+                continue;
+            }
+
+            $asset = (int) $row->asset_id > 0 ? 'com_proclaim.' . $section . '.' . (int) $row->id : 'com_proclaim.' . $section;
+
+            if ($user->authorise('core.delete', $asset)) {
+                $allowed[] = (int) $row->id;
+            }
+        }
+
+        return $allowed;
+    }
+
     /**
      * Find media files, among the given ids, that have a physical file on a
      * delete-enabled server — the set a delete confirmation must warn about.

@@ -286,8 +286,9 @@ class CwmseriesdisplaysModel extends ListModel
 
         $search = $this->getState('filter.search');
         if (!empty($search)) {
-            $like = $db->quote('%' . $search . '%');
-            $query->where($db->quoteName('se.description') . ' LIKE ' . $like);
+            $like = '%' . addcslashes((string) $search, '\\%_') . '%';
+            $query->where($db->quoteName('se.description') . ' LIKE :search')
+                ->bind(':search', $like);
         }
 
         // Filter by language
