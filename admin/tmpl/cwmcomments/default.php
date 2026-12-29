@@ -245,15 +245,15 @@ echo Route::_('index.php?option=com_proclaim&view=cwmcomments'); ?>" method="pos
                                 </td>
                                 <td class="small d-none d-md-table-cell">
                                     <?php
-                                    echo $item->full_name; ?>
+                                    echo $this->escape($item->full_name); ?>
                                 </td>
                                 <td class="small d-none d-md-table-cell">
                                     <?php
-                                    echo substr($item->comment_text, 0, 50); ?>
+                                    echo $this->escape(mb_substr((string) $item->comment_text, 0, 50)); ?>
                                 </td>
                                 <td class="small d-none d-md-table-cell">
                                     <?php
-                                    echo $item->comment_date; ?>
+                                    echo $this->escape($item->comment_date); ?>
                                 </td>
                                 <?php
                                 if (Multilanguage::isEnabled()) : ?>

@@ -21,6 +21,7 @@ use CWM\Component\Proclaim\Site\Helper\Cwmimages;
 use CWM\Component\Proclaim\Site\Helper\Cwmlisting;
 use CWM\Component\Proclaim\Site\Helper\Cwmmedia;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Registry\Registry;
 
@@ -161,6 +162,10 @@ class HtmlView extends BaseHtmlView
 
         $this->getMedia = new Cwmmedia();
         $this->media    = $this->getMedia->getMediaRows2($mediaid);
+
+        if (!$this->media) {
+            throw new \Exception(Text::_('JERROR_LAYOUT_PAGE_NOT_FOUND'), 404);
+        }
 
         $this->state    = $this->getModel()->getState();
         $this->template = $this->state->get('template');
