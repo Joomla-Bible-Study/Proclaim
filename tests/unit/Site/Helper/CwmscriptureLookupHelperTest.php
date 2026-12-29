@@ -100,7 +100,26 @@ class CwmscriptureLookupHelperTest extends ProclaimTestCase
         $body = self::methodBody('lookupPassage');
 
         $this->assertStringContainsString('catch (\Throwable $e)', $body);
-        $this->assertStringContainsString('COM_PROCLAIM_SCRIPTURE_AJAX_PROVIDER_ERROR', $body);
+        $this->assertStringContainsString('COM_PROCLAIM_SCRIPTURE_AJAX_PROVIDER_ERROR_GENERIC', $body);
+    }
+
+    /**
+     * The exception text is logged and never placed in the response.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    public function testLookupPassageKeepsExceptionTextOutOfTheResponse(): void
+    {
+        $body  = self::methodBody('lookupPassage');
+        $catch = substr($body, (int) strpos($body, 'catch (\Throwable $e)'));
+        $reply = substr($catch, (int) strpos($catch, 'return ['));
+
+        $this->assertStringContainsString('Log::add(', $catch);
+        $this->assertStringNotContainsString('getMessage', $reply);
+        $this->assertStringNotContainsString('PROVIDER_ERROR\'', $reply);
     }
 
     /**
