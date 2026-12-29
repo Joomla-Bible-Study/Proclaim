@@ -13,8 +13,10 @@ namespace CWM\Component\Proclaim\Tests\Admin\Helper;
 
 use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\User\User;
+use Joomla\Input\Input;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -147,6 +149,68 @@ class CwmformguardHelperTest extends ProclaimTestCase
         $this->assertNull($data['access'] ?? null);
         $this->assertNull($data['created_by'] ?? null);
         $this->assertNotNull($data['published'] ?? null);
+    }
+
+    /**
+     * A request that names no record, as a new form or an API create does, checks the component.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testRequestWithoutAnIdUsesTheComponent(): void
+    {
+        $user                 = $this->userWith(['core.edit']);
+        $previous             = Factory::$application;
+        Factory::$application = new class ($user) {
+            /**
+             * Hold the signed-in user.
+             *
+             * @param   User  $user  The user the form filters run as.
+             *
+             * @since   __DEPLOY_VERSION__
+             */
+            public function __construct(private User $user)
+            {
+            }
+
+            /**
+             * The signed-in user.
+             *
+             * @return  User  The user
+             *
+             * @since   __DEPLOY_VERSION__
+             */
+            public function getIdentity(): User
+            {
+                return $this->user;
+            }
+
+            /**
+             * An input with no id in it.
+             *
+             * @return  Input  The empty input
+             *
+             * @since   __DEPLOY_VERSION__
+             */
+            public function getInput(): Input
+            {
+                return new Input([]);
+            }
+        };
+
+        try {
+            $form = $this->makeForm();
+            CwmformguardHelper::restrictOwnership($form, 'message', null, $user);
+            CwmformguardHelper::restrictState($form, 'message', null, $user);
+
+            $data = $this->submit($form);
+
+            $this->assertSame(5, (int) ($data['access'] ?? 0));
+            $this->assertNull($data['published'] ?? null);
+        } finally {
+            Factory::$application = $previous;
+        }
     }
 
     /**
