@@ -21,17 +21,21 @@ declare(strict_types=1);
  * comparing against #__extensions.manifest_cache, not against the files on
  * disk (Updater.php, the version_compare on the decoded manifest_cache). A
  * second install kept at the previous release would feed the same comparison
- * the same input. So this rewrites that one value, runs the real discovery,
- * and puts it back — the release gate can keep sole ownership of the test site.
+ * the same input. So this rewrites that value, runs the real discovery, and
+ * puts it back — the release gate can keep sole ownership of the test site.
  *
- * ⚠️ IT MUST BE com_proclaim, NOT pkg_proclaim. ExtensionAdapter keeps a single
- * $this->latest while parsing a whole stream and never consults element or
- * type: the highest version in the file wins and everything else is discarded.
- * Stream id=1 carries a com_proclaim entry at the same version as the newest
- * pkg_proclaim entry, parsed first, so the component entry survives the tie and
- * the package entry never does. Faking the package version therefore proves
- * nothing — the run reports "no updates available" whatever you set it to,
- * which is exactly the answer this script exists to distrust.
+ * ⚠️ BOTH com_proclaim AND pkg_proclaim ARE SET BACK. ExtensionAdapter keeps a
+ * single $this->latest while parsing a whole stream and never consults element
+ * or type: of the entries this site may take (stability, targetplatform,
+ * php_minimum), the highest version wins and the rest are discarded. Which
+ * element that winner names depends on the stream:
+ *   - a com_proclaim entry at the same version as the newest pkg_proclaim
+ *     entry, parsed first, wins the tie, and the offer is a com_proclaim row;
+ *   - with only package entries left, as when the stream's one com_proclaim
+ *     entry is a beta a stable site skips, the offer is a pkg_proclaim row.
+ * Setting back only one of the two answers "offered nothing" whenever the
+ * stream names the other, which is exactly the answer this script exists to
+ * distrust. So both are set back, and an offer on either row counts.
  *
  * Usage:
  *   php build/verify-update-offered.php <expected-version> [previous-version]
@@ -75,6 +79,15 @@ if ($previous === '') {
         static fn (string $t): string => ltrim(trim($t), 'v'),
         $tags
     )));
+
+    // A stable release is compared with the stable release before it: a beta
+    // tag such as 11.0.0-beta1 is not where a stable site comes from.
+    if (preg_match('/^\d+\.\d+\.\d+$/', $expected) === 1) {
+        $tags = array_values(array_filter(
+            $tags,
+            static fn (string $t): bool => preg_match('/^\d+\.\d+\.\d+$/', $t) === 1
+        ));
+    }
 
     foreach ($tags as $tag) {
         if ($tag !== $expected && version_compare($tag, $expected, '<')) {
@@ -126,9 +139,8 @@ foreach ($installs as $install) {
     }
 
     $query = new ExtensionQuery($site);
-    $eid   = $query->id('component', 'com_proclaim');
 
-    if ($eid === null) {
+    if ($query->id('component', 'com_proclaim') === null) {
         fwrite(STDERR, "  FAIL com_proclaim is not registered on this site.\n");
         $failures++;
 
@@ -139,15 +151,30 @@ foreach ($installs as $install) {
     $updates    = $site->table('#__updates');
     $sites      = $site->table('#__update_sites');
 
-    $original = (string) $pdo
-        ->query("SELECT manifest_cache FROM {$extensions} WHERE extension_id = " . (int) $eid)
-        ->fetchColumn();
+    // extension_id => [element, original manifest_cache]. The package may be
+    // missing on a site that installed the component alone; the component
+    // then carries the check by itself.
+    $targets = [];
 
-    if ($original === '') {
-        fwrite(STDERR, "  FAIL com_proclaim has no manifest_cache to compare against.\n");
-        $failures++;
+    foreach (['component' => 'com_proclaim', 'package' => 'pkg_proclaim'] as $type => $element) {
+        $eid = $query->id($type, $element);
 
-        continue;
+        if ($eid === null) {
+            continue;
+        }
+
+        $cache = (string) $pdo
+            ->query("SELECT manifest_cache FROM {$extensions} WHERE extension_id = " . (int) $eid)
+            ->fetchColumn();
+
+        if ($cache === '') {
+            fwrite(STDERR, "  FAIL {$element} has no manifest_cache to compare against.\n");
+            $failures++;
+
+            continue 2;
+        }
+
+        $targets[(int) $eid] = [$element, $cache];
     }
 
     /**
@@ -175,8 +202,13 @@ foreach ($installs as $install) {
             proc_close($console);
         }
 
+        // Either row is the offer: which one Joomla writes depends on the
+        // element the stream's winning entry names (see the file docblock).
         $version = $pdo
-            ->query("SELECT version FROM {$updates} WHERE element = 'com_proclaim' LIMIT 1")
+            ->query(
+                "SELECT version FROM {$updates} WHERE element IN ('com_proclaim', 'pkg_proclaim')"
+                . " ORDER BY element = 'pkg_proclaim' DESC LIMIT 1"
+            )
             ->fetchColumn();
 
         $stamp = (int) $pdo
@@ -216,16 +248,18 @@ foreach ($installs as $install) {
         }
 
         // --- the question ------------------------------------------------------
-        $manifest = json_decode($original, true);
-
-        if (!\is_array($manifest) || !isset($manifest['version'])) {
-            throw new \RuntimeException('manifest_cache is not readable JSON carrying a version.');
-        }
-
-        $manifest['version'] = $previous;
-
         $write = $pdo->prepare("UPDATE {$extensions} SET manifest_cache = :m WHERE extension_id = :id");
-        $write->execute([':m' => json_encode($manifest), ':id' => (int) $eid]);
+
+        foreach ($targets as $eid => [$element, $cache]) {
+            $manifest = json_decode($cache, true);
+
+            if (!\is_array($manifest) || !isset($manifest['version'])) {
+                throw new \RuntimeException("{$element}'s manifest_cache is not readable JSON carrying a version.");
+            }
+
+            $manifest['version'] = $previous;
+            $write->execute([':m' => json_encode($manifest), ':id' => $eid]);
+        }
 
         $after = $discover();
 
@@ -255,17 +289,27 @@ foreach ($installs as $install) {
         // — report a confident wrong answer on the next run. Put it back, then
         // read it back, and fail the script if it did not take even when every
         // check above passed.
-        try {
-            $put = $pdo->prepare("UPDATE {$extensions} SET manifest_cache = :m WHERE extension_id = :id");
-            $put->execute([':m' => $original, ':id' => (int) $eid]);
+        $restored = true;
+        $notBack  = [];
 
-            $now = (string) $pdo
-                ->query("SELECT manifest_cache FROM {$extensions} WHERE extension_id = " . (int) $eid)
-                ->fetchColumn();
+        foreach ($targets as $eid => [$element, $cache]) {
+            try {
+                $put = $pdo->prepare("UPDATE {$extensions} SET manifest_cache = :m WHERE extension_id = :id");
+                $put->execute([':m' => $cache, ':id' => $eid]);
 
-            $restored = $now === $original;
-        } catch (\Throwable $e) {
-            fwrite(STDERR, '  RESTORE ERROR ' . $e->getMessage() . "\n");
+                $now = (string) $pdo
+                    ->query("SELECT manifest_cache FROM {$extensions} WHERE extension_id = " . $eid)
+                    ->fetchColumn();
+
+                if ($now !== $cache) {
+                    $restored  = false;
+                    $notBack[] = $element;
+                }
+            } catch (\Throwable $e) {
+                $restored  = false;
+                $notBack[] = $element;
+                fwrite(STDERR, "  RESTORE ERROR {$element}: " . $e->getMessage() . "\n");
+            }
         }
 
         // Leave no offer sitting in the interface for a version the site has.
@@ -275,12 +319,14 @@ foreach ($installs as $install) {
             // Cosmetic; the next check purges the table anyway.
         }
 
+        $names = implode(' and ', array_column($targets, 0));
+
         if ($restored) {
-            echo "    ok  com_proclaim manifest_cache restored\n";
+            echo "    ok  {$names} manifest_cache restored\n";
         } else {
             fwrite(
                 STDERR,
-                "  FAIL com_proclaim manifest_cache was NOT restored on {$install->path}. "
+                '  FAIL ' . implode(' and ', $notBack) . " manifest_cache was NOT restored on {$install->path}. "
                 . "Put it back before running any release gate against this site.\n"
             );
             $failures++;

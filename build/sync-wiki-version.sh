@@ -10,7 +10,11 @@
 # release step. Run it right after `composer release`.
 #
 # Sources of truth (branch-independent on purpose):
-#   - Released version + date : the highest semver git tag and its commit date
+#   - Released version + date : the highest stable git tag (vX.Y.Z, no
+#                                pre-release suffix) and its commit date. A
+#                                beta tag such as v11.0.0-beta1 sorts above
+#                                every 10.x tag, and the Main row is the
+#                                stable line.
 #   - Development version      : active_development.version in build/versions.json
 #                                on origin/development (where release step 8
 #                                commits it). Falls back to next.patch when
@@ -69,10 +73,10 @@ if [ ! -f "$HOME_MD" ]; then
     exit 0
 fi
 
-# --- Released version + date from the highest semver tag ---
-RELEASE_TAG="$(git -C "$REPO_ROOT" tag --sort=-v:refname | head -1)"
+# --- Released version + date from the highest stable tag ---
+RELEASE_TAG="$(git -C "$REPO_ROOT" tag --sort=-v:refname | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)"
 if [ -z "$RELEASE_TAG" ]; then
-    echo "⚠  No git tags found — cannot determine released version. Skipping." >&2
+    echo "⚠  No stable release tag found — cannot determine released version. Skipping." >&2
     exit 0
 fi
 RELEASE_VERSION="${RELEASE_TAG#v}"
