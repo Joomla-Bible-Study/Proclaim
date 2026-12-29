@@ -146,7 +146,8 @@ abstract class CwmformguardHelper
     /**
      * The id of the record being edited, as the request names it.
      *
-     * The front end uses `a_id` to avoid clashing with other ids.
+     * The front end uses `a_id` to avoid clashing with other ids. A request
+     * that names neither, such as a new record or an API create, gives 0.
      *
      * @return  int
      *
@@ -156,7 +157,7 @@ abstract class CwmformguardHelper
     {
         $input = Factory::getApplication()->getInput();
 
-        return $input->getInt('a_id') ?: $input->getInt('id');
+        return (int) ($input->getInt('a_id') ?: $input->getInt('id'));
     }
 
     /**
