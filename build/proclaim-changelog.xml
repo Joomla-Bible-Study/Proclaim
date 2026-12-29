@@ -19,6 +19,37 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 11.0.0-beta2                                                 -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>11.0.0-beta2</version>
+        <date>2026-12-29</date>
+        <note>
+            <item>This is a beta. Test it on a copy of your site, not the live one, and back up first.</item>
+            <item>Proclaim 11 requires PHP 8.4 or later, and updates sites running Proclaim 10.5.8 or later.</item>
+            <item>Beta2 brings the changes from Proclaim 10.7.18, 10.7.19 and 10.7.20 to Proclaim 11.</item>
+        </note>
+        <addition>
+            <item>The translations manager shows an Update button on a downloaded translation GetBible has changed, or one whose version was not recorded, with a filter that lists them.</item>
+            <item>A weekly scheduled task, CWM Scripture: Update Downloaded Translations, downloads again any translation GetBible has changed. Updating adds it once; deleting it keeps it deleted.</item>
+            <item>{bible} tags have their own option, Handle {bible} tags, in the CWM Scripture content plugin. It stays on for sites that update.</item>
+        </addition>
+        <change>
+            <item>The scripture content plugin is now Content - CWM Scripture. Updating moves your settings to it and removes the earlier Content - ScriptureLinks plugin.</item>
+            <item>Bible version lists show each translation once, and a passage comes from the best copy of its translation.</item>
+            <item>Update All downloads only the translations that need it.</item>
+            <item>Includes CWM Scripture library 1.1.38 and CWM Scripture 1.3.4.</item>
+        </change>
+        <fix>
+            <item>Downloaded Bible translations are checked and updated with GDPR mode on or GetBible turned off.</item>
+            <item>An update that fails partway keeps the copy of a translation the site had.</item>
+            <item>Scripture popovers keep their Bootstrap look when other CSS on the page targets every popover.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 11.0.0-beta1                                                 -->
     <!-- ============================================================ -->
     <changelog>
