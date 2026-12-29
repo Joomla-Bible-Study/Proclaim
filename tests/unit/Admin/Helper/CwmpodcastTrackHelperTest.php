@@ -29,6 +29,22 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class CwmpodcastTrackHelperTest extends ProclaimTestCase
 {
     /**
+     * Key material the fingerprint tests use in place of the site secret.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    private const string SECRET = 'unit-test-secret';
+
+    /**
+     * Rotation day the fingerprint tests pin.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    private const string DAY = '2026-12-29';
+
+    /**
      * User agents, each with whether isBot() should treat it as a bot.
      *
      * @return  array<string, array{0: string, 1: bool}>  Each case
@@ -79,7 +95,7 @@ class CwmpodcastTrackHelperTest extends ProclaimTestCase
     }
 
     /**
-     * clientHash() returns the same 40-character SHA-1 for the same IP and agent, and a
+     * clientHash() returns the same 40-character fingerprint for the same IP and agent, and a
      * different one when either changes.
      *
      * @return  void
@@ -88,12 +104,12 @@ class CwmpodcastTrackHelperTest extends ProclaimTestCase
      */
     public function testClientHashIsDeterministicAndDistinct(): void
     {
-        $a = CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Apple Podcasts/1580.5');
-        $b = CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Apple Podcasts/1580.5');
-        $c = CwmpodcastTrackHelper::clientHash('203.0.113.8', 'Apple Podcasts/1580.5');
-        $d = CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Spotify/9.0.10');
+        $a = CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Apple Podcasts/1580.5', self::SECRET, self::DAY);
+        $b = CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Apple Podcasts/1580.5', self::SECRET, self::DAY);
+        $c = CwmpodcastTrackHelper::clientHash('203.0.113.8', 'Apple Podcasts/1580.5', self::SECRET, self::DAY);
+        $d = CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Spotify/9.0.10', self::SECRET, self::DAY);
 
-        // Same inputs -> same 40-char sha1.
+        // Same inputs -> same 40-char fingerprint.
         $this->assertSame($a, $b);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', $a);
 
@@ -112,8 +128,42 @@ class CwmpodcastTrackHelperTest extends ProclaimTestCase
     public function testClientHashIgnoresSurroundingWhitespace(): void
     {
         $this->assertSame(
-            CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Apple Podcasts/1580.5'),
-            CwmpodcastTrackHelper::clientHash('  203.0.113.7  ', '  Apple Podcasts/1580.5  ')
+            CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Apple Podcasts/1580.5', self::SECRET, self::DAY),
+            CwmpodcastTrackHelper::clientHash('  203.0.113.7  ', '  Apple Podcasts/1580.5  ', self::SECRET, self::DAY)
+        );
+    }
+
+    /**
+     * The fingerprint is not the plain sha1 of the IP and agent, so a guessed
+     * pair can't be checked against stored rows without the site secret.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testClientHashIsKeyedNotPlainSha1(): void
+    {
+        $plain = sha1('203.0.113.7|Apple Podcasts/1580.5');
+
+        $this->assertNotSame($plain, CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Apple Podcasts/1580.5', self::SECRET, self::DAY));
+        $this->assertNotSame(
+            CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Apple Podcasts/1580.5', self::SECRET, self::DAY),
+            CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Apple Podcasts/1580.5', 'another-secret', self::DAY)
+        );
+    }
+
+    /**
+     * The fingerprint changes from one day to the next.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testClientHashRotatesDaily(): void
+    {
+        $this->assertNotSame(
+            CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Spotify/9', self::SECRET, '2026-12-29'),
+            CwmpodcastTrackHelper::clientHash('203.0.113.7', 'Spotify/9', self::SECRET, '2026-12-30')
         );
     }
 

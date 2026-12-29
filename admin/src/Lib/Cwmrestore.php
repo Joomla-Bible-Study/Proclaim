@@ -838,6 +838,52 @@ class Cwmrestore
     }
 
     /**
+     * The name an uploaded import is saved under in tmp: one made up here, keeping
+     * the upload's extension when that is .sql or .zip.
+     *
+     * @param   string  $uploadedName  The name the browser sent
+     *
+     * @return  string|null  The name to save under, or null for any other kind of file
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Random\RandomException  When the system has no source of randomness
+     */
+    public static function uploadScratchName(string $uploadedName): ?string
+    {
+        $extension = strtolower(pathinfo($uploadedName, PATHINFO_EXTENSION));
+
+        if ($extension !== 'sql' && $extension !== 'zip') {
+            return null;
+        }
+
+        return 'proclaim_upload_' . bin2hex(random_bytes(8)) . '.' . $extension;
+    }
+
+    /**
+     * Whether a path is an existing folder at or below another folder.
+     *
+     * @param   string  $path    The path, as the request named it
+     * @param   string  $folder  The folder it must stay inside
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isInsideFolder(string $path, string $folder): bool
+    {
+        $real = realpath($path);
+        $root = realpath($folder);
+
+        if ($real === false || $root === false || !is_dir($real)) {
+            return false;
+        }
+
+        $root = rtrim($root, '\\/');
+
+        return $real === $root || str_starts_with($real, $root . DIRECTORY_SEPARATOR);
+    }
+
+    /**
      * Get Package from Folder
      *
      * @return array|bool
@@ -853,8 +899,8 @@ class Cwmrestore
         $p_dir = $input->getString('install_directory');
         $p_dir = Path::clean($p_dir);
 
-        // Did you give us a valid directory?
-        if (!is_dir($p_dir)) {
+        // Did you give us a valid directory, inside the site's tmp folder?
+        if (!self::isInsideFolder($p_dir, (string) Factory::getApplication()->getConfig()->get('tmp_path'))) {
             throw new \RuntimeException(Text::_('COM_INSTALLER_MSG_INSTALL_PLEASE_ENTER_A_PACKAGE_DIRECTORY'), 502);
         }
 
@@ -940,14 +986,21 @@ class Cwmrestore
 
         // Build the appropriate paths
         $config   = Factory::getApplication()->getConfig();
-        $safeName = File::makeSafe($userFile['name']);
-        $tmp_dest = $config->get('tmp_path') . '/' . basename($safeName);
+        $tmp_name = self::uploadScratchName((string) $userFile['name']);
+
+        if ($tmp_name === null) {
+            $app->enqueueMessage(Text::_('JBS_IBM_NOT_DB'), 'warning');
+
+            return false;
+        }
+
+        $tmp_dest = $config->get('tmp_path') . '/' . $tmp_name;
         $tmp_src  = $userFile['tmp_name'];
 
         // Move an uploaded file.
         File::upload($tmp_src, $tmp_dest, false, true);
 
-        if (!str_ends_with($tmp_dest, 'sql') && str_ends_with($tmp_dest, 'sql.zip')) {
+        if (str_ends_with($tmp_dest, '.zip')) {
             // Unpack the downloaded package file.
             $package         = InstallerHelper::unpack($tmp_dest, true);
             if (!isset($package['dir'])) {
