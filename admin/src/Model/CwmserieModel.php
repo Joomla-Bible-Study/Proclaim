@@ -209,6 +209,9 @@ class CwmserieModel extends AdminModel
         $data['image']  = Cwmthumbnail::mediaFieldPath($data['image']);
         $submittedImage = $data['image'];
 
+        // The thumbnail path is always generated here, never taken from the form.
+        unset($data['series_thumbnail']);
+
         // A copy arrives with the original's title and alias; give it its own.
         if ($app->getInput()->get('task') === 'save2copy') {
             $original = $this->getTable();

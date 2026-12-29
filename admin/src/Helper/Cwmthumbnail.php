@@ -251,41 +251,110 @@ class Cwmthumbnail
     }
 
     /**
-     * Delete an image folder safely (only within allowed paths)
+     * Delete a record's own image folder (only within allowed paths).
+     *
+     * Only a folder exactly one level below an allowed base is removed, and only when
+     * its name is the record's own: its id, or text ending in a dash and its id. A base
+     * folder, a deeper folder, another record's folder and a symbolic link are refused.
      *
      * @param   string  $folderPath  Relative path to folder (e.g., 'images/biblestudy/studies/alias-123')
+     * @param   int     $recordId    The id of the record the folder belongs to
      *
      * @return  bool  True on success, false if path not allowed or deletion failed
      *
      * @since 10.1.0
      */
-    public static function deleteFolder(string $folderPath): bool
+    public static function deleteFolder(string $folderPath, int $recordId = 0): bool
     {
         // Normalize path
-        $folderPath = trim($folderPath, '/');
-
+        $folderPath   = trim($folderPath, '/');
         $absolutePath = self::resolveWithinAllowedPaths($folderPath);
 
-        if ($absolutePath === false) {
-            Log::add(
-                'Attempted to delete folder outside allowed scope: ' . $folderPath,
-                Log::WARNING,
-                'com_proclaim'
-            );
+        if ($absolutePath !== false) {
+            foreach (self::ALLOWED_PATHS as $prefix) {
+                $base = Path::clean(JPATH_ROOT . '/' . $prefix);
+                $norm = self::normaliseLexically($base);
 
+                if ($norm !== false && str_starts_with($absolutePath, rtrim($norm, \DIRECTORY_SEPARATOR) . \DIRECTORY_SEPARATOR)) {
+                    if (self::deleteFolderBelow($base, $absolutePath, $recordId)) {
+                        return true;
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        Log::add(
+            'Refused to delete image folder: ' . $folderPath,
+            Log::WARNING,
+            'com_proclaim'
+        );
+
+        return false;
+    }
+
+    /**
+     * Delete a folder that sits exactly one level below a base folder, when its name is
+     * the record's own. A folder that does not exist counts as deleted.
+     *
+     * @param   string  $base      The base folder, such as the studies image folder
+     * @param   string  $folder    The folder to delete
+     * @param   int     $recordId  The id of the record the folder belongs to
+     *
+     * @return  bool  True when the folder is gone, false when it was refused or could not be deleted
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function deleteFolderBelow(string $base, string $folder, int $recordId): bool
+    {
+        if ($recordId <= 0) {
             return false;
         }
 
-        if (is_dir($absolutePath)) {
-            $result = Folder::delete($absolutePath);
-            if ($result) {
-                Log::add('Deleted image folder: ' . $folderPath, Log::INFO, 'com_proclaim');
-            }
+        $name = basename($folder);
 
-            return $result;
+        if ($name !== (string) $recordId && !preg_match('/-' . $recordId . '$/', $name)) {
+            return false;
         }
 
-        return true; // Folder doesn't exist, nothing to delete
+        $normalisedBase   = self::normaliseLexically(Path::clean($base));
+        $normalisedFolder = self::normaliseLexically(Path::clean($folder));
+
+        if ($normalisedBase === false || $normalisedFolder === false) {
+            return false;
+        }
+
+        if (\dirname($normalisedFolder) !== rtrim($normalisedBase, \DIRECTORY_SEPARATOR)) {
+            return false;
+        }
+
+        if (!file_exists($normalisedFolder) && !is_link($normalisedFolder)) {
+            return true;
+        }
+
+        // A link could point the delete anywhere; the folder must be real and still one
+        // level below the real base.
+        $realBase   = realpath($normalisedBase);
+        $realFolder = realpath($normalisedFolder);
+
+        if (
+            is_link($normalisedFolder)
+            || $realBase === false
+            || $realFolder === false
+            || \dirname($realFolder) !== $realBase
+            || !is_dir($realFolder)
+        ) {
+            return false;
+        }
+
+        $result = Folder::delete($realFolder);
+
+        if ($result) {
+            Log::add('Deleted image folder: ' . $normalisedFolder, Log::INFO, 'com_proclaim');
+        }
+
+        return $result;
     }
 
     /**
