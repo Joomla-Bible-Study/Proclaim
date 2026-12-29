@@ -64,7 +64,9 @@ class Cwmhelper
      * Method to get file size via HTTP HEAD request.
      *
      * Skips streaming platforms (YouTube, Vimeo, etc.) where file size is
-     * irrelevant. Uses a 5-second timeout and caches results per request.
+     * irrelevant. Uses a 5-second timeout and caches results per request. The
+     * request goes through CwmoutboundUrlPolicy, so hosts that resolve to a
+     * non-public address are never contacted and report 0.
      *
      * @param   string  $url  URL
      *
@@ -111,38 +113,17 @@ class Cwmhelper
 
         $size = 0;
 
-        try {
-            // Use stream context with 5-second timeout instead of unbounded get_headers()
-            $context = stream_context_create([
-                'http' => [
-                    'method'  => 'HEAD',
-                    'timeout' => 5,
-                ],
-            ]);
-            $headers = @get_headers($url, true, $context);
-        } catch (\Exception $e) {
+        // A refused or failed request reads as an unknown size, never an error.
+        $response = CwmoutboundUrlPolicy::safeHead($url, 5);
+
+        if ($response === null) {
             self::$fileSizeCache[$url] = 0;
 
             return 0;
         }
 
-        if (\is_array($headers)) {
-            $head = array_change_key_case($headers);
-        } else {
-            self::$fileSizeCache[$url] = 0;
-
-            return 0;
-        }
-
-        if (isset($head['content-length']) && \is_array($head['content-length'])) {
-            if (\count($head['content-length']) >= 1) {
-                $dif  = \count($head['content-length']) - 1;
-                $size = $head['content-length'][$dif];
-            } else {
-                $size = $head['content-length'][0];
-            }
-        } elseif (isset($head['content-length'])) {
-            $size = $head['content-length'];
+        if (isset($response['headers']['content-length'])) {
+            $size = $response['headers']['content-length'];
         }
 
         $size                      = (int) $size;

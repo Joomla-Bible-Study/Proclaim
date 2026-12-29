@@ -408,6 +408,10 @@ class CwmpodcastControllerTest extends ProclaimTestCase
         yield 'RFC1918 192.168/16' => ['192.168.1.1'];
         yield 'link-local / cloud metadata (AWS/GCP/Azure)' => ['169.254.169.254'];
         yield 'IPv6 loopback' => ['::1'];
+        yield 'carrier-grade NAT / Alibaba metadata' => ['100.100.100.200'];
+        yield 'carrier-grade NAT range' => ['100.64.1.1'];
+        yield 'benchmarking range' => ['198.18.0.1'];
+        yield 'IETF protocol range' => ['192.0.0.1'];
         yield 'unresolvable hostname' => ['this-host-does-not-exist.invalid'];
     }
 
