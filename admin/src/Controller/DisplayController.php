@@ -111,8 +111,8 @@ class DisplayController extends BaseController
         $lName   = $this->input->get('layout', 'default', 'string');
         $id      = $this->input->getInt('id');
 
-        // Check for an edit form.
-        if ($lName === 'edit' && isset(self::EDIT_VIEW_LISTS[$vName])) {
+        // Check for an edit form, in any layout that renders it.
+        if (\in_array($lName, ['edit', 'wizard'], true) && isset(self::EDIT_VIEW_LISTS[$vName])) {
             $redirect = Route::_('index.php?option=com_proclaim&view=' . self::EDIT_VIEW_LISTS[$vName], false);
             $section  = Cwmassets::sectionForView($vName);
 
