@@ -120,7 +120,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
     }
 
     /**
-     * Roll the seeded rows back and restore the identity.
+     * Roll the seeded rows back, delete the rows a commit kept, and restore the identity.
      *
      * @return  void
      *
@@ -130,7 +130,12 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
     protected function tearDown(): void
     {
         if (isset($this->db)) {
-            $this->db->transactionRollback();
+            try {
+                $this->db->transactionRollback();
+            } finally {
+                $this->purgeTrackedRows();
+            }
+
             Factory::getApplication()->loadIdentity($this->savedIdentity);
             Access::clearStatics();
             Cwmassets::clearSectionCache();
@@ -298,7 +303,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
     /**
      * The entities under test: the model, the table and whether delete applies.
      *
-     * @return  array<string, array{model: string, table: string, delete: bool}>
+     * @return  array<string, array{model: string, table: string, delete: bool}>  The entities, by section name
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -351,6 +356,8 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
         $asset->rules = '{"' . $action . '":{"6":0}}';
         $asset->setLocation(Cwmassets::sectionId($kind), 'last-child');
         $asset->store();
+
+        $this->trackRow('#__assets', (int) $asset->id);
 
         $table = $this->kinds()[$kind]['table'];
         $query = $this->db->createQuery()
@@ -437,7 +444,11 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
 
         $this->db->insertObject($table, $object);
 
-        return (int) $this->db->insertid();
+        $id = (int) $this->db->insertid();
+
+        $this->trackRow($table, $id);
+
+        return $id;
     }
 
     /**

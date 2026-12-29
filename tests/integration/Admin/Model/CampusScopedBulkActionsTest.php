@@ -126,7 +126,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
     }
 
     /**
-     * Roll the seeded rows back and restore the identity.
+     * Roll the seeded rows back, delete the rows a commit kept, and restore the identity.
      *
      * @return  void
      *
@@ -136,7 +136,12 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
     protected function tearDown(): void
     {
         if (isset($this->db)) {
-            $this->db->transactionRollback();
+            try {
+                $this->db->transactionRollback();
+            } finally {
+                $this->purgeTrackedRows();
+            }
+
             Factory::getApplication()->loadIdentity($this->savedIdentity);
             Access::clearStatics();
             (new \ReflectionProperty(PluginHelper::class, 'plugins'))->setValue(null, $this->savedPlugins);
@@ -368,7 +373,11 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
 
         $this->db->insertObject($table, $object);
 
-        return (int) $this->db->insertid();
+        $id = (int) $this->db->insertid();
+
+        $this->trackRow($table, $id);
+
+        return $id;
     }
 
     /**
