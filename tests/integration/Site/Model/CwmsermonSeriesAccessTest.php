@@ -226,6 +226,29 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
     }
 
     /**
+     * The batch lookup drops media the guest may not see and keeps the rest.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('The batch media lookup returns only media the guest may see')]
+    public function testBatchLookupFiltersByViewLevel(): void
+    {
+        $helper = new Cwmmedia();
+
+        $hiddenByMessage = $this->seedMedia($this->seedStudy(3, 0), 1);
+        $hiddenBySeries  = $this->seedMedia($this->seedStudy(1, $this->seedSeries(3)), 1);
+        $hiddenByMedia   = $this->seedMedia($this->seedStudy(1, 0), 3);
+        $visible         = $this->seedMedia($this->seedStudy(1, 0), 1);
+
+        $rows = $helper->getMediaRowsBatch([$hiddenByMessage, $hiddenBySeries, $hiddenByMedia, $visible]);
+
+        $this->assertSame([$visible], array_keys($rows));
+    }
+
+    /**
      * Insert a series.
      *
      * @param   int  $access  View level of the series

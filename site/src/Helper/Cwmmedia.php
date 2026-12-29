@@ -1301,6 +1301,7 @@ class Cwmmedia
                 . $db->quote(Factory::getApplication()->getLanguage()->getTag()) . ',' . $db->quote('*') . ')'
             )
             ->order($db->quoteName('ordering') . ' ASC');
+        $this->applyVisibilityChain($query, $db);
         $db->setQuery($query);
         $rows = $db->loadObjectList();
 
