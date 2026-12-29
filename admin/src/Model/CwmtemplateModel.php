@@ -64,7 +64,7 @@ class CwmtemplateModel extends AdminModel
         );
 
         // Make sure we cannot unpublished default template.
-        if ($data['id'] == '1' && $data['published'] != '1') {
+        if (($data['id'] ?? 0) == '1' && isset($data['published']) && $data['published'] != '1') {
             Factory::getApplication()->enqueueMessage(Text::_('JBS_TPL_DEFAULT_ERROR'), 'error');
 
             return false;
@@ -250,6 +250,12 @@ class CwmtemplateModel extends AdminModel
         // Always ensure created date is set (handles empty string from form)
         if (empty($table->created) || $table->created === '') {
             $table->created = $date->toSql();
+        }
+
+        // The form has no access field, so the column default of 0 would stay.
+        // 0 is not a view level; store Public.
+        if (empty($table->access)) {
+            $table->access = 1;
         }
 
         if (empty($table->id)) {
