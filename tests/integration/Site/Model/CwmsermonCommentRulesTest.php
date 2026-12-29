@@ -274,6 +274,81 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
     }
 
     /**
+     * A link's template that auto-publishes does not override a default that moderates.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('a request template that auto-publishes cannot lift moderation set by the default')]
+    public function testRequestTemplateCannotLiftModeration(): void
+    {
+        $this->setDefaultTemplate($this->levels[0], $this->levels[0], 0);
+        $other = $this->insertTemplate($this->levels[0], $this->levels[0], 1);
+
+        self::assertSame(0, $this->stateWithRequestTemplate($other));
+    }
+
+    /**
+     * Both templates allowing it publishes the comment.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('a comment is published when both templates auto-publish')]
+    public function testBothTemplatesAutoPublish(): void
+    {
+        $this->setDefaultTemplate($this->levels[0], $this->levels[0], 1);
+        $other = $this->insertTemplate($this->levels[0], $this->levels[0], 1);
+
+        self::assertSame(1, $this->stateWithRequestTemplate($other));
+    }
+
+    /**
+     * A request template that requires a level the visitor lacks refuses the comment.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('a comment is refused when the request template needs a posting level the visitor lacks')]
+    public function testRequestTemplatePostingLevelIsEnforced(): void
+    {
+        $this->setDefaultTemplate($this->levels[0], $this->levels[0], 0);
+        $other = $this->insertTemplate($this->levels[0], self::UNHELD_LEVEL, 0);
+        $study = $this->insertStudy(1, $this->levels[0]);
+
+        $input = Factory::getApplication()->getInput();
+        $input->set('t', $other);
+
+        try {
+            self::assertNotNull($this->createModel()->getCommentPostingError($study));
+        } finally {
+            $input->set('t', null);
+        }
+    }
+
+    /**
+     * A request template that does not exist adds nothing.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    #[TestDox('an unknown request template is ignored')]
+    public function testUnknownRequestTemplateIsIgnored(): void
+    {
+        $this->setDefaultTemplate($this->levels[0], $this->levels[0], 1);
+
+        self::assertSame(1, $this->stateWithRequestTemplate(987654321));
+    }
+
+    /**
      * Markup is removed from the submitted fields, plain text with a "<" survives,
      * and an invalid email is dropped.
      *
@@ -343,6 +418,100 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
 
         Cwmparams::$templateTable = $template;
         Cwmparams::$templateId    = 1;
+    }
+
+    /**
+     * Make the default template (id 1) carry these comment settings, inside the
+     * test's transaction, and drop Cwmparams' cached template.
+     *
+     * @param   int  $show     show_comments level
+     * @param   int  $access   comment_access level
+     * @param   int  $publish  comment_publish value
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function setDefaultTemplate(int $show, int $access, int $publish): void
+    {
+        $this->db->setQuery(
+            'UPDATE ' . $this->db->quoteName('#__bsms_templates')
+            . ' SET ' . $this->db->quoteName('params') . ' = ' . $this->db->quote($this->templateParams($show, $access, $publish))
+            . ', ' . $this->db->quoteName('published') . ' = 1'
+            . ' WHERE ' . $this->db->quoteName('id') . ' = 1'
+        )->execute();
+
+        if ($this->db->getAffectedRows() < 1) {
+            $this->markTestSkipped('The default template (id 1) does not exist in the test database.');
+        }
+
+        Cwmparams::$templateId = 0;
+    }
+
+    /**
+     * Insert a published template with these comment settings.
+     *
+     * @param   int  $show     show_comments level
+     * @param   int  $access   comment_access level
+     * @param   int  $publish  comment_publish value
+     *
+     * @return  int  The new template's id
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function insertTemplate(int $show, int $access, int $publish): int
+    {
+        $row = (object) [
+            'type'      => 'comment rules fixture',
+            'published' => 1,
+            'params'    => $this->templateParams($show, $access, $publish),
+            'title'     => 'comment rules fixture',
+        ];
+        $this->db->insertObject('#__bsms_templates', $row, 'id');
+
+        return (int) $this->db->insertid();
+    }
+
+    /**
+     * Template params JSON carrying the comment settings.
+     *
+     * @param   int  $show     show_comments level
+     * @param   int  $access   comment_access level
+     * @param   int  $publish  comment_publish value
+     *
+     * @return  string  The params JSON
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function templateParams(int $show, int $access, int $publish): string
+    {
+        return (string) json_encode([
+            'show_comments'   => (string) $show,
+            'comment_access'  => (string) $access,
+            'comment_publish' => (string) $publish,
+        ]);
+    }
+
+    /**
+     * The publish state a comment would be stored with when the request names a template.
+     *
+     * @param   int  $templateId  The template in the request's t
+     *
+     * @return  int  The state the comment would be stored with
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    private function stateWithRequestTemplate(int $templateId): int
+    {
+        $input = Factory::getApplication()->getInput();
+        $input->set('t', $templateId);
+
+        try {
+            return $this->createModel()->getCommentPublishState();
+        } finally {
+            $input->set('t', null);
+        }
     }
 
     /**

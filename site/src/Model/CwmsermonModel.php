@@ -359,8 +359,9 @@ class CwmsermonModel extends FormModel
     /**
      * The state a newly submitted comment is stored with.
      *
-     * Read from the template's comment_publish setting, never from the request.
-     * Defaults to 0 — hold for approval — matching the field's own default in
+     * Read from the comment_publish setting of every template in play, never from
+     * the request's own fields: the comment is published only when all of them
+     * allow it. Defaults to 0 — hold for approval — matching the field's own default in
      * template.xml, so an unset or unreadable setting holds the comment rather
      * than publishing it.
      *
@@ -370,15 +371,21 @@ class CwmsermonModel extends FormModel
      */
     public function getCommentPublishState(): int
     {
-        return (int) $this->getCommentParams()->get('comment_publish', 0) === 1 ? 1 : 0;
+        foreach ($this->getCommentParamSets() as $params) {
+            if ((int) $params->get('comment_publish', 0) !== 1) {
+                return 0;
+            }
+        }
+
+        return 1;
     }
 
     /**
      * The id of the template that governs comment submission.
      *
-     * Taken from the active menu item, then the default template. The request is
-     * never consulted: otherwise a visitor chooses which template's settings
-     * apply to their own submission.
+     * Taken from the active menu item, then the default template. The request's
+     * own template is handled separately by getCommentParamSets(), which can only
+     * add rules to this one.
      *
      * @return  int  The template id
      *
@@ -418,22 +425,62 @@ class CwmsermonModel extends FormModel
      */
     public function getCommentParams(): Registry
     {
-        $template = Cwmparams::getTemplateparams($this->getCommentTemplateId());
-        $params   = new Registry();
+        return $this->getCommentParamSets()[0];
+    }
 
-        if (!empty($template->params)) {
-            $params->loadString(
-                $template->params instanceof Registry ? $template->params->toString() : (string) $template->params
-            );
+    /**
+     * Every set of parameters a comment must satisfy.
+     *
+     * The first is the template from getCommentTemplateId(). When the request
+     * names a different, existing and published template, its parameters follow:
+     * a link may carry a template, but it can only tighten the rules, never loosen
+     * them. Each set has the active menu item's own settings overlaid.
+     *
+     * @return  Registry[]  One or two parameter sets, the resolved template first
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \Exception
+     */
+    public function getCommentParamSets(): array
+    {
+        $app      = Factory::getApplication();
+        $menu     = $app->isClient('site') ? $app->getParams() : null;
+        $resolved = $this->getCommentTemplateId();
+        $ids      = [$resolved];
+        $requestT = $app->getInput()->getInt('t', 0);
+
+        if ($requestT > 0 && $requestT !== $resolved) {
+            $ids[] = $requestT;
         }
 
-        $app = Factory::getApplication();
+        $sets = [];
 
-        if ($app->isClient('site')) {
-            $params->merge($app->getParams());
+        foreach ($ids as $position => $id) {
+            $template = Cwmparams::getTemplateparams($id);
+
+            // getTemplateparams() falls back to the default template when the
+            // requested one is missing or unpublished; that is not the template
+            // the link named, so it adds nothing.
+            if ($position > 0 && (int) ($template->id ?? 0) !== $id) {
+                continue;
+            }
+
+            $params = new Registry();
+
+            if (!empty($template->params)) {
+                $params->loadString(
+                    $template->params instanceof Registry ? $template->params->toString() : (string) $template->params
+                );
+            }
+
+            if ($menu !== null) {
+                $params->merge($menu);
+            }
+
+            $sets[] = $params;
         }
 
-        return $params;
+        return $sets;
     }
 
     /**
@@ -482,17 +529,18 @@ class CwmsermonModel extends FormModel
     {
         $user   = Factory::getApplication()->getIdentity();
         $groups = array_map('intval', $user->getAuthorisedViewLevels());
-        $params = $this->getCommentParams();
 
-        $show   = (int) $params->get('show_comments', 0);
-        $access = (int) $params->get('comment_access', 0);
+        foreach ($this->getCommentParamSets() as $params) {
+            $show   = (int) $params->get('show_comments', 0);
+            $access = (int) $params->get('comment_access', 0);
 
-        if ($show < 1 || !\in_array($show, $groups, true)) {
-            return 'JERROR_ALERTNOAUTHOR';
-        }
+            if ($show < 1 || !\in_array($show, $groups, true)) {
+                return 'JERROR_ALERTNOAUTHOR';
+            }
 
-        if ($access < 1 || !\in_array($access, $groups, true)) {
-            return 'JERROR_ALERTNOAUTHOR';
+            if ($access < 1 || !\in_array($access, $groups, true)) {
+                return 'JERROR_ALERTNOAUTHOR';
+            }
         }
 
         if ($studyId < 1 || $groups === []) {
