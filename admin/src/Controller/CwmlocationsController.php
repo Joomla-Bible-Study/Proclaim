@@ -112,7 +112,7 @@ class CwmlocationsController extends AdminController
         // Check permissions
         $user = $app->getIdentity();
 
-        if (!$user->authorise('core.delete', 'com_proclaim') || !$user->authorise('core.edit', 'com_proclaim')) {
+        if (!$user->authorise('core.delete', 'com_proclaim.location') || !$user->authorise('core.edit', 'com_proclaim.location')) {
             $app->enqueueMessage(Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 'error');
             $this->setRedirect($redirect);
 
