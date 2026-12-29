@@ -69,7 +69,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
     /**
      * The controller source.
      *
-     * @return  string
+     * @return  string  The controller source text
      *
      * @since   __DEPLOY_VERSION__
      */

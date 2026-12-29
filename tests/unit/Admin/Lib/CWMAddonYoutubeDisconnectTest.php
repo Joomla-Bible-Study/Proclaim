@@ -28,7 +28,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
     /**
      * The addon source.
      *
-     * @return  string
+     * @return  string  The addon source text
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -79,7 +79,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
              * @param   int     $serverId     Server ID
              * @param   string  $redirectUri  Unused
              *
-             * @return  ?Client
+             * @return  ?Client  The stub client
              *
              * @since   __DEPLOY_VERSION__
              */
@@ -93,7 +93,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
              *
              * @param   string  $token  The refresh token
              *
-             * @return  bool
+             * @return  bool  Whether the revoke was accepted
              *
              * @since   __DEPLOY_VERSION__
              */
