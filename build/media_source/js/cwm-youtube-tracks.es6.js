@@ -14,6 +14,21 @@
     }
 
     /**
+     * Escape a value for HTML text or a double-quoted attribute.
+     *
+     * @param {*} value  Value to escape
+     * @returns {string}
+     */
+    function escapeText(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    /**
      * Show a status message in the given container
      */
     function showMessage(container, success, message) {
@@ -172,7 +187,7 @@
                             + ' <strong>' + (config.importManual || 'Please save to apply.') + '</strong>');
                     }
                 } else {
-                    showMessage(resultContainer, false, data.error || config.importFailed || 'No chapters found.');
+                    showMessage(resultContainer, false, escapeText(data.error) || config.importFailed || 'No chapters found.');
                 }
             })
             .catch(function () {
@@ -200,12 +215,12 @@
                         const label = track.name || track.language;
                         const kind = track.trackKind === 'ASR' ? ' (Auto-generated)' : '';
                         html += '<div class="list-group-item d-flex justify-content-between align-items-center">'
-                            + '<span><strong>' + Joomla.sanitizeHtml(label) + '</strong>'
-                            + ' <code>' + Joomla.sanitizeHtml(track.language) + '</code>' + kind + '</span>'
+                            + '<span><strong>' + escapeText(label) + '</strong>'
+                            + ' <code>' + escapeText(track.language) + '</code>' + kind + '</span>'
                             + '<button type="button" class="btn btn-sm btn-success cwm-download-caption"'
-                            + ' data-caption-id="' + Joomla.sanitizeHtml(track.id) + '"'
-                            + ' data-srclang="' + Joomla.sanitizeHtml(track.language) + '"'
-                            + ' data-label="' + Joomla.sanitizeHtml(label) + '">'
+                            + ' data-caption-id="' + escapeText(track.id) + '"'
+                            + ' data-srclang="' + escapeText(track.language) + '"'
+                            + ' data-label="' + escapeText(label) + '">'
                             + '<span class="icon-download me-1"></span>'
                             + (config.downloadBtn || 'Download VTT') + '</button>'
                             + '</div>';
@@ -222,7 +237,7 @@
                 } else if (data.success && (!data.tracks || !data.tracks.length)) {
                     showMessage(resultContainer, false, config.noCaptions || 'No caption tracks found on this video.');
                 } else {
-                    showMessage(resultContainer, false, data.error || config.captionError || 'Error loading captions.');
+                    showMessage(resultContainer, false, escapeText(data.error) || config.captionError || 'Error loading captions.');
                 }
             })
             .catch(function () {
@@ -266,7 +281,7 @@
                 } else {
                     btn.disabled = false;
                     btn.innerHTML = '<span class="icon-download me-1"></span>' + (config.downloadBtn || 'Download VTT');
-                    showMessage(resultContainer, false, data.error || 'Download failed.');
+                    showMessage(resultContainer, false, escapeText(data.error) || 'Download failed.');
                 }
             })
             .catch(function () {

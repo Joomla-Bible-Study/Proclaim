@@ -238,7 +238,7 @@
         window.ProclaimFetch.fetchJson(url, {}, { timeout: 30000, retries: 1 })
             .then((response) => {
                 if (!response.success) {
-                    container.innerHTML = `<div class="alert alert-danger">${response.message}</div>`;
+                    container.innerHTML = `<div class="alert alert-danger">${escHtml(response.message)}</div>`;
                     return;
                 }
 
