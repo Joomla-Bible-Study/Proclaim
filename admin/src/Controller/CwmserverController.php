@@ -160,6 +160,20 @@ class CwmserverController extends FormController
             $app->close();
         }
 
+        // The fragment carries the record's stored settings, so it is held to
+        // the same checks as the edit form it replaces part of.
+        $recordId = $this->input->getInt('id');
+        $allowed  = $recordId > 0
+            ? $this->allowEdit(['id' => $recordId]) && $this->checkEditId('com_proclaim.edit.cwmserver', $recordId)
+            : $this->allowAdd();
+
+        if (!$allowed) {
+            $app->setHeader('status', '403 Forbidden');
+            $app->sendHeaders();
+            echo Text::_('JERROR_ALERTNOAUTHOR');
+            $app->close();
+        }
+
         // Same rule as setType(): a plain key, or nothing happens.
         $typeKey = strtolower(trim($this->input->getString('type', '')));
 
