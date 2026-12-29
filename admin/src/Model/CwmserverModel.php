@@ -232,6 +232,8 @@ class CwmserverModel extends AdminModel
             }
         }
 
+        $data = $this->keepStoredSecrets($data);
+
         if (!empty($data) && !empty($data['id'])) {
             $query = $db->createQuery();
             $query->select($db->quoteName(['id', 'params']))
@@ -278,6 +280,86 @@ class CwmserverModel extends AdminModel
         }
 
         return true;
+    }
+
+    /**
+     * Names of the params an add-on type stores as secrets (its `ApiKey` fields).
+     *
+     * @param   string  $type  The server type key.
+     *
+     * @return  string[]
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getSecretParamKeys(string $type): array
+    {
+        $config = $type === '' ? false : $this->getConfig($type);
+
+        if (!$config instanceof \SimpleXMLElement) {
+            return [];
+        }
+
+        $keys = [];
+
+        foreach ($config->xpath('//field[@name]') ?: [] as $field) {
+            if (strcasecmp((string) $field['type'], 'apikey') === 0) {
+                $keys[] = (string) $field['name'];
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * Carry the stored secret params forward when the submission leaves them blank.
+     *
+     * The edit form never prints a stored secret, so an untouched save submits
+     * an empty value for it. A blank value keeps what is stored; only the same
+     * server type keeps its own values.
+     *
+     * @param   array  $data  The submitted form data.
+     *
+     * @return  array  The data with blank secret params restored from the stored record.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function keepStoredSecrets(array $data): array
+    {
+        $id = (int) ($data['id'] ?? 0);
+
+        if ($id <= 0 || !isset($data['params']) || !\is_array($data['params'])) {
+            return $data;
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName(['type', 'params']))
+            ->from($db->quoteName('#__bsms_servers'))
+            ->where($db->quoteName('id') . ' = :sid')
+            ->bind(':sid', $id, \Joomla\Database\ParameterType::INTEGER);
+        $stored = $db->setQuery($query)->loadObject();
+
+        if (!$stored) {
+            return $data;
+        }
+
+        $type = (string) ($data['type'] ?? $stored->type);
+
+        if ($type !== (string) $stored->type) {
+            return $data;
+        }
+
+        $storedParams = (new Registry((string) $stored->params))->toArray();
+
+        foreach ($this->getSecretParamKeys($type) as $key) {
+            $submitted = $data['params'][$key] ?? '';
+
+            if (($submitted === '' || $submitted === null) && !empty($storedParams[$key])) {
+                $data['params'][$key] = $storedParams[$key];
+            }
+        }
+
+        return $data;
     }
 
     /**
