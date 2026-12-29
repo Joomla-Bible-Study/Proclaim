@@ -56,6 +56,58 @@
     }
 
     /**
+     * Reduce cue markup to plain text. The input is parsed by an inert
+     * DOMParser document (no scripts run, no resources load) and only the
+     * text content is kept, so the result never carries markup.
+     *
+     * @param {string} markup  Raw cue payload
+     * @returns {string}  Plain text
+     */
+    function toPlainText(markup) {
+        const doc = new DOMParser().parseFromString(String(markup), 'text/html');
+
+        return doc.body.textContent || '';
+    }
+
+    /**
+     * Fill an element with text, wrapping case-insensitive matches of the
+     * query in <mark> elements. Only text nodes and <mark> are created.
+     *
+     * @param {HTMLElement} el     Target element
+     * @param {string}      text   Plain text
+     * @param {string}      query  Lower-case search query, or ''
+     */
+    function setText(el, text, query) {
+        el.textContent = '';
+
+        if (!query) {
+            el.textContent = text;
+
+            return;
+        }
+
+        const lower = text.toLowerCase();
+        let pos = 0;
+        let hit = lower.indexOf(query, pos);
+
+        while (hit !== -1) {
+            if (hit > pos) {
+                el.appendChild(document.createTextNode(text.slice(pos, hit)));
+            }
+
+            const mark = document.createElement('mark');
+            mark.textContent = text.slice(hit, hit + query.length);
+            el.appendChild(mark);
+            pos = hit + query.length;
+            hit = lower.indexOf(query, pos);
+        }
+
+        if (pos < text.length) {
+            el.appendChild(document.createTextNode(text.slice(pos)));
+        }
+    }
+
+    /**
      * Parse a WebVTT file string into an array of cue objects.
      *
      * @param {string} vttText  Raw VTT file content
@@ -94,15 +146,8 @@
             const start = parseVttTime(tsParts[0]);
             const end = parseVttTime(endRaw);
 
-            // Text is everything after the timestamp line, strip VTT tags.
-            // Loop until stable to handle malformed/nested tags like <scr<b>ipt>.
-            let text = lines.slice(tsIndex + 1).join(' ');
-            let prev;
-            do {
-                prev = text;
-                text = text.replace(/<[^>]+>/g, '');
-            } while (text !== prev);
-            text = text.trim();
+            // Text is everything after the timestamp line, reduced to plain text.
+            const text = toPlainText(lines.slice(tsIndex + 1).join(' ')).trim();
 
             if (text) {
                 cues.push({ start, end, text });
@@ -174,8 +219,15 @@
             cueEl.dataset.index = idx;
             cueEl.dataset.start = cue.start;
             cueEl.dataset.end = cue.end;
-            cueEl.innerHTML = '<span class="cwm-transcript-time">' + formatTime(cue.start)
-                + '</span> <span class="cwm-transcript-text">' + cue.text + '</span>';
+            const timeEl = document.createElement('span');
+            timeEl.className = 'cwm-transcript-time';
+            timeEl.textContent = formatTime(cue.start);
+            const textEl = document.createElement('span');
+            textEl.className = 'cwm-transcript-text';
+            textEl.textContent = cue.text;
+            cueEl.appendChild(timeEl);
+            cueEl.appendChild(document.createTextNode(' '));
+            cueEl.appendChild(textEl);
 
             cueEl.addEventListener('click', () => {
                 seekTo(playerEl, cue.start);
@@ -241,18 +293,14 @@
 
                     if (!query) {
                         item.style.display = '';
-                        textEl.innerHTML = original;
+                        setText(textEl, original, '');
 
                         return;
                     }
 
-                    const lower = original.toLowerCase();
-
-                    if (lower.includes(query)) {
+                    if (original.toLowerCase().includes(query)) {
                         item.style.display = '';
-                        // Highlight matches
-                        const regex = new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-                        textEl.innerHTML = original.replace(regex, '<mark>$1</mark>');
+                        setText(textEl, original, query);
                     } else {
                         item.style.display = 'none';
                     }
