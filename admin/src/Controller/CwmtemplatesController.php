@@ -249,7 +249,8 @@ class CwmtemplatesController extends AdminController
             // Check for duplicate names and change
             if ($insert['table'] === '#__bsms_templatecode') {
                 // Start to insert new Record
-                $db->insertObject($insert['table'], (object) $insert['row']);
+                $row = (object) $insert['row'];
+                $db->insertObject($insert['table'], $row);
 
                 // Get new  record insert to change name
                 $query = $db->createQuery();
@@ -279,7 +280,8 @@ class CwmtemplatesController extends AdminController
                 }
             } else {
                 // Start to insert new Record
-                $db->insertObject($insert['table'], (object) $insert['row']);
+                $row = (object) $insert['row'];
+                $db->insertObject($insert['table'], $row);
 
                 // Get new  record insert to change name
                 $query = $db->createQuery();

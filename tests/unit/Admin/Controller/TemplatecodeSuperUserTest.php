@@ -92,7 +92,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @param   bool  $admin  Whether the user holds `core.admin`
      *
-     * @return  User
+     * @return  User  A stand-in user with the chosen `core.admin` answer
      *
      * @since   __DEPLOY_VERSION__
      */
