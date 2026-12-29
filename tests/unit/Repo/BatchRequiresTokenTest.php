@@ -32,7 +32,7 @@ class BatchRequiresTokenTest extends ProclaimTestCase
      * @var    string[]
      * @since __DEPLOY_VERSION__
      */
-    private const EXEMPT = ['CwmpodcastController.php'];
+    private const EXEMPT = [];
 
     /**
      * The batch() overrides found in the admin controllers.
