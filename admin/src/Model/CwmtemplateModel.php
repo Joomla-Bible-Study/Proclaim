@@ -108,8 +108,7 @@ class CwmtemplateModel extends AdminModel
         }
 
         foreach ($cid as $id) {
-            $tmplCurr = Factory::getApplication()->bootComponent('com_proclaim')
-                ->getMVCFactory()->createTable('Cwmtemplate', 'Administrator');
+            $tmplCurr = $this->getTable('Cwmtemplate', 'Administrator');
 
             $tmplCurr->load($id);
             $tmplCurr->id               = 0;
