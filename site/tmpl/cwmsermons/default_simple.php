@@ -65,7 +65,7 @@ foreach ($this->items as $this->item) {
         <dt class="article-info-term visually-hidden"><?php echo Text::_('JBS_CMN_INFO'); ?></dt>
 
         <dd class="createdby" itemprop="author" itemscope="" itemtype="https://schema.org/Person">
-            <i class="icon-user icon-fw" aria-hidden="true"></i>
+            <i class="fa-solid fa-user fa-fw" aria-hidden="true"></i>
             <span itemprop="name"><?php
                 echo $this->escape($this->item->teachername); ?></span></dd>
 
@@ -75,7 +75,7 @@ foreach ($this->items as $this->item) {
             echo $this->item->scripture1; ?>    </dd>
 
         <dd class="published">
-            <i class="icon-calendar icon-fw" aria-hidden="true"></i>
+            <i class="fa-solid fa-calendar fa-fw" aria-hidden="true"></i>
             <time datetime="2022-07-14T12:19:37-07:00" itemprop="datePublished">
                 <?php
                 echo $this->item->studydate; ?>    </time>

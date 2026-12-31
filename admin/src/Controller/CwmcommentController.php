@@ -19,6 +19,7 @@ namespace CWM\Component\Proclaim\Administrator\Controller;
 use CWM\Component\Proclaim\Administrator\Controller\Trait\MultiCampusAccessTrait;
 use CWM\Component\Proclaim\Administrator\Controller\Trait\SectionAccessTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmactionlogHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Router\Route;
@@ -69,6 +70,8 @@ class CwmcommentController extends FormController
      */
     public function batch($model = null): bool
     {
+        $this->checkToken();
+
         // Set the model
         if ($model === null) {
             $model = $this->getModel('Cwmcomment', '', []);
@@ -99,6 +102,26 @@ class CwmcommentController extends FormController
         $key   = $isNew ? 'COM_PROCLAIM_ACTION_LOG_ITEM_ADDED' : 'COM_PROCLAIM_ACTION_LOG_ITEM_UPDATED';
 
         CwmactionlogHelper::log($key, $validData['full_name'] ?? '', 'comment', $id);
+    }
+
+    /**
+     * Check the comment against the view level of the message it belongs to.
+     *
+     * A comment's own access level is 0 unless set, so the message decides.
+     *
+     * @param   int  $recordId  The comment primary key
+     *
+     * @return  bool|null  False when the user may not see the message, null otherwise
+     *
+     * @since   10.7.21
+     */
+    protected function checkRecordAccessLevel(int $recordId): ?bool
+    {
+        if ($recordId <= 0) {
+            return null;
+        }
+
+        return CwmcampusAccess::filterCommentIdsByMessageLevel([$recordId]) === [] ? false : null;
     }
 
     /**

@@ -73,15 +73,16 @@ class Cwmlanding
     private function getSortOrder(Registry $params, string $orderKey): string
     {
         $menuOrder = $params->get($orderKey);
+        $default   = strtoupper((string) $params->get('landing_default_order', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
 
         if (!$menuOrder) {
-            return $params->get('landing_default_order', 'ASC');
+            return $default;
         }
 
         return match ((int) $menuOrder) {
             1       => 'DESC',
             2       => 'ASC',
-            default => $params->get('landing_default_order', 'ASC'),
+            default => $default,
         };
     }
 

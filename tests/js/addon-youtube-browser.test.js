@@ -71,6 +71,43 @@ describe('addon-youtube-browser.es6.js', () => {
             assert.ok(result);
         });
 
+        /**
+         * A video title built to break out of an attribute must stay text.
+         *
+         * @since 10.7.21
+         */
+        test('renders a hostile video title as text, not markup', () => {
+            const browser = window.Proclaim.YoutubeBrowser;
+            const title = '"><img src=x onerror=alert(1)>';
+            document.body.insertAdjacentHTML('beforeend', '<div id="youtubeVideoGrid"></div>');
+
+            browser.renderVideos([{
+                videoId: 'abc123',
+                title,
+                thumbnail: 'https://i.ytimg.com/vi/abc123/hqdefault.jpg',
+                publishedAt: '2024-01-15T10:30:00Z',
+                liveBadge: '<b onmouseover=alert(1)>LIVE</b>',
+            }]);
+
+            const grid = document.getElementById('youtubeVideoGrid');
+            assert.strictEqual(grid.querySelectorAll('img').length, 1);
+            assert.strictEqual(grid.querySelectorAll('[onerror], [onmouseover]').length, 0);
+            assert.strictEqual(grid.querySelector('img').getAttribute('alt'), title);
+            assert.strictEqual(grid.querySelector('.card-title').textContent, title);
+            assert.strictEqual(grid.querySelector('.youtube-video-card').dataset.title, title);
+        });
+
+        /**
+         * Only http(s) thumbnails reach the image source.
+         *
+         * @since 10.7.21
+         */
+        test('drops a thumbnail that is not an http(s) URL', () => {
+            const browser = window.Proclaim.YoutubeBrowser;
+            assert.strictEqual(browser.safeUrl('javascript:alert(1)'), '');
+            assert.strictEqual(browser.safeUrl('https://i.ytimg.com/a.jpg'), 'https://i.ytimg.com/a.jpg');
+        });
+
         test('should alert if no server selected when opening', () => {
             document.querySelector('[name="jform[server_id]"]').value = '';
             const browser = window.Proclaim.YoutubeBrowser;

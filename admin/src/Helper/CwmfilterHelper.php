@@ -105,6 +105,17 @@ abstract class CwmfilterHelper
 
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
+        // Options come only from messages whose series, when they have one, the user may view.
+        $levels = array_map('intval', Factory::getApplication()->getIdentity()->getAuthorisedViewLevels());
+
+        if ($levels !== []) {
+            $query->where(
+                'NOT EXISTS (SELECT 1 FROM ' . $db->quoteName('#__bsms_series', 'xf_se')
+                . ' WHERE ' . $db->quoteName('xf_se.id') . ' = ' . $db->quoteName('s.series_id')
+                . ' AND ' . $db->quoteName('xf_se.access') . ' NOT IN (' . implode(',', $levels) . '))'
+            );
+        }
+
         // Teacher filter
         if ($exclude !== 'teacher') {
             $teacher = (int) self::getFilterValue('teacher', $context);

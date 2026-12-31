@@ -15,6 +15,7 @@ use CWM\Component\Proclaim\Administrator\Controller\Trait\MultiCampusAccessTrait
 use CWM\Component\Proclaim\Administrator\Controller\Trait\SectionAccessTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmactionlogHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
+use CWM\Component\Proclaim\Administrator\Table\CwmtemplatecodeTable;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -89,6 +90,24 @@ class CwmtemplatecodeController extends FormController
     }
 
     /**
+     * Whether the user may create template code.
+     *
+     * Template code is PHP the front end runs, so creating it takes a Super
+     * User rather than the section's create action.
+     *
+     * @param   array  $data  An array of input data.
+     *
+     * @return  bool
+     *
+     * @throws  \Exception
+     * @since   10.7.21
+     */
+    protected function allowAdd($data = []): bool
+    {
+        return CwmtemplatecodeTable::userMayWriteCode(Factory::getApplication()->getIdentity());
+    }
+
+    /**
      * Method override to check if you can edit an existing record.
      *
      * @param   array   $data  An array of input data.
@@ -102,6 +121,11 @@ class CwmtemplatecodeController extends FormController
     protected function allowEdit($data = [], $key = 'id'): bool
     {
         $recordId = (int) ($data[$key] ?? 0);
+
+        // Template code is PHP the front end runs: Super User only.
+        if (!CwmtemplatecodeTable::userMayWriteCode(Factory::getApplication()->getIdentity())) {
+            return false;
+        }
 
         $denied = $this->checkRecordAccessLevel($recordId);
         if ($denied === false) {

@@ -16,7 +16,9 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlogHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
@@ -32,6 +34,20 @@ use Joomla\CMS\Table\Table;
  */
 class CwmplaylistModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
+    /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   10.7.21
+     */
+    protected function assetSection(): string
+    {
+        return 'playlist';
+    }
+
     /**
      * Method to get a table object, load it if necessary.
      *
@@ -112,7 +128,14 @@ class CwmplaylistModel extends AdminModel
             ['control' => 'jform', 'load_data' => $loadData]
         );
 
-        return $form ?? false;
+        if (!$form) {
+            return false;
+        }
+
+        CwmformguardHelper::restrictState($form, 'playlist');
+        CwmformguardHelper::restrictOwnership($form, 'playlist');
+
+        return $form;
     }
 
     /**
@@ -146,6 +169,8 @@ class CwmplaylistModel extends AdminModel
      */
     protected function prepareTable($table): void
     {
+        CwmformguardHelper::holdNewRecord($table);
+
         $date = new Date();
         $user = Factory::getApplication()->getIdentity();
 

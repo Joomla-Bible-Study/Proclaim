@@ -12,9 +12,9 @@
 namespace CWM\Component\Proclaim\Administrator\Addons\Servers\Youtube;
 
 // phpcs:disable PSR1.Files.SideEffects
-require_once __DIR__ . '/vendor/autoload.php';
-
 \defined('_JEXEC') or die;
+
+require_once __DIR__ . '/vendor/autoload.php';
 
 // phpcs:enable PSR1.Files.SideEffects
 
@@ -2448,8 +2448,9 @@ class CWMAddonYoutube extends CWMAddon
             $params->set('oauth_token', $tokenData);
         }
 
-        // The media edit form reads this flag to tell whether OAuth is connected
-        $params->set('access_token', $tokenData['access_token'] ?? '1');
+        // The media edit form reads this only as a connected flag, so the live
+        // access token is not copied here.
+        $params->set('access_token', '1');
 
         $paramsJson = $params->toString();
         $update     = $db->createQuery()
@@ -2483,9 +2484,23 @@ class CWMAddonYoutube extends CWMAddon
         $paramsJson = $db->loadResult();
 
         $params = new Registry($paramsJson ?: '{}');
-        $params->remove('oauth_token');
-        $params->remove('oauth_refresh_token');
-        $params->remove('access_token');
+
+        // Tell Google to drop the grant before the only copy of the refresh token goes
+        $refreshToken = (string) ($params->get('oauth_refresh_token') ?: $params->get('oauth_token.refresh_token', ''));
+
+        if ($refreshToken !== '') {
+            try {
+                $this->revokeOAuthToken($serverId, $refreshToken);
+            } catch (\Throwable $e) {
+                CwmyoutubeLogHelper::log(
+                    CwmyoutubeLogHelper::LEVEL_WARNING,
+                    'YouTube OAuth token revoke failed: ' . $e->getMessage(),
+                    ['server_id' => $serverId]
+                );
+            }
+        }
+
+        self::clearOAuthParams($params);
 
         $paramsJson = $params->toString();
         $update     = $db->createQuery()
@@ -2497,6 +2512,46 @@ class CWMAddonYoutube extends CWMAddon
         $db->execute();
 
         return true;
+    }
+
+    /**
+     * Revoke a refresh token at Google.
+     *
+     * @param   int     $serverId      Server ID
+     * @param   string  $refreshToken  The refresh token to revoke
+     *
+     * @return  bool  True when Google accepted the revocation
+     *
+     * @since   10.7.21
+     */
+    protected function revokeOAuthToken(int $serverId, string $refreshToken): bool
+    {
+        $client = $this->createOAuthClient($serverId);
+
+        if ($client === null) {
+            return false;
+        }
+
+        return (bool) $client->revokeToken($refreshToken);
+    }
+
+    /**
+     * Remove everything a connection stored on a server's params.
+     *
+     * The persistent live stream belongs to the connected account, so its id,
+     * key and ingest URL go with the tokens.
+     *
+     * @param   Registry  $params  The server params, changed in place
+     *
+     * @return  void
+     *
+     * @since   10.7.21
+     */
+    public static function clearOAuthParams(Registry $params): void
+    {
+        foreach (['oauth_token', 'oauth_refresh_token', 'access_token', 'live_stream_id', 'live_stream_key', 'live_rtmp_url'] as $key) {
+            $params->remove($key);
+        }
     }
 
     /**

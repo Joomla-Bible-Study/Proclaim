@@ -17,10 +17,12 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\Cwmalias;
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageMigration;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmserieTable;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Date\Date;
@@ -41,6 +43,20 @@ use Joomla\Registry\Registry;
  */
 class CwmserieModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
+    /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   10.7.21
+     */
+    protected function assetSection(): string
+    {
+        return 'serie';
+    }
+
     /**
      * The type alias for this content type (for example, 'com_content.article').
      *
@@ -135,6 +151,8 @@ class CwmserieModel extends AdminModel
             $form->setFieldAttribute('published', 'filter', 'unset');
         }
 
+        CwmformguardHelper::restrictOwnership($form, 'serie');
+
         return $form;
     }
 
@@ -202,6 +220,9 @@ class CwmserieModel extends AdminModel
         $app            = Factory::getApplication();
         $data['image']  = Cwmthumbnail::mediaFieldPath($data['image']);
         $submittedImage = $data['image'];
+
+        // The thumbnail path is always generated here, never taken from the form.
+        unset($data['series_thumbnail']);
 
         // A copy arrives with the original's title and alias; give it its own.
         if ($app->getInput()->get('task') === 'save2copy') {
@@ -430,6 +451,10 @@ class CwmserieModel extends AdminModel
      */
     protected function canDelete($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         if (!empty($record->id)) {
             if ($record->published != -2) {
                 return false;
@@ -456,6 +481,10 @@ class CwmserieModel extends AdminModel
      */
     protected function canEditState($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         $user = Factory::getApplication()->getIdentity();
 
         // Check for existing series.
@@ -479,6 +508,8 @@ class CwmserieModel extends AdminModel
      */
     protected function prepareTable($table): void
     {
+        CwmformguardHelper::holdNewRecord($table);
+
         $date = new Date();
         $user = Factory::getApplication()->getIdentity();
 

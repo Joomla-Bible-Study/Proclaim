@@ -20,6 +20,7 @@ use CWM\Component\Proclaim\Administrator\Controller\Trait\CwmActionlogListTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmcountHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlogHelper;
 use CWM\Component\Proclaim\Site\Helper\Cwmpodcast;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\AdminController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -55,6 +56,57 @@ class CwmpodcastsController extends AdminController
     protected string $actionlogTitleColumn = 'title';
 
     /**
+     * Whether the current user may run podcast maintenance tasks.
+     *
+     * Podcast editors may; the per-file metadata tasks are also open to media
+     * file editors, because the media edit form's re-detect button calls them.
+     *
+     * @param   bool  $allowMediaEditors  Also accept core.edit on media files
+     *
+     * @return  bool
+     *
+     * @throws  \Exception
+     * @since   10.7.21
+     */
+    private function maySeeMaintenance(bool $allowMediaEditors = false): bool
+    {
+        $user = Factory::getApplication()->getIdentity();
+
+        if ($user->authorise('core.edit', 'com_proclaim.podcast')) {
+            return true;
+        }
+
+        return $allowMediaEditors && $user->authorise('core.edit', 'com_proclaim.mediafile');
+    }
+
+    /**
+     * Refuse a page task: redirect back to the list with an error.
+     *
+     * @return  void
+     *
+     * @since   10.7.21
+     */
+    private function refusePage(): void
+    {
+        $this->setRedirect('index.php?option=com_proclaim&view=cwmpodcasts', Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+    }
+
+    /**
+     * Refuse an AJAX task with a 403 JSON error and end the request.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     * @since   10.7.21
+     */
+    private function refuseJson(): void
+    {
+        $this->app->setHeader('status', '403', true);
+        echo new JsonResponse(null, Text::_('JERROR_ALERTNOAUTHOR'), true);
+        $this->app->close();
+    }
+
+    /**
      * Write the XML file Called from admin podcast list page.
      * Used for the Podcasts Page to create xml files.
      *
@@ -68,6 +120,12 @@ class CwmpodcastsController extends AdminController
         // Check for request forgeries (toolbar uses POST, validation page links use GET)
         if (!Session::checkToken('get') && !Session::checkToken('post')) {
             $this->setRedirect('index.php?option=com_proclaim&view=cwmpodcasts', Text::_('JINVALID_TOKEN'), 'error');
+
+            return;
+        }
+
+        if (!$this->maySeeMaintenance()) {
+            $this->refusePage();
 
             return;
         }
@@ -155,6 +213,12 @@ class CwmpodcastsController extends AdminController
             return;
         }
 
+        if (!$this->maySeeMaintenance()) {
+            $this->refusePage();
+
+            return;
+        }
+
         $podcasts = new Cwmpodcast();
         $results  = $podcasts->fixMediaDurations();
 
@@ -193,6 +257,12 @@ class CwmpodcastsController extends AdminController
             return;
         }
 
+        if (!$this->maySeeMaintenance(true)) {
+            $this->refuseJson();
+
+            return;
+        }
+
         try {
             $podcasts = new Cwmpodcast();
             $files    = $podcasts->getMediaFilesNeedingDuration();
@@ -223,6 +293,12 @@ class CwmpodcastsController extends AdminController
         if (!Session::checkToken('get') && !Session::checkToken('post')) {
             echo new JsonResponse(null, Text::_('JINVALID_TOKEN'), true);
             $this->app->close();
+
+            return;
+        }
+
+        if (!$this->maySeeMaintenance(true)) {
+            $this->refuseJson();
 
             return;
         }
@@ -262,6 +338,12 @@ class CwmpodcastsController extends AdminController
         if (!Session::checkToken('get') && !Session::checkToken('post')) {
             echo new JsonResponse(null, Text::_('JINVALID_TOKEN'), true);
             $this->app->close();
+
+            return;
+        }
+
+        if (!$this->maySeeMaintenance(true)) {
+            $this->refuseJson();
 
             return;
         }
@@ -307,6 +389,12 @@ class CwmpodcastsController extends AdminController
             return;
         }
 
+        if (!$this->maySeeMaintenance(true)) {
+            $this->refuseJson();
+
+            return;
+        }
+
         $mediaId = $this->input->getInt('media_id', 0);
 
         if ($mediaId <= 0) {
@@ -346,6 +434,12 @@ class CwmpodcastsController extends AdminController
         if (!Session::checkToken('get') && !Session::checkToken('post')) {
             echo new JsonResponse(null, Text::_('JINVALID_TOKEN'), true);
             $this->app->close();
+
+            return;
+        }
+
+        if (!$this->maySeeMaintenance(true)) {
+            $this->refuseJson();
 
             return;
         }

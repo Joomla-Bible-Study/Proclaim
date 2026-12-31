@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Table\CwmtemplatecodeTable;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
@@ -77,6 +78,9 @@ class CwmtemplatecodeModel extends AdminModel
         if (empty($form)) {
             return false;
         }
+
+        CwmformguardHelper::restrictState($form, 'templatecode');
+        CwmformguardHelper::restrictOwnership($form, 'templatecode');
 
         return $form;
     }
@@ -209,6 +213,42 @@ class CwmtemplatecodeModel extends AdminModel
     }
 
     /**
+     * Whether the record may be deleted by the current user.
+     *
+     * Template code is PHP the front end runs, so only a Super User may remove
+     * it.
+     *
+     * @param   object  $record  A record object
+     *
+     * @return  bool
+     *
+     * @throws  \Exception
+     * @since   10.7.21
+     */
+    protected function canDelete($record): bool
+    {
+        return CwmtemplatecodeTable::userMayWriteCode(Factory::getApplication()->getIdentity()) && parent::canDelete($record);
+    }
+
+    /**
+     * Whether the record's state may be changed by the current user.
+     *
+     * Publishing template code switches PHP on for the front end, so it takes a
+     * Super User as well.
+     *
+     * @param   object  $record  A record object
+     *
+     * @return  bool
+     *
+     * @throws  \Exception
+     * @since   10.7.21
+     */
+    protected function canEditState($record): bool
+    {
+        return CwmtemplatecodeTable::userMayWriteCode(Factory::getApplication()->getIdentity()) && parent::canEditState($record);
+    }
+
+    /**
      * Prepare and sanitise the table prior to saving.
      *
      * @param   CwmtemplatecodeTable  $table  A reference to a Table object.
@@ -220,6 +260,8 @@ class CwmtemplatecodeModel extends AdminModel
      */
     protected function prepareTable($table): void
     {
+        CwmformguardHelper::holdNewRecord($table);
+
         $date = new Date();
         $user = Factory::getApplication()->getIdentity();
 

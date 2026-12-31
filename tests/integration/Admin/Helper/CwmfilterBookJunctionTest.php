@@ -126,6 +126,30 @@ class CwmfilterBookJunctionTest extends IntegrationTestCase
             {
                 return $this->state[$key] ?? $default;
             }
+
+            /**
+             * A visitor holding only the public view level.
+             *
+             * @return  object  An identity whose authorised view levels are the public level
+             *
+             * @since   10.7.21
+             */
+            public function getIdentity(): object
+            {
+                return new class () {
+                    /**
+                     * The view levels the visitor holds.
+                     *
+                     * @return  int[]  The public level only
+                     *
+                     * @since   10.7.21
+                     */
+                    public function getAuthorisedViewLevels(): array
+                    {
+                        return [1];
+                    }
+                };
+            }
         };
     }
 

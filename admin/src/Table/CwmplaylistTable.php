@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Table;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmproclaimHelper;
 use CWM\Component\Proclaim\Administrator\Lib\Cwmassets;
 use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Language\Text;
@@ -253,7 +254,10 @@ class CwmplaylistTable extends Table
     #[\Override]
     public function check(): bool
     {
-        if (trim($this->title ?? '') === '') {
+        // A title is plain text; remote and form values keep no markup.
+        $this->title = trim(CwmproclaimHelper::stripMarkup((string) $this->title));
+
+        if ($this->title === '') {
             throw new \UnexpectedValueException(Text::_('JBS_CMN_ERROR_PLAYLIST_TITLE_REQUIRED'));
         }
 

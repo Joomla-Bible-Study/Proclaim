@@ -23,6 +23,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmmediaCredit;
 use CWM\Component\Proclaim\Administrator\Helper\CwmprotectedStorage;
 use CWM\Component\Proclaim\Administrator\Service\HTML\CWMFancyBox;
 use CWM\Component\Proclaim\Administrator\Service\HTML\CWMHtml5Inline;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -30,6 +31,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\DatabaseQuery;
 use Joomla\Registry\Registry;
 
 /**
@@ -1171,7 +1173,7 @@ class Cwmmedia
                 if ($download->get('download_icon_type') === '1') {
                     $icon = $download->get('download_custom_icon');
                 } else {
-                    $icon = $download->get('download_icon_type', 'icon-play');
+                    $icon = $download->get('download_icon_type', 'fa-solid fa-play');
                 }
 
                 $downloadImage = '<button class="btn ' . $button . '" title="' . $buttonText . '" ' . $color . '><span class="' .
@@ -1182,7 +1184,7 @@ class Cwmmedia
                 if ($download->get('download_icon_type') === '1') {
                     $icon = $download->get('download_custom_icon');
                 } else {
-                    $icon = $download->get('download_icon_type', 'icon-play');
+                    $icon = $download->get('download_icon_type', 'fa-solid fa-play');
                 }
 
                 $downloadImage = '<span class="' . $icon . '" title="' . $buttonText . '" style="font-size:' . $textSize . 'px;"></span>';
@@ -1291,6 +1293,7 @@ class Cwmmedia
                 . $db->quote(Factory::getApplication()->getLanguage()->getTag()) . ',' . $db->quote('*') . ')'
             )
             ->order($db->quoteName('ordering') . ' ASC');
+        $this->applyVisibilityChain($query, $db);
         $db->setQuery($query);
         $rows = $db->loadObjectList();
 
@@ -1364,6 +1367,7 @@ class Cwmmedia
                 . $db->quote(Factory::getApplication()->getLanguage()->getTag()) . ',' . $db->quote('*') . ')'
             )
             ->order($db->quoteName('ordering') . ' ASC');
+        $this->applyVisibilityChain($query, $db);
         $db->setQuery($query);
         $media = $db->loadObject();
 
@@ -1382,6 +1386,58 @@ class Cwmmedia
         }
 
         return false;
+    }
+
+    /**
+     * Restrict a media query to rows the current user may see.
+     *
+     * Requires the media file, its message and its series to be within the user's view levels,
+     * and the message and series to be inside their publish windows unless the user can edit.
+     * Media without a message and messages without a series stay visible. Expects the message
+     * joined as "s" and the series as "se".
+     *
+     * @param   DatabaseQuery      $query  Query to restrict
+     * @param   DatabaseInterface  $db     Database driver
+     *
+     * @return  void
+     *
+     * @throws \Exception
+     * @since   10.7.21
+     */
+    private function applyVisibilityChain(DatabaseQuery $query, DatabaseInterface $db): void
+    {
+        $user = Factory::getApplication()->getIdentity();
+
+        if (!$user->authorise('core.admin')) {
+            $groups = implode(',', array_map('intval', $user->getAuthorisedViewLevels()));
+
+            $query->where($db->quoteName('#__bsms_mediafiles.access') . ' IN (' . $groups . ')')
+                ->where('(' . $db->quoteName('s.id') . ' IS NULL OR ' . $db->quoteName('s.access') . ' IN (' . $groups . '))')
+                ->where('(' . $db->quoteName('se.id') . ' IS NULL OR ' . $db->quoteName('se.access') . ' IN (' . $groups . '))');
+        }
+
+        if ($user->authorise('core.edit.state', 'com_proclaim') || $user->authorise('core.edit', 'com_proclaim')) {
+            return;
+        }
+
+        $nullDate = $db->quote($db->getNullDate());
+        $nowDate  = $db->quote((new Date())->toSql());
+
+        $query->where('(' . $db->quoteName('s.id') . ' IS NULL OR ' . $db->quoteName('s.published') . ' IN (1, 2))')
+            ->where(
+                '(' . $db->quoteName('s.id') . ' IS NULL OR ('
+                . '(' . $db->quoteName('s.publish_up') . ' IS NULL OR ' . $db->quoteName('s.publish_up') . ' = ' . $nullDate
+                . ' OR ' . $db->quoteName('s.publish_up') . ' <= ' . $nowDate . ')'
+                . ' AND (' . $db->quoteName('s.publish_down') . ' IS NULL OR ' . $db->quoteName('s.publish_down') . ' = ' . $nullDate
+                . ' OR ' . $db->quoteName('s.publish_down') . ' >= ' . $nowDate . ')))'
+            )
+            ->where(
+                '(' . $db->quoteName('se.id') . ' IS NULL OR (' . $db->quoteName('se.published') . ' = 1'
+                . ' AND (' . $db->quoteName('se.publish_up') . ' IS NULL OR ' . $db->quoteName('se.publish_up') . ' = ' . $nullDate
+                . ' OR ' . $db->quoteName('se.publish_up') . ' <= ' . $nowDate . ')'
+                . ' AND (' . $db->quoteName('se.publish_down') . ' IS NULL OR ' . $db->quoteName('se.publish_down') . ' = ' . $nullDate
+                . ' OR ' . $db->quoteName('se.publish_down') . ' >= ' . $nowDate . ')))'
+            );
     }
 
     /**

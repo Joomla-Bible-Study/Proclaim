@@ -474,6 +474,11 @@ final class Proclaim extends Adapter implements SubscriberInterface
         // Translate the state. Messages should only be published if the series is published.
         $item->state = $this->translateState($item->state, $item->series_state);
 
+        // A message in a series is indexed at the more restrictive of the two levels, as on a series change.
+        if (!empty($item->series_id) && isset($item->series_access)) {
+            $item->access = max((int) $item->access, (int) $item->series_access);
+        }
+
         // Get taxonomies to display
         $taxonomies = $this->params->get('taxonomies', ['type', 'author', 'series', 'language', 'topic', 'scripter', 'location']);
 

@@ -333,6 +333,37 @@ class FailedImageSaveTest extends IntegrationTestCase
     }
 
     /**
+     * A thumbnail path posted with the form is never stored: the record keeps its own
+     * thumbnail, or has none, whatever the form sent.
+     *
+     * @param   string  $type  The record type
+     *
+     * @return  void
+     *
+     * @since   10.7.21
+     * @throws  \Exception
+     */
+    #[DataProvider('typeProvider')]
+    #[TestDox('$_dataName ignores a thumbnail path posted with the form')]
+    public function testAPostedThumbnailIsNeverStored(string $type): void
+    {
+        $stored    = $this->storedColumns($type, 'own');
+        $id        = $this->insertRecord($type, $stored);
+        $thumbnail = array_values(array_filter(
+            self::TYPES[$type]['columns'],
+            static fn (string $column): bool => str_contains($column, 'thumbnail')
+        ))[0];
+        $posted    = self::TYPES[$type]['folder'] . 'planted-thumb.jpg';
+
+        // No image, and a component image: the two saves that store the form's other fields as sent.
+        foreach (['', 'media/com_proclaim/images/cwm-test.png'] as $image) {
+            $this->save($type, $id, $image, $stored, [$thumbnail => $posted]);
+
+            $this->assertNotSame($posted, $this->columns($type, $id)[$thumbnail]);
+        }
+    }
+
+    /**
      * Save a record of the given type with an image, through its real model, and
      * return the messages the save added, by type. The hidden image fields carry the
      * record's stored values, as the edit form loads them.
@@ -341,13 +372,14 @@ class FailedImageSaveTest extends IntegrationTestCase
      * @param   int                    $id      The record's id, 0 for a new record
      * @param   string                 $image   The image to submit
      * @param   array<string, string>  $stored  The record's stored image columns, empty for a new record
+     * @param   array<string, string>  $extra   Further posted values, which replace the hidden fields'
      *
      * @return  array<string, string[]>  The messages the save added, by message type
      *
      * @since   10.7.16
      * @throws  \Exception
      */
-    private function save(string $type, int $id, string $image, array $stored = []): array
+    private function save(string $type, int $id, string $image, array $stored = [], array $extra = []): array
     {
         $title = 'Failed image test ' . bin2hex(random_bytes(4));
         $data  = ['id' => $id, self::TYPES[$type]['title'] => $title, 'image' => $image];
@@ -356,6 +388,8 @@ class FailedImageSaveTest extends IntegrationTestCase
         foreach (self::TYPES[$type]['hidden'] as $column) {
             $data[$column] = $stored[$column] ?? '';
         }
+
+        $data = array_merge($data, $extra);
 
         if ($id === 0) {
             $data['alias'] = '';

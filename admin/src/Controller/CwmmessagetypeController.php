@@ -101,6 +101,8 @@ class CwmmessagetypeController extends FormController
      */
     public function batch($model = null): bool
     {
+        $this->checkToken();
+
         // Preset the redirect
         $this->setRedirect(
             Route::_('index.php?option=com_proclaim&view=cwmmessagetypes' . $this->getRedirectToListAppend(), false)

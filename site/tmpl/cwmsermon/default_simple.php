@@ -36,7 +36,7 @@ use Joomla\CMS\Language\Text;
     <dt class="article-info-term visually-hidden"><?php echo Text::_('JBS_CMN_INFO'); ?></dt>
 
     <dd class="createdby" itemprop="author" itemscope="" itemtype="https://schema.org/Person">
-        <i class="icon-user icon-fw" aria-hidden="true"></i>
+        <i class="fa-solid fa-user fa-fw" aria-hidden="true"></i>
         <?php
         echo Text::_('JBS_CMN_TEACHER'); ?> <span itemprop="name"><?php
             echo $this->escape($this->item->teachername); ?></span></dd>
@@ -48,7 +48,7 @@ use Joomla\CMS\Language\Text;
         echo !empty($this->item->allScriptures) ? $this->item->allScriptures : $this->item->scripture1; ?>    </dd>
 
     <dd class="published">
-        <i class="icon-calendar icon-fw" aria-hidden="true"></i>
+        <i class="fa-solid fa-calendar fa-fw" aria-hidden="true"></i>
         <time datetime="2022-07-14T12:19:37-07:00" itemprop="datePublished">
             <?php
             echo Text::_('JBS_CMN_ITEM_PUBLISHED'); ?>: <?php

@@ -504,7 +504,7 @@
 
             if (Joomla.renderMessages) {
                 Joomla.renderMessages({
-                    success: [`Video "${title}" selected.`],
+                    success: [`Video "${this.escapeHtml(title)}" selected.`],
                 });
             }
         },
@@ -608,7 +608,7 @@
 
             if (Joomla.renderMessages) {
                 Joomla.renderMessages({
-                    success: [`Video "${videoTitle}" selected.`],
+                    success: [`Video "${this.escapeHtml(videoTitle)}" selected.`],
                 });
             }
         },
