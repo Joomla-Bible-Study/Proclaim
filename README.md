@@ -14,8 +14,8 @@ A Joomla 5+ component for managing and displaying Bible studies and sermons, dev
 
 | Branch        | Description                                                                      |
 |---------------|----------------------------------------------------------------------------------|
-| `development` | Proclaim 10: fixes and features for the next 10.x release. Pull requests go here. |
-| `11.0.0-dev`  | Proclaim 11, in development. It needs PHP 8.4 or later.                          |
+| `development` | Proclaim 10: bug fixes only, for the next 10.x release, until Proclaim 11 is released. |
+| `11.0.0-dev`  | Proclaim 11, in development: all new features and enhancements. It needs PHP 8.4 or later. |
 | `main`        | The latest stable release. Releases update it, so it takes no pull requests.    |
 
 ## Looking for an Installable Package?
@@ -129,8 +129,11 @@ See [Development Setup](https://github.com/Joomla-Bible-Study/Proclaim/wiki/Sett
 
 | Type of change | Target branch |
 |----------------|---------------|
-| **Bug fix, feature or enhancement** for Proclaim 10 | **[development](https://github.com/Joomla-Bible-Study/Proclaim/tree/development)** |
+| **Bug fix** for Proclaim 10 | **[development](https://github.com/Joomla-Bible-Study/Proclaim/tree/development)** |
+| **New feature or enhancement** | **[11.0.0-dev](https://github.com/Joomla-Bible-Study/Proclaim/tree/11.0.0-dev)** |
 | **A change only for Proclaim 11**, such as removing something 10.x still supports | **[11.0.0-dev](https://github.com/Joomla-Bible-Study/Proclaim/tree/11.0.0-dev)** |
+
+Until Proclaim 11 is released in full, Proclaim 10 gets bug fixes only, and all new features and enhancements go into Proclaim 11. Scripture changes (the CWM Scripture library and package) are the exception: they must keep working on both Proclaim 10 and Proclaim 11.
 
 Don't target `main`: releases update it. A fix merged to `development` ships in the next 10.x release and reaches `11.0.0-dev` through the regular sync. See [CONTRIBUTING.md](CONTRIBUTING.md) for epic branches.
 
