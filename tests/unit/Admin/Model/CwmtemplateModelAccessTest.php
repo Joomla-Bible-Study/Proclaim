@@ -21,7 +21,7 @@ use Joomla\CMS\User\User;
  * A template has no access field on its form, so the table's column default of
  * 0, which is no view level, must not be what gets stored.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmtemplateModelAccessTest extends ProclaimTestCase
 {
@@ -29,7 +29,7 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      * The application Factory held before the test.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $previousApp = null;
 
@@ -37,7 +37,7 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      * Permissions the stub user holds.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private array $granted = [];
 
@@ -46,7 +46,7 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function setUp(): void
     {
@@ -72,7 +72,7 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -89,7 +89,7 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      *
      * @return  \stdClass  The prepared row
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function prepare(int $access, int $id = 0): \stdClass
     {
@@ -106,7 +106,7 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testZeroAccessIsStoredAsPublic(): void
     {
@@ -118,7 +118,7 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testNewTemplateWithoutEditStateIsUnpublished(): void
     {
@@ -130,7 +130,7 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testEditStateKeepsTemplatePublished(): void
     {
@@ -148,7 +148,7 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testRealAccessLevelIsKept(): void
     {
@@ -160,7 +160,7 @@ class CwmtemplateModelAccessTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testDefaultTemplateGuardIgnoresAbsentPublishedValue(): void
     {

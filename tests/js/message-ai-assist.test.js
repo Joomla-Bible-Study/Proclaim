@@ -175,7 +175,7 @@ describe('message-ai-assist', () => {
         /**
          * Generated markup keeps its formatting tags but loses anything active.
          *
-         * @since __DEPLOY_VERSION__
+         * @since 10.7.21
          */
         test('shows generated previews with an allow-list of tags only', async () => {
             global.fetch = fn(() =>

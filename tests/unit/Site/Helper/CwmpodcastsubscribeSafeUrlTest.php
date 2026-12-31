@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * A subscribe link is a feed or listing address; a script-running scheme in it
  * is dropped, and a relative address stays.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmpodcastsubscribeSafeUrlTest extends ProclaimTestCase
 {
@@ -29,7 +29,7 @@ class CwmpodcastsubscribeSafeUrlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function setUp(): void
     {
@@ -43,7 +43,7 @@ class CwmpodcastsubscribeSafeUrlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -57,7 +57,7 @@ class CwmpodcastsubscribeSafeUrlTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, string}>  Stored target, kept target
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function targets(): array
     {
@@ -90,7 +90,7 @@ class CwmpodcastsubscribeSafeUrlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('targets')]
     public function testSafeUrlKeepsOnlyAllowedSchemes(string $stored, string $expected): void
@@ -103,7 +103,7 @@ class CwmpodcastsubscribeSafeUrlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testPlatformLinksSkipAScriptScheme(): void
     {
@@ -125,7 +125,7 @@ class CwmpodcastsubscribeSafeUrlTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testAlternateLinkSkipsAScriptScheme(): void
     {

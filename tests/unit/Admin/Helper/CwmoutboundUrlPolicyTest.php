@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * server may contact. Every case uses an IP literal, so no test needs DNS or
  * a network.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 #[CoversClass(CwmoutboundUrlPolicy::class)]
 class CwmoutboundUrlPolicyTest extends ProclaimTestCase
@@ -31,7 +31,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  iterable<string, array{0: string}>  Each case: a URL, keyed by what makes it unsafe
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function refusedUrlProvider(): iterable
     {
@@ -63,7 +63,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('refusedUrlProvider')]
     public function testUnsafeUrlsAreRefused(string $url): void
@@ -76,7 +76,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testPublicIpv4IsAccepted(): void
     {
@@ -91,7 +91,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testPortDefaultsFollowTheScheme(): void
     {
@@ -104,7 +104,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testPublicIpv6IsAccepted(): void
     {
@@ -119,7 +119,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testIsPublicIp(): void
     {
@@ -133,7 +133,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testResolveLocation(): void
     {
@@ -153,7 +153,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testSafeHeadRefusesInternalAddress(): void
     {
@@ -166,7 +166,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  iterable<string, array{0: string, 1: string}>  Each case: repo-relative file and a fragment that must not appear
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function bypassProvider(): iterable
     {
@@ -182,7 +182,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('bypassProvider')]
     public function testCallersDoNotBypassThePolicy(string $relative, string $forbidden): void
@@ -198,7 +198,7 @@ class CwmoutboundUrlPolicyTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testFfprobeIsRestrictedForRemoteUrls(): void
     {

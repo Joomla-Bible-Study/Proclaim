@@ -28,7 +28,7 @@ use Joomla\Database\DatabaseInterface;
  * own dates. Downloads, streams, feeds and suggestion lists apply the same rule
  * through this class so the paths cannot disagree about what is published.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 abstract class CwmpublishHelper
 {
@@ -43,7 +43,7 @@ abstract class CwmpublishHelper
      *
      * @return  string  A bracketed condition
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function windowSql(DatabaseInterface $db, string $alias, ?string $now = null): string
     {
@@ -72,7 +72,7 @@ abstract class CwmpublishHelper
      *
      * @return  string  A bracketed condition
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function messageSql(
         DatabaseInterface $db,
@@ -113,7 +113,7 @@ abstract class CwmpublishHelper
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function seesScheduled(?User $user = null): bool
     {

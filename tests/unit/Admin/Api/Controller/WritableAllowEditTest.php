@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * `com_proclaim.sermon.N`, `com_proclaim.medium.N` and `com_proclaim.series.N`;
  * the component's assets are `message`, `mediafile` and `serie`.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class WritableAllowEditTest extends ProclaimTestCase
 {
@@ -36,7 +36,7 @@ class WritableAllowEditTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: class-string, 1: string}>  Controller class and the asset section it must use
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function controllerProvider(): array
     {
@@ -57,7 +57,7 @@ class WritableAllowEditTest extends ProclaimTestCase
      *
      * @return  object  The controller
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function makeController(string $class, User $user, ?int $ownerId = null): object
     {
@@ -71,7 +71,7 @@ class WritableAllowEditTest extends ProclaimTestCase
              * Stored owner.
              *
              * @var    int|null
-             * @since  __DEPLOY_VERSION__
+             * @since  10.7.21
              */
             public ?int $created_by;
 
@@ -82,7 +82,7 @@ class WritableAllowEditTest extends ProclaimTestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function __construct(?int $owner)
             {
@@ -94,7 +94,7 @@ class WritableAllowEditTest extends ProclaimTestCase
              *
              * @return  bool  True, the field exists
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function hasField(): bool
             {
@@ -106,7 +106,7 @@ class WritableAllowEditTest extends ProclaimTestCase
              *
              * @return  bool  True, the record loads
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function load(): bool
             {
@@ -133,7 +133,7 @@ class WritableAllowEditTest extends ProclaimTestCase
      *
      * @return  User  The user
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function userWith(array $grants, int $id = 5): User
     {
@@ -154,7 +154,7 @@ class WritableAllowEditTest extends ProclaimTestCase
      *
      * @return  bool  The answer
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function allowEdit(object $controller, int $id): bool
     {
@@ -171,7 +171,7 @@ class WritableAllowEditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('controllerProvider')]
     public function testGrantOnTheRecordAssetAllowsEdit(string $class, string $section): void
@@ -192,7 +192,7 @@ class WritableAllowEditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('controllerProvider')]
     public function testGrantOnTheGuessedAssetIsIgnored(string $class, string $section): void
@@ -217,7 +217,7 @@ class WritableAllowEditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('controllerProvider')]
     public function testEditOwnAllowsOnlyTheOwner(string $class, string $section): void
@@ -236,7 +236,7 @@ class WritableAllowEditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testAccessLevelNeedsEditPermission(): void
     {
@@ -255,7 +255,7 @@ class WritableAllowEditTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testApiPermissionIsRequired(): void
     {

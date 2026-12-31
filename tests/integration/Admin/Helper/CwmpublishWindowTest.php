@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  *
  * Exercised against the real database inside a transaction that is rolled back.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 #[CoversClass(CwmpublishHelper::class)]
 class CwmpublishWindowTest extends IntegrationTestCase
@@ -34,7 +34,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      * Factory::$language as it was before silenceDateLanguageWarnings() replaced it.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $previousFactoryLanguage = null;
 
@@ -42,7 +42,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private ?DatabaseDriver $db = null;
 
@@ -51,7 +51,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function setUp(): void
     {
@@ -73,7 +73,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -98,7 +98,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  int  The new row's id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function insert(string $table, array $row): int
     {
@@ -115,7 +115,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  int  The media file's id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function makeChain(array $state = []): int
     {
@@ -172,7 +172,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  bool  Whether a guest can reach the media file
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function reachable(int $mediaId): bool
     {
@@ -187,7 +187,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  bool  Whether the media file passes the publish rule
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function passes(int $mediaId, bool $dates): bool
     {
@@ -207,7 +207,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('A published message with no publish dates is reachable, in or out of a series')]
     public function testOrdinaryChainIsServed(): void
@@ -221,7 +221,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('A message or series outside its publish dates is refused')]
     public function testOutsideTheDatesIsRefused(): void
@@ -240,7 +240,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('A message inside its publish dates is reachable')]
     public function testInsideTheDatesIsServed(): void
@@ -260,7 +260,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('Without the dates a scheduled message passes, an unpublished one does not')]
     public function testDatesCanBeSkippedButNotTheState(): void
@@ -278,7 +278,7 @@ class CwmpublishWindowTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('A media file with no message is not filtered out when allowed')]
     public function testMediaWithoutMessagePasses(): void

@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Tests that CSV cells starting with a formula character are neutralised.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmcsvHelperTest extends ProclaimTestCase
 {
@@ -28,7 +28,7 @@ class CwmcsvHelperTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  Cells that must be prefixed.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function formulaProvider(): array
     {
@@ -50,7 +50,7 @@ class CwmcsvHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('formulaProvider')]
     public function testFormulaCellIsPrefixed(string $value): void
@@ -63,7 +63,7 @@ class CwmcsvHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testNumbersAndTextAreUnchanged(): void
     {
@@ -83,7 +83,7 @@ class CwmcsvHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     public function testAnalyticsExportUsesTheHelper(): void

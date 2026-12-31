@@ -27,7 +27,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
  * connection to it and give DNS no second chance to answer differently.
  *
  * @package  Proclaim.Admin
- * @since    __DEPLOY_VERSION__
+ * @since    10.7.21
  * */
 final class CwmoutboundUrlPolicy
 {
@@ -35,7 +35,7 @@ final class CwmoutboundUrlPolicy
      * Largest number of redirect hops safeHead() will follow.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     public const MAX_REDIRECTS = 3;
 
@@ -45,7 +45,7 @@ final class CwmoutboundUrlPolicy
      *
      * @return  array<int, array{0: string, 1: int}>  Each entry: address text and prefix length
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function extraBlockedRanges(): array
     {
@@ -64,7 +64,7 @@ final class CwmoutboundUrlPolicy
      *
      * @return  ?array{host: string, ip: string, port: int, scheme: string}  Details to pin the request to, or null when the URL must not be fetched
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function check(string $url): ?array
     {
@@ -107,7 +107,7 @@ final class CwmoutboundUrlPolicy
      *
      * @return  bool  True when the address may be contacted
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function isPublicIp(string $ip): bool
     {
@@ -139,7 +139,7 @@ final class CwmoutboundUrlPolicy
      *
      * @return  ?string  The address to connect to, or null when the host is unresolvable or has any non-public address
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function resolvePublicIp(string $host): ?string
     {
@@ -188,7 +188,7 @@ final class CwmoutboundUrlPolicy
      *
      * @return  bool  True when the first $bits bits match
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function inPrefix(string $address, string $base, int $bits): bool
     {
@@ -217,7 +217,7 @@ final class CwmoutboundUrlPolicy
      *
      * @return  ?string  Absolute http or https URL, or null when it cannot be built
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function resolveLocation(string $base, string $location): ?string
     {
@@ -262,7 +262,7 @@ final class CwmoutboundUrlPolicy
      *
      * @return  ?array{status: int, headers: array<string,string>, url: string}  Final status, lowercase-named response headers and the URL that answered; null when a hop is refused, the chain is too long or the transfer fails
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function safeHead(string $url, int $timeout = 10, array $headers = []): ?array
     {

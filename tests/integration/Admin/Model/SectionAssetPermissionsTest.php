@@ -36,7 +36,7 @@ use PHPUnit\Framework\Attributes\Test;
  *
  * Each test seeds records and a Manager inside a transaction it rolls back.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 #[CoversTrait(CampusScopedModelTrait::class)]
 class SectionAssetPermissionsTest extends IntegrationTestCase
@@ -45,7 +45,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private DatabaseDriver $db;
 
@@ -53,7 +53,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      * The application identity setUp() replaced.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $savedIdentity = null;
 
@@ -61,7 +61,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      * The plugin list setUp() emptied, so a state change loads no plugins.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $savedPlugins = null;
 
@@ -69,7 +69,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      * A view level the acting Manager holds.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private int $level = 0;
 
@@ -78,7 +78,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -124,7 +124,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -151,7 +151,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -183,7 +183,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -218,7 +218,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -249,7 +249,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -278,7 +278,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -305,7 +305,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  array<string, array{model: string, table: string, delete: bool}>  The entities, by section name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function kinds(): array
     {
@@ -324,7 +324,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function denyOnAsset(int $assetId, string $action): void
     {
@@ -346,7 +346,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  int  The asset id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function assetFor(string $kind, int $id, string $action): int
     {
@@ -378,7 +378,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  AdminModel  The named admin model
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function model(string $name): AdminModel
@@ -402,7 +402,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function actAsManager(): void
@@ -436,7 +436,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  int  The new row's id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function insert(string $table, array $row): int
     {
@@ -459,7 +459,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  int  The id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function record(string $kind, int $published): int
     {
@@ -493,7 +493,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  int  The record's published state
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function state(string $kind, int $id): int
     {
@@ -513,7 +513,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  bool  Whether the row still exists
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function exists(string $kind, int $id): bool
     {
@@ -528,7 +528,7 @@ class SectionAssetPermissionsTest extends IntegrationTestCase
      *
      * @return  int  The row count
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function rows(string $table, int $id): int
     {

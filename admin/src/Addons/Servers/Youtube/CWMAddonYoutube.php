@@ -2522,7 +2522,7 @@ class CWMAddonYoutube extends CWMAddon
      *
      * @return  bool  True when Google accepted the revocation
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function revokeOAuthToken(int $serverId, string $refreshToken): bool
     {
@@ -2545,7 +2545,7 @@ class CWMAddonYoutube extends CWMAddon
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function clearOAuthParams(Registry $params): void
     {

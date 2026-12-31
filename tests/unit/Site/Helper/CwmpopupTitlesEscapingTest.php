@@ -19,7 +19,7 @@ use Joomla\Registry\Registry;
  * The popup header and footer are a template with message values placed in it.
  * The template is markup an administrator wrote; the values are text.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmpopupTitlesEscapingTest extends ProclaimTestCase
 {
@@ -28,7 +28,7 @@ class CwmpopupTitlesEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     public function testMessageValuesInTheTemplateAreEscaped(): void

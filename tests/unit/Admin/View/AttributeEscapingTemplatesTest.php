@@ -17,7 +17,7 @@ use CWM\Component\Proclaim\Tests\ProclaimTestCase;
  * The topic edit page and the quick-icon module print stored text into
  * attributes, so each value is escaped with quotes included.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class AttributeEscapingTemplatesTest extends ProclaimTestCase
 {
@@ -26,7 +26,7 @@ class AttributeEscapingTemplatesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testTopicEditEscapesTheTranslatedText(): void
     {
@@ -41,7 +41,7 @@ class AttributeEscapingTemplatesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testQuickIconModuleEscapesItsTitle(): void
     {

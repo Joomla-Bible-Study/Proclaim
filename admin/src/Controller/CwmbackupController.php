@@ -1349,7 +1349,7 @@ class CwmbackupController extends BaseController
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function isValidExportId(string $exportId): bool
     {
@@ -1364,7 +1364,7 @@ class CwmbackupController extends BaseController
      *
      * @return  int  How many files were removed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function sweepStaleScratchFiles(string $tmpPath, int $maxAge = 3600): int
     {

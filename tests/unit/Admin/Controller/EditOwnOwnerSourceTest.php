@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * form, and the stored id and the user's id are compared as integers because
  * the database hands ids back as strings.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class EditOwnOwnerSourceTest extends ProclaimTestCase
 {
@@ -31,7 +31,7 @@ class EditOwnOwnerSourceTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: class-string}>  Controller class, keyed by side
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function controllerProvider(): array
     {
@@ -48,7 +48,7 @@ class EditOwnOwnerSourceTest extends ProclaimTestCase
      *
      * @return  string  The method's source
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function allowEditBody(string $class): string
     {
@@ -65,7 +65,7 @@ class EditOwnOwnerSourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('controllerProvider')]
     public function testPostedOwnerIsNotTrusted(string $class): void
@@ -80,7 +80,7 @@ class EditOwnOwnerSourceTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('controllerProvider')]
     public function testOwnerComparisonIsNumeric(string $class): void

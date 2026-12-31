@@ -11,7 +11,7 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  * @link       https://www.christianwebministries.org
  *
- * @since __DEPLOY_VERSION__
+ * @since 10.7.21
  */
 
 namespace CWM\Component\Proclaim\Tests\Repo;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\TestDox;
 /**
  * Each batch() override in admin/src/Controller starts with checkToken().
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class BatchRequiresTokenTest extends ProclaimTestCase
 {
@@ -30,7 +30,7 @@ class BatchRequiresTokenTest extends ProclaimTestCase
      * Controllers whose batch() is not covered by this test.
      *
      * @var    string[]
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.21
      */
     private const EXEMPT = [];
 
@@ -39,7 +39,7 @@ class BatchRequiresTokenTest extends ProclaimTestCase
      *
      * @return  array<string, string>  Controller file name mapped to the text of its batch() body.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function batchBodies(): array
     {
@@ -63,7 +63,7 @@ class BatchRequiresTokenTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('Every batch() override verifies the form token before doing anything else')]
     public function testBatchChecksTokenFirst(): void
@@ -88,7 +88,7 @@ class BatchRequiresTokenTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('The scan finds the batch() overrides')]
     public function testScanIsNotVacuous(): void

@@ -377,7 +377,7 @@ class ColorPickerField extends FormField
      *
      * @return  string  A CSS color value
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function safeCssColor(string $value): string
     {

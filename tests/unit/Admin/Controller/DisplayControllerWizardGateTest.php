@@ -18,7 +18,7 @@ use CWM\Component\Proclaim\Tests\ProclaimTestCase;
  * The wizard layout renders the message form just as the edit layout does, so
  * the permission and held-record checks that guard `edit` guard it too.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class DisplayControllerWizardGateTest extends ProclaimTestCase
 {
@@ -27,7 +27,7 @@ class DisplayControllerWizardGateTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testWizardLayoutIsGated(): void
     {

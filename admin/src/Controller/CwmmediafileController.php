@@ -870,7 +870,7 @@ class CwmmediafileController extends FormController
      * @return  void
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function denyCaptionRequest(): void
     {

@@ -125,7 +125,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testRefusesABaseFolder(): void
     {
@@ -139,7 +139,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testRefusesFoldersThatAreNotTheRecordsOwn(): void
     {
@@ -156,7 +156,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testDeletesTheRecordsOwnFolder(): void
     {
@@ -179,7 +179,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testLeavesTheBaseAndOtherFoldersAlone(): void
     {
@@ -204,7 +204,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testRefusesALinkToAnotherFolder(): void
     {
@@ -221,7 +221,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
      * Folders the test made, removed in tearDown().
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private array $tempDirs = [];
 
@@ -230,7 +230,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
      *
      * @return  string  The folder's real path
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function makeBase(): string
     {
@@ -246,7 +246,7 @@ class CwmthumbnailDeleteFolderTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {

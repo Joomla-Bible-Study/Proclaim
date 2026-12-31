@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * else, and never over a file that is already there. Every test builds its
  * own site root under the system temp folder.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmuploadscriptContainmentTest extends ProclaimTestCase
 {
@@ -29,7 +29,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      * The temporary folder holding the fake site and a sibling outside it.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private string $base = '';
 
@@ -37,7 +37,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      * The fake site root.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private string $site = '';
 
@@ -46,7 +46,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function setUp(): void
     {
@@ -64,7 +64,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -89,7 +89,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  The subfolder as a request would carry it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function escapingSubfolders(): array
     {
@@ -113,7 +113,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('escapingSubfolders')]
     public function testEscapingSubfolderIsRefused(string $subfolder): void
@@ -133,7 +133,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testEmptyUploadFolderIsRefused(): void
     {
@@ -147,7 +147,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testUploadFolderWithParentSegmentIsRefused(): void
     {
@@ -161,7 +161,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testFileLandsInTheUploadFolder(): void
     {
@@ -175,7 +175,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testMissingSubfolderIsCreatedInsideTheUploadFolder(): void
     {
@@ -190,7 +190,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testExistingFileIsNotOverwritten(): void
     {
@@ -208,7 +208,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testDanglingLinkIsNotFollowed(): void
     {
@@ -224,7 +224,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testSubfolderLinkedOutsideIsRefused(): void
     {
@@ -240,7 +240,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testUploadFolderLinkedOutsideTheSiteIsRefused(): void
     {
@@ -256,7 +256,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testCodeAndPrivateFoldersAreRefused(): void
     {
@@ -275,7 +275,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testFileNameCannotCarryAFolder(): void
     {
@@ -289,7 +289,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testNoServerIsRefused(): void
     {
@@ -304,7 +304,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testUploadFolderIsReadFromTheServerRecord(): void
     {
@@ -319,7 +319,7 @@ class CwmuploadscriptContainmentTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testUploadHandlerRequiresTheMediaFilePermission(): void
     {

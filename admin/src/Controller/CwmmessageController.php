@@ -477,7 +477,7 @@ class CwmmessageController extends FormController
      *
      * @return  bool  True when the media file exists and the user may edit it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function mayEditMediaFile(int $mediaFileId): bool

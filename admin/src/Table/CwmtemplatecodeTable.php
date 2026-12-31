@@ -430,7 +430,7 @@ class CwmtemplatecodeTable extends Table
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function userMayWriteCode(?User $user): bool
     {
@@ -447,7 +447,7 @@ class CwmtemplatecodeTable extends Table
      * @return  bool
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function contextMayWriteCode(): bool
     {

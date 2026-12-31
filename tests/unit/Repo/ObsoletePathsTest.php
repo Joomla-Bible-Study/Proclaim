@@ -222,7 +222,7 @@ class ObsoletePathsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('Files shipped by 10.0.x and dropped since are scheduled for deletion')]
     public function testFilesDroppedAfterTenZeroAreScheduled(): void

@@ -34,7 +34,7 @@ class Cwmpodcastsubscribe
      * URL schemes a subscribe link may use
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     public const ALLOWED_URL_SCHEMES = ['http', 'https', 'itpc', 'pcast', 'podcast', 'podcasts', 'feed'];
 
@@ -168,7 +168,7 @@ class Cwmpodcastsubscribe
      *
      * @return  string  The trimmed URL, or an empty string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function safeUrl(string $url): string
     {

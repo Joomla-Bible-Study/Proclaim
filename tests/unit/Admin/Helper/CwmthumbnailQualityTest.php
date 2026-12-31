@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * The encode quality Proclaim passes to Image::toFile() for thumbnails and WebP
  * copies, and that every call in the image helpers passes it.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 #[CoversClass(Cwmthumbnail::class)]
 class CwmthumbnailQualityTest extends ProclaimTestCase
@@ -29,7 +29,7 @@ class CwmthumbnailQualityTest extends ProclaimTestCase
      * Source files that write images with Image::toFile(), relative to the repo root.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private const array IMAGE_WRITERS = [
         'admin/src/Helper/Cwmthumbnail.php',
@@ -41,7 +41,7 @@ class CwmthumbnailQualityTest extends ProclaimTestCase
      *
      * @return  array<string, array{int, array<string, int>}>  Type constant and expected options.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function typeProvider(): array
     {
@@ -62,7 +62,7 @@ class CwmthumbnailQualityTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('typeProvider')]
     public function testEncodeOptionsForType(int $type, array $expected): void
@@ -75,7 +75,7 @@ class CwmthumbnailQualityTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testQualityConstantValues(): void
     {
@@ -90,7 +90,7 @@ class CwmthumbnailQualityTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testEveryToFileCallPassesEncodeOptions(): void
     {

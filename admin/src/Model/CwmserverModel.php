@@ -47,7 +47,7 @@ class CwmserverModel extends AdminModel
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function assetSection(): string
     {
@@ -302,7 +302,7 @@ class CwmserverModel extends AdminModel
      * Suffix of the param name that carries a secret's Clear tick.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     public const SECRET_CLEAR_SUFFIX = '_clear';
 
@@ -313,7 +313,7 @@ class CwmserverModel extends AdminModel
      *
      * @return  string[]
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function getSecretParamKeys(string $type): array
     {
@@ -346,7 +346,7 @@ class CwmserverModel extends AdminModel
      *
      * @return  array  The data with blank secret params restored from the stored record.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function keepStoredSecrets(array $data): array
     {

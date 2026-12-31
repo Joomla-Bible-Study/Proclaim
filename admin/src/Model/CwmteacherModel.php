@@ -50,7 +50,7 @@ class CwmteacherModel extends AdminModel
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function assetSection(): string
     {

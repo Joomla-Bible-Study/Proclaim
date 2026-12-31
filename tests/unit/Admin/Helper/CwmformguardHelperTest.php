@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * The form guard drops the fields a user's permissions do not cover from the
  * submitted data, so a hand-built request cannot set them.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmformguardHelperTest extends ProclaimTestCase
 {
@@ -34,7 +34,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  Form  The form
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function makeForm(string $stateField = 'published'): Form
     {
@@ -58,7 +58,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  User  The user
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function userWith(array $granted): User
     {
@@ -77,7 +77,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  array  The data
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function submit(Form $form): array
     {
@@ -89,7 +89,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testPublishedIsDroppedWithoutEditState(): void
     {
@@ -107,7 +107,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testStateNamedFieldIsDroppedWithoutEditState(): void
     {
@@ -122,7 +122,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testPublishedIsKeptWithEditState(): void
     {
@@ -137,7 +137,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testAccessAndOwnerAreDroppedWithoutPermission(): void
     {
@@ -156,7 +156,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testRequestWithoutAnIdUsesTheComponent(): void
     {
@@ -168,7 +168,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
              *
              * @param   User  $user  The user the form filters run as.
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function __construct(private User $user)
             {
@@ -179,7 +179,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
              *
              * @return  User  The user
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function getIdentity(): User
             {
@@ -191,7 +191,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
              *
              * @return  Input  The empty input
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function getInput(): Input
             {
@@ -218,7 +218,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testEditorKeepsAccessButNotOwner(): void
     {
@@ -236,7 +236,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testAdministratorKeepsEverything(): void
     {
@@ -258,7 +258,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testMissingFieldsAreSkipped(): void
     {
@@ -278,7 +278,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  User  A user that is not a guest
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function memberWith(array $granted): User
     {
@@ -293,7 +293,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testNewRecordWithoutEditStateIsUnpublished(): void
     {
@@ -309,7 +309,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testNewRecordWithEditStateStaysPublished(): void
     {
@@ -325,7 +325,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testExistingRecordKeepsItsState(): void
     {
@@ -343,7 +343,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('modelProvider')]
     public function testModelHoldsNewRecords(string $class): void
@@ -360,7 +360,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  The model class name, keyed by entity
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function modelProvider(): array
     {
@@ -384,7 +384,7 @@ class CwmformguardHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('modelProvider')]
     public function testModelFormIsGuarded(string $class): void

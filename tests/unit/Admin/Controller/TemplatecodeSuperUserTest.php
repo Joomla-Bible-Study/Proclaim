@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * create and edit actions, as an editor role does, still may not add, change,
  * delete, publish or store it. Only `core.admin` on the component may.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class TemplatecodeSuperUserTest extends ProclaimTestCase
 {
@@ -35,7 +35,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      * The application the test replaced.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $savedApplication = null;
 
@@ -43,7 +43,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      * The language the test replaced.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $savedLanguage = null;
 
@@ -51,7 +51,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      * Messages the stand-in application was asked to queue.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private array $messages = [];
 
@@ -60,7 +60,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function setUp(): void
     {
@@ -76,7 +76,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -94,7 +94,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @return  User  A stand-in user with the chosen `core.admin` answer
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function user(bool $admin): User
     {
@@ -113,7 +113,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function asWebUser(User $user): void
     {
@@ -136,7 +136,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('adding template code needs core.admin, not the section create action')]
     public function testAddingNeedsCoreAdmin(): void
@@ -155,7 +155,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('editing template code needs core.admin')]
     public function testEditingNeedsCoreAdmin(): void
@@ -171,7 +171,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('deleting and publishing template code need core.admin')]
     public function testDeletingAndPublishingNeedCoreAdmin(): void
@@ -193,7 +193,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('the table store refuses a web user who is not a Super User')]
     public function testTheTableRefusesANonAdminWebContext(): void
@@ -214,7 +214,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('the console context may write template code')]
     public function testTheConsoleIsTrusted(): void
@@ -229,7 +229,7 @@ class TemplatecodeSuperUserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('no user is no permission')]
     public function testNoUserIsRefused(): void

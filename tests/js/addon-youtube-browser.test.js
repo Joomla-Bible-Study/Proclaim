@@ -74,7 +74,7 @@ describe('addon-youtube-browser.es6.js', () => {
         /**
          * A video title built to break out of an attribute must stay text.
          *
-         * @since __DEPLOY_VERSION__
+         * @since 10.7.21
          */
         test('renders a hostile video title as text, not markup', () => {
             const browser = window.Proclaim.YoutubeBrowser;
@@ -100,7 +100,7 @@ describe('addon-youtube-browser.es6.js', () => {
         /**
          * Only http(s) thumbnails reach the image source.
          *
-         * @since __DEPLOY_VERSION__
+         * @since 10.7.21
          */
         test('drops a thumbnail that is not an http(s) URL', () => {
             const browser = window.Proclaim.YoutubeBrowser;

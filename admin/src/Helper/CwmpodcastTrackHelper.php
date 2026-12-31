@@ -82,7 +82,7 @@ class CwmpodcastTrackHelper
      *
      * @var string
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.21
      */
     private const string CLIENT_HASH_CONTEXT = 'proclaim:podcast:client';
 

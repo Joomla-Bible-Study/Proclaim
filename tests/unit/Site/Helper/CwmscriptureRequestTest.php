@@ -25,7 +25,7 @@ use Joomla\Registry\Registry;
  * The public passage endpoint answers only a reference that parses, rebuilt in
  * canonical form, in a version the site serves.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmscriptureRequestTest extends ProclaimTestCase
 {
@@ -34,7 +34,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @var    mixed
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $savedMetadata = null;
 
@@ -44,7 +44,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function setUp(): void
     {
@@ -64,7 +64,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -80,7 +80,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @return  Registry  The params
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function params(string $default = 'kjv'): Registry
     {
@@ -94,7 +94,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @return  DatabaseInterface  The database double
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function catalog(array $catalog): DatabaseInterface
     {
@@ -129,7 +129,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testReferenceIsRebuiltFromItsParse(): void
     {
@@ -150,7 +150,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testNonReferencesAndLongReferencesAreRefused(): void
     {
@@ -170,7 +170,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testMalformedVersionIsRefused(): void
     {
@@ -184,7 +184,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testVersionMustBeTheDefaultOrInTheCatalog(): void
     {
@@ -201,7 +201,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testUnreadableCatalogFailsClosed(): void
     {
@@ -218,7 +218,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     public function testEndpointChecksTheRequestBeforeTheLookup(): void

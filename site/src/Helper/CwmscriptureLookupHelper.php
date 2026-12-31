@@ -36,7 +36,7 @@ class CwmscriptureLookupHelper
      * The longest reference, in characters, a request may carry.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     public const MAX_REFERENCE_LENGTH = 100;
 
@@ -44,7 +44,7 @@ class CwmscriptureLookupHelper
      * What a Bible version abbreviation looks like.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private const VERSION_PATTERN = '/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,31}$/u';
 
@@ -62,7 +62,7 @@ class CwmscriptureLookupHelper
      *
      * @return  string|null  The canonical, "+" separated reference, or null when the request is refused
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function canonicalRequest(string $reference, string $version, Registry $scriptureParams): ?string
     {
@@ -102,7 +102,7 @@ class CwmscriptureLookupHelper
      *
      * @return  array  Response payload, in the shape of an unavailable passage
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function refusedReply(string $version): array
     {
@@ -128,7 +128,7 @@ class CwmscriptureLookupHelper
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function servesVersion(string $version, Registry $scriptureParams, ?DatabaseInterface $db = null): bool
     {

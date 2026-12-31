@@ -56,7 +56,7 @@ class CwmmediafileModel extends AdminModel
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function assetSection(): string
     {
@@ -189,7 +189,7 @@ class CwmmediafileModel extends AdminModel
      *
      * @return  bool  True when the server is allowed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function mayUseServer(int $recordId, int $serverId): bool
     {

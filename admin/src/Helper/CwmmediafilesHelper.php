@@ -43,7 +43,7 @@ class CwmmediafilesHelper
      *
      * @return  int[]  The ids the user may delete
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function deletableIds(DatabaseInterface $db, User $user, string $section, array $ids): array
     {

@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * The caption upload and caption generation tasks must check the user's
  * permissions after the token check and before any file or database work.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmmediafileCaptionAuthTest extends ProclaimTestCase
 {
@@ -28,7 +28,7 @@ class CwmmediafileCaptionAuthTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string, 1: string}>  Task name, then the expected check
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function captionTaskProvider(): array
     {
@@ -45,7 +45,7 @@ class CwmmediafileCaptionAuthTest extends ProclaimTestCase
      *
      * @return  string  The method's source
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     private function body(string $method): string
@@ -65,7 +65,7 @@ class CwmmediafileCaptionAuthTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[DataProvider('captionTaskProvider')]
@@ -89,7 +89,7 @@ class CwmmediafileCaptionAuthTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     public function testDenialSendsForbiddenStatus(): void

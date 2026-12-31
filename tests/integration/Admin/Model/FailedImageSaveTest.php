@@ -340,7 +340,7 @@ class FailedImageSaveTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[DataProvider('typeProvider')]

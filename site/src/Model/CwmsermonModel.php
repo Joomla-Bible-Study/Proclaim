@@ -396,7 +396,7 @@ class CwmsermonModel extends FormModel
      *
      * @return  int  The template id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function getCommentTemplateId(): int
     {
@@ -445,7 +445,7 @@ class CwmsermonModel extends FormModel
      *
      * @return  Registry[]  One or two parameter sets, the resolved template first
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     public function getCommentParamSets(): array
@@ -498,7 +498,7 @@ class CwmsermonModel extends FormModel
      *
      * @return  array{full_name: string, user_email: string, comment_text: string, language: string}
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     public function getSubmittedComment(): array
@@ -529,7 +529,7 @@ class CwmsermonModel extends FormModel
      *
      * @return  string|null  A language key describing the refusal, or null when the comment may be posted
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     public function getCommentPostingError(int $studyId): ?string

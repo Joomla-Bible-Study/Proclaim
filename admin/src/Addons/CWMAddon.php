@@ -506,7 +506,7 @@ abstract class CWMAddon
      *
      * @return  bool  True when the user may
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected static function mayRunContentAction(User $user, int $serverId): bool
     {
