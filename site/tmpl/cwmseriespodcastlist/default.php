@@ -77,7 +77,7 @@ $imgAttribs = array_merge($this->attribs ?? [], ['loading' => 'lazy']);
                         );
                     else : ?>
                         <div class="cwm-no-image">
-                            <span class="icon-image" aria-hidden="true"></span>
+                            <span class="fa-solid fa-image" aria-hidden="true"></span>
                         </div>
                     <?php endif; ?>
                 </a>

@@ -513,6 +513,7 @@ p.popupfooter {
   justify-content: center;
   border-radius: 4px;
 }
+.cwm-no-image .fa-image,
 .cwm-no-image .icon-image {
   font-size: 48px;
   color: var(--color-gray-400, #ced4da);
