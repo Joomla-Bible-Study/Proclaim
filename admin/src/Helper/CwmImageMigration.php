@@ -1982,7 +1982,7 @@ class CwmImageMigration
 
                 try {
                     $image = new Image($file);
-                    $image->toFile($webpPath, IMAGETYPE_WEBP);
+                    $image->toFile($webpPath, IMAGETYPE_WEBP, Cwmthumbnail::encodeOptions(IMAGETYPE_WEBP));
 
                     // Verify the WebP file is a valid image
                     if (!is_file($webpPath) || filesize($webpPath) === 0) {
@@ -2183,19 +2183,19 @@ class CwmImageMigration
                 }
 
                 $thumbnail = $image->resize($thumbWidth, $thumbHeight, true, Image::SCALE_INSIDE);
-                $thumbnail->toFile($thumbPath, IMAGETYPE_JPEG);
+                $thumbnail->toFile($thumbPath, IMAGETYPE_JPEG, Cwmthumbnail::encodeOptions(IMAGETYPE_JPEG));
 
                 // Always regenerate WebP variants
                 if (\function_exists('imagewebp')) {
                     $webpThumbPath = $dir . '/thumb_' . $baseName . '.webp';
-                    $thumbnail->toFile($webpThumbPath, IMAGETYPE_WEBP);
+                    $thumbnail->toFile($webpThumbPath, IMAGETYPE_WEBP, Cwmthumbnail::encodeOptions(IMAGETYPE_WEBP));
 
                     $ext = strtolower(pathinfo($imagePath, PATHINFO_EXTENSION));
 
                     if ($ext !== 'webp') {
                         $webpOrigPath = $dir . '/' . $baseName . '.webp';
                         $fullImage    = new Image($imagePath);
-                        $fullImage->toFile($webpOrigPath, IMAGETYPE_WEBP);
+                        $fullImage->toFile($webpOrigPath, IMAGETYPE_WEBP, Cwmthumbnail::encodeOptions(IMAGETYPE_WEBP));
                     }
                 }
 
