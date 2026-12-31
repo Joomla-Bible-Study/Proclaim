@@ -61,8 +61,9 @@
         return;
     }
 
-    const token      = config.dataset.token || '';
-    const savedModel = config.dataset.savedModel || '';
+    const token         = config.dataset.token || '';
+    const savedModel    = config.dataset.savedModel || '';
+    const savedProvider = config.dataset.savedProvider || 'claude';
     const baseUrl    = 'index.php?option=com_proclaim&format=raw';
 
     /** Cache TTL: 1 hour in milliseconds */
@@ -139,6 +140,23 @@
     }
 
     /**
+     * Whether a key is available for the selected provider: one typed into the
+     * field, or the saved one, which the page never prints and the server only
+     * uses for the provider it was saved with.
+     *
+     * @returns {boolean}
+     */
+    function hasApiKey() {
+        if (getApiKey()) {
+            return true;
+        }
+
+        const saved = document.getElementById('jform_params_ai_api_key_saved');
+
+        return !!saved && saved.value === '1' && (providerSel.value || 'claude') === savedProvider;
+    }
+
+    /**
      * Replace the model <select> options with fetched models.
      *
      * @param {Array<{id: string, name: string}>} models
@@ -185,7 +203,7 @@
         const provider = providerSel.value || 'claude';
         const apiKey   = getApiKey();
 
-        if (!apiKey) {
+        if (!hasApiKey()) {
             if (statusEl) {
                 statusEl.textContent = (Joomla.Text._ && Joomla.Text._('JBS_CMN_AI_NO_API_KEY'))
                     || 'No API key configured.';
@@ -271,9 +289,9 @@
     }
 
     // Restore the model list on page load, from the cache or the API, whenever
-    // a key is set. "Provider Default" needs the list as much as a saved model
+    // a key is typed or saved. "Provider Default" needs the list as much as a saved model
     // does; restoring only for a saved model left the dropdown empty.
-    if (getApiKey()) {
+    if (hasApiKey()) {
         fetchModels(false);
     }
 

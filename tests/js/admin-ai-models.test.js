@@ -173,6 +173,63 @@ describe('admin-ai-models', () => {
         excludes(url, 'csrf123');
     });
 
+    describe('a saved key the page does not print', () => {
+        /**
+         * Build the DOM with an empty key field and the saved-key flag.
+         *
+         * @param   {string}  saved          '1' when a key is saved, '0' otherwise
+         * @param   {string}  provider       The provider selected in the form
+         * @param   {string}  savedProvider  The provider the key was saved with
+         *
+         * @returns {void}
+         */
+        function loadMasked(saved, provider = 'claude', savedProvider = 'claude') {
+            document.body.innerHTML = `
+                <div id="ai-models-config" data-token="csrf123" data-saved-model=""
+                     data-saved-provider="${savedProvider}"></div>
+                <select id="jform_params_ai_provider">
+                    <option value="claude"${provider === 'claude' ? ' selected' : ''}>Claude</option>
+                    <option value="openai"${provider === 'openai' ? ' selected' : ''}>OpenAI</option>
+                </select>
+                <select id="jform_params_ai_model"><option value="">Provider Default</option></select>
+                <input id="jform_params_ai_api_key" type="password" value="">
+                <input id="jform_params_ai_api_key_saved" type="hidden" value="${saved}">
+                <button id="btn-fetch-ai-models">Fetch</button>
+                <span id="ai-models-status"></span>
+            `;
+
+            isolateModules(() => {
+                require('../../build/media_source/js/admin-ai-models.es6.js');
+            });
+        }
+
+        test('the list is fetched on load, posting no key, so the server uses the saved one', async () => {
+            loadMasked('1');
+            await new Promise((resolve) => { setTimeout(resolve, 0); });
+
+            assert.strictEqual(fetchJson.mock.callCount(), 1);
+
+            const [, options] = fetchJson.mock.calls[0].arguments;
+
+            assert.strictEqual(options.body.get('api_key'), '');
+            assert.strictEqual(options.body.get('provider'), 'claude');
+        });
+
+        test('nothing is fetched for a provider the key was not saved with', async () => {
+            loadMasked('1', 'openai', 'claude');
+            await clickFetch();
+
+            assert.strictEqual(fetchJson.mock.callCount(), 0);
+        });
+
+        test('nothing is fetched when no key is saved or typed', async () => {
+            loadMasked('0');
+            await clickFetch();
+
+            assert.strictEqual(fetchJson.mock.callCount(), 0);
+        });
+    });
+
     describe('faith tradition suggestions', () => {
         /**
          * Build the tradition and sources fields, with the suggestions the
