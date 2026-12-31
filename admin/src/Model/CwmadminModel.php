@@ -173,7 +173,7 @@ class CwmadminModel extends AdminModel
      * stored value, and the `<name>_clear` tick empties it.
      *
      * @var  string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  11.0.0-beta4
      */
     public const MASKED_KEYS = [
         'ai_api_key',
@@ -192,7 +192,7 @@ class CwmadminModel extends AdminModel
      *
      * @return  array|bool  Array of filtered data if valid, false otherwise.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function validate($form, $data, $group = null): bool|array
     {
@@ -214,7 +214,7 @@ class CwmadminModel extends AdminModel
      *
      * @return  array  The filtered submission with the ticked markers, as `'1'`.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public static function carryClearMarkers(array $raw, array $validated): array
     {
@@ -237,7 +237,7 @@ class CwmadminModel extends AdminModel
      *
      * @return  string[]  The masked keys whose Clear tick was set.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public static function takeClearMarkers(array &$params): array
     {
@@ -268,7 +268,7 @@ class CwmadminModel extends AdminModel
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public static function resolveMaskedValue(mixed $submitted, mixed $stored, bool $clear): string
     {
@@ -293,7 +293,7 @@ class CwmadminModel extends AdminModel
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public static function storedAiKeyFor(array $submitted, ?Registry $stored): string
     {
@@ -422,7 +422,7 @@ class CwmadminModel extends AdminModel
      *
      * @return  Registry|null  Null when the row cannot be loaded.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     private function storedParams(array $data): ?Registry
     {
@@ -554,7 +554,7 @@ class CwmadminModel extends AdminModel
      *
      * @return  bool  Whether any plugin param was set.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public static function applyScriptureParams(Registry $params, Registry $pluginParams, array $clear = []): bool
     {

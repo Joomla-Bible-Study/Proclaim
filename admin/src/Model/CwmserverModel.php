@@ -346,7 +346,7 @@ class CwmserverModel extends AdminModel
      *
      * @return  array|bool  The validated data, or false when it is invalid
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function validate($form, $data, $group = null)
     {
@@ -371,7 +371,7 @@ class CwmserverModel extends AdminModel
      *
      * @return  array  The filtered submission with the ticked markers set to '1'
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public static function carryClearMarkers(array $raw, array $validated, array $secrets): array
     {
