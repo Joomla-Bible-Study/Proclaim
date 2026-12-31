@@ -15,6 +15,7 @@ use CWM\Component\Proclaim\Site\Controller\CwmscriptureController;
 use CWM\Component\Proclaim\Site\Helper\CwmscriptureLookupHelper;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
 use CWM\Library\Scripture\Helper\ScriptureHelper;
+use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\QueryInterface;
 use Joomla\Registry\Registry;
@@ -27,6 +28,50 @@ use Joomla\Registry\Registry;
  */
 class CwmscriptureRequestTest extends ProclaimTestCase
 {
+    /**
+     * The application language's metadata before the test gave it a tag.
+     *
+     * @var    mixed
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    private mixed $savedMetadata = null;
+
+    /**
+     * Give the application language a tag. The test Joomla carries no language
+     * metadata, and the book names are looked up by tag.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $language            = Factory::getApplication()->getLanguage();
+        $this->savedMetadata = $this->getProtectedProperty($language, 'metadata');
+        $this->setProtectedProperty(
+            $language,
+            'metadata',
+            array_merge(\is_array($this->savedMetadata) ? $this->savedMetadata : [], ['tag' => 'en-GB'])
+        );
+    }
+
+    /**
+     * Put the application language's metadata back.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function tearDown(): void
+    {
+        $this->setProtectedProperty(Factory::getApplication()->getLanguage(), 'metadata', $this->savedMetadata);
+
+        parent::tearDown();
+    }
+
     /**
      * Scripture params with the given default version.
      *
