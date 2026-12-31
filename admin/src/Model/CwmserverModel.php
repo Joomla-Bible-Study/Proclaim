@@ -335,6 +335,59 @@ class CwmserverModel extends AdminModel
     }
 
     /**
+     * Validate the form, keeping each secret's ticked Clear marker.
+     *
+     * The Clear tick posts as `params[<secret>_clear]`, which the form does not
+     * define, so the form filter drops it before save() can read it.
+     *
+     * @param   Form         $form   The form to validate against
+     * @param   array        $data   The data to validate
+     * @param   string|null  $group  The name of the field group to validate
+     *
+     * @return  array|bool  The validated data, or false when it is invalid
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function validate($form, $data, $group = null)
+    {
+        $validated = parent::validate($form, $data, $group);
+
+        if (!\is_array($validated)) {
+            return $validated;
+        }
+
+        $type = (string) ($validated['type'] ?? ($data['type'] ?? ''));
+
+        return self::carryClearMarkers((array) $data, $validated, $this->getSecretParamKeys($type));
+    }
+
+    /**
+     * Copy each ticked Clear marker for the given secrets from the raw
+     * submission into the validated data.
+     *
+     * @param   array     $raw        The submission before filtering
+     * @param   array     $validated  The filtered submission
+     * @param   string[]  $secrets    The secret param keys of the server type
+     *
+     * @return  array  The filtered submission with the ticked markers set to '1'
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function carryClearMarkers(array $raw, array $validated, array $secrets): array
+    {
+        foreach ($secrets as $key) {
+            $marker = $key . self::SECRET_CLEAR_SUFFIX;
+
+            if (!empty($raw['params'][$marker])) {
+                $validated['params']          = (array) ($validated['params'] ?? []);
+                $validated['params'][$marker] = '1';
+            }
+        }
+
+        return $validated;
+    }
+
+    /**
      * Carry the stored secret params forward when the submission leaves them blank.
      *
      * The edit form never prints a stored secret, so an untouched save submits
