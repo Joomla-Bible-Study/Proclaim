@@ -94,6 +94,10 @@ class HtmlView extends BaseHtmlView
         $app  = Factory::getApplication();
         $item = $this->get('Item');
 
+        if (empty($item)) {
+            throw new \Exception(Text::_('JBS_CMN_TEACHER_NOT_FOUND'), 404);
+        }
+
         // Add the slug
         $item->slug = $item->alias ? ($item->id . ':' . $item->alias) : str_replace(
             ' ',

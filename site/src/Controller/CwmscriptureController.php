@@ -74,8 +74,7 @@ class CwmscriptureController extends BaseController
             return;
         }
 
-        $reference = $input->getString('reference', '');
-        $version   = $input->getString('version', 'kjv');
+        $reference = trim($input->getString('reference', ''));
 
         if (empty($reference)) {
             $this->sendJson($app, [
@@ -92,7 +91,23 @@ class CwmscriptureController extends BaseController
             $scriptureParams = new Registry();
         }
 
-        $this->sendJson($app, CwmscriptureLookupHelper::lookupPassage($reference, $version, $scriptureParams));
+        $version = trim($input->getString('version', ''));
+
+        if ($version === '') {
+            $version = (string) $scriptureParams->get('default_version', 'kjv');
+        }
+
+        // The reference must parse and is rebuilt from the parse; the version
+        // must be one the site serves. Anything else is answered as unavailable.
+        $canonical = CwmscriptureLookupHelper::canonicalRequest($reference, $version, $scriptureParams);
+
+        if ($canonical === null) {
+            $this->sendJson($app, CwmscriptureLookupHelper::refusedReply($version));
+
+            return;
+        }
+
+        $this->sendJson($app, CwmscriptureLookupHelper::lookupPassage($canonical, $version, $scriptureParams));
     }
 
     /**

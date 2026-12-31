@@ -19,6 +19,7 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmalias;
 use CWM\Component\Proclaim\Administrator\Helper\CwmDebug;
 use CWM\Component\Proclaim\Administrator\Helper\CwmepisodenumberHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageMigration;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
@@ -30,6 +31,7 @@ use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
 use CWM\Component\Proclaim\Administrator\Helper\CwmtopicSuggestionHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmtranslated;
 use CWM\Component\Proclaim\Administrator\Helper\CwmyoutubeFileCache;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmmessageTable;
 use CWM\Library\Scripture\Helper\ScriptureReference;
 use Joomla\CMS\Application\ApplicationHelper;
@@ -43,6 +45,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Workflow\Workflow;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 
 /**
@@ -53,6 +56,59 @@ use Joomla\Registry\Registry;
  */
 class CwmmessageModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
+    /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function assetSection(): string
+    {
+        return 'message';
+    }
+
+    /**
+     * Whether every media file of the message may be deleted by the current user.
+     *
+     * Deleting a message removes its media files and their stored files, so a
+     * message whose media files the user may not delete is refused whole
+     * rather than deleted in part.
+     *
+     * @param   object  $record  The message record
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function canDeleteChildren(object $record): bool
+    {
+        $db    = $this->getDatabase();
+        $id    = (int) ($record->id ?? 0);
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'asset_id']))
+            ->from($db->quoteName('#__bsms_mediafiles'))
+            ->where($db->quoteName('study_id') . ' = :studyId')
+            ->bind(':studyId', $id, ParameterType::INTEGER);
+
+        $user = $this->getCurrentUser();
+
+        foreach ($db->setQuery($query)->loadObjectList() as $mediaFile) {
+            if (!$user->authorise('core.delete', $this->recordAssetId('mediafile', $mediaFile))) {
+                Factory::getApplication()->enqueueMessage(
+                    Text::sprintf('JBS_CMN_MESSAGE_DELETE_MEDIA_REFUSED', $id),
+                    'warning'
+                );
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /**
      * The type alias for this content type (for example, 'com_content.article').
      *
@@ -134,7 +190,7 @@ class CwmmessageModel extends AdminModel
     {
         $this->batchTeacherMode = self::resolveTeacherMode($commands);
 
-        return parent::batch($commands, $pks, $contexts);
+        return parent::batch($commands, $this->scopePksToUserViewLevel((array) $pks), $contexts);
     }
 
     /**
@@ -434,6 +490,9 @@ class CwmmessageModel extends AdminModel
 
         $data['image']  = Cwmthumbnail::mediaFieldPath((string) $data['image']);
         $submittedImage = $data['image'];
+
+        // The thumbnail path is always generated here, never taken from the form.
+        unset($data['thumbnailm']);
         $this->cleanCache();
 
         // The front end calls this model and uses a_id to avoid id clashes,
@@ -990,7 +1049,7 @@ class CwmmessageModel extends AdminModel
             $form->setFieldAttribute('ordering', 'disabled', 'true');
             $form->setFieldAttribute('publish_up', 'disabled', 'true');
             $form->setFieldAttribute('publish_down', 'disabled', 'true');
-            $form->setFieldAttribute('state', 'disabled', 'true');
+            $form->setFieldAttribute('published', 'disabled', 'true');
 
             // Disable fields while saving.
             // The controller has already verified this is a message you can edit.
@@ -1000,8 +1059,10 @@ class CwmmessageModel extends AdminModel
             $form->setFieldAttribute('ordering', 'filter', 'unset');
             $form->setFieldAttribute('publish_up', 'filter', 'unset');
             $form->setFieldAttribute('publish_down', 'filter', 'unset');
-            $form->setFieldAttribute('state', 'filter', 'unset');
+            $form->setFieldAttribute('published', 'filter', 'unset');
         }
+
+        CwmformguardHelper::restrictOwnership($form, 'message');
 
         return $form;
     }
@@ -1576,6 +1637,8 @@ class CwmmessageModel extends AdminModel
      */
     protected function prepareTable($table): void
     {
+        CwmformguardHelper::holdNewRecord($table);
+
         $date = new Date();
         $user = Factory::getApplication()->getIdentity();
 

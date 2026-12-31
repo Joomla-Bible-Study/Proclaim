@@ -80,6 +80,23 @@ This is one of the most encouraging passages in all of Scripture.`;
     }
 
     describe('VTT parsing', () => {
+        /**
+         * Unclosed markup in a cue must never become DOM elements.
+         */
+        test('does not create elements from unclosed markup in cue text', async () => {
+            const vtt = 'WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\nHello <img src=x onerror=alert(1)//\n\n'
+                + '2\n00:00:05.000 --> 00:00:09.000\n<b>Bold</b> &lt;img src=x onerror=alert(2)&gt; end';
+
+            setupWithVtt(vtt);
+            await flush();
+
+            const panel = document.querySelector('.cwm-transcript-panel');
+            assert.notStrictEqual(panel, null);
+            assert.strictEqual(panel.querySelector('img'), null);
+            assert.strictEqual(panel.querySelector('b'), null);
+            assert.strictEqual(panel.querySelectorAll('[onerror]').length, 0);
+        });
+
         test('parses VTT cues and renders transcript panel', async () => {
             setupWithVtt(sampleVtt);
             await flush();

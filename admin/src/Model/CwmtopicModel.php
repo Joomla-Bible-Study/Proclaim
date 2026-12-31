@@ -16,6 +16,8 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmtopicTable;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -30,6 +32,20 @@ use Joomla\CMS\Table\Table;
  */
 class CwmtopicModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
+    /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function assetSection(): string
+    {
+        return 'topic';
+    }
+
     /**
      * Get the form data
      *
@@ -61,6 +77,8 @@ class CwmtopicModel extends AdminModel
             $form->setFieldAttribute('ordering', 'filter', 'unset');
             $form->setFieldAttribute('published', 'filter', 'unset');
         }
+
+        CwmformguardHelper::restrictOwnership($form, 'topic');
 
         return $form;
     }
@@ -113,6 +131,8 @@ class CwmtopicModel extends AdminModel
      */
     protected function prepareTable($table): void
     {
+        CwmformguardHelper::holdNewRecord($table);
+
         $date = new Date();
         $user = Factory::getApplication()->getIdentity();
 

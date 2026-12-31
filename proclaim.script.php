@@ -358,6 +358,80 @@ class com_proclaimInstallerScript extends InstallerScript
         '/administrator/language/no-NO/no-NO.com_proclaim.sys.ini',
         '/administrator/language/no-NO/no-NO.guidedtours.com_proclaim_getting_started.ini',
         '/administrator/language/no-NO/no-NO.guidedtours.com_proclaim_whats_new_10_1.ini',
+
+        // Admin upload browser and directory listing, dropped in 10.1.0 (the old directory listing walked the whole site tree)
+        '/administrator/components/com_proclaim/src/Controller/CwmuploadController.php',
+        '/administrator/components/com_proclaim/src/Model/CwmdirModel.php',
+
+        // Admin form fields, helpers and templates that no longer exist
+        '/administrator/components/com_proclaim/src/Addons/Servers/Legacy/Field/PluploadField.php',
+        '/administrator/components/com_proclaim/src/Field/ListOptionsField.php',
+        '/administrator/components/com_proclaim/src/Field/Modal/LocationField.php',
+        '/administrator/components/com_proclaim/src/Field/SeriesLinkOptionsField.php',
+        '/administrator/components/com_proclaim/src/Field/SeriesOptionsField.php',
+        '/administrator/components/com_proclaim/src/Field/ServerField.php',
+        '/administrator/components/com_proclaim/src/Field/StudyImageField.php',
+        '/administrator/components/com_proclaim/src/Field/TeacherLinkOptionsField.php',
+        '/administrator/components/com_proclaim/src/Field/UploadField.php',
+        '/administrator/components/com_proclaim/src/Helper/Cwmtags.php',
+        '/administrator/components/com_proclaim/src/Helper/tagDefinitions.helper.php',
+        '/administrator/components/com_proclaim/tmpl/cwmassets/fix.php',
+        '/administrator/components/com_proclaim/tmpl/cwmlocations/modal.php',
+        '/administrator/components/com_proclaim/tmpl/cwmmessagetypes/modal.php',
+
+        // YouTube vendor leftovers
+        '/administrator/components/com_proclaim/src/Addons/Servers/Youtube/vendor/google/apiclient-services/src/Drive.php',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Youtube/vendor/google/auth/.repo-metadata.json',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Youtube/vendor/guzzlehttp/guzzle/package-lock.json',
+
+        // Site model and module helper that no longer exist
+        '/components/com_proclaim/src/Model/CwmpodcastlistModel.php',
+        '/modules/mod_proclaim_youtube/src/Helper/YoutubeHelper.php',
+
+        // Media assets no longer built (ES5 bundles, modal scripts, token input, print and map files)
+        '/media/com_proclaim/css/biblegateway-print.css',
+        '/media/com_proclaim/css/biblegateway-print.min.css',
+        '/media/com_proclaim/css/biblestudy-debug.min.css',
+        '/media/com_proclaim/css/cwmcore.css.map',
+        '/media/com_proclaim/css/general.css.map',
+        '/media/com_proclaim/css/token-input-facebook.css',
+        '/media/com_proclaim/css/token-input-facebook.min.css',
+        '/media/com_proclaim/css/token-input-jbs.css',
+        '/media/com_proclaim/css/token-input-jbs.min.css',
+        '/media/com_proclaim/js/cwmadmin-locations-default-batch-footer-es5.js',
+        '/media/com_proclaim/js/cwmadmin-locations-default-batch-footer-es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-locations-modal.es5.js',
+        '/media/com_proclaim/js/cwmadmin-locations-modal.es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-locations-modal.js',
+        '/media/com_proclaim/js/cwmadmin-locations-modal.min.js',
+        '/media/com_proclaim/js/cwmadmin-mediafiles-default-batch-footer-es5.js',
+        '/media/com_proclaim/js/cwmadmin-mediafiles-default-batch-footer-es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-messages-default-batch-footer-es5.js',
+        '/media/com_proclaim/js/cwmadmin-messages-default-batch-footer-es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-messages-modal-es5.js',
+        '/media/com_proclaim/js/cwmadmin-messages-modal-es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-series-batch-es5.js',
+        '/media/com_proclaim/js/cwmadmin-series-batch-es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-series-modal-es5.js',
+        '/media/com_proclaim/js/cwmadmin-series-modal-es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-servers-modal-es5.js',
+        '/media/com_proclaim/js/cwmadmin-servers-modal-es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-teachers-batch-es5.js',
+        '/media/com_proclaim/js/cwmadmin-teachers-batch-es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-teachers-modal.es5.js',
+        '/media/com_proclaim/js/cwmadmin-teachers-modal.es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-types-modal-es5.js',
+        '/media/com_proclaim/js/cwmadmin-types-modal-es5.min.js',
+        '/media/com_proclaim/js/cwmadmin-types-modal.js',
+        '/media/com_proclaim/js/cwmadmin-types-modal.min.js',
+        '/media/com_proclaim/js/modernizr.js',
+
+        // Translations of the old com_biblestudy name
+        '/administrator/components/com_proclaim/language/es-ES/es-ES.com_biblestudy.ini',
+        '/administrator/components/com_proclaim/language/es-ES/es-ES.com_biblestudy.sys.ini',
+        '/administrator/components/com_proclaim/language/hu-HU/hu-HU.com_biblestudy.ini',
+        '/administrator/components/com_proclaim/language/hu-HU/hu-HU.com_biblestudy.sys.ini',
+        '/administrator/components/com_proclaim/language/nl-NL/nl-NL.com_biblestudy.ini',
     ];
 
     /**
@@ -454,6 +528,37 @@ class com_proclaimInstallerScript extends InstallerScript
         '/plugins/finder/proclaim/language/no-NO',
         '/plugins/system/proclaim/language/no-NO',
         '/plugins/task/proclaim/language/no-NO',
+
+        // Admin views, templates, API classes and help pages that no longer exist
+        '/administrator/components/com_proclaim/help',
+        '/administrator/components/com_proclaim/helpers/html',
+        '/administrator/components/com_proclaim/layouts/landing',
+        '/administrator/components/com_proclaim/src/Api',
+        '/administrator/components/com_proclaim/src/View/Cwmdir',
+        '/administrator/components/com_proclaim/src/View/Cwmupload',
+        '/administrator/components/com_proclaim/tmpl/cwmdir',
+        '/administrator/components/com_proclaim/tmpl/cwmupload',
+
+        // YouTube vendor packages unused since 10.3.3
+        '/administrator/components/com_proclaim/src/Addons/Servers/Youtube/vendor/google/apiclient-services/src/Drive',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Youtube/vendor/paragonie',
+        '/administrator/components/com_proclaim/src/Addons/Servers/Youtube/vendor/phpseclib',
+
+        // Site views, templates and layouts that no longer exist
+        '/components/com_proclaim/layouts/field',
+        '/components/com_proclaim/layouts/fields',
+        '/components/com_proclaim/src/View/Cwmpodcastlist',
+        '/components/com_proclaim/src/View/Cwmsqueezebox',
+        '/components/com_proclaim/tmpl/cwmpodcastdisplay',
+        '/components/com_proclaim/tmpl/cwmpodcastlist',
+        '/components/com_proclaim/tmpl/cwmsqueezebox',
+
+        // Media folders now shipped under vendor/
+        '/media/com_proclaim/fancybox',
+
+        // Norwegian translation folders (nb-NO replaced no-NO)
+        '/plugins/schemaorg/proclaim/language/no-NO',
+        '/plugins/webservices/proclaim/language/no-NO',
     ];
 
     /**

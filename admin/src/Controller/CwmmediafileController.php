@@ -20,6 +20,7 @@ use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
 use CWM\Component\Proclaim\Administrator\Controller\Trait\MultiCampusAccessTrait;
 use CWM\Component\Proclaim\Administrator\Controller\Trait\SectionAccessTrait;
 use CWM\Component\Proclaim\Administrator\Helper\CwmactionlogHelper;
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use CWM\Component\Proclaim\Administrator\Helper\CwmcaptionValidator;
 use CWM\Component\Proclaim\Administrator\Helper\CwmprotectedMove;
 use CWM\Component\Proclaim\Administrator\Model\CwmmediafileModel;
@@ -105,6 +106,13 @@ class CwmmediafileController extends FormController
 
         if (!$app->getIdentity()->authorise('core.edit', 'com_proclaim.mediafile')) {
             $app->enqueueMessage(Text::_('JLIB_APPLICATION_ERROR_ACCESS_FORBIDDEN'), 'error');
+            $this->setRedirect($return);
+
+            return;
+        }
+
+        if (!CwmcampusAccess::userMaySeeRecord('#__bsms_mediafiles', $id)) {
+            $app->enqueueMessage(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'), 'error');
             $this->setRedirect($return);
 
             return;
@@ -261,6 +269,15 @@ class CwmmediafileController extends FormController
 
         $addonType = $input->get('type', 'Legacy', 'string');
         $handler   = (string) $input->get('handler', '', 'cmd');
+
+        // Writing a file into the site is a media file permission, not the root component's.
+        if (
+            $handler === 'upload'
+            && !$user->authorise('core.create', 'com_proclaim.mediafile')
+            && !$user->authorise('core.edit', 'com_proclaim.mediafile')
+        ) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
 
         // Load the addon
         $addon = CWMAddon::getInstance($addonType);
@@ -445,6 +462,10 @@ class CwmmediafileController extends FormController
 
             if (empty($serverId)) {
                 CWMAddon::outputJson(['success' => false, 'error' => 'No server_id provided']);
+            }
+
+            if (!CwmcampusAccess::userMaySeeRecord('#__bsms_servers', $serverId)) {
+                CWMAddon::outputJson(['success' => false, 'error' => Text::_('JERROR_ALERTNOAUTHOR')]);
             }
 
             // Set server_id in user state so the model picks it up via populateState()
@@ -711,6 +732,12 @@ class CwmmediafileController extends FormController
             return;
         }
 
+        if (!$this->allowAdd() && !$this->allowSectionEdit()) {
+            $this->denyCaptionRequest();
+
+            return;
+        }
+
         $input    = Factory::getApplication()->getInput();
         $userfile = $input->files->get('vttfile', null, 'raw');
 
@@ -831,6 +858,24 @@ class CwmmediafileController extends FormController
         $url = Uri::root() . 'media/com_proclaim/captions/' . $fileName;
 
         echo json_encode(['success' => true, 'url' => $url, 'filename' => $fileName]);
+        Factory::getApplication()->close();
+    }
+
+    /**
+     * Answer a caption request from a user who may not write captions.
+     *
+     * Sends HTTP 403 with the JSON error shape the caption upload UI reads,
+     * then closes the application.
+     *
+     * @return  void
+     *
+     * @throws  \Exception
+     * @since   __DEPLOY_VERSION__
+     */
+    private function denyCaptionRequest(): void
+    {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => Text::_('JERROR_ALERTNOAUTHOR')]);
         Factory::getApplication()->close();
     }
 
@@ -994,6 +1039,12 @@ class CwmmediafileController extends FormController
             return;
         }
 
+        if (!$this->allowEdit(['id' => $mediaFileId])) {
+            $this->denyCaptionRequest();
+
+            return;
+        }
+
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
         // Load the media file alongside its parent study's transcript in one
@@ -1042,6 +1093,13 @@ class CwmmediafileController extends FormController
         }
 
         $serverId = (int) ($row['server_id'] ?? 0);
+
+        if (!CwmcampusAccess::userMaySeeRecord('#__bsms_servers', $serverId)) {
+            echo json_encode(['success' => false, 'error' => Text::_('JERROR_ALERTNOAUTHOR')]);
+            Factory::getApplication()->close();
+
+            return;
+        }
 
         try {
             /** @var \CWM\Component\Proclaim\Administrator\Addons\Servers\Youtube\CWMAddonYoutube $addon */

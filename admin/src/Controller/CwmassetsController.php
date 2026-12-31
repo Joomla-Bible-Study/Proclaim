@@ -252,6 +252,24 @@ class CwmassetsController extends BaseController
             $this->sendJsonResponse(false, 'Missing table or assetname parameter');
         }
 
+        // Only the asset-bearing tables are repaired, and the asset name comes
+        // from the table's own entry, not from the request.
+        $assetName = '';
+
+        foreach (Cwmassets::getAssetObjects() as $tableInfo) {
+            if ($tableInfo['name'] === $tableName) {
+                $assetName = $tableInfo['assetname'];
+                break;
+            }
+        }
+
+        if ($assetName === '') {
+            $this->sendJsonResponse(false, 'Unknown table parameter');
+        }
+
+        $offset    = max(0, $offset);
+        $batchSize = max(1, min($batchSize, 500));
+
         $db       = Factory::getContainer()->get(DatabaseInterface::class);
         $parentId = Cwmassets::ensureParentAsset();
 

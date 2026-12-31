@@ -56,12 +56,12 @@ class TemplateImportExportAuthTest extends ProclaimTestCase
      * @since   10.7.2
      * @throws  \ReflectionException
      */
-    #[TestDox('templateImport requires core.create on the templatecode section before reading the upload')]
+    #[TestDox('templateImport requires a Super User before reading the upload')]
     public function testImportGatedBeforeFileRead(): void
     {
         $body = self::methodBody('templateImport');
 
-        $gate = strpos($body, "userCanWriteTemplateCode('core.create')");
+        $gate = strpos($body, 'CwmtemplatecodeTable::userMayWriteCode(');
         $read = strpos($body, "template_import");
 
         $this->assertNotFalse($gate, 'templateImport must call the permission gate.');

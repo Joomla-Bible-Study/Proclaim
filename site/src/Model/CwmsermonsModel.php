@@ -39,6 +39,14 @@ use Joomla\Registry\Registry;
 class CwmsermonsModel extends ListModel
 {
     /**
+     * Request filter keys that may not be copied into model state.
+     *
+     * @var    string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    protected $filterForbiddenList = ['access', 'viewlevels', 'show_archived', 'published'];
+
+    /**
      * @var   Input
      *
      * @since 7.0.0
@@ -310,9 +318,12 @@ class CwmsermonsModel extends ListModel
         if ($showArchived === '' || $showArchived === null) {
             $showArchived = $params->get('default_show_archived', '0');
         }
-        $this->setState('filter.show_archived', $showArchived);
 
         parent::populateState($ordering, $direction);
+
+        // The archive scope comes from the menu item and the component
+        // settings only; a request filter value never reaches it.
+        $this->setState('filter.show_archived', $showArchived);
 
         // Force a language
         if (!empty($forcedLanguage)) {
@@ -689,16 +700,16 @@ class CwmsermonsModel extends ListModel
         $search = $this->getState('filter.search');
 
         if (!empty($search)) {
-            $like = $db->quote('%' . trim($search) . '%');
+            $like = '%' . addcslashes(trim($search), '\\%_') . '%';
             $query->where(
-                '(' . $db->quoteName('study.studytitle') . ' LIKE ' . $like
-                . ' OR ' . $db->quoteName('study.studytext') . ' LIKE ' . $like
-                . ' OR ' . $db->quoteName('study.studyintro') . ' LIKE ' . $like
-                . ' OR ' . $db->quoteName('series.series_text') . ' LIKE ' . $like
-                . ' OR ' . $db->quoteName('series.description') . ' LIKE ' . $like
-                . ' OR ' . $db->quoteName('t.topic_text') . ' LIKE ' . $like
+                '(' . $db->quoteName('study.studytitle') . ' LIKE :search'
+                . ' OR ' . $db->quoteName('study.studytext') . ' LIKE :search'
+                . ' OR ' . $db->quoteName('study.studyintro') . ' LIKE :search'
+                . ' OR ' . $db->quoteName('series.series_text') . ' LIKE :search'
+                . ' OR ' . $db->quoteName('series.description') . ' LIKE :search'
+                . ' OR ' . $db->quoteName('t.topic_text') . ' LIKE :search'
                 . ')'
-            );
+            )->bind(':search', $like);
         }
 
         // Add the list ordering clause.

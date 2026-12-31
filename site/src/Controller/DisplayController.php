@@ -122,6 +122,8 @@ class DisplayController extends \Joomla\CMS\MVC\Controller\BaseController
             'print'            => 'BOOLEAN',
             'lang'             => 'CMD',
             'Itemid'           => 'INT',
+            't'                => 'INT',
+            'filter_teacher'   => 'INT',
         ];
 
         // Check for an edit form.

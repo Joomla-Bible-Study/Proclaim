@@ -17,7 +17,9 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Addons\CWMAddon;
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmserverTable;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -38,6 +40,20 @@ use Joomla\Registry\Registry;
  */
 class CwmserverModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
+    /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function assetSection(): string
+    {
+        return 'server';
+    }
+
     /**
      * The type alias for this content type (for example, 'com_content.article').
      *
@@ -232,6 +248,8 @@ class CwmserverModel extends AdminModel
             }
         }
 
+        $data = $this->keepStoredSecrets($data);
+
         if (!empty($data) && !empty($data['id'])) {
             $query = $db->createQuery();
             $query->select($db->quoteName(['id', 'params']))
@@ -278,6 +296,121 @@ class CwmserverModel extends AdminModel
         }
 
         return true;
+    }
+
+    /**
+     * Suffix of the param name that carries a secret's Clear tick.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    public const SECRET_CLEAR_SUFFIX = '_clear';
+
+    /**
+     * Names of the params an add-on type stores as secrets (its `ApiKey` fields).
+     *
+     * @param   string  $type  The server type key.
+     *
+     * @return  string[]
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function getSecretParamKeys(string $type): array
+    {
+        $config = $type === '' ? false : $this->getConfig($type);
+
+        if (!$config instanceof \SimpleXMLElement) {
+            return [];
+        }
+
+        $keys = [];
+
+        foreach ($config->xpath('//field[@name]') ?: [] as $field) {
+            if (strcasecmp((string) $field['type'], 'apikey') === 0) {
+                $keys[] = (string) $field['name'];
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * Carry the stored secret params forward when the submission leaves them blank.
+     *
+     * The edit form never prints a stored secret, so an untouched save submits
+     * an empty value for it. A blank value keeps what is stored, unless the
+     * `<name>_clear` marker was ticked, which empties it; a typed value replaces
+     * it. Only the same server type keeps its own values.
+     *
+     * @param   array  $data  The submitted form data.
+     *
+     * @return  array  The data with blank secret params restored from the stored record.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function keepStoredSecrets(array $data): array
+    {
+        if (!isset($data['params']) || !\is_array($data['params'])) {
+            return $data;
+        }
+
+        $id   = (int) ($data['id'] ?? 0);
+        $type = (string) ($data['type'] ?? '');
+        $keys = $this->getSecretParamKeys($type);
+
+        // The Clear tick posts beside the secret; it is read here and never saved.
+        $clear = [];
+
+        foreach ($keys as $key) {
+            $marker = $key . self::SECRET_CLEAR_SUFFIX;
+
+            if (!empty($data['params'][$marker])) {
+                $clear[$key] = true;
+            }
+
+            unset($data['params'][$marker]);
+        }
+
+        if ($id <= 0) {
+            return $data;
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName(['type', 'params']))
+            ->from($db->quoteName('#__bsms_servers'))
+            ->where($db->quoteName('id') . ' = :sid')
+            ->bind(':sid', $id, \Joomla\Database\ParameterType::INTEGER);
+        $stored = $db->setQuery($query)->loadObject();
+
+        if (!$stored) {
+            return $data;
+        }
+
+        if ($type === '') {
+            $type = (string) $stored->type;
+            $keys = $this->getSecretParamKeys($type);
+        } elseif ($type !== (string) $stored->type) {
+            return $data;
+        }
+
+        $storedParams = (new Registry((string) $stored->params))->toArray();
+
+        foreach ($keys as $key) {
+            $submitted = $data['params'][$key] ?? '';
+
+            if ($submitted !== '' && $submitted !== null) {
+                continue;
+            }
+
+            if (isset($clear[$key])) {
+                $data['params'][$key] = '';
+            } elseif (!empty($storedParams[$key])) {
+                $data['params'][$key] = $storedParams[$key];
+            }
+        }
+
+        return $data;
     }
 
     /**
@@ -397,7 +530,14 @@ class CwmserverModel extends AdminModel
             ['control' => 'jform', 'load_data' => $loadData]
         );
 
-        return $form ?? false;
+        if (!$form) {
+            return false;
+        }
+
+        CwmformguardHelper::restrictState($form, 'server');
+        CwmformguardHelper::restrictOwnership($form, 'server');
+
+        return $form;
     }
 
     /**
@@ -429,6 +569,10 @@ class CwmserverModel extends AdminModel
      */
     protected function canDelete($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         return Factory::getApplication()->getIdentity()->authorise(
             'core.delete',
             'com_proclaim.server.' . (int)$record->id
@@ -448,6 +592,10 @@ class CwmserverModel extends AdminModel
      */
     protected function canEditState($record): bool
     {
+        if (!$this->isRecordInUserViewLevel($record)) {
+            return false;
+        }
+
         $user = Factory::getApplication()->getIdentity();
 
         // Check for existing server record
@@ -543,6 +691,8 @@ class CwmserverModel extends AdminModel
      */
     protected function prepareTable($table): void
     {
+        CwmformguardHelper::holdNewRecord($table);
+
         $date = new Date();
         $user = Factory::getApplication()->getIdentity();
 

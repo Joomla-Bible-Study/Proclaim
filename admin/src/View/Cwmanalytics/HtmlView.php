@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\View\Cwmanalytics;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlangHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
 use CWM\Component\Proclaim\Administrator\Model\CwmanalyticsModel;
@@ -227,6 +228,11 @@ class HtmlView extends BaseHtmlView
 
         // --- Campus filter ---
         $this->locationId = $input->getInt('location_id', 0);
+
+        // A campus the user's view levels do not include is ignored
+        if ($this->locationId > 0 && !CwmcampusAccess::userMaySeeRecord('#__bsms_locations', $this->locationId)) {
+            $this->locationId = 0;
+        }
 
         // --- Status filter ---
         $this->statusFilter = $input->getCmd('status', '');

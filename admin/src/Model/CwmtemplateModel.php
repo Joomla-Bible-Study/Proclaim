@@ -16,7 +16,9 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlocationHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmtemplateTable;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -33,6 +35,20 @@ use Joomla\CMS\Table\Table;
  */
 class CwmtemplateModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
+    /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function assetSection(): string
+    {
+        return 'template';
+    }
+
     /**
      * Allowed batch commands
      *
@@ -63,7 +79,7 @@ class CwmtemplateModel extends AdminModel
         );
 
         // Make sure we cannot unpublished default template.
-        if ($data['id'] == '1' && $data['published'] != '1') {
+        if (($data['id'] ?? 0) == '1' && isset($data['published']) && $data['published'] != '1') {
             Factory::getApplication()->enqueueMessage(Text::_('JBS_TPL_DEFAULT_ERROR'), 'error');
 
             return false;
@@ -93,6 +109,9 @@ class CwmtemplateModel extends AdminModel
         $user   = Factory::getApplication()->getIdentity();
         $userId = (int) $user->id;
 
+        // Only templates at a view level the user holds can be copied
+        $cid = $this->scopePksToUserViewLevel($cid);
+
         // Non-admin users get their first accessible location assigned to copies
         $copyLocationId = null;
 
@@ -102,8 +121,7 @@ class CwmtemplateModel extends AdminModel
         }
 
         foreach ($cid as $id) {
-            $tmplCurr = Factory::getApplication()->bootComponent('com_proclaim')
-                ->getMVCFactory()->createTable('Cwmtemplate', 'Administrator');
+            $tmplCurr = $this->getTable('Cwmtemplate', 'Administrator');
 
             $tmplCurr->load($id);
             $tmplCurr->id               = 0;
@@ -173,7 +191,14 @@ class CwmtemplateModel extends AdminModel
             ['control' => 'jform', 'load_data' => $loadData]
         );
 
-        return $form ?? false;
+        if (!$form) {
+            return false;
+        }
+
+        CwmformguardHelper::restrictState($form, 'template');
+        CwmformguardHelper::restrictOwnership($form, 'template');
+
+        return $form;
     }
 
     /**
@@ -236,12 +261,20 @@ class CwmtemplateModel extends AdminModel
      */
     protected function prepareTable($table): void
     {
+        CwmformguardHelper::holdNewRecord($table);
+
         $date = new Date();
         $user = Factory::getApplication()->getIdentity();
 
         // Always ensure created date is set (handles empty string from form)
         if (empty($table->created) || $table->created === '') {
             $table->created = $date->toSql();
+        }
+
+        // The form has no access field, so the column default of 0 would stay.
+        // 0 is not a view level; store Public.
+        if (empty($table->access)) {
+            $table->access = 1;
         }
 
         if (empty($table->id)) {

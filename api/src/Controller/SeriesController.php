@@ -233,6 +233,10 @@ class SeriesController extends AbstractWritableController
      */
     public function renumber(): static
     {
+        if (!$this->app->getIdentity()->authorise('core.api', $this->option)) {
+            throw new NotAllowed(Text::_('JLIB_APPLICATION_ERROR_EDIT_NOT_PERMITTED'), 403);
+        }
+
         $messageActions = Cwmassets::sectionActions('message');
 
         if (!$messageActions->get('core.edit') && !$messageActions->get('core.edit.own')) {

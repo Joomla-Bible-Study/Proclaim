@@ -21,6 +21,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmDebug;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmmediaStreamer;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmmime;
+use CWM\Component\Proclaim\Administrator\Helper\CwmpublishHelper;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Uri\Uri;
@@ -66,7 +67,8 @@ class Cwmdownload
      * @param   int  $mid  Media file id.
      *
      * @return  ?object  The row, with study_access and series_access, or null
-     *                   when there is no such media file or it is unpublished.
+     *                   when there is no such media file, or it, its message or
+     *                   its series is unpublished or outside its publish dates.
      *
      * @since   10.7.0
      */
@@ -95,7 +97,8 @@ class Cwmdownload
                 . $db->quoteName('series.id') . ' = ' . $db->quoteName('study.series_id') . ')'
             )
             ->where($db->quoteName('#__bsms_mediafiles.id') . ' = ' . $mid)
-            ->where($db->quoteName('#__bsms_mediafiles.published') . ' = 1');
+            ->where($db->quoteName('#__bsms_mediafiles.published') . ' = 1')
+            ->where(CwmpublishHelper::messageSql($db, 'study', 'series', !CwmpublishHelper::seesScheduled(), true));
 
         $db->setQuery($query, 0, 1);
 

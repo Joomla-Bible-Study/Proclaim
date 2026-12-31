@@ -368,6 +368,33 @@ class ColorPickerField extends FormField
     }
 
     /**
+     * Reduce a stored color to a value that is safe inside a CSS declaration.
+     *
+     * Accepts a hex color, a color name, or an rgb()/hsl() function with numeric arguments;
+     * anything else becomes black.
+     *
+     * @param   string  $value  The stored color
+     *
+     * @return  string  A CSS color value
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function safeCssColor(string $value): string
+    {
+        $value = trim($value);
+
+        if (
+            preg_match('/^#[0-9a-f]{3,8}$/i', $value) === 1
+            || preg_match('/^[a-z]{3,30}$/i', $value) === 1
+            || preg_match('/^(?:rgb|hsl)a?\(\s*[0-9.]+(?:deg|%)?(?:\s*[,\/]?\s*[0-9.]+%?){2,3}\s*\)$/i', $value) === 1
+        ) {
+            return $value;
+        }
+
+        return 'black';
+    }
+
+    /**
      * Build the preview swatch HTML
      *
      * @param   string  $value        Current value
@@ -379,7 +406,7 @@ class ColorPickerField extends FormField
      */
     protected function buildPreviewSwatch(string $value, bool $isNamedColor): string
     {
-        $bgColor          = $isNamedColor || $value === '' ? ($value ?: 'black') : $value;
+        $bgColor          = self::safeCssColor($isNamedColor || $value === '' ? ($value ?: 'black') : $value);
         $transparentStyle = '';
 
         if ($value === 'transparent') {
@@ -396,9 +423,9 @@ class ColorPickerField extends FormField
             . 'style="width:40px;height:40px;min-width:40px;background-color:%s;%scursor:pointer;" '
             . 'title="%s" onclick="toggleColorPalette_%s()"></div>',
             $this->id,
-            $bgColor,
+            htmlspecialchars($bgColor, ENT_QUOTES, 'UTF-8'),
             $transparentStyle,
-            $value ?: 'black',
+            htmlspecialchars($value ?: 'black', ENT_QUOTES, 'UTF-8'),
             $this->id
         );
     }

@@ -16,6 +16,8 @@ namespace CWM\Component\Proclaim\Administrator\Model;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmformguardHelper;
+use CWM\Component\Proclaim\Administrator\Model\Trait\CampusScopedModelTrait;
 use CWM\Component\Proclaim\Administrator\Table\CwmmessageTable;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Date\Date;
@@ -32,6 +34,20 @@ use Joomla\Database\DatabaseInterface;
  */
 class CwmmessagetypeModel extends AdminModel
 {
+    use CampusScopedModelTrait;
+
+    /**
+     * The access.xml section the records of this model belong to.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function assetSection(): string
+    {
+        return 'messagetype';
+    }
+
     /**
      * Abstract method for getting the form from the model.
      *
@@ -46,11 +62,20 @@ class CwmmessagetypeModel extends AdminModel
     public function getForm($data = [], $loadData = true): mixed
     {
         // Get the form.
-        return $this->loadForm(
+        $form = $this->loadForm(
             'com_proclaim.messagetype',
             'messagetype',
             ['control' => 'jform', 'load_data' => $loadData]
         );
+
+        if (!$form) {
+            return false;
+        }
+
+        CwmformguardHelper::restrictState($form, 'messagetype');
+        CwmformguardHelper::restrictOwnership($form, 'messagetype');
+
+        return $form;
     }
 
     /**
@@ -101,6 +126,8 @@ class CwmmessagetypeModel extends AdminModel
      */
     protected function prepareTable($table): void
     {
+        CwmformguardHelper::holdNewRecord($table);
+
         $date = new Date();
         $user = Factory::getApplication()->getIdentity();
 

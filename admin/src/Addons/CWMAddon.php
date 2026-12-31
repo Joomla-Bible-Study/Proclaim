@@ -16,6 +16,7 @@ namespace CWM\Component\Proclaim\Administrator\Addons;
 
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Component\Proclaim\Administrator\Helper\CwmcampusAccess;
 use CWM\Component\Proclaim\Administrator\Helper\CwmDebug;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmmime;
@@ -487,9 +488,38 @@ abstract class CWMAddon
         return match ($scope) {
             'server'  => self::mayWorkOnRecord($user, 'server', '#__bsms_servers', $input->getInt('server_id', 0)),
             'media'   => self::mayWorkOnRecord($user, 'mediafile', '#__bsms_mediafiles', $input->getInt('media_id', 0)),
-            'content' => $user->authorise('core.create', 'com_proclaim') || $user->authorise('core.edit', 'com_proclaim'),
+            'content' => self::mayRunContentAction($user, $input->getInt('server_id', 0)),
             default   => $user->authorise('core.admin'),
         };
+    }
+
+    /**
+     * Whether a user may run a content action, such as a platform browser or
+     * the statistics sync.
+     *
+     * The user needs to create or edit in one of the sections the browsers
+     * serve: messages, media files or playlists. When the request names a
+     * server, it must also be at a view level the user holds.
+     *
+     * @param   User  $user      The user.
+     * @param   int   $serverId  The server in the request, or 0 for none.
+     *
+     * @return  bool  True when the user may
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected static function mayRunContentAction(User $user, int $serverId): bool
+    {
+        $allowed = false;
+
+        foreach (['message', 'mediafile', 'playlist'] as $section) {
+            if ($user->authorise('core.create', 'com_proclaim.' . $section) || $user->authorise('core.edit', 'com_proclaim.' . $section)) {
+                $allowed = true;
+                break;
+            }
+        }
+
+        return $allowed && ($serverId <= 0 || CwmcampusAccess::userMaySeeRecord('#__bsms_servers', $serverId, $user));
     }
 
     /**

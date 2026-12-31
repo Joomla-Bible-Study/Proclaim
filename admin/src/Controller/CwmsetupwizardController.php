@@ -338,6 +338,12 @@ class CwmsetupwizardController extends BaseController
      */
     public function dismissChecklist(): void
     {
+        if (!Session::checkToken('get') && !Session::checkToken()) {
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmcpanel', Text::_('JINVALID_TOKEN'), 'error');
+
+            return;
+        }
+
         if (!Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_proclaim')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'));
         }

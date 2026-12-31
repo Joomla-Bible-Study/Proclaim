@@ -15,6 +15,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
@@ -76,18 +77,40 @@ class CwmpodcastTrackHelper
     }
 
     /**
-     * Stable, non-reversible client fingerprint for 24h dedupe.
+     * Context string that separates the download fingerprint key from every other
+     * key derived from the site secret.
      *
-     * @param   string  $ip         Client IP address.
-     * @param   string  $userAgent  Client User-Agent.
+     * @var string
      *
-     * @return  string  40-char sha1 hash.
+     * @since __DEPLOY_VERSION__
+     */
+    private const string CLIENT_HASH_CONTEXT = 'proclaim:podcast:client';
+
+    /**
+     * Client fingerprint for the 24 hour download dedupe.
+     *
+     * Keyed with the site secret and rotated daily, so the stored value can't be
+     * recomputed from a guessed IP and agent, and the same visitor isn't linkable
+     * across days. Truncated to 40 hex characters to fit the column. Secret and
+     * day are arguments so the rotation can be tested without a request.
+     *
+     * @param   string       $ip         Client IP address.
+     * @param   string       $userAgent  Client User-Agent.
+     * @param   string|null  $secret     Key material; defaults to the site secret.
+     * @param   string|null  $day        Rotation bucket, 'Y-m-d' in UTC; defaults to today.
+     *
+     * @return  string  40-character hex fingerprint.
      *
      * @since   10.3.3
      */
-    public static function clientHash(string $ip, string $userAgent): string
+    public static function clientHash(string $ip, string $userAgent, ?string $secret = null, ?string $day = null): string
     {
-        return sha1(trim($ip) . '|' . trim($userAgent));
+        $secret ??= (string) Factory::getApplication()->get('secret');
+        $day    ??= (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d');
+
+        $dailyKey = hash_hmac('sha256', self::CLIENT_HASH_CONTEXT . ':' . $day, $secret);
+
+        return substr(hash_hmac('sha256', trim($ip) . '|' . trim($userAgent), $dailyKey), 0, 40);
     }
 
     /**
@@ -214,6 +237,10 @@ class CwmpodcastTrackHelper
             . $db->quoteName('s.series_id') . ' IS NULL OR '
             . $db->quoteName('s.series_id') . ' <= 0)'
         );
+
+        // The same publish rule the message list applies, dates included: a feed
+        // reader holds no session, so no one is exempt from the dates here.
+        $query->where(CwmpublishHelper::messageSql($db, 's', 'se'));
 
         $query->whereIn($db->quoteName('mf.access'), $levels)
             ->whereIn($db->quoteName('s.access'), $levels)
