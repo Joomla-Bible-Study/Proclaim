@@ -1179,7 +1179,7 @@ class Cwmmedia
                 if ($download->get('download_icon_type') === '1') {
                     $icon = $download->get('download_custom_icon');
                 } else {
-                    $icon = $download->get('download_icon_type', 'icon-play');
+                    $icon = $download->get('download_icon_type', 'fa-solid fa-play');
                 }
 
                 $downloadImage = '<button class="btn ' . $button . '" title="' . $buttonText . '" ' . $color . '><span class="' .
@@ -1190,7 +1190,7 @@ class Cwmmedia
                 if ($download->get('download_icon_type') === '1') {
                     $icon = $download->get('download_custom_icon');
                 } else {
-                    $icon = $download->get('download_icon_type', 'icon-play');
+                    $icon = $download->get('download_icon_type', 'fa-solid fa-play');
                 }
 
                 $downloadImage = '<span class="' . $icon . '" title="' . $buttonText . '" style="font-size:' . $textSize . 'px;"></span>';

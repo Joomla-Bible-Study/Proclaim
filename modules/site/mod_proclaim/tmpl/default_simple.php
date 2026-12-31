@@ -52,7 +52,7 @@ foreach ($list as $study) {
         <dt class="article-info-term visually-hidden"><?php echo Text::_('JBS_CMN_INFO'); ?></dt>
 
         <dd class="createdby" itemprop="author" itemscope="" itemtype="https://schema.org/Person">
-            <span class="icon-user icon-fw" aria-hidden="true"></span>
+            <span class="fa-solid fa-user fa-fw" aria-hidden="true"></span>
             <span itemprop="name"><?php
                 echo htmlspecialchars((string) $study->teachername, ENT_QUOTES, 'UTF-8'); ?></span></dd>
 
@@ -62,7 +62,7 @@ foreach ($list as $study) {
             echo $study->scripture1; ?>    </dd>
 
         <dd class="published">
-            <span class="icon-calendar icon-fw" aria-hidden="true"></span>
+            <span class="fa-solid fa-calendar fa-fw" aria-hidden="true"></span>
             <time datetime="<?php echo $study->studydate; ?>" itemprop="datePublished">
                 <?php
                 echo $study->studydate; ?>    </time>
