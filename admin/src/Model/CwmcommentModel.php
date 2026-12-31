@@ -250,7 +250,7 @@ class CwmcommentModel extends AdminModel
     /**
      * Whether the comment's parent message is at a view level the current user holds.
      *
-     * Comments are stored with access 0, so the message decides.
+     * A comment has no view level of its own, so the message decides.
      *
      * @param   object|array|null  $record  The comment, as a table row or form data
      *

@@ -154,7 +154,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
     }
 
     /**
-     * A comment carries access 0, so its message's view level decides.
+     * A comment has no view level of its own, so its message's view level decides.
      *
      * @return  void
      *
@@ -575,7 +575,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
     }
 
     /**
-     * Seed a comment with the default access of 0.
+     * Seed a comment.
      *
      * @param   int  $messageId  The message the comment belongs to
      * @param   int  $published  The state
@@ -594,7 +594,6 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
             'full_name'    => 'Test',
             'comment_text' => 'Hello',
             'published'    => $published,
-            'access'       => 0,
         ]);
     }
 

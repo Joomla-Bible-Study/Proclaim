@@ -114,9 +114,9 @@ final class CwmcampusAccess
     /**
      * Keep only the comment IDs whose parent message's view level the user may see.
      *
-     * A comment's own access level defaults to 0, which carries no
-     * restriction, so the message the comment belongs to decides. A comment
-     * with no matching message is kept, so the caller's own load reports it.
+     * A comment has no view level of its own, so the message it belongs to
+     * decides. A comment with no matching message is kept, so the caller's
+     * own load reports it.
      *
      * @param   array      $ids   The comment primary keys
      * @param   User|null  $user  The user to test; the current identity when null
@@ -138,7 +138,6 @@ final class CwmcampusAccess
         $query = $db->createQuery()
             ->select([
                 $db->quoteName('c.id'),
-                $db->quoteName('c.access', 'comment_access'),
                 $db->quoteName('s.access', 'message_access'),
             ])
             ->from($db->quoteName('#__bsms_comments', 'c'))
@@ -152,11 +151,8 @@ final class CwmcampusAccess
         return array_values(array_filter(
             $ids,
             static fn (int $id): bool => !isset($rows[$id])
-                || (
-                    ($rows[$id]['message_access'] === null
-                        || self::userMaySeeLevel((int) $rows[$id]['message_access'], $user))
-                    && self::userMaySeeLevel((int) $rows[$id]['comment_access'], $user)
-                )
+                || $rows[$id]['message_access'] === null
+                || self::userMaySeeLevel((int) $rows[$id]['message_access'], $user)
         ));
     }
 }
