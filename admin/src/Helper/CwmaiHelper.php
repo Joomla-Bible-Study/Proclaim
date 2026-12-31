@@ -718,7 +718,7 @@ class CwmaiHelper
      *
      * @return  string  The key to use, or '' when there is none.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public static function apiKeyForModelList(string $provider, string $typedKey, Registry $params): string
     {

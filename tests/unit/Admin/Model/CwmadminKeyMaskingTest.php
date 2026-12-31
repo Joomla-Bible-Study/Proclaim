@@ -23,7 +23,7 @@ use Joomla\Registry\Registry;
  * stored. The API.Bible key lives in the scripture plugin's params, so the
  * same rules apply there.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  11.0.0-beta4
  */
 class CwmadminKeyMaskingTest extends ProclaimTestCase
 {
@@ -32,7 +32,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  Form  The form
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     private static function shippedForm(): Form
     {
@@ -47,7 +47,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testBlankKeepsTheStoredKey(): void
     {
@@ -61,7 +61,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testTypedKeyReplacesTheStoredKey(): void
     {
@@ -74,7 +74,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testClearEmptiesTheKey(): void
     {
@@ -86,7 +86,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testStoredAiKeyIsNotCarriedToAnotherProvider(): void
     {
@@ -106,7 +106,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testClearTicksSurviveTheFormFilter(): void
     {
@@ -136,7 +136,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testUntickedClearIsNotCarried(): void
     {
@@ -151,7 +151,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testClearTicksAreNotStored(): void
     {
@@ -169,7 +169,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testBlankApiBibleKeyKeepsThePluginKey(): void
     {
@@ -190,7 +190,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testApiBibleKeyClearAndReplace(): void
     {
@@ -208,7 +208,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testApiBibleClearWithoutSubmittedKey(): void
     {
@@ -223,7 +223,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testSaveRoutesTheKeysThroughTheMaskRules(): void
     {
@@ -244,7 +244,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testBothKeyFieldsAreMasked(): void
     {
@@ -261,7 +261,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testAiKeyFieldRendersMasked(): void
     {
@@ -282,7 +282,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testModelFieldShowsForASavedKey(): void
     {
@@ -304,7 +304,7 @@ class CwmadminKeyMaskingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testScriptureTabMasksTheApiBibleKey(): void
     {

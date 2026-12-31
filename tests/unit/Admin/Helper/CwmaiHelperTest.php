@@ -1156,7 +1156,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testModelListUsesATypedKey(): void
     {
@@ -1170,7 +1170,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testModelListFallsBackToTheStoredKey(): void
     {
@@ -1187,7 +1187,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testModelListRefusesAProviderMismatch(): void
     {
@@ -1202,7 +1202,7 @@ class CwmaiHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   11.0.0-beta4
      */
     public function testModelListControllerUsesTheFallback(): void
     {
