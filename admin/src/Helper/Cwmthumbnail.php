@@ -54,6 +54,14 @@ class Cwmthumbnail
     public const int WEBP_QUALITY = 80;
 
     /**
+     * PNG compression level (0-9) for the thumbnails Proclaim writes. PNG is
+     * lossless at every level; Joomla's default of 0 stores it uncompressed.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const int PNG_COMPRESSION = 8;
+
+    /**
      * Allowed base paths for image operations (safety whitelist)
      */
     private const array ALLOWED_PATHS = [
@@ -901,8 +909,8 @@ class Cwmthumbnail
      * The options to pass to Image::toFile() for a GD image type.
      *
      * JPEG and WebP take a 0-100 quality. PNG takes a 0-9 compression level
-     * under the same "quality" key, so a JPEG or WebP number must never reach
-     * it; PNG, GIF and any other type get no options and keep Joomla's default.
+     * under the same "quality" key, so it gets its own number and never a JPEG
+     * or WebP one; GIF and any other type get no options.
      *
      * @param   int  $outputType  A GD IMAGETYPE_* constant.
      *
@@ -915,6 +923,7 @@ class Cwmthumbnail
         return match ($outputType) {
             IMAGETYPE_JPEG => ['quality' => self::JPEG_QUALITY],
             IMAGETYPE_WEBP => ['quality' => self::WEBP_QUALITY],
+            IMAGETYPE_PNG  => ['quality' => self::PNG_COMPRESSION],
             default        => [],
         };
     }

@@ -46,10 +46,10 @@ class CwmthumbnailQualityTest extends ProclaimTestCase
     public static function typeProvider(): array
     {
         return [
-            'JPEG at 82'               => [IMAGETYPE_JPEG, ['quality' => 82]],
-            'WebP at 80'               => [IMAGETYPE_WEBP, ['quality' => 80]],
-            'PNG keeps Joomla default' => [IMAGETYPE_PNG, []],
-            'GIF takes no quality'     => [IMAGETYPE_GIF, []],
+            'JPEG at 82'                       => [IMAGETYPE_JPEG, ['quality' => 82]],
+            'WebP at 80'                       => [IMAGETYPE_WEBP, ['quality' => 80]],
+            'PNG gets a 0-9 compression level' => [IMAGETYPE_PNG, ['quality' => 8]],
+            'GIF takes no quality'             => [IMAGETYPE_GIF, []],
         ];
     }
 
@@ -71,7 +71,7 @@ class CwmthumbnailQualityTest extends ProclaimTestCase
     }
 
     /**
-     * The quality constants hold the chosen values: 82 for JPEG and 80 for WebP.
+     * The encode constants hold the chosen values: 82 for JPEG, 80 for WebP and level 8 for PNG.
      *
      * @return  void
      *
@@ -81,6 +81,7 @@ class CwmthumbnailQualityTest extends ProclaimTestCase
     {
         $this->assertSame(82, Cwmthumbnail::JPEG_QUALITY);
         $this->assertSame(80, Cwmthumbnail::WEBP_QUALITY);
+        $this->assertSame(8, Cwmthumbnail::PNG_COMPRESSION);
     }
 
     /**
