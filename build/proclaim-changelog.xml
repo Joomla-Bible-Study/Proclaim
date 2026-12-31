@@ -19,6 +19,38 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 11.0.0-beta3                                                 -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>11.0.0-beta3</version>
+        <date>2026-12-31</date>
+        <note>
+            <item>This is a beta. Test it on a copy of your site, not the live one, and back up first.</item>
+            <item>Proclaim 11 requires PHP 8.4 or later, and updates sites running Proclaim 10.5.8 or later.</item>
+            <item>Beta3 brings the security fixes and other changes from Proclaim 10.7.21 to Proclaim 11.</item>
+        </note>
+        <security>
+            <item>Template code can be created, edited and imported only by Super Users; template import accepts only template rows.</item>
+            <item>Public comments are stored and shown as text; posting checks comment settings, access and the message.</item>
+            <item>Server API keys and secrets are no longer shown in forms.</item>
+            <item>Media uploads are written only inside the chosen server's upload folder and never over an existing file.</item>
+            <item>Campus and section permissions are checked in bulk actions, server use, location merges, comments, template copies, the REST API and the series list.</item>
+            <item>Administrator tasks check their permission and the form token.</item>
+            <item>Remote media addresses are fetched only from public internet addresses.</item>
+        </security>
+        <fix>
+            <item>Thumbnails and WebP copies are saved at a sensible quality, two to three times smaller.</item>
+            <item>Icons in site layouts and modules use Font Awesome names and show on every template.</item>
+        </fix>
+        <change>
+            <item>New records from users who can't publish are saved unpublished.</item>
+            <item>Includes CWM Scripture library 1.1.39 and CWM Scripture 1.3.5.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 11.0.0-beta2                                                 -->
     <!-- ============================================================ -->
     <changelog>
