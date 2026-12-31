@@ -706,6 +706,36 @@ class CwmaiHelper
     }
 
     /**
+     * The API key to list a provider's models with.
+     *
+     * A typed key is used as is. Without one, the stored key is used, but only
+     * for the provider it was stored with: a key saved for one provider is
+     * never sent to another.
+     *
+     * @param   string    $provider   The provider the request names.
+     * @param   string    $typedKey   The key typed into the form, or ''.
+     * @param   Registry  $params     The stored component params.
+     *
+     * @return  string  The key to use, or '' when there is none.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function apiKeyForModelList(string $provider, string $typedKey, Registry $params): string
+    {
+        $typedKey = trim($typedKey);
+
+        if ($typedKey !== '') {
+            return $typedKey;
+        }
+
+        if ($provider !== (string) $params->get('ai_provider', 'claude')) {
+            return '';
+        }
+
+        return trim((string) $params->get('ai_api_key', ''));
+    }
+
+    /**
      * Fetch available models from the selected AI provider
      *
      * Queries the provider's models API and returns a filtered list suitable

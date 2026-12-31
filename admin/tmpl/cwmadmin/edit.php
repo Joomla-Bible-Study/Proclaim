@@ -290,16 +290,21 @@ echo Route::_('index.php?option=com_proclaim&view=cwmadmin'); ?>"
                 </div>
                     <?php // Simple Mode: AI Assist is hidden on the message form.
                     if (!$simple->mode) :
-                        // The model and the writing settings show once an API key is entered.
+                        // The model and the writing settings show once an API key is
+                        // typed or saved. The saved key is never printed, so a hidden
+                        // flag says one exists; it is not a form field and never stored.
                         $wa->useScript('showon');
+                        $aiKeySaved  = trim((string) ($this->item->params['ai_api_key'] ?? '')) !== '';
                         $aiKeyShowon = ' data-showon=\''
-                            . json_encode(FormHelper::parseShowOnConditions('ai_api_key!:', 'jform', 'params'), JSON_HEX_APOS | JSON_HEX_AMP)
+                            . json_encode(FormHelper::parseShowOnConditions('ai_api_key!:[OR]ai_api_key_saved:1', 'jform', 'params'), JSON_HEX_APOS | JSON_HEX_AMP)
                             . '\'';
                         ?>
                 <div class="cwmadmin-panel mb-4">
                     <h3 class="tab-description"><?php echo Text::_('JBS_ADM_AI_PROVIDER'); ?></h3>
                     <?php echo $this->form->renderField('ai_provider', 'params'); ?>
                     <?php echo $this->form->renderField('ai_api_key', 'params'); ?>
+                    <input type="hidden" id="jform_params_ai_api_key_saved" name="jform[params][ai_api_key_saved]"
+                           value="<?php echo $aiKeySaved ? '1' : '0'; ?>">
                     <?php
                     // Inject the saved model as a select option so Joomla's list
                     // field preserves the value until JS populates the full list.
@@ -882,7 +887,9 @@ echo HTMLHelper::_('uitab.addTab', 'myTab', 'scripture', Text::_('JBS_ADM_SCRIPT
 
 // Single shared renderer for the entire Scripture tab —
 // identical output on both the Proclaim Admin Center and the plugin settings page.
-echo TranslationsmanagerField::renderScriptureTab('jform[params]');
+// The API.Bible key is masked: the save keeps it on a blank and empties it on
+// its Clear tick. A library without the flag ignores the extra argument.
+echo TranslationsmanagerField::renderScriptureTab('jform[params]', true);
 ?>
         <?php
 echo HTMLHelper::_('uitab.endTab'); ?>
@@ -1146,4 +1153,5 @@ $wa->useScript('com_proclaim.admin-ai-models');
 <div id="ai-models-config"
      data-token="<?php echo Session::getFormToken(); ?>"
      data-saved-model="<?php echo $this->escape($this->item->params['ai_model'] ?? ''); ?>"
+     data-saved-provider="<?php echo $this->escape($this->item->params['ai_provider'] ?? 'claude'); ?>"
      style="display:none;"></div>

@@ -277,6 +277,7 @@
                label="JBS_ADM_API_BIBLE_KEY"
                description="JBS_ADM_API_BIBLE_KEY_DESC"
                filter="string"
+               masked="true"
                showon="provider_api_bible:1"/>
         <field name="scripture_cache_days" type="number" default="30" min="1" max="365"
                label="JBS_ADM_SCRIPTURE_CACHE_DAYS" description="JBS_ADM_SCRIPTURE_CACHE_DAYS_DESC"
@@ -315,11 +316,14 @@
         <field name="ai_api_key" type="ApiKey" default=""
                label="JBS_ADM_AI_API_KEY"
                description="JBS_ADM_AI_API_KEY_DESC"
-               filter="string"/>
+               filter="string"
+               masked="true"/>
+        <!-- The saved key never reaches the page, so the template posts
+             ai_api_key_saved (not a form field, never stored) for showon. -->
         <field name="ai_model" type="list" default=""
                label="JBS_ADM_AI_MODEL"
                description="JBS_ADM_AI_MODEL_DESC"
-               showon="ai_api_key!:">
+               showon="ai_api_key!:[OR]ai_api_key_saved:1">
             <option value="">JBS_ADM_AI_MODEL_DEFAULT</option>
         </field>
         <field name="ai_voice" type="list" default="third_person"

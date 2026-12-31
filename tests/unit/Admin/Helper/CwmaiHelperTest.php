@@ -1150,4 +1150,67 @@ class CwmaiHelperTest extends ProclaimTestCase
             CwmaiHelper::requestKeyFor(['title' => "Hope \xB1"], $settings)
         );
     }
+
+    /**
+     * A typed key is used for the model list, whatever is stored.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testModelListUsesATypedKey(): void
+    {
+        $params = new Registry(['ai_provider' => 'claude', 'ai_api_key' => 'STORED']);
+
+        $this->assertSame('TYPED', CwmaiHelper::apiKeyForModelList('openai', ' TYPED ', $params));
+    }
+
+    /**
+     * Without a typed key, the stored key is used for its own provider.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testModelListFallsBackToTheStoredKey(): void
+    {
+        $params = new Registry(['ai_provider' => 'gemini', 'ai_api_key' => 'STORED']);
+
+        $this->assertSame('STORED', CwmaiHelper::apiKeyForModelList('gemini', '', $params));
+
+        // ai_provider unset means the form's default, claude.
+        $this->assertSame('STORED', CwmaiHelper::apiKeyForModelList('claude', '', new Registry(['ai_api_key' => 'STORED'])));
+    }
+
+    /**
+     * A key stored for one provider is never sent to another.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testModelListRefusesAProviderMismatch(): void
+    {
+        $params = new Registry(['ai_provider' => 'claude', 'ai_api_key' => 'STORED']);
+
+        $this->assertSame('', CwmaiHelper::apiKeyForModelList('openai', '', $params));
+        $this->assertSame('', CwmaiHelper::apiKeyForModelList('claude', '', new Registry(['ai_provider' => 'claude'])));
+    }
+
+    /**
+     * fetchAiModelsXHR() chooses its key through the fallback rule.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testModelListControllerUsesTheFallback(): void
+    {
+        // ⚠️ A source assertion: the task sends headers and closes the app.
+        $method = new \ReflectionMethod(\CWM\Component\Proclaim\Administrator\Controller\CwmadminController::class, 'fetchAiModelsXHR');
+        $lines  = file($method->getFileName());
+        $body   = implode('', \array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
+
+        $this->assertStringContainsString('CwmaiHelper::apiKeyForModelList(', $body);
+    }
 }

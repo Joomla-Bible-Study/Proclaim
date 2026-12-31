@@ -25,6 +25,7 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmdescriptionHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageCleanup;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageMigration;
 use CWM\Component\Proclaim\Administrator\Helper\CwmImageTypeRepair;
+use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
 use CWM\Component\Proclaim\Administrator\Helper\CwmschemaorgHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmserverMigrationHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
@@ -2688,7 +2689,9 @@ class CwmadminController extends FormController
      * Fetch available AI models for the selected provider — AJAX endpoint
      *
      * Reads the provider and API key from POST data, queries the provider's
-     * models API, and returns a filtered list of text-generation models.
+     * models API, and returns a filtered list of text-generation models. With
+     * no key posted, the stored key is used when the provider matches the
+     * stored one.
      *
      * @return  void
      *
@@ -2714,7 +2717,13 @@ class CwmadminController extends FormController
 
         $post     = $this->input->post;
         $provider = $post->getString('provider', 'claude');
-        $apiKey   = $post->getString('api_key', '');
+
+        // A saved key is never printed, so an untouched form posts none.
+        $apiKey = CwmaiHelper::apiKeyForModelList(
+            $provider,
+            $post->getString('api_key', ''),
+            Cwmparams::getAdmin()->params
+        );
 
         if (empty($apiKey)) {
             $this->sendJsonPayload(['success' => false, 'error' => Text::_('JBS_CMN_AI_NO_API_KEY')]);

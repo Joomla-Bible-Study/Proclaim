@@ -168,13 +168,180 @@ class CwmadminModel extends AdminModel
      */
     private const SETTINGS_ROW_ID = 1;
 
+    /**
+     * Params the Settings form never prints: a blank submission keeps the
+     * stored value, and the `<name>_clear` tick empties it.
+     *
+     * @var  string[]
+     * @since  __DEPLOY_VERSION__
+     */
+    public const MASKED_KEYS = [
+        'ai_api_key',
+        'api_bible_api_key',
+    ];
+
+    /**
+     * Validate the form, carrying each masked key's Clear tick across.
+     *
+     * `Form::filter()` returns only the fields the form defines, and the tick
+     * is not one, so without this it never reaches `save()`.
+     *
+     * @param   Form         $form   The form to validate against.
+     * @param   array        $data   The data to validate.
+     * @param   string|null  $group  The name of the field group to validate.
+     *
+     * @return  array|bool  Array of filtered data if valid, false otherwise.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function validate($form, $data, $group = null): bool|array
+    {
+        $validated = parent::validate($form, $data, $group);
+
+        if (!\is_array($validated)) {
+            return $validated;
+        }
+
+        return self::carryClearMarkers((array) $data, $validated);
+    }
+
+    /**
+     * Copy each masked key's ticked Clear marker from the raw submission into
+     * the validated data.
+     *
+     * @param   array  $raw        The submission before filtering.
+     * @param   array  $validated  The filtered submission.
+     *
+     * @return  array  The filtered submission with the ticked markers, as `'1'`.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function carryClearMarkers(array $raw, array $validated): array
+    {
+        foreach (self::MASKED_KEYS as $key) {
+            $marker = $key . CwmserverModel::SECRET_CLEAR_SUFFIX;
+
+            if (!empty($raw['params'][$marker])) {
+                $validated['params']           = (array) ($validated['params'] ?? []);
+                $validated['params'][$marker]  = '1';
+            }
+        }
+
+        return $validated;
+    }
+
+    /**
+     * Remove the Clear markers from the submitted params.
+     *
+     * @param   array  $params  Submitted params (modified in place).
+     *
+     * @return  string[]  The masked keys whose Clear tick was set.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function takeClearMarkers(array &$params): array
+    {
+        $clear = [];
+
+        foreach (self::MASKED_KEYS as $key) {
+            $marker = $key . CwmserverModel::SECRET_CLEAR_SUFFIX;
+
+            if (!empty($params[$marker])) {
+                $clear[] = $key;
+            }
+
+            unset($params[$marker]);
+        }
+
+        return $clear;
+    }
+
+    /**
+     * The value a masked key takes on save.
+     *
+     * A typed value replaces the stored one. A blank keeps the stored value,
+     * unless the Clear tick was set, which empties it.
+     *
+     * @param   mixed  $submitted  The submitted value; null when not submitted.
+     * @param   mixed  $stored     The stored value.
+     * @param   bool   $clear      Whether the Clear tick was set.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function resolveMaskedValue(mixed $submitted, mixed $stored, bool $clear): string
+    {
+        $submitted = trim((string) $submitted);
+
+        if ($submitted !== '') {
+            return $submitted;
+        }
+
+        return $clear ? '' : (string) $stored;
+    }
+
+    /**
+     * The stored AI key a blank submission may keep.
+     *
+     * A key belongs to the provider it was saved with, so a submission that
+     * switches provider keeps none. One that posts no provider, as Simple
+     * Mode does, keeps it.
+     *
+     * @param   array          $submitted  The submitted params.
+     * @param   Registry|null  $stored     The stored params, or null when there are none.
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function storedAiKeyFor(array $submitted, ?Registry $stored): string
+    {
+        if ($stored === null) {
+            return '';
+        }
+
+        $provider = (string) ($submitted['ai_provider'] ?? '');
+
+        if ($provider !== '' && $provider !== (string) $stored->get('ai_provider', 'claude')) {
+            return '';
+        }
+
+        return (string) $stored->get('ai_api_key', '');
+    }
+
+    /**
+     * Save the settings, sending the scripture keys to the plugin's params.
+     *
+     * A masked key submitted blank keeps its stored value; its Clear tick
+     * empties it. The ticks themselves are never stored.
+     *
+     * @param   array  $data  The form data.
+     *
+     * @return  bool  True on success.
+     *
+     * @since   1.6
+     */
     public function save($data): bool
     {
+        $submitted = (array) ($data['params'] ?? []);
+        $clear     = self::takeClearMarkers($submitted);
+
+        $data['params'] = $submitted;
+
         $params = new Registry();
         $params->loadArray($this->paramsToStore($data));
+        $params->set(
+            'ai_api_key',
+            self::resolveMaskedValue(
+                $submitted['ai_api_key'] ?? null,
+                self::storedAiKeyFor($submitted, $this->storedParams($data)),
+                \in_array('ai_api_key', $clear, true)
+            )
+        );
 
         // Intercept scripture settings and redirect them to the plugin params
-        $this->saveScriptureParams($params);
+        $this->saveScriptureParams($params, $clear);
 
         // Load the image, then turn it into an array because Joomla's mediafield
         // attaches metadata to the end. Then grab the URL from the array and save it.
@@ -220,12 +387,9 @@ class CwmadminModel extends AdminModel
     private function paramsToStore(array $data): array
     {
         $submitted = (array) ($data['params'] ?? []);
+        $stored    = $this->storedParams($data);
 
-        // A fresh Table instance -- getTable() calls _createTable() every time --
-        // so reading here cannot disturb the one parent::save() binds and stores.
-        $table = $this->getTable();
-
-        if (!$table->load(self::settingsRowId($data))) {
+        if ($stored === null) {
             return $submitted;
         }
 
@@ -245,10 +409,32 @@ class CwmadminModel extends AdminModel
         }
 
         return self::mergeStoredParams(
-            (new Registry($table->params))->toArray(),
+            $stored->toArray(),
             $submitted,
             self::formParamNames($form)
         );
+    }
+
+    /**
+     * The params currently stored in the settings row.
+     *
+     * @param   array  $data  The form data.
+     *
+     * @return  Registry|null  Null when the row cannot be loaded.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function storedParams(array $data): ?Registry
+    {
+        // A fresh Table instance -- getTable() calls _createTable() every time --
+        // so reading here cannot disturb the one parent::save() binds and stores.
+        $table = $this->getTable();
+
+        if (!$table->load(self::settingsRowId($data))) {
+            return null;
+        }
+
+        return new Registry($table->params);
     }
 
     /**
@@ -319,36 +505,21 @@ class CwmadminModel extends AdminModel
      * Also strips them from the component Registry so they don't get
      * persisted in `#__bsms_admin.params`.
      *
+     * A masked key submitted blank keeps the plugin's stored value; its Clear
+     * tick empties it.
+     *
      * @param   Registry  $params  Component params (modified in place)
+     * @param   string[]  $clear   Masked keys whose Clear tick was set.
      *
      * @return  void
      *
      * @since  10.3.0
      */
-    private function saveScriptureParams(Registry $params): void
+    private function saveScriptureParams(Registry $params, array $clear = []): void
     {
         try {
             $pluginParams = ScriptureParamsHelper::getParams();
-            $changed      = false;
-
-            // Scripture-only keys: move to plugin, remove from component
-            foreach (self::SCRIPTURE_KEYS as $key) {
-                $value = $params->get($key);
-
-                if ($value === null) {
-                    continue;
-                }
-
-                $pluginKey = match ($key) {
-                    'scripture_cache_days'  => 'cache_days',
-                    'default_bible_version' => 'default_version',
-                    default                 => $key,
-                };
-
-                $pluginParams->set($pluginKey, $value);
-                $params->remove($key);
-                $changed = true;
-            }
+            $changed      = self::applyScriptureParams($params, $pluginParams, $clear);
 
             // Shared keys: sync to plugin but keep in component params
             foreach (self::SHARED_KEYS as $key) {
@@ -371,6 +542,53 @@ class CwmadminModel extends AdminModel
         }
     }
 
+    /**
+     * Move the scripture-only keys from the component params to the plugin's.
+     *
+     * A masked key submitted blank keeps the plugin's stored value; its Clear
+     * tick empties it.
+     *
+     * @param   Registry  $params        Component params (modified in place).
+     * @param   Registry  $pluginParams  The scripture plugin's params (modified in place).
+     * @param   string[]  $clear         Masked keys whose Clear tick was set.
+     *
+     * @return  bool  Whether any plugin param was set.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function applyScriptureParams(Registry $params, Registry $pluginParams, array $clear = []): bool
+    {
+        $changed = false;
+
+        foreach (self::SCRIPTURE_KEYS as $key) {
+            // ⚠️ Registry::get() reports a stored '' as null, so a blank masked
+            // key is found with exists() instead.
+            $value     = $params->get($key);
+            $masked    = \in_array($key, self::MASKED_KEYS, true);
+            $cleared   = \in_array($key, $clear, true);
+            $pluginKey = match ($key) {
+                'scripture_cache_days'  => 'cache_days',
+                'default_bible_version' => 'default_version',
+                default                 => $key,
+            };
+
+            if ($masked) {
+                if (!$params->exists($key) && !$cleared) {
+                    continue;
+                }
+
+                $value = self::resolveMaskedValue($value, $pluginParams->get($pluginKey, ''), $cleared);
+            } elseif ($value === null) {
+                continue;
+            }
+
+            $pluginParams->set($pluginKey, $value);
+            $params->remove($key);
+            $changed = true;
+        }
+
+        return $changed;
+    }
 
     /**
      * Fixes database problems
