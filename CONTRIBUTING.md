@@ -29,9 +29,9 @@ Proclaim (CWM Proclaim) is a Joomla 5+ component for managing and displaying Bib
 
 ### Branch Strategy
 
-- **Main branch**: `development` (all PRs target this branch)
-- **Feature branches**: `feature-descriptive-name`
-- **Bug fixes**: `fix-descriptive-name`
+- **Bug fixes**: branch `fix-descriptive-name` from `development` and target `development` (Proclaim 10). A fix reaches Proclaim 11 through the regular sync.
+- **New features and enhancements**: branch `feature-descriptive-name` from `11.0.0-dev` and target `11.0.0-dev` (Proclaim 11).
+- Until Proclaim 11 is released in full, Proclaim 10 gets bug fixes only. Scripture changes (the CWM Scripture library and package) must keep working on both Proclaim 10 and Proclaim 11.
 
 ## Code Standards
 
@@ -101,7 +101,7 @@ Aim for meaningful test coverage, especially for:
 
 ## Pull Request Process
 
-1. **Create a feature/fix branch** from `development`
+1. **Create a branch**: a fix from `development`, a feature or enhancement from `11.0.0-dev`
 2. **Make your changes** following code standards
 3. **Run tests and linting**:
    ```bash
@@ -111,7 +111,7 @@ Aim for meaningful test coverage, especially for:
 4. **Commit with clear messages**:
    - Use descriptive commit messages
    - Reference issue numbers when applicable
-5. **Push and create PR** targeting `development`
+5. **Push and create PR** targeting the branch you started from
 6. **PR Description** should include:
    - Clear description of changes
    - Reference to related issues/discussions

@@ -1252,3 +1252,47 @@ p.expand {
   border-color: var(--proclaim-btn-outline-dark, #212529);
   color: #ffffff;
 }
+
+/*
+ * Joomla's search tools and pagination layouts still print icon-* classes.
+ * Only templates that load joomla-fontawesome (Cassiopeia does) style them, so
+ * Proclaim draws the ones its pages use with the Font Awesome it already loads.
+ */
+.com-proclaim .icon-search::before,
+.com-proclaim .icon-angle-down::before,
+.com-proclaim .icon-angle-left::before,
+.com-proclaim .icon-angle-right::before,
+.com-proclaim .icon-angle-double-left::before,
+.com-proclaim .icon-angle-double-right::before {
+  display: inline-block;
+  font-family: "Font Awesome 6 Free", "Font Awesome 7 Free";
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.com-proclaim .icon-search::before {
+  content: "\f002";
+}
+
+.com-proclaim .icon-angle-down::before {
+  content: "\f107";
+}
+
+.com-proclaim .icon-angle-left::before {
+  content: "\f104";
+}
+
+.com-proclaim .icon-angle-right::before {
+  content: "\f105";
+}
+
+.com-proclaim .icon-angle-double-left::before {
+  content: "\f100";
+}
+
+.com-proclaim .icon-angle-double-right::before {
+  content: "\f101";
+}
