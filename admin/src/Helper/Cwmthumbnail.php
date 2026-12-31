@@ -38,6 +38,30 @@ class Cwmthumbnail
     public const int SCALE_INSIDE = 2;
 
     /**
+     * JPEG quality (0-100) for the thumbnails and copies Proclaim writes. Joomla's
+     * Image::toFile() uses 100 when no quality is given, which makes files two to
+     * three times larger with no visible gain.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const int JPEG_QUALITY = 82;
+
+    /**
+     * WebP quality (0-100) for the thumbnails and WebP copies Proclaim writes.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const int WEBP_QUALITY = 80;
+
+    /**
+     * PNG compression level (0-9) for the thumbnails Proclaim writes. PNG is
+     * lossless at every level; Joomla's default of 0 stores it uncompressed.
+     *
+     * @since __DEPLOY_VERSION__
+     */
+    public const int PNG_COMPRESSION = 8;
+
+    /**
      * Allowed base paths for image operations (safety whitelist)
      */
     private const array ALLOWED_PATHS = [
@@ -658,7 +682,7 @@ class Cwmthumbnail
         // result has to be checked or a failed encode looks like success and
         // the caller stores a path to a file that does not exist. Returning
         // false is safe for the record: the superseded files are still on disk.
-        if (!$thumbnail->toFile($thumbPath, IMAGETYPE_JPEG) || !is_file($thumbPath)) {
+        if (!$thumbnail->toFile($thumbPath, IMAGETYPE_JPEG, self::encodeOptions(IMAGETYPE_JPEG)) || !is_file($thumbPath)) {
             Log::add('Thumbnail encode failed, keeping previous image: ' . $newImagePath, Log::WARNING, 'com_proclaim');
 
             return false;
@@ -679,7 +703,7 @@ class Cwmthumbnail
             $webpThumbName = 'thumb_' . $baseFilename . '-' . $versionHash . '.webp';
             $webpThumbPath = $destFolder . '/' . $webpThumbName;
 
-            if ($thumbnail->toFile($webpThumbPath, IMAGETYPE_WEBP) && is_file($webpThumbPath)) {
+            if ($thumbnail->toFile($webpThumbPath, IMAGETYPE_WEBP, self::encodeOptions(IMAGETYPE_WEBP)) && is_file($webpThumbPath)) {
                 $result['thumbnail_webp'] = $path . '/' . $webpThumbName;
             } else {
                 Log::add('WebP thumbnail encode failed for: ' . $newImagePath, Log::WARNING, 'com_proclaim');
@@ -691,7 +715,7 @@ class Cwmthumbnail
                 $webpImagePath = $destFolder . '/' . $webpImageName;
                 $fullImage     = new Image($newImagePath);
 
-                if ($fullImage->toFile($webpImagePath, IMAGETYPE_WEBP) && is_file($webpImagePath)) {
+                if ($fullImage->toFile($webpImagePath, IMAGETYPE_WEBP, self::encodeOptions(IMAGETYPE_WEBP)) && is_file($webpImagePath)) {
                     $result['image_webp'] = $path . '/' . $webpImageName;
                 } else {
                     Log::add('WebP full-image encode failed for: ' . $newImagePath, Log::WARNING, 'com_proclaim');
@@ -808,7 +832,7 @@ class Cwmthumbnail
         // rather than throwing, so the result has to be checked: a failed
         // encode (disk full, GD hitting memory_limit) is otherwise
         // indistinguishable from success.
-        if (!$thumbnail->toFile($newThumbPath, $outputType) || !is_file($newThumbPath)) {
+        if (!$thumbnail->toFile($newThumbPath, $outputType, self::encodeOptions($outputType)) || !is_file($newThumbPath)) {
             Log::add('Thumbnail encode failed for: ' . $path, Log::WARNING, 'com_proclaim');
 
             return false;
@@ -819,7 +843,7 @@ class Cwmthumbnail
         if (\function_exists('imagewebp')) {
             $webpThumbFilename = 'thumb_' . $filenameBase . '.webp';
 
-            if (!$thumbnail->toFile($directory . '/' . $webpThumbFilename, IMAGETYPE_WEBP)) {
+            if (!$thumbnail->toFile($directory . '/' . $webpThumbFilename, IMAGETYPE_WEBP, self::encodeOptions(IMAGETYPE_WEBP))) {
                 Log::add('WebP thumbnail encode failed for: ' . $path, Log::WARNING, 'com_proclaim');
             }
         }
@@ -879,5 +903,28 @@ class Cwmthumbnail
         return $outputType === IMAGETYPE_JPEG
             ? 'jpg'
             : image_type_to_extension($outputType, false);
+    }
+
+    /**
+     * The options to pass to Image::toFile() for a GD image type.
+     *
+     * JPEG and WebP take a 0-100 quality. PNG takes a 0-9 compression level
+     * under the same "quality" key, so it gets its own number and never a JPEG
+     * or WebP one; GIF and any other type get no options.
+     *
+     * @param   int  $outputType  A GD IMAGETYPE_* constant.
+     *
+     * @return  array<string, int>  The options for Image::toFile().
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function encodeOptions(int $outputType): array
+    {
+        return match ($outputType) {
+            IMAGETYPE_JPEG => ['quality' => self::JPEG_QUALITY],
+            IMAGETYPE_WEBP => ['quality' => self::WEBP_QUALITY],
+            IMAGETYPE_PNG  => ['quality' => self::PNG_COMPRESSION],
+            default        => [],
+        };
     }
 }
