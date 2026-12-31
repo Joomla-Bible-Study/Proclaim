@@ -9,7 +9,7 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  * @link       https://www.christianwebministries.org
  *
- * @since __DEPLOY_VERSION__
+ * @since 10.7.21
  */
 
 namespace CWM\Component\Proclaim\Tests\Integration\Site\Model;
@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\TestDox;
 /**
  * Series, message and media view levels combine, for a guest, on the message page and in the popup.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmsermonSeriesAccessTest extends IntegrationTestCase
 {
@@ -37,7 +37,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseInterface|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private ?DatabaseInterface $db = null;
 
@@ -45,7 +45,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      * Factory's language before the test replaced it to silence date warnings.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $previousFactoryLanguage = null;
 
@@ -53,7 +53,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      * The identity before the test switched to a guest.
      *
      * @var    User|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private ?User $savedIdentity = null;
 
@@ -62,7 +62,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -88,7 +88,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -115,7 +115,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('A message in a restricted series is not returned to a guest')]
@@ -135,7 +135,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('A message in a public series is returned to a guest')]
@@ -159,7 +159,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('A message with no series still loads for a guest')]
@@ -182,7 +182,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('The popup lookup refuses media above the guest view level at any link of the chain')]
@@ -210,7 +210,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('The popup lookup still returns public media, with and without a series')]
@@ -230,7 +230,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('The batch media lookup returns only media the guest may see')]
@@ -255,7 +255,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  int  Seeded series id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function seedSeries(int $access): int
     {
@@ -281,7 +281,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  int  Seeded message id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function seedStudy(int $access, int $seriesId): int
     {
@@ -311,7 +311,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  int  Seeded media file id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function seedMedia(int $studyId, int $access): int
     {
@@ -345,7 +345,7 @@ class CwmsermonSeriesAccessTest extends IntegrationTestCase
      *
      * @return  CwmsermonModel  The model under test
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function createModel(): CwmsermonModel

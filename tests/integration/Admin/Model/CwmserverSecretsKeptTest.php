@@ -24,7 +24,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * blanks for the add-on's secret params. Blanks keep what is stored; a typed
  * value replaces it.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmserverSecretsKeptTest extends IntegrationTestCase
 {
@@ -32,7 +32,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      * The database.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private ?DatabaseDriver $db = null;
 
@@ -40,7 +40,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      * The fixture server's ID.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private int $serverId = 0;
 
@@ -50,7 +50,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function setUp(): void
     {
@@ -87,7 +87,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -106,7 +106,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      *
      * @return  array  The data after the carry-forward.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function carry(array $data): array
     {
@@ -123,7 +123,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('an untouched save keeps the saved secrets')]
     public function testUntouchedSaveKeepsSavedSecrets(): void
@@ -144,7 +144,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('a typed secret replaces the saved one')]
     public function testTypedSecretReplacesSavedOne(): void
@@ -164,7 +164,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('a ticked Clear empties the saved secret')]
     public function testTickedClearEmptiesSecret(): void
@@ -185,7 +185,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('a typed secret wins over a ticked Clear')]
     public function testTypedSecretWinsOverClear(): void
@@ -205,7 +205,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('a Clear marker never lands in the saved params')]
     public function testClearMarkerIsAlwaysStripped(): void
@@ -224,7 +224,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('a different server type keeps nothing from the stored one')]
     public function testDifferentTypeKeepsNothing(): void
@@ -243,7 +243,7 @@ class CwmserverSecretsKeptTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('a new server is left as submitted')]
     public function testNewServerIsLeftAsSubmitted(): void

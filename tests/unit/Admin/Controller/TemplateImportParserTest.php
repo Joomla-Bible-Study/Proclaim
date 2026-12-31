@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * table with literal values, and nothing else. A statement that only mentions
  * one of those tables is refused.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class TemplateImportParserTest extends ProclaimTestCase
 {
@@ -30,7 +30,7 @@ class TemplateImportParserTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  Cases keyed by what is wrong
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function refused(): array
     {
@@ -56,7 +56,7 @@ class TemplateImportParserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('refused')]
     #[TestDox('refuses: $statement')]
@@ -70,7 +70,7 @@ class TemplateImportParserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('one refused statement refuses the file')]
     public function testOneRefusedStatementRefusesTheFile(): void
@@ -88,7 +88,7 @@ class TemplateImportParserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('accepts what the export writes')]
     public function testAcceptsTheExportsOwnStatements(): void
@@ -113,7 +113,7 @@ class TemplateImportParserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('accepts the column and values form')]
     public function testAcceptsTheValuesForm(): void
@@ -131,7 +131,7 @@ class TemplateImportParserTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('parses a large template code')]
     public function testParsesALargeTemplateCode(): void

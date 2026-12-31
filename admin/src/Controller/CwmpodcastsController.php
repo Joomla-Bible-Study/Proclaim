@@ -66,7 +66,7 @@ class CwmpodcastsController extends AdminController
      * @return  bool
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function maySeeMaintenance(bool $allowMediaEditors = false): bool
     {
@@ -84,7 +84,7 @@ class CwmpodcastsController extends AdminController
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function refusePage(): void
     {
@@ -97,7 +97,7 @@ class CwmpodcastsController extends AdminController
      * @return  void
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function refuseJson(): void
     {

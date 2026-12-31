@@ -41,7 +41,7 @@ class CwmcommentModel extends AdminModel
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function assetSection(): string
     {
@@ -256,7 +256,7 @@ class CwmcommentModel extends AdminModel
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function isRecordInUserViewLevel(object|array|null $record): bool
     {
@@ -276,7 +276,7 @@ class CwmcommentModel extends AdminModel
      *
      * @return  int[]  The permitted primary keys
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function filterPksByViewLevel(array $pks): array
     {

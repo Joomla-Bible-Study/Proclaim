@@ -1410,7 +1410,7 @@ class Cwmmedia
      * @return  void
      *
      * @throws \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function applyVisibilityChain(DatabaseQuery $query, DatabaseInterface $db): void
     {

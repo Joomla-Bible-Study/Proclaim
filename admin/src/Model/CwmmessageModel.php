@@ -63,7 +63,7 @@ class CwmmessageModel extends AdminModel
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function assetSection(): string
     {
@@ -81,7 +81,7 @@ class CwmmessageModel extends AdminModel
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function canDeleteChildren(object $record): bool
     {

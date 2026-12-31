@@ -36,7 +36,7 @@ class ApiKeyField extends LibraryApiKeyField
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function isMasked(): bool
     {
@@ -48,7 +48,7 @@ class ApiKeyField extends LibraryApiKeyField
      *
      * @return  array
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function getLayoutData()
     {
@@ -72,7 +72,7 @@ class ApiKeyField extends LibraryApiKeyField
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function getInput()
     {

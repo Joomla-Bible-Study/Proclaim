@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * from the request must have that shape, abandoned exports are swept when a new
  * one starts, and a restore writes template code only for a core.admin user.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmbackupSecretsTest extends ProclaimTestCase
 {
@@ -28,7 +28,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      * The folder the sweep tests work in.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private string $folder = '';
 
@@ -37,7 +37,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -53,7 +53,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -71,7 +71,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  string  The controller source text
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function source(): string
     {
@@ -83,7 +83,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  A bad id per name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function badExportIds(): array
     {
@@ -104,7 +104,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('badExportIds')]
     public function testBadExportIdsAreRefused(string $id): void
@@ -117,7 +117,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testWellFormedExportIdPasses(): void
     {
@@ -129,7 +129,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testIdsComeFromRandomBytes(): void
     {
@@ -145,7 +145,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testRequestExportIdsAreValidated(): void
     {
@@ -160,7 +160,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testSweepRemovesOnlyStaleScratchFiles(): void
     {
@@ -186,7 +186,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testExportStartSweepsStaleFiles(): void
     {
@@ -205,7 +205,7 @@ class CwmbackupSecretsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testRestoreChecksCoreAdminBeforeWritingTemplateCode(): void
     {

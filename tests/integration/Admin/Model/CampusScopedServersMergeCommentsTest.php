@@ -41,7 +41,7 @@ use PHPUnit\Framework\Attributes\Test;
  * Each test seeds two view levels and a Manager inside a transaction it rolls
  * back.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 #[CoversClass(CwmcampusAccess::class)]
 class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
@@ -50,7 +50,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private DatabaseDriver $db;
 
@@ -58,7 +58,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      * The application identity setUp() replaced.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $savedIdentity = null;
 
@@ -66,7 +66,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      * The view level the acting user holds.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private int $levelA = 0;
 
@@ -74,7 +74,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      * A view level the acting user does not hold.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private int $levelB = 0;
 
@@ -82,7 +82,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      * The plugin list setUp() emptied, so a state change loads no plugins.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $savedPlugins = null;
 
@@ -92,7 +92,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -133,7 +133,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -158,7 +158,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[Test]
     public function aCommentFollowsItsMessagesViewLevel(): void
@@ -176,7 +176,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -206,7 +206,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -230,7 +230,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -257,7 +257,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[Test]
     public function theAnalyticsCampusMustBeVisible(): void
@@ -275,7 +275,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -298,7 +298,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -330,7 +330,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -363,7 +363,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -403,7 +403,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  int[]  The template IDs
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function templateIds(): array
     {
@@ -422,7 +422,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function trackNewTemplates(array $known): void
     {
@@ -439,7 +439,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  int[]  The seeded server ids the field lists, in order
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function serverOptionIds(int $value, array $among): array
     {
@@ -460,7 +460,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  AdminModel  The named admin model
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function model(string $name): AdminModel
@@ -487,7 +487,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  int  The view level id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function viewLevel(string $title, string $rules): int
     {
@@ -505,7 +505,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function actAsManager(int $group = 6): void
@@ -539,7 +539,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  int  The new row's id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function insert(string $table, array $row): int
     {
@@ -561,7 +561,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  int  The id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function message(int $access): int
     {
@@ -582,7 +582,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  int  The id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function comment(int $messageId, int $published = 1): int
     {
@@ -605,7 +605,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  int  The id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function location(int $access): int
     {
@@ -632,7 +632,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  int  The id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function server(int $access): int
     {
@@ -653,7 +653,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  int  The comment's published state
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function commentState(int $id): int
     {
@@ -673,7 +673,7 @@ class CampusScopedServersMergeCommentsTest extends IntegrationTestCase
      *
      * @return  int  The number of matching rows
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function rowCount(string $table, string $where): int
     {

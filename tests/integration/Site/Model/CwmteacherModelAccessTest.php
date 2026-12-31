@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  *
  * Runs against the real database inside a transaction that is rolled back.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 #[CoversClass(CwmteacherModel::class)]
 class CwmteacherModelAccessTest extends IntegrationTestCase
@@ -36,7 +36,7 @@ class CwmteacherModelAccessTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private ?DatabaseDriver $db = null;
 
@@ -45,7 +45,7 @@ class CwmteacherModelAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function setUp(): void
     {
@@ -64,7 +64,7 @@ class CwmteacherModelAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -87,7 +87,7 @@ class CwmteacherModelAccessTest extends IntegrationTestCase
      *
      * @return  int  The teacher's id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function makeTeacher(int $published, int $access): int
     {
@@ -113,7 +113,7 @@ class CwmteacherModelAccessTest extends IntegrationTestCase
      *
      * @return  mixed  What the model returns
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function load(int $id, array $levels, array $granted = []): mixed
     {
@@ -134,7 +134,7 @@ class CwmteacherModelAccessTest extends IntegrationTestCase
                  *
                  * @return  void
                  *
-                 * @since   __DEPLOY_VERSION__
+                 * @since   10.7.21
                  */
                 protected function populateState(): void
                 {
@@ -150,7 +150,7 @@ class CwmteacherModelAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('A published, public teacher loads for a guest')]
     public function testPublicTeacherLoads(): void
@@ -163,7 +163,7 @@ class CwmteacherModelAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('An unpublished teacher does not load for a guest')]
     public function testUnpublishedTeacherIsRefused(): void
@@ -176,7 +176,7 @@ class CwmteacherModelAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('A teacher in a view level the visitor lacks does not load')]
     public function testRestrictedTeacherIsRefused(): void
@@ -192,7 +192,7 @@ class CwmteacherModelAccessTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('An editor can open an unpublished teacher')]
     public function testEditorSeesUnpublishedTeacher(): void

@@ -233,7 +233,7 @@ class CwmplaylistsController extends AdminController
      * @return  array  The sync statistics, summed across the servers
      *
      * @throws  \Exception  When no server is permitted
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function importScoped(int $serverId, bool $discoverNew, bool $pushChanges, bool $dryRun): array
     {
@@ -279,7 +279,7 @@ class CwmplaylistsController extends AdminController
      *
      * @return  string  The text, safe to place in message markup.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function escapeMessage(string $text): string
     {

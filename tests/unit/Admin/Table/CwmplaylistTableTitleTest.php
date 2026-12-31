@@ -18,7 +18,7 @@ use Joomla\Event\Dispatcher;
 /**
  * A playlist title is plain text, whether it came from the form or a remote platform.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmplaylistTableTitleTest extends ProclaimTestCase
 {
@@ -27,7 +27,7 @@ class CwmplaylistTableTitleTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     public function testCheckRemovesMarkupFromTheTitle(): void
@@ -50,7 +50,7 @@ class CwmplaylistTableTitleTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     public function testCheckRejectsATitleThatIsOnlyMarkup(): void

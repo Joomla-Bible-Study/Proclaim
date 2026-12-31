@@ -132,7 +132,7 @@ class CwmfilterBookJunctionTest extends IntegrationTestCase
              *
              * @return  object  An identity whose authorised view levels are the public level
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function getIdentity(): object
             {
@@ -142,7 +142,7 @@ class CwmfilterBookJunctionTest extends IntegrationTestCase
                      *
                      * @return  int[]  The public level only
                      *
-                     * @since   __DEPLOY_VERSION__
+                     * @since   10.7.21
                      */
                     public function getAuthorisedViewLevels(): array
                     {

@@ -21,7 +21,7 @@ use Joomla\Input\Input;
 /**
  * Creating, deleting and publishing over the API follow the resource's section.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class WritableAddDeleteTest extends ProclaimTestCase
 {
@@ -33,7 +33,7 @@ class WritableAddDeleteTest extends ProclaimTestCase
      *
      * @return  object  The controller
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function makeController(User $user, bool $visible = true): object
     {
@@ -64,7 +64,7 @@ class WritableAddDeleteTest extends ProclaimTestCase
      *
      * @return  User  The user
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function userWith(array $grants): User
     {
@@ -86,7 +86,7 @@ class WritableAddDeleteTest extends ProclaimTestCase
      *
      * @return  mixed  The method's result
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function call(object $controller, string $method, mixed ...$args): mixed
     {
@@ -98,7 +98,7 @@ class WritableAddDeleteTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testAddNeedsApiAndSectionCreate(): void
     {
@@ -117,7 +117,7 @@ class WritableAddDeleteTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testDeleteNeedsApiSectionAndRecord(): void
     {
@@ -147,7 +147,7 @@ class WritableAddDeleteTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testDeleteRefusesARecordTheListHides(): void
     {
@@ -165,7 +165,7 @@ class WritableAddDeleteTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testDeleteRequestIsRefusedWithoutApiPermission(): void
     {
@@ -185,7 +185,7 @@ class WritableAddDeleteTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testPublishedIsDroppedWithASectionDeny(): void
     {
@@ -203,7 +203,7 @@ class WritableAddDeleteTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testAccessFollowsSectionEdit(): void
     {
@@ -221,7 +221,7 @@ class WritableAddDeleteTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testRenumberNeedsApiPermission(): void
     {

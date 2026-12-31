@@ -18,7 +18,7 @@ namespace CWM\Component\Proclaim\Administrator\Helper;
 /**
  * Helpers for writing CSV exports that spreadsheet programs open safely.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 final class CwmcsvHelper
 {
@@ -33,7 +33,7 @@ final class CwmcsvHelper
      *
      * @return  mixed  The value, prefixed when it could be read as a formula.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function safeCell(mixed $value): mixed
     {
@@ -59,7 +59,7 @@ final class CwmcsvHelper
      *
      * @return  array<int|string, mixed>  The row with each cell made safe.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function safeRow(array $row): array
     {

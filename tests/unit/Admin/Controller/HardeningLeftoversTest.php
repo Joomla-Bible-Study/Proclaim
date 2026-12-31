@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * Read from the source rather than run, because the tasks write or answer as
  * soon as they are reached.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class HardeningLeftoversTest extends ProclaimTestCase
 {
@@ -35,7 +35,7 @@ class HardeningLeftoversTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: class-string, 1: string, 2: string, 3: string}>  Cases keyed by task name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function gatedTasks(): array
     {
@@ -58,7 +58,7 @@ class HardeningLeftoversTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[DataProvider('gatedTasks')]
@@ -79,7 +79,7 @@ class HardeningLeftoversTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[TestDox('asset batch repair derives the asset name from the table map')]
@@ -96,7 +96,7 @@ class HardeningLeftoversTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: class-string, 1: string}>  Cases keyed by model
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function searchModels(): array
     {
@@ -114,7 +114,7 @@ class HardeningLeftoversTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[DataProvider('searchModels')]
@@ -136,7 +136,7 @@ class HardeningLeftoversTest extends ProclaimTestCase
      *
      * @return  string  The method's source lines
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     private static function methodBody(string $class, string $method): string

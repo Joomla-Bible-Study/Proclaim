@@ -18,7 +18,7 @@ use CWM\Component\Proclaim\Tests\ProclaimTestCase;
  * Remote playlist and video titles reach the system messages the import and
  * write-back tasks print, and Joomla prints message text as markup.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmplaylistsControllerMessageEscapingTest extends ProclaimTestCase
 {
@@ -27,7 +27,7 @@ class CwmplaylistsControllerMessageEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     public function testRemoteTitlesAreEscapedForMessages(): void
@@ -47,7 +47,7 @@ class CwmplaylistsControllerMessageEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testNoMessageIsEnqueuedRaw(): void
     {

@@ -98,7 +98,7 @@ class DisplayController extends BaseController
      * to the same checks as `edit`.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private const FORM_LAYOUTS = ['edit', 'modal', 'tabs', 'wizard'];
 

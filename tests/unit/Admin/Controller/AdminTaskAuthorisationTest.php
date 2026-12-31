@@ -33,7 +33,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * Read from the source rather than run, because several of these tasks write
  * to the database or the file system as soon as they are reached.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class AdminTaskAuthorisationTest extends ProclaimTestCase
 {
@@ -43,7 +43,7 @@ class AdminTaskAuthorisationTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: class-string, 1: string, 2: string, 3: string}>  Cases keyed by task name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function tasks(): array
     {
@@ -72,7 +72,7 @@ class AdminTaskAuthorisationTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: class-string, 1: string}>  Cases keyed by task name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function tokenTasks(): array
     {
@@ -95,7 +95,7 @@ class AdminTaskAuthorisationTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[DataProvider('tasks')]
@@ -119,7 +119,7 @@ class AdminTaskAuthorisationTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[DataProvider('tokenTasks')]
@@ -142,7 +142,7 @@ class AdminTaskAuthorisationTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('the callers of the newly checked tasks send the token')]
     public function testCallersSendTheToken(): void
@@ -168,7 +168,7 @@ class AdminTaskAuthorisationTest extends ProclaimTestCase
      *
      * @return  string  The method's source
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     private static function methodBody(string $class, string $method): string

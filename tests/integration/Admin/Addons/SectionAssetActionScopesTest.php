@@ -38,7 +38,7 @@ use PHPUnit\Framework\Attributes\Test;
  * The one server row the tests seed lives inside a transaction rolled back
  * afterwards.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 #[CoversClass(CWMAddonYoutube::class)]
 #[CoversClass(CwmplaylistsController::class)]
@@ -49,7 +49,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private DatabaseDriver $db;
 
@@ -58,7 +58,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -78,7 +78,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -97,7 +97,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[Test]
@@ -116,7 +116,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[Test]
@@ -136,7 +136,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -157,7 +157,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[Test]
@@ -180,7 +180,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  bool  True when the user may
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     private function mayRunContent(User $user, int $serverId): bool
@@ -197,7 +197,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  int|null  The code, or null when the check passed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function denialCode(string $task, User $user): ?int
@@ -213,7 +213,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
              *
              * @return  bool  Always true
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function checkToken($method = 'post', $redirect = true)
             {
@@ -237,7 +237,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  CMSWebApplicationInterface  The double
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function appFor(User $user): CMSWebApplicationInterface
     {
@@ -252,7 +252,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  MVCFactory  The factory
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function factory(): MVCFactory
     {
@@ -272,7 +272,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  User  The user double
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function userWith(array $grants): User
     {
@@ -292,7 +292,7 @@ class SectionAssetActionScopesTest extends IntegrationTestCase
      *
      * @return  int  The server id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function server(int $access): int
     {

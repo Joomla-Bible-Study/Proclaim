@@ -31,7 +31,7 @@ use PHPUnit\Framework\Attributes\TestDox;
  * template that decides this comes from the menu or the default, never from the
  * request, and the submitted text is reduced to plain text.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 #[CoversClass(CwmsermonModel::class)]
 class CwmsermonCommentRulesTest extends IntegrationTestCase
@@ -40,7 +40,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      * A view level no visitor holds.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private const UNHELD_LEVEL = 4242424;
 
@@ -48,7 +48,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      * The database; every test runs inside a transaction that is rolled back.
      *
      * @var    DatabaseDriver|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private ?DatabaseDriver $db = null;
 
@@ -56,7 +56,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      * Whether Cwmparams had a cached template before the test.
      *
      * @var    bool
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private bool $hadTemplate = false;
 
@@ -64,7 +64,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      * Cwmparams' cached template before the test seeded its own.
      *
      * @var    object|null
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private ?object $savedTemplate = null;
 
@@ -72,7 +72,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      * Factory::$language before the test forced a language tag.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $savedLanguage = null;
 
@@ -80,7 +80,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      * The view levels of the guest the tests act as.
      *
      * @var    int[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private array $levels = [];
 
@@ -89,7 +89,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -123,7 +123,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -149,7 +149,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('a comment on a visible message is allowed')]
@@ -165,7 +165,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('a comment on a message in a view level the visitor lacks is refused')]
@@ -181,7 +181,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('a comment on an unpublished message is refused')]
@@ -197,7 +197,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('a comment on a message outside its publish dates is refused')]
@@ -218,7 +218,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('a comment on a missing message is refused')]
@@ -234,7 +234,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('a comment is refused when comments are off or the posting level is not held')]
@@ -257,7 +257,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('the template id in the request does not choose the comment template')]
@@ -278,7 +278,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('a request template that auto-publishes cannot lift moderation set by the default')]
@@ -295,7 +295,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('a comment is published when both templates auto-publish')]
@@ -312,7 +312,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('a comment is refused when the request template needs a posting level the visitor lacks')]
@@ -337,7 +337,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('an unknown request template is ignored')]
@@ -354,7 +354,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[TestDox('submitted comment fields are reduced to plain text')]
@@ -382,7 +382,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('the admin comments list escapes what it prints')]
     public function testAdminListEscapesComment(): void
@@ -404,7 +404,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function seedTemplate(int $show, int $access): void
     {
@@ -430,7 +430,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function setDefaultTemplate(int $show, int $access, int $publish): void
     {
@@ -457,7 +457,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  int  The new template's id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function insertTemplate(int $show, int $access, int $publish): int
     {
@@ -481,7 +481,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  string  The params JSON
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function templateParams(int $show, int $access, int $publish): string
     {
@@ -499,7 +499,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  int  The state the comment would be stored with
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function stateWithRequestTemplate(int $templateId): int
@@ -524,7 +524,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  int  The new message's id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function insertStudy(int $published, int $access, ?string $up = null, ?string $down = null): int
     {
@@ -547,7 +547,7 @@ class CwmsermonCommentRulesTest extends IntegrationTestCase
      *
      * @return  CwmsermonModel  The model under test
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function createModel(): CwmsermonModel

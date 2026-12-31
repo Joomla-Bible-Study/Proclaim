@@ -29,14 +29,14 @@ use Joomla\CMS\User\User;
  * takes the column default. Published state follows `core.edit.state`, the
  * access level follows `core.edit`, and the owner follows `core.admin`.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 abstract class CwmformguardHelper
 {
     /**
      * Names the published-state field goes by across the component's forms.
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private const array STATE_FIELDS = ['published', 'state'];
 
@@ -50,7 +50,7 @@ abstract class CwmformguardHelper
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function restrictState(Form $form, string $section, ?int $id = null, ?User $user = null): void
     {
@@ -78,7 +78,7 @@ abstract class CwmformguardHelper
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function holdNewRecord(object $table, ?User $user = null): void
     {
@@ -111,7 +111,7 @@ abstract class CwmformguardHelper
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function restrictOwnership(Form $form, string $section, ?int $id = null, ?User $user = null): void
     {
@@ -134,7 +134,7 @@ abstract class CwmformguardHelper
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function assetFor(string $section, ?int $id): string
     {
@@ -151,7 +151,7 @@ abstract class CwmformguardHelper
      *
      * @return  int
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function requestId(): int
     {
@@ -168,7 +168,7 @@ abstract class CwmformguardHelper
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function lock(Form $form, array $fields): void
     {

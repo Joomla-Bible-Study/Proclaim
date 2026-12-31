@@ -37,7 +37,7 @@ use PHPUnit\Framework\Attributes\Test;
  * Each test seeds two view levels, two records and a Manager inside a
  * transaction it rolls back.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 #[CoversClass(CwmcampusAccess::class)]
 #[CoversTrait(CampusScopedModelTrait::class)]
@@ -47,7 +47,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      * The database, inside a transaction each test rolls back.
      *
      * @var    DatabaseDriver
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private DatabaseDriver $db;
 
@@ -55,7 +55,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      * The application identity setUp() replaced.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $savedIdentity = null;
 
@@ -63,7 +63,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      * The view level the acting user holds.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private int $levelA = 0;
 
@@ -71,7 +71,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      * A view level the acting user does not hold.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private int $levelB = 0;
 
@@ -79,7 +79,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      * The plugin list setUp() emptied, so a state change loads no plugins.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $savedPlugins = null;
 
@@ -89,7 +89,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function setUp(): void
@@ -130,7 +130,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     protected function tearDown(): void
@@ -156,7 +156,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[Test]
     public function theHelperFiltersIdsByViewLevel(): void
@@ -177,7 +177,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -215,7 +215,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -242,7 +242,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -266,7 +266,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     #[Test]
@@ -286,7 +286,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  AdminModel  The named admin model
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function model(string $name): AdminModel
@@ -313,7 +313,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  int  The view level id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function viewLevel(string $title, string $rules): int
     {
@@ -331,7 +331,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Exception
      */
     private function actAsManager(int $group = 6): void
@@ -365,7 +365,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  int  The new row's id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function insert(string $table, array $row): int
     {
@@ -389,7 +389,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  int  The id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function record(string $kind, int $access, int $published): int
     {
@@ -413,7 +413,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  int  The id
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function message(int $access, int $published = 1): int
     {
@@ -433,7 +433,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  string  The table name, with its prefix
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function table(string $kind): string
     {
@@ -448,7 +448,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  int  The record's published state
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function state(string $kind, int $id): int
     {
@@ -468,7 +468,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  bool  Whether the row still exists
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function exists(string $kind, int $id): bool
     {
@@ -488,7 +488,7 @@ class CampusScopedBulkActionsTest extends IntegrationTestCase
      *
      * @return  int  The record's view level
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function access(string $table, int $id): int
     {

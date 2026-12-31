@@ -113,7 +113,7 @@ class CwmcommentController extends FormController
      *
      * @return  bool|null  False when the user may not see the message, null otherwise
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function checkRecordAccessLevel(int $recordId): ?bool
     {

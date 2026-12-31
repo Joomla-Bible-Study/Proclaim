@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\TestDox;
 /**
  * A sort direction taken from the settings is ASC or DESC and nothing else.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class SortDirectionClampTest extends ProclaimTestCase
 {
@@ -30,7 +30,7 @@ class SortDirectionClampTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string, 1: string}>  Cases keyed by description
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function storedOrders(): array
     {
@@ -51,7 +51,7 @@ class SortDirectionClampTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[DataProvider('storedOrders')]
@@ -72,7 +72,7 @@ class SortDirectionClampTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     #[TestDox('the page builder clamps the direction of its ORDER BY')]

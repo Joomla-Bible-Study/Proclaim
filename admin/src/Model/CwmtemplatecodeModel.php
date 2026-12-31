@@ -223,7 +223,7 @@ class CwmtemplatecodeModel extends AdminModel
      * @return  bool
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function canDelete($record): bool
     {
@@ -241,7 +241,7 @@ class CwmtemplatecodeModel extends AdminModel
      * @return  bool
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function canEditState($record): bool
     {

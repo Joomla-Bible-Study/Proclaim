@@ -5,7 +5,7 @@
  * The description modal builds its sync checkboxes from server-supplied names.
  *
  * @package  Proclaim.Tests
- * @since    __DEPLOY_VERSION__
+ * @since    10.7.21
  */
 
 require('./setup');
@@ -18,7 +18,7 @@ describe('platform-stats', () => {
     /**
      * Provide the globals the module calls and load it against a fresh page.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.21
      */
     beforeEach(() => {
         resetModules();
@@ -52,7 +52,7 @@ describe('platform-stats', () => {
     /**
      * Remove the modal and the globals added for the test.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.21
      */
     afterEach(() => {
         document.body.innerHTML = '';
@@ -63,7 +63,7 @@ describe('platform-stats', () => {
     /**
      * A server name containing markup is shown as text in the sync list.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.21
      */
     test('renders a hostile server name as text in the sync list', async () => {
         document.querySelector('[data-desc-action]').click();

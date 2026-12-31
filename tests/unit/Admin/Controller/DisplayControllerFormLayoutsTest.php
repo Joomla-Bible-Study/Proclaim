@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Every layout that renders an edit view's form is refused for a user who may
  * not edit the record, not only the `edit` layout.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class DisplayControllerFormLayoutsTest extends ProclaimTestCase
 {
@@ -32,7 +32,7 @@ class DisplayControllerFormLayoutsTest extends ProclaimTestCase
      *
      * @return  array<string, array{string}>  The layout names, keyed for the test names
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function formLayouts(): array
     {
@@ -48,7 +48,7 @@ class DisplayControllerFormLayoutsTest extends ProclaimTestCase
      *
      * @return  DisplayController  The controller
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function controller(string $layout, bool $authorise, mixed $held = []): DisplayController
     {
@@ -79,7 +79,7 @@ class DisplayControllerFormLayoutsTest extends ProclaimTestCase
      *
      * @return  string  The message type, empty when it queued none
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function messageTypeOf(DisplayController $controller): string
     {
@@ -93,7 +93,7 @@ class DisplayControllerFormLayoutsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('formLayouts')]
     public function testUserWithoutEditRightIsRefused(string $layout): void
@@ -112,7 +112,7 @@ class DisplayControllerFormLayoutsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('formLayouts')]
     public function testRecordNotHeldIsRefused(string $layout): void

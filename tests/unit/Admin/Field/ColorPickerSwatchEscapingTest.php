@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * The stored colour reaches the swatch's style and title attributes.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class ColorPickerSwatchEscapingTest extends ProclaimTestCase
 {
@@ -27,7 +27,7 @@ class ColorPickerSwatchEscapingTest extends ProclaimTestCase
      *
      * @return  array<string, array{string, string}>  Stored value, CSS colour
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function colours(): array
     {
@@ -53,7 +53,7 @@ class ColorPickerSwatchEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('colours')]
     public function testSafeCssColourReducesStoredValues(string $stored, string $expected): void
@@ -66,7 +66,7 @@ class ColorPickerSwatchEscapingTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \ReflectionException
      */
     public function testPreviewSwatchEscapesTheStoredValue(): void

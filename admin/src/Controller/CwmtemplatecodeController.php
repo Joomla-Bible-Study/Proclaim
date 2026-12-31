@@ -100,7 +100,7 @@ class CwmtemplatecodeController extends FormController
      * @return  bool
      *
      * @throws  \Exception
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function allowAdd($data = []): bool
     {

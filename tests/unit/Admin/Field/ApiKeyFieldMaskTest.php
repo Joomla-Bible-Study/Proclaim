@@ -18,7 +18,7 @@ use Joomla\CMS\Form\Form;
 /**
  * A masked ApiKey field never hands its stored value to the page.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class ApiKeyFieldMaskTest extends ProclaimTestCase
 {
@@ -30,7 +30,7 @@ class ApiKeyFieldMaskTest extends ProclaimTestCase
      *
      * @return  ApiKeyField  The field
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function makeField(string $attributes, string $stored): ApiKeyField
     {
@@ -54,7 +54,7 @@ class ApiKeyFieldMaskTest extends ProclaimTestCase
      *
      * @return  array  The layout data
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function layoutData(ApiKeyField $field): array
     {
@@ -66,7 +66,7 @@ class ApiKeyFieldMaskTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testMaskedFieldDoesNotExposeStoredValue(): void
     {
@@ -89,7 +89,7 @@ class ApiKeyFieldMaskTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testUnmaskedFieldStillCarriesItsValue(): void
     {
@@ -104,7 +104,7 @@ class ApiKeyFieldMaskTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testClearTickRendersOnlyWithStoredValue(): void
     {
@@ -125,7 +125,7 @@ class ApiKeyFieldMaskTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testAddonSecretFieldsAreMasked(): void
     {

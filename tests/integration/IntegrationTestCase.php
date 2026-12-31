@@ -323,7 +323,7 @@ abstract class IntegrationTestCase extends ProclaimTestCase
      * Rows a test created, by table, for purgeTrackedRows() to delete.
      *
      * @var    array<string, int[]>
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private array $trackedRows = [];
 
@@ -338,7 +338,7 @@ abstract class IntegrationTestCase extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function trackRow(string $table, int $id): void
     {
@@ -356,7 +356,7 @@ abstract class IntegrationTestCase extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function purgeTrackedRows(): void
     {
@@ -423,7 +423,7 @@ abstract class IntegrationTestCase extends ProclaimTestCase
      *
      * @return  int  The asset ID
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function assetIdByName(\Joomla\Database\DatabaseDriver $db, string $name): int
     {

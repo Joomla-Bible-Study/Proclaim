@@ -392,7 +392,7 @@ class CwmtemplatesController extends AdminController
      * @return  array<int, array{table: string, row: array<string, mixed>}>
      *
      * @throws  \InvalidArgumentException  When a statement is not an accepted insert
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function parseImportStatements(array $statements): array
     {
@@ -424,7 +424,7 @@ class CwmtemplatesController extends AdminController
      *
      * @return  array{table: string, row: array<string, mixed>}|null  Null when it is not an accepted insert
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function parseImportInsert(string $statement): ?array
     {
@@ -485,7 +485,7 @@ class CwmtemplatesController extends AdminController
      *
      * @return  string|int|float|null
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function importValue(string $literal): string|int|float|null
     {

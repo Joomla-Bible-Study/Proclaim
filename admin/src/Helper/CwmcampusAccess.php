@@ -7,7 +7,7 @@
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  * @link       https://www.christianwebministries.org
- * @since      __DEPLOY_VERSION__
+ * @since      10.7.21
  */
 
 namespace CWM\Component\Proclaim\Administrator\Helper;
@@ -30,7 +30,7 @@ use Joomla\Database\ParameterType;
  * is 0 or unknown carries no restriction.
  *
  * @package  Proclaim.Admin
- * @since    __DEPLOY_VERSION__
+ * @since    10.7.21
  */
 final class CwmcampusAccess
 {
@@ -42,7 +42,7 @@ final class CwmcampusAccess
      *
      * @return  bool  True when the user may see records at this level
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function userMaySeeLevel(int $access, ?User $user = null): bool
     {
@@ -67,7 +67,7 @@ final class CwmcampusAccess
      *
      * @return  bool  True when the user may act on the record
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function userMaySeeRecord(string $table, int $id, ?User $user = null): bool
     {
@@ -86,7 +86,7 @@ final class CwmcampusAccess
      *
      * @return  int[]  The permitted IDs, in their original order
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function filterIdsByViewLevel(string $table, array $ids, ?User $user = null): array
     {
@@ -123,7 +123,7 @@ final class CwmcampusAccess
      *
      * @return  int[]  The permitted IDs, in their original order
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function filterCommentIdsByMessageLevel(array $ids, ?User $user = null): array
     {

@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * A restore upload is saved under a name made up here, and only as a dump or a
  * zipped dump. A folder named for a restore must lie inside the tmp folder.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CwmrestoreLegacyUploadTest extends ProclaimTestCase
 {
@@ -27,7 +27,7 @@ class CwmrestoreLegacyUploadTest extends ProclaimTestCase
      * The folder the path tests work in.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private string $root = '';
 
@@ -36,7 +36,7 @@ class CwmrestoreLegacyUploadTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Random\RandomException
      */
     protected function setUp(): void
@@ -55,7 +55,7 @@ class CwmrestoreLegacyUploadTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -73,7 +73,7 @@ class CwmrestoreLegacyUploadTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string}>  A refused name per label
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function refusedNames(): array
     {
@@ -93,7 +93,7 @@ class CwmrestoreLegacyUploadTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[DataProvider('refusedNames')]
     public function testOtherFilesAreRefused(string $name): void
@@ -106,7 +106,7 @@ class CwmrestoreLegacyUploadTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testAcceptedUploadsGetAGeneratedName(): void
     {
@@ -119,7 +119,7 @@ class CwmrestoreLegacyUploadTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testFolderMustLieInsideTmp(): void
     {

@@ -15,7 +15,7 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  * @link       https://www.christianwebministries.org
  *
- * @since __DEPLOY_VERSION__
+ * @since 10.7.21
  */
 
 namespace CWM\Component\Proclaim\Tests\Repo;
@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\TestDox;
 /**
  * No site layout, site module or plugin emits a Joomla icon-* class.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class SiteIconClassesTest extends ProclaimTestCase
 {
@@ -34,7 +34,7 @@ class SiteIconClassesTest extends ProclaimTestCase
      * Shipped trees whose output reaches the site.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private const ROOTS = ['site', 'modules/site', 'plugins'];
 
@@ -42,7 +42,7 @@ class SiteIconClassesTest extends ProclaimTestCase
      * Third-party code and submodules, which this repository does not write.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private const SKIP = ['/vendor/', '/node_modules/', '/plugins/content/cwmscripture/'];
 
@@ -52,7 +52,7 @@ class SiteIconClassesTest extends ProclaimTestCase
      * The lookbehind keeps names such as proclaim-icon-sm out.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private const PATTERN = '/(?<![\w-])icon-[a-z]/';
 
@@ -61,7 +61,7 @@ class SiteIconClassesTest extends ProclaimTestCase
      *
      * @return  string[]  Absolute paths of every PHP file to inspect.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function sourceFiles(): array
     {
@@ -100,7 +100,7 @@ class SiteIconClassesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('No site layout, site module or plugin uses a Joomla icon-* class')]
     public function testNoJoomlaIconClasses(): void
@@ -135,7 +135,7 @@ class SiteIconClassesTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[TestDox('The scan reads real files and tells icon-* from a longer class name')]
     public function testScanIsNotVacuous(): void

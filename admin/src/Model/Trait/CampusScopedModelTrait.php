@@ -7,7 +7,7 @@
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  * @link       https://www.christianwebministries.org
- * @since      __DEPLOY_VERSION__
+ * @since      10.7.21
  */
 
 namespace CWM\Component\Proclaim\Administrator\Model\Trait;
@@ -32,7 +32,7 @@ use Joomla\Utilities\ArrayHelper;
  * permission. Models with their own canDelete(), canEditState() or batch()
  * call isRecordInUserViewLevel() or scopePksToUserViewLevel() from them.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 trait CampusScopedModelTrait
 {
@@ -45,7 +45,7 @@ trait CampusScopedModelTrait
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function isRecordInUserViewLevel(object|array|null $record): bool
     {
@@ -65,7 +65,7 @@ trait CampusScopedModelTrait
      *
      * @return  int[]  The permitted primary keys
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function scopePksToUserViewLevel(array $pks): array
     {
@@ -92,7 +92,7 @@ trait CampusScopedModelTrait
      *
      * @return  int[]  The permitted primary keys
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function filterPksByViewLevel(array $pks): array
     {
@@ -108,7 +108,7 @@ trait CampusScopedModelTrait
      *
      * @return  bool  True on success
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function batch($commands, $pks, $contexts): bool
     {
@@ -123,7 +123,7 @@ trait CampusScopedModelTrait
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function assetSection(): string
     {
@@ -142,7 +142,7 @@ trait CampusScopedModelTrait
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function authoriseOnRecordAsset(string $action, ?object $record): bool
     {
@@ -163,7 +163,7 @@ trait CampusScopedModelTrait
      *
      * @return  int  The record asset, or the section asset when the record has none
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function recordAssetId(string $section, ?object $record): int
     {
@@ -203,7 +203,7 @@ trait CampusScopedModelTrait
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function canDeleteChildren(object $record): bool
     {
@@ -217,7 +217,7 @@ trait CampusScopedModelTrait
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function canDelete($record): bool
     {
@@ -233,7 +233,7 @@ trait CampusScopedModelTrait
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function canEditState($record): bool
     {

@@ -328,7 +328,7 @@ abstract class AbstractWritableController extends ApiController
      *
      * @return  int[]  The ids, none of them zero
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function deleteTargets(mixed $id): array
     {
@@ -342,7 +342,7 @@ abstract class AbstractWritableController extends ApiController
      *
      * @return  string  `com_proclaim.<section>`, or the component when the controller has no section
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function sectionAsset(): string
     {
@@ -359,7 +359,7 @@ abstract class AbstractWritableController extends ApiController
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function allowAdd($data = [])
     {
@@ -381,7 +381,7 @@ abstract class AbstractWritableController extends ApiController
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function allowDelete($data = [], $key = 'id'): bool
     {
@@ -424,7 +424,7 @@ abstract class AbstractWritableController extends ApiController
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function allowEdit($data = [], $key = 'id')
     {

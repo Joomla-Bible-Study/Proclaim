@@ -177,7 +177,7 @@ class Cwmuploadscript
      * @return  string  The configured upload folder
      *
      * @throws  \InvalidArgumentException  When there is no usable server or upload folder
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function serverUploadPath(int $serverId): string
     {
@@ -215,7 +215,7 @@ class Cwmuploadscript
      *
      * @return  string  The folder as saved, or an empty string when none is set
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function uploadPathFromServerRow(string $mediaJson, string $paramsJson): string
     {
@@ -251,7 +251,7 @@ class Cwmuploadscript
      * @return  string  The absolute path to write the file to
      *
      * @throws  \InvalidArgumentException  When the file has no acceptable place
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function resolveTarget(
         string $siteRoot,
@@ -321,7 +321,7 @@ class Cwmuploadscript
      *
      * @return  string[]|null  The parts, or null when the path is not acceptable
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function pathSegments(string $path, bool $allowLeading): ?array
     {
@@ -362,7 +362,7 @@ class Cwmuploadscript
      * @return  void
      *
      * @throws  \InvalidArgumentException  When the folder would be outside or cannot be created
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function createFolderInside(string $within, string $folder): void
     {
@@ -401,7 +401,7 @@ class Cwmuploadscript
      *
      * @return  bool  True when the path is the folder or inside it
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function isInside(string $path, string $folder): bool
     {
@@ -425,7 +425,7 @@ class Cwmuploadscript
      *
      * @return  string  The name to use
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private static function uniqueName(string $folder, string $name): string
     {

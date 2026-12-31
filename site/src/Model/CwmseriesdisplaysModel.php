@@ -39,7 +39,7 @@ class CwmseriesdisplaysModel extends ListModel
      * Request filter keys that may not be copied into model state.
      *
      * @var    string[]
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     protected $filterForbiddenList = ['access', 'viewlevels', 'show_archived', 'published'];
 

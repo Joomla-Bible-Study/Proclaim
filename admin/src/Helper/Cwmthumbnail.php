@@ -42,14 +42,14 @@ class Cwmthumbnail
      * Image::toFile() uses 100 when no quality is given, which makes files two to
      * three times larger with no visible gain.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.21
      */
     public const int JPEG_QUALITY = 82;
 
     /**
      * WebP quality (0-100) for the thumbnails and WebP copies Proclaim writes.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.21
      */
     public const int WEBP_QUALITY = 80;
 
@@ -57,7 +57,7 @@ class Cwmthumbnail
      * PNG compression level (0-9) for the thumbnails Proclaim writes. PNG is
      * lossless at every level; Joomla's default of 0 stores it uncompressed.
      *
-     * @since __DEPLOY_VERSION__
+     * @since 10.7.21
      */
     public const int PNG_COMPRESSION = 8;
 
@@ -328,7 +328,7 @@ class Cwmthumbnail
      *
      * @return  bool  True when the folder is gone, false when it was refused or could not be deleted
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function deleteFolderBelow(string $base, string $folder, int $recordId): bool
     {
@@ -985,7 +985,7 @@ class Cwmthumbnail
      *
      * @return  array<string, int>  The options for Image::toFile().
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function encodeOptions(int $outputType): array
     {

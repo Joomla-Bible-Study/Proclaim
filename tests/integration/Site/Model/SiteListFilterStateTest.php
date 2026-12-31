@@ -23,7 +23,7 @@ use Joomla\Registry\Registry;
  * Request filter values must not replace the access and archive state that a
  * site list model derives from the menu item and the visitor's view levels.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class SiteListFilterStateTest extends IntegrationTestCase
 {
@@ -31,7 +31,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
      * The application before the test, restored afterwards.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private mixed $realApplication = null;
 
@@ -40,7 +40,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function setUp(): void
     {
@@ -73,7 +73,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     protected function tearDown(): void
     {
@@ -89,7 +89,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function requestFilter(array $filter): void
     {
@@ -103,7 +103,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
              * @param   object  $real   The application the harness started with
              * @param   object  $input  The request input
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function __construct(private object $real, private object $input)
             {
@@ -114,7 +114,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
              *
              * @return  object  The input
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function getInput(): object
             {
@@ -126,7 +126,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
              *
              * @return  Registry  Empty parameters
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function getParams(): Registry
             {
@@ -143,7 +143,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
              *
              * @return  mixed  The request value or the default
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function getUserStateFromRequest($key, $request, $default = null, $type = 'none'): mixed
             {
@@ -155,7 +155,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
              *
              * @return  \Joomla\CMS\User\User  A user with no id
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function getIdentity(): \Joomla\CMS\User\User
             {
@@ -170,7 +170,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
              *
              * @return  mixed  The value
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function setUserState($key, $value = null): mixed
             {
@@ -185,7 +185,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
              *
              * @return  mixed  The default
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function getUserState($key, $default = null): mixed
             {
@@ -200,7 +200,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
              *
              * @return  mixed  The real application's result
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function __call(string $name, array $arguments): mixed
             {
@@ -216,7 +216,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
      *
      * @return  \Joomla\CMS\MVC\Model\ListModel  The model
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function createModel(string $name): \Joomla\CMS\MVC\Model\ListModel
     {
@@ -235,7 +235,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
      *
      * @return  array<string, array{0: string}>  Model names
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function modelProvider(): array
     {
@@ -253,7 +253,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('modelProvider')]
     public function testRequestFilterCannotSetGatingState(string $name): void
@@ -285,7 +285,7 @@ class SiteListFilterStateTest extends IntegrationTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testOrdinaryRequestFiltersStillApply(): void
     {

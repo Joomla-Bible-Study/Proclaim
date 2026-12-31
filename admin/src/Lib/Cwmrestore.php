@@ -845,7 +845,7 @@ class Cwmrestore
      *
      * @return  string|null  The name to save under, or null for any other kind of file
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      * @throws  \Random\RandomException  When the system has no source of randomness
      */
     public static function uploadScratchName(string $uploadedName): ?string
@@ -867,7 +867,7 @@ class Cwmrestore
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public static function isInsideFolder(string $path, string $folder): bool
     {

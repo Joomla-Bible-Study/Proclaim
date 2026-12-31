@@ -32,7 +32,7 @@ class CwmpodcastTrackHelperTest extends ProclaimTestCase
      * Key material the fingerprint tests use in place of the site secret.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private const string SECRET = 'unit-test-secret';
 
@@ -40,7 +40,7 @@ class CwmpodcastTrackHelperTest extends ProclaimTestCase
      * Rotation day the fingerprint tests pin.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  10.7.21
      */
     private const string DAY = '2026-12-29';
 
@@ -139,7 +139,7 @@ class CwmpodcastTrackHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testClientHashIsKeyedNotPlainSha1(): void
     {
@@ -157,7 +157,7 @@ class CwmpodcastTrackHelperTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testClientHashRotatesDaily(): void
     {

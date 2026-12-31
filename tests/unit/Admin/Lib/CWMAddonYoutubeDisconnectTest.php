@@ -21,7 +21,7 @@ use Joomla\Registry\Registry;
  * connection stored, saving the tokens keeps the live access token out of the
  * connected flag, and the Google autoloader loads after the direct-access guard.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.21
  */
 class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
 {
@@ -30,7 +30,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
      *
      * @return  string  The addon source text
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     private function source(): string
     {
@@ -42,7 +42,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testRevokeSendsTheRefreshTokenToGoogle(): void
     {
@@ -57,7 +57,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
              * The stub client.
              *
              * @var    Client
-             * @since  __DEPLOY_VERSION__
+             * @since  10.7.21
              */
             private Client $stub;
 
@@ -66,7 +66,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
              *
              * @param   Client  $stub  The client to hand back
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function __construct(Client $stub)
             {
@@ -81,7 +81,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
              *
              * @return  ?Client  The stub client
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function createOAuthClient(int $serverId, string $redirectUri = ''): ?Client
             {
@@ -95,7 +95,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
              *
              * @return  bool  Whether the revoke was accepted
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   10.7.21
              */
             public function revoke(string $token): bool
             {
@@ -111,7 +111,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testClearRemovesEverythingTheConnectionStored(): void
     {
@@ -135,7 +135,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testDisconnectRevokesBeforeClearing(): void
     {
@@ -155,7 +155,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testConnectedFlagDoesNotHoldTheAccessToken(): void
     {
@@ -168,7 +168,7 @@ class CWMAddonYoutubeDisconnectTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.21
      */
     public function testGuardPrecedesAutoloader(): void
     {
