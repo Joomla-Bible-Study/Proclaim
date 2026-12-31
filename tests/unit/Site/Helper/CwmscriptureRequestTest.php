@@ -16,6 +16,7 @@ use CWM\Component\Proclaim\Site\Helper\CwmscriptureLookupHelper;
 use CWM\Component\Proclaim\Tests\ProclaimTestCase;
 use CWM\Library\Scripture\Helper\ScriptureHelper;
 use Joomla\CMS\Factory;
+use Joomla\Database\DatabaseDriver;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\QueryInterface;
 use Joomla\Registry\Registry;
@@ -110,7 +111,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
             }
         );
 
-        $db = $this->createStub(DatabaseInterface::class);
+        $db = $this->createStub(DatabaseDriver::class);
         $db->method('createQuery')->willReturn($query);
         $db->method('quoteName')->willReturnArgument(0);
         $db->method('setQuery')->willReturnSelf();
@@ -204,7 +205,7 @@ class CwmscriptureRequestTest extends ProclaimTestCase
      */
     public function testUnreadableCatalogFailsClosed(): void
     {
-        $db = $this->createStub(DatabaseInterface::class);
+        $db = $this->createStub(DatabaseDriver::class);
         $db->method('createQuery')->willThrowException(new \RuntimeException('down'));
 
         $this->assertFalse(CwmscriptureLookupHelper::servesVersion('asv', self::params(), $db));
