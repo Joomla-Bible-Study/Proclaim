@@ -29,6 +29,14 @@ use Joomla\CMS\MVC\Model\ListModel;
 class CwmlandingpageModel extends ListModel
 {
     /**
+     * Request filter keys that may not be copied into model state.
+     *
+     * @var    string[]
+     * @since  10.7.21
+     */
+    protected $filterForbiddenList = ['access', 'viewlevels', 'show_archived', 'published'];
+
+    /**
      * Constructor.
      *
      * @param   array  $config  An optional associative array of configuration settings.
@@ -94,8 +102,11 @@ class CwmlandingpageModel extends ListModel
         if ($showArchived === '' || $showArchived === null) {
             $showArchived = $params->get('default_show_archived', '0');
         }
-        $this->setState('filter.show_archived', $showArchived);
 
         parent::populateState('s.studydate', 'DESC');
+
+        // The archive scope comes from the menu item and the template
+        // settings only; a request filter value never reaches it.
+        $this->setState('filter.show_archived', $showArchived);
     }
 }

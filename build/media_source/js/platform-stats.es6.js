@@ -106,6 +106,21 @@
     }
 
     /**
+     * Escape a value for use as HTML text or inside a double-quoted attribute.
+     *
+     * @param {*} value  Value to escape
+     * @returns {string}
+     */
+    function escapeText(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    /**
      * Show a Bootstrap modal with the description preview and optional sync controls.
      *
      * @param {string} description  The generated description text
@@ -133,9 +148,9 @@
                 if (m.canSync) {
                     syncHtml += '<div class="form-check">'
                         + '<input class="form-check-input cwm-sync-target" type="checkbox" '
-                        + 'value="' + m.mediaId + '" id="cwm-sync-' + m.mediaId + '" checked>'
-                        + '<label class="form-check-label" for="cwm-sync-' + m.mediaId + '">'
-                        + m.serverName + ' (' + m.platform + ')</label></div>';
+                        + 'value="' + parseInt(m.mediaId, 10) + '" id="cwm-sync-' + parseInt(m.mediaId, 10) + '" checked>'
+                        + '<label class="form-check-label" for="cwm-sync-' + parseInt(m.mediaId, 10) + '">'
+                        + escapeText(m.serverName) + ' (' + escapeText(m.platform) + ')</label></div>';
                 }
             });
 
@@ -231,10 +246,10 @@
                         if (data.success) {
                             successes += 1;
                         } else {
-                            errors.push(label + ': ' + (data.error || 'Unknown error'));
+                            errors.push(escapeText(label + ': ' + (data.error || 'Unknown error')));
                         }
                     } catch (e) {
-                        errors.push(label + ': ' + e.message);
+                        errors.push(escapeText(label + ': ' + e.message));
                     }
                 }
 

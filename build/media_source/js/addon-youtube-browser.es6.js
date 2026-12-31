@@ -437,34 +437,56 @@
                 const card = document.createElement('div');
                 card.className = 'col';
 
-                // Build live badge HTML if present
-                let badgeHtml = '';
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card h-100 youtube-video-card';
+                cardEl.dataset.videoId = String(video.videoId || '');
+                cardEl.dataset.title = String(video.title || '');
+                cardEl.dataset.thumbnail = self.safeUrl(video.thumbnail);
+
+                const imageWrap = document.createElement('div');
+                imageWrap.className = 'position-relative';
+
+                const img = document.createElement('img');
+                img.className = 'card-img-top';
+                img.alt = String(video.title || '');
+                img.src = self.safeUrl(video.thumbnail);
+                imageWrap.appendChild(img);
+
                 if (video.liveBadge) {
-                    const badgeClass = video.liveBadge === 'LIVE' ? 'bg-danger' : 'bg-warning text-dark';
-                    badgeHtml = `<span class="position-absolute top-0 start-0 badge ${badgeClass} m-2">${video.liveBadge}</span>`;
+                    const badge = document.createElement('span');
+                    badge.className = 'position-absolute top-0 start-0 badge m-2 '
+                        + (video.liveBadge === 'LIVE' ? 'bg-danger' : 'bg-warning text-dark');
+                    badge.textContent = String(video.liveBadge);
+                    imageWrap.appendChild(badge);
                 }
 
-                card.innerHTML = `<div class="card h-100 youtube-video-card" data-video-id="${video.videoId}" data-title="${self.escapeHtml(video.title)}" data-thumbnail="${video.thumbnail}">`
-                    + '<div class="position-relative">'
-                    + `<img src="${video.thumbnail}" class="card-img-top" alt="${self.escapeHtml(video.title)}">${
-                        badgeHtml
-                    }</div>`
-                    + '<div class="card-body">'
-                    + `<h6 class="card-title">${self.escapeHtml(video.title)}</h6>`
-                    + `<p class="card-text small text-muted">${self.formatDate(video.publishedAt)}</p>`
-                    + '</div>'
-                    + '<div class="card-footer">'
-                    + '<button type="button" class="btn btn-primary btn-sm w-100 select-video-btn"><span class="icon-checkmark"></span> Select</button>'
-                    + '</div>'
-                    + '</div>';
+                const body = document.createElement('div');
+                body.className = 'card-body';
+
+                const heading = document.createElement('h6');
+                heading.className = 'card-title';
+                heading.textContent = String(video.title || '');
+
+                const date = document.createElement('p');
+                date.className = 'card-text small text-muted';
+                date.textContent = self.formatDate(video.publishedAt);
+                body.append(heading, date);
+
+                const footer = document.createElement('div');
+                footer.className = 'card-footer';
+                footer.innerHTML = '<button type="button" class="btn btn-primary btn-sm w-100 select-video-btn">'
+                    + '<span class="icon-checkmark"></span> Select</button>';
+
+                cardEl.append(imageWrap, body, footer);
+                card.appendChild(cardEl);
 
                 const selectBtn = card.querySelector('.select-video-btn');
                 selectBtn.addEventListener('click', function () {
-                    const cardEl = this.closest('.youtube-video-card');
+                    const clicked = this.closest('.youtube-video-card');
                     self.selectVideo(
-                        cardEl.dataset.videoId,
-                        cardEl.dataset.title,
-                        cardEl.dataset.thumbnail,
+                        clicked.dataset.videoId,
+                        clicked.dataset.title,
+                        clicked.dataset.thumbnail,
                     );
                 });
 
@@ -476,7 +498,7 @@
             void thumbnail; // Parameter kept for API consistency with callers
             const filenameField = document.querySelector('[name="jform[params][filename]"]');
             if (filenameField) {
-                filenameField.value = `https://www.youtube.com/watch?v=${videoId}`;
+                filenameField.value = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
             }
 
             if (this.modal) {
@@ -485,7 +507,7 @@
 
             if (Joomla.renderMessages) {
                 Joomla.renderMessages({
-                    success: [`Video "${title}" selected successfully.`],
+                    success: [`Video "${this.escapeHtml(title)}" selected successfully.`],
                 });
             }
         },
@@ -494,6 +516,18 @@
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        },
+
+        /**
+         * Return the URL only when it is plain http(s); anything else becomes ''.
+         *
+         * @param {*} url  Value received from the server
+         * @returns {string}
+         */
+        safeUrl(url) {
+            const value = String(url || '');
+
+            return /^https?:\/\//i.test(value) ? value : '';
         },
 
         formatDate(dateString) {

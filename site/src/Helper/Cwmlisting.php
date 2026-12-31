@@ -1741,7 +1741,7 @@ class Cwmlisting
                 $element      = $this->getScripture($params, $row, $esv, $scripturerow);
                 break;
             case 'secondary':
-                $element = $row->secondary_reference;
+                $element = htmlspecialchars($row->secondary_reference ?? '', ENT_QUOTES, 'UTF-8');
                 break;
             case 'title':
                 $element = htmlspecialchars($row->studytitle ?? '', ENT_QUOTES, 'UTF-8');
@@ -1843,7 +1843,7 @@ class Cwmlisting
 
                 break;
             case 'studytitle':
-                (isset($row->studytitle) ? $element = $row->studytitle : $element = '');
+                $element = htmlspecialchars($row->studytitle ?? '', ENT_QUOTES, 'UTF-8');
                 break;
             case 'teacher-title-name':
                 if (isset($row->teachertitle, $row->teachername)) {

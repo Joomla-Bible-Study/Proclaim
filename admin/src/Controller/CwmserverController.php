@@ -160,6 +160,20 @@ class CwmserverController extends FormController
             $app->close();
         }
 
+        // The fragment carries the record's stored settings, so it is held to
+        // the same checks as the edit form it replaces part of.
+        $recordId = $this->input->getInt('id');
+        $allowed  = $recordId > 0
+            ? $this->allowEdit(['id' => $recordId]) && $this->checkEditId('com_proclaim.edit.cwmserver', $recordId)
+            : $this->allowAdd();
+
+        if (!$allowed) {
+            $app->setHeader('status', '403 Forbidden');
+            $app->sendHeaders();
+            echo Text::_('JERROR_ALERTNOAUTHOR');
+            $app->close();
+        }
+
         // Same rule as setType(): a plain key, or nothing happens.
         $typeKey = strtolower(trim($this->input->getString('type', '')));
 
@@ -184,10 +198,27 @@ class CwmserverController extends FormController
 
     public function setType(): void
     {
+        $this->checkToken();
+
         $app   = Factory::getApplication();
         $input = $app->getInput();
 
         $data  = $input->get('jform', [], 'post');
+
+        $authorised = (int) ($data['id'] ?? 0) > 0
+            ? $this->allowEdit($data)
+            : $this->allowAdd($data);
+
+        if (!$authorised) {
+            $this->setRedirect(
+                Route::_('index.php?option=' . $this->option . '&view=' . $this->view_list, false),
+                Text::_('JERROR_ALERTNOAUTHOR'),
+                'error'
+            );
+
+            return;
+        }
+
         $sname = $data['server_name'] ?? '';
 
         // ⚠️ A plain server-type key, e.g. "youtube". It used to be decoded as
@@ -280,6 +311,8 @@ class CwmserverController extends FormController
      */
     public function batch($model = null): bool
     {
+        $this->checkToken();
+
         $this->setRedirect(
             Route::_('index.php?option=com_proclaim&view=cwmservers' . $this->getRedirectToListAppend(), false)
         );
@@ -302,12 +335,32 @@ class CwmserverController extends FormController
      */
     public function youtubeOAuth(): void
     {
+        if (!Session::checkToken('get') && !Session::checkToken()) {
+            $this->setRedirect(
+                Route::_('index.php?option=com_proclaim&view=cwmservers', false),
+                Text::_('JINVALID_TOKEN'),
+                'error'
+            );
+
+            return;
+        }
+
         $app      = Factory::getApplication();
         $serverId = $app->getInput()->getInt('server_id', 0);
 
         if (!$serverId) {
             $app->enqueueMessage(Text::_('JBS_ADDON_YOUTUBE_OAUTH_NO_SERVER'), 'error');
             $this->setRedirect(Route::_('index.php?option=com_proclaim&view=cwmservers', false));
+
+            return;
+        }
+
+        if (!$this->allowEdit(['id' => $serverId])) {
+            $this->setRedirect(
+                Route::_('index.php?option=com_proclaim&view=cwmservers', false),
+                Text::_('JERROR_ALERTNOAUTHOR'),
+                'error'
+            );
 
             return;
         }
@@ -378,6 +431,12 @@ class CwmserverController extends FormController
 
         if (!$serverId) {
             $this->renderPopupClose(Text::_('JBS_ADDON_YOUTUBE_OAUTH_NO_SERVER'), false);
+
+            return;
+        }
+
+        if (!$this->allowEdit(['id' => $serverId])) {
+            $this->renderPopupClose(Text::_('JERROR_ALERTNOAUTHOR'), false);
 
             return;
         }

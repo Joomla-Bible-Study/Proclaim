@@ -43,6 +43,10 @@ class CwmlicenseController extends BaseController
     {
         Session::checkToken() or die(Text::_('JINVALID_TOKEN'));
 
+        if (!Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_proclaim')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
         Cwmparams::setCompParams(['license_accepted' => '1']);
 
         $app = Factory::getApplication();

@@ -30,6 +30,14 @@ use Joomla\Database\DatabaseInterface;
  */
 class Cwmpodcastsubscribe
 {
+    /**
+     * URL schemes a subscribe link may use
+     *
+     * @var    string[]
+     * @since  10.7.21
+     */
+    public const ALLOWED_URL_SCHEMES = ['http', 'https', 'itpc', 'pcast', 'podcast', 'podcasts', 'feed'];
+
     private string $baseUri;
 
     /**
@@ -142,6 +150,30 @@ class Cwmpodcastsubscribe
     }
 
     /**
+     * Return a subscribe link target, or an empty string when its scheme is not one a feed link uses.
+     *
+     * A relative URL has no scheme and passes. Whitespace and control characters are
+     * ignored when the scheme is read, because browsers ignore them too.
+     *
+     * @param   string  $url  The stored link target
+     *
+     * @return  string  The trimmed URL, or an empty string
+     *
+     * @since   10.7.21
+     */
+    public static function safeUrl(string $url): string
+    {
+        $url   = trim($url);
+        $clean = preg_replace('/[\x00-\x20\x7f]+/', '', $url) ?? '';
+
+        if (preg_match('/^([a-z][a-z0-9+.\-]*):/i', $clean, $matches) === 1) {
+            return \in_array(strtolower($matches[1]), self::ALLOWED_URL_SCHEMES, true) ? $url : '';
+        }
+
+        return $url;
+    }
+
+    /**
      * Build Podcast Image
      *
      * Renders with CSS-controlled sizing (no inline width/height constraints)
@@ -205,7 +237,7 @@ class Cwmpodcastsubscribe
         $html      = '';
 
         foreach ($links as $link) {
-            $url      = htmlspecialchars($link['url'] ?? '', ENT_QUOTES, 'UTF-8');
+            $url      = htmlspecialchars(self::safeUrl((string) ($link['url'] ?? '')), ENT_QUOTES, 'UTF-8');
             $label    = htmlspecialchars($link['label'] ?? '', ENT_QUOTES, 'UTF-8');
             $platform = $link['platform'] ?? 'custom';
 

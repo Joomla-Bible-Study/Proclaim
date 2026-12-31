@@ -318,4 +318,120 @@ abstract class IntegrationTestCase extends ProclaimTestCase
 
         return $previous;
     }
+
+    /**
+     * Rows a test created, by table, for purgeTrackedRows() to delete.
+     *
+     * @var    array<string, int[]>
+     * @since  10.7.21
+     */
+    private array $trackedRows = [];
+
+    /**
+     * Remember a row the test created so tearDown can delete it.
+     *
+     * A rolled-back transaction does not cover rows written after a Table
+     * store or an asset write commits it, so each test records what it adds.
+     *
+     * @param   string  $table  The table, with its #__ prefix
+     * @param   int     $id     The row's primary key
+     *
+     * @return  void
+     *
+     * @since   10.7.21
+     */
+    protected function trackRow(string $table, int $id): void
+    {
+        if ($id > 0) {
+            $this->trackedRows[$table][] = $id;
+        }
+    }
+
+    /**
+     * Delete every row trackRow() recorded, children before parents.
+     *
+     * A record's own asset goes with it, through the Asset table so the
+     * nested set stays whole. Each step runs on its own, so one failure does
+     * not leave the rest behind.
+     *
+     * @return  void
+     *
+     * @since   10.7.21
+     */
+    protected function purgeTrackedRows(): void
+    {
+        $db       = \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseDriver::class);
+        $tracked  = $this->trackedRows;
+        $sections = [
+            '#__bsms_studies'    => 'message',
+            '#__bsms_series'     => 'serie',
+            '#__bsms_teachers'   => 'teacher',
+            '#__bsms_topics'     => 'topic',
+            '#__bsms_locations'  => 'location',
+            '#__bsms_servers'    => 'server',
+            '#__bsms_templates'  => 'template',
+            '#__bsms_mediafiles' => 'mediafile',
+            '#__bsms_comments'   => 'comment',
+        ];
+        $ids = static fn (string $table): string => implode(',', array_map('intval', $tracked[$table] ?? [])) ?: '0';
+        $run = static function (string $sql) use ($db): void {
+            try {
+                $db->setQuery($sql)->execute();
+            } catch (\Throwable) {
+                // Keep going: the remaining rows still have to be removed.
+            }
+        };
+
+        $this->trackedRows = [];
+
+        $studies = $ids('#__bsms_studies');
+
+        $run('DELETE FROM ' . $db->quoteName('#__bsms_comments') . ' WHERE `id` IN (' . $ids('#__bsms_comments') . ') OR `study_id` IN (' . $studies . ')');
+        $run('DELETE FROM ' . $db->quoteName('#__bsms_mediafiles') . ' WHERE `id` IN (' . $ids('#__bsms_mediafiles') . ') OR `study_id` IN (' . $studies . ')');
+
+        foreach ($sections as $table => $section) {
+            foreach ($tracked[$table] ?? [] as $id) {
+                $tracked['#__assets'][] = $this->assetIdByName($db, 'com_proclaim.' . $section . '.' . (int) $id);
+            }
+        }
+
+        foreach (array_unique(array_filter($tracked['#__assets'] ?? [])) as $assetId) {
+            try {
+                (new \Joomla\CMS\Table\Asset($db))->delete((int) $assetId);
+            } catch (\Throwable) {
+                // The asset may already be gone.
+            }
+        }
+
+        foreach (array_keys($sections) as $table) {
+            if ($table !== '#__bsms_comments' && $table !== '#__bsms_mediafiles') {
+                $run('DELETE FROM ' . $db->quoteName($table) . ' WHERE `id` IN (' . $ids($table) . ')');
+            }
+        }
+
+        $run('DELETE FROM ' . $db->quoteName('#__user_usergroup_map') . ' WHERE `user_id` IN (' . $ids('#__users') . ')');
+        $run('DELETE FROM ' . $db->quoteName('#__users') . ' WHERE `id` IN (' . $ids('#__users') . ')');
+        $run('DELETE FROM ' . $db->quoteName('#__usergroups') . ' WHERE `id` IN (' . $ids('#__usergroups') . ')');
+        $run('DELETE FROM ' . $db->quoteName('#__viewlevels') . ' WHERE `id` IN (' . $ids('#__viewlevels') . ')');
+    }
+
+    /**
+     * The ID of the asset with a name, or 0 when there is none.
+     *
+     * @param   \Joomla\Database\DatabaseDriver  $db    The database
+     * @param   string                           $name  The asset name
+     *
+     * @return  int  The asset ID
+     *
+     * @since   10.7.21
+     */
+    private function assetIdByName(\Joomla\Database\DatabaseDriver $db, string $name): int
+    {
+        $query = $db->createQuery()
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__assets'))
+            ->where($db->quoteName('name') . ' = ' . $db->quote($name));
+
+        return (int) $db->setQuery($query)->loadResult();
+    }
 }

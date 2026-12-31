@@ -137,6 +137,38 @@
     </changelog>
 
     <!-- ============================================================ -->
+    <!-- 10.7.21                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.21</version>
+        <date>2026-12-31</date>
+        <security>
+            <item>Template code can be created, edited and imported only by Super Users; template import accepts only template rows.</item>
+            <item>Public comments are stored and shown as text; posting checks comment settings, access and the message; moderation can't be switched by a link.</item>
+            <item>Server API keys and secrets are no longer shown in forms; a blank field keeps the saved key and Clear saved value removes it.</item>
+            <item>Media uploads are written only inside the chosen server's upload folder and never over an existing file.</item>
+            <item>Campus and section permissions are checked in bulk actions, server use, location merges, comments, template copies, the REST API and the series list.</item>
+            <item>Administrator tasks check their permission and the form token.</item>
+            <item>Remote media addresses are fetched only from public internet addresses.</item>
+        </security>
+        <fix>
+            <item>Text in messages, popups, lists, playlists, links and the platform browsers is escaped; transcript cues show as text.</item>
+            <item>The analytics CSV export neutralizes formula cells.</item>
+            <item>Thumbnails and WebP copies are saved at a sensible quality, two to three times smaller.</item>
+            <item>Icons in site layouts and modules use Font Awesome names and show on every template.</item>
+            <item>Deleting a message, teacher or series removes only its own image folder.</item>
+            <item>Publish dates and series state apply to downloads, streams, podcast feeds and tracks, the teacher page and not-found suggestions.</item>
+        </fix>
+        <change>
+            <item>New records from users who can't publish are saved unpublished.</item>
+            <item>Files left behind by older versions are removed on update.</item>
+            <item>Includes CWM Scripture library 1.1.39 and package 1.3.5.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.20                                                  -->
     <!-- ============================================================ -->
     <changelog>

@@ -17,6 +17,7 @@ namespace CWM\Component\Proclaim\Site\Model;
 // phpcs:enable PSR1.Files.SideEffects
 
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
+use CWM\Component\Proclaim\Administrator\Helper\CwmproclaimHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmscriptureHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmtranslated;
 use Joomla\CMS\Captcha\Captcha;
@@ -24,6 +25,7 @@ use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Mail\MailHelper;
 use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\User\User;
@@ -210,8 +212,15 @@ class CwmsermonModel extends FormModel
 
                 // Implement View Level Access
                 if (!$user->authorise('core.admin')) {
-                    $groups = implode(',', $user->getAuthorisedViewLevels());
+                    $levels = array_map('intval', $user->getAuthorisedViewLevels());
+                    $groups = implode(',', $levels);
                     $query->where($db->quoteName('s.access') . ' IN (' . $groups . ')');
+
+                    // A message in a series also needs the series' view level; no series stays visible.
+                    $query->where(
+                        '(' . $db->quoteName('se.id') . ' IS NULL OR '
+                        . $db->quoteName('se.access') . ' IN (' . $groups . '))'
+                    );
                 }
 
                 // Filter by published state.
@@ -357,8 +366,9 @@ class CwmsermonModel extends FormModel
     /**
      * The state a newly submitted comment is stored with.
      *
-     * Read from the template's comment_publish setting, never from the request.
-     * Defaults to 0 — hold for approval — matching the field's own default in
+     * Read from the comment_publish setting of every template in play, never from
+     * the request's own fields: the comment is published only when all of them
+     * allow it. Defaults to 0 — hold for approval — matching the field's own default in
      * template.xml, so an unset or unreadable setting holds the comment rather
      * than publishing it.
      *
@@ -368,11 +378,53 @@ class CwmsermonModel extends FormModel
      */
     public function getCommentPublishState(): int
     {
-        return (int) $this->getCommentParams()->get('comment_publish', 0) === 1 ? 1 : 0;
+        foreach ($this->getCommentParamSets() as $params) {
+            if ((int) $params->get('comment_publish', 0) !== 1) {
+                return 0;
+            }
+        }
+
+        return 1;
     }
 
     /**
-     * The template parameters governing comment submission.
+     * The id of the template that governs comment submission.
+     *
+     * Taken from the active menu item, then the default template. The request's
+     * own template is handled separately by getCommentParamSets(), which can only
+     * add rules to this one.
+     *
+     * @return  int  The template id
+     *
+     * @since   10.7.21
+     */
+    public function getCommentTemplateId(): int
+    {
+        try {
+            $menu = Factory::getApplication()->getMenu()->getActive();
+        } catch (\Throwable $e) {
+            $menu = null;
+        }
+
+        if ($menu !== null) {
+            $t = (int) ($menu->query['t'] ?? 0);
+
+            if ($t <= 0) {
+                $t = (int) $menu->getParams()->get('t', 0);
+            }
+
+            if ($t > 0) {
+                return $t;
+            }
+        }
+
+        return 1;
+    }
+
+    /**
+     * The parameters governing comment submission: the template resolved by
+     * getCommentTemplateId(), overlaid with the active menu item's own settings
+     * as the message page overlays them.
      *
      * @return  Registry
      *
@@ -380,19 +432,155 @@ class CwmsermonModel extends FormModel
      */
     public function getCommentParams(): Registry
     {
-        $template = Cwmparams::getTemplateparams();
+        return $this->getCommentParamSets()[0];
+    }
 
-        if (!empty($template->params) && $template->params instanceof Registry) {
-            return $template->params;
+    /**
+     * Every set of parameters a comment must satisfy.
+     *
+     * The first is the template from getCommentTemplateId(). When the request
+     * names a different, existing and published template, its parameters follow:
+     * a link may carry a template, but it can only tighten the rules, never loosen
+     * them. Each set has the active menu item's own settings overlaid.
+     *
+     * @return  Registry[]  One or two parameter sets, the resolved template first
+     *
+     * @since   10.7.21
+     * @throws  \Exception
+     */
+    public function getCommentParamSets(): array
+    {
+        $app      = Factory::getApplication();
+        $menu     = $app->isClient('site') ? $app->getParams() : null;
+        $resolved = $this->getCommentTemplateId();
+        $ids      = [$resolved];
+        $requestT = $app->getInput()->getInt('t', 0);
+
+        if ($requestT > 0 && $requestT !== $resolved) {
+            $ids[] = $requestT;
         }
 
-        $params = new Registry();
+        $sets = [];
 
-        if (!empty($template->params)) {
-            $params->loadString((string) $template->params);
+        foreach ($ids as $position => $id) {
+            $template = Cwmparams::getTemplateparams($id);
+
+            // getTemplateparams() falls back to the default template when the
+            // requested one is missing or unpublished; that is not the template
+            // the link named, so it adds nothing.
+            if ($position > 0 && (int) ($template->id ?? 0) !== $id) {
+                continue;
+            }
+
+            $params = new Registry();
+
+            if (!empty($template->params)) {
+                $params->loadString(
+                    $template->params instanceof Registry ? $template->params->toString() : (string) $template->params
+                );
+            }
+
+            if ($menu !== null) {
+                $params->merge($menu);
+            }
+
+            $sets[] = $params;
         }
 
-        return $params;
+        return $sets;
+    }
+
+    /**
+     * The comment fields as submitted, reduced to plain text.
+     *
+     * Comments are stored and displayed as plain text, so markup is removed on the
+     * way in and every output escapes the value again.
+     *
+     * @return  array{full_name: string, user_email: string, comment_text: string, language: string}
+     *
+     * @since   10.7.21
+     * @throws  \Exception
+     */
+    public function getSubmittedComment(): array
+    {
+        $input = Factory::getApplication()->getInput();
+
+        $name  = trim(CwmproclaimHelper::stripMarkup((string) $input->get('full_name', '', 'raw')));
+        $email = trim((string) $input->get('user_email', '', 'raw'));
+        $text  = trim(CwmproclaimHelper::stripMarkup((string) $input->get('comment_text', '', 'raw')));
+        $lang  = (string) $input->get('language', '*', 'raw');
+
+        return [
+            'full_name'    => mb_substr($name, 0, 50),
+            'user_email'   => MailHelper::isEmailAddress($email) ? mb_substr($email, 0, 100) : '',
+            'comment_text' => $text,
+            'language'     => preg_match('/^(\*|[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})?)$/', $lang) ? $lang : '*',
+        ];
+    }
+
+    /**
+     * Why the current visitor may not comment on a message, if they may not.
+     *
+     * The comments must be switched on for the visitor's view levels, the visitor
+     * must hold the posting level, and the message must be published, inside its
+     * publish dates and in a view level the visitor holds.
+     *
+     * @param   int  $studyId  The message being commented on
+     *
+     * @return  string|null  A language key describing the refusal, or null when the comment may be posted
+     *
+     * @since   10.7.21
+     * @throws  \Exception
+     */
+    public function getCommentPostingError(int $studyId): ?string
+    {
+        $user   = Factory::getApplication()->getIdentity();
+        $groups = array_map('intval', $user->getAuthorisedViewLevels());
+
+        foreach ($this->getCommentParamSets() as $params) {
+            $show   = (int) $params->get('show_comments', 0);
+            $access = (int) $params->get('comment_access', 0);
+
+            if ($show < 1 || !\in_array($show, $groups, true)) {
+                return 'JERROR_ALERTNOAUTHOR';
+            }
+
+            if ($access < 1 || !\in_array($access, $groups, true)) {
+                return 'JERROR_ALERTNOAUTHOR';
+            }
+        }
+
+        if ($studyId < 1 || $groups === []) {
+            return 'JBS_CMN_ITEM_NOT_PUBLISHED';
+        }
+
+        $db       = $this->getDatabase();
+        $now      = Factory::getDate()->toSql();
+        $nullDate = $db->getNullDate();
+        $query    = $db->createQuery();
+        $query->select($db->quoteName('s.id'))
+            ->from($db->quoteName('#__bsms_studies', 's'))
+            ->where($db->quoteName('s.id') . ' = :studyId')
+            ->whereIn($db->quoteName('s.published'), [1, 2])
+            ->whereIn($db->quoteName('s.access'), $groups)
+            ->where(
+                '(' . $db->quoteName('s.publish_up') . ' IS NULL OR '
+                . $db->quoteName('s.publish_up') . ' = :nullUp OR '
+                . $db->quoteName('s.publish_up') . ' <= :nowUp)'
+            )
+            ->where(
+                '(' . $db->quoteName('s.publish_down') . ' IS NULL OR '
+                . $db->quoteName('s.publish_down') . ' = :nullDown OR '
+                . $db->quoteName('s.publish_down') . ' >= :nowDown)'
+            )
+            ->bind(':studyId', $studyId, ParameterType::INTEGER)
+            ->bind(':nullUp', $nullDate)
+            ->bind(':nowUp', $now)
+            ->bind(':nullDown', $nullDate)
+            ->bind(':nowDown', $now);
+        $db->setQuery($query);
+
+        return $db->loadResult() ? null : 'JBS_CMN_ITEM_NOT_PUBLISHED';
     }
 
     /**
@@ -451,8 +639,8 @@ class CwmsermonModel extends FormModel
      */
     public function storecomment(): bool
     {
-        $row   = $this->getTable('Cwmcomment');
-        $input = Factory::getApplication()->getInput();
+        $row       = $this->getTable('Cwmcomment');
+        $submitted = $this->getSubmittedComment();
 
         // Build data array from input (not raw $_POST).
         //
@@ -461,13 +649,13 @@ class CwmsermonModel extends FormModel
         // set the moderation state directly, so anyone could approve their own
         // comment on a site configured to hold them.
         $data = [
-            'study_id'     => $input->getInt('study_id', 0),
-            'full_name'    => $input->getString('full_name', ''),
-            'user_email'   => $input->getString('user_email', ''),
-            'comment_text' => $input->get('comment_text', '', 'raw'),
+            'study_id'     => Factory::getApplication()->getInput()->getInt('study_id', 0),
+            'full_name'    => $submitted['full_name'],
+            'user_email'   => $submitted['user_email'],
+            'comment_text' => $submitted['comment_text'],
             'comment_date' => (new Date())->toSql(),
             'published'    => $this->getCommentPublishState(),
-            'language'     => $input->getString('language', '*'),
+            'language'     => $submitted['language'],
         ];
 
         // Bind the form fields to the table

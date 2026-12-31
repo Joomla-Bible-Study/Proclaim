@@ -13,6 +13,7 @@ namespace CWM\Component\Proclaim\Site\Model;
 
 // No Direct Access
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
+use CWM\Component\Proclaim\Administrator\Helper\CwmpublishHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\ItemModel;
@@ -70,6 +71,19 @@ class CwmteacherModel extends ItemModel
                 $query->from($db->quoteName('#__bsms_teachers', 't'));
                 $query->where($db->quoteName('t.id') . ' = :id')
                     ->bind(':id', $pk, ParameterType::INTEGER);
+
+                // A teacher is shown inside their view level, and unpublished
+                // ones only to those who can edit.
+                $user = $app->getIdentity();
+
+                if (!$user->authorise('core.admin')) {
+                    $query->whereIn($db->quoteName('t.access'), array_map('intval', $user->getAuthorisedViewLevels()));
+                }
+
+                if (!CwmpublishHelper::seesScheduled($user)) {
+                    $query->whereIn($db->quoteName('t.published'), [1, 2]);
+                }
+
                 $db->setQuery($query);
                 $data = $db->loadObject();
 

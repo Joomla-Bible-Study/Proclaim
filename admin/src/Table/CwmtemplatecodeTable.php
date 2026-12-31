@@ -18,10 +18,12 @@ namespace CWM\Component\Proclaim\Administrator\Table;
 
 use CWM\Component\Proclaim\Administrator\Lib\Cwmassets;
 use Joomla\CMS\Access\Rule;
+use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Table\Table;
+use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\File;
@@ -418,6 +420,47 @@ class CwmtemplatecodeTable extends Table
     }
 
     /**
+     * Whether a user may create, change, delete or publish template code.
+     *
+     * Template code is PHP the front end runs, so writing it is a Super User
+     * action: the component's `core.admin`, not the per-section create and edit
+     * actions an editor role is granted.
+     *
+     * @param   User|null  $user  The user to ask; null is never allowed
+     *
+     * @return  bool
+     *
+     * @since   10.7.21
+     */
+    public static function userMayWriteCode(?User $user): bool
+    {
+        return $user !== null && $user->authorise('core.admin', 'com_proclaim');
+    }
+
+    /**
+     * Whether the current context may write template code.
+     *
+     * A web or API request must come from a user who passes
+     * userMayWriteCode(). The console (CLI, scheduled tasks and the install
+     * scripts that run there) has no web user and is trusted.
+     *
+     * @return  bool
+     *
+     * @throws  \Exception
+     * @since   10.7.21
+     */
+    public static function contextMayWriteCode(): bool
+    {
+        $app = Factory::getApplication();
+
+        if (!$app instanceof CMSWebApplicationInterface) {
+            return true;
+        }
+
+        return self::userMayWriteCode($app->getIdentity());
+    }
+
+    /**
      * Constructor
      *
      * @param     $db  DatabaseInterface connector object
@@ -563,6 +606,17 @@ class CwmtemplatecodeTable extends Table
     #[\Override]
     public function store($updateNulls = false): bool
     {
+        if (!self::contextMayWriteCode()) {
+            Factory::getApplication()->enqueueMessage(Text::_('JBS_TPC_SUPER_USER_ONLY'), 'error');
+            Log::add(
+                'Template code ' . (int) $this->id . ' not saved: the user is not a Super User.',
+                Log::WARNING,
+                'com_proclaim'
+            );
+
+            return false;
+        }
+
         $templateType = (int) $this->type;
 
         // ⚠️ Named separately from the write failure below. store() is reached

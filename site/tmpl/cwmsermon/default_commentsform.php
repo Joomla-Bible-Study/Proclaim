@@ -52,7 +52,7 @@ if (!$this->item->id) {
                 data-bs-target="#JBScomments"
                 aria-expanded="false"
                 aria-controls="JBScomments">
-            <span class="icon-comment" aria-hidden="true"></span>
+            <span class="fa-solid fa-comment" aria-hidden="true"></span>
             <?php echo Text::_('JBS_CMT_SHOW_HIDE_COMMENTS'); ?>
         </button>
     </div>
@@ -159,7 +159,7 @@ if (!$this->item->id) {
 
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary">
-                                    <span class="icon-check" aria-hidden="true"></span>
+                                    <span class="fa-solid fa-check" aria-hidden="true"></span>
                                     <?php echo Text::_('JSUBMIT'); ?>
                                 </button>
                             </div>
@@ -178,7 +178,7 @@ if (!$this->item->id) {
             <?php elseif ($canView) : ?>
                 <div class="card-footer">
                     <p class="text-muted mb-0">
-                        <span class="icon-lock" aria-hidden="true"></span>
+                        <span class="fa-solid fa-lock" aria-hidden="true"></span>
                         <?php echo Text::_('JBS_CMT_REGISTER_TO_POST_COMMENTS'); ?>
                     </p>
                 </div>

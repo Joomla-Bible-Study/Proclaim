@@ -175,6 +175,19 @@ class CwmsermonController extends FormController
         $model = $this->getModel();
         $t     = $input->getInt('t', 1);
 
+        $studyId = $input->getInt('study_id', 0);
+        $refusal = $model->getCommentPostingError($studyId);
+
+        if ($refusal !== null) {
+            $app->enqueueMessage(Text::_($refusal), 'error');
+            $this->redirectBack($input, $t);
+
+            return;
+        }
+
+        // One id for the comment, the notification and the redirect.
+        $input->set('study_detail_id', $studyId);
+
         $params  = $model->getCommentParams();
         $captcha = $model->getCommentCaptcha();
 
@@ -210,11 +223,13 @@ class CwmsermonController extends FormController
                 // Send moderation notification email if configured
                 $notifyEmail = $params->get('comment_notify_email', '');
                 if (!empty($notifyEmail) || $app->get('mailfrom')) {
-                    $this->notifyQuietly(static function () use ($input, $params) {
+                    $submitted = $model->getSubmittedComment();
+
+                    $this->notifyQuietly(static function () use ($studyId, $submitted, $params) {
                         CwmnotificationHelper::notifyCommentPending(
-                            $input->getInt('study_id', 0),
-                            $input->getString('full_name', 'Anonymous'),
-                            $input->get('comment_text', '', 'raw'),
+                            $studyId,
+                            $submitted['full_name'] !== '' ? $submitted['full_name'] : 'Anonymous',
+                            $submitted['comment_text'],
                             $params
                         );
                     });
@@ -320,7 +335,7 @@ class CwmsermonController extends FormController
     {
         $input = Factory::getApplication()->getInput();
 
-        $comment_author    = $input->get('full_name', 'Anonymous', 'string');
+        $comment_author    = $this->getModel()->getSubmittedComment()['full_name'] ?: 'Anonymous';
         $comment_study_id  = $input->get('study_detail_id', 0, 'int');
         /** @var CwmsermonModel $model */
         $model             = $this->getModel();
@@ -423,9 +438,11 @@ class CwmsermonController extends FormController
         }
 
         if ($user->authorise('core.edit.own', 'com_proclaim.message.' . $recordId)) {
-            $ownerId = (int) ($data['created_by'] ?? 0);
+            // An existing record's owner is read from the database, never from
+            // the submitted form.
+            $ownerId = 0;
 
-            if (empty($ownerId) && $recordId) {
+            if ($recordId) {
                 $record = $this->getModel()->getItem($recordId);
 
                 if (empty($record)) {

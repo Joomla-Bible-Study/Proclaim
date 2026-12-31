@@ -90,6 +90,16 @@ class CwmmessageController extends FormController
         $msg   = null;
         $input = $this->input;
         $id    = $input->get('id', 0, 'int');
+
+        if (
+            $this->checkRecordAccessLevel($id) === false
+            || !Factory::getApplication()->getIdentity()->authorise('core.edit.state', $this->sectionAsset($id))
+        ) {
+            $this->setRedirect('index.php?option=com_proclaim&view=cwmmessages', Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return;
+        }
+
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->createQuery();
         $query->update($db->quoteName('#__bsms_studies'))
@@ -180,6 +190,17 @@ class CwmmessageController extends FormController
             return;
         }
 
+        $user = Factory::getApplication()->getIdentity();
+
+        if (!$user->authorise('core.edit', 'com_proclaim.message') && !$user->authorise('core.create', 'com_proclaim.message')) {
+            header('Content-Type: application/json; charset=utf-8');
+            http_response_code(403);
+            echo json_encode(['error' => Text::_('JERROR_ALERTNOAUTHOR')]);
+            Factory::getApplication()->close();
+
+            return;
+        }
+
         $input     = $this->input;
         $introText = $input->post->getString('studyintro', '');
         $studyText = $input->post->getString('studytext', '');
@@ -215,6 +236,16 @@ class CwmmessageController extends FormController
 
         if (!Session::checkToken('get') && !Session::checkToken('post')) {
             echo json_encode(['error' => Text::_('JINVALID_TOKEN')]);
+            Factory::getApplication()->close();
+
+            return;
+        }
+
+        $user = Factory::getApplication()->getIdentity();
+
+        if (!$user->authorise('core.edit', 'com_proclaim.message') && !$user->authorise('core.create', 'com_proclaim.message')) {
+            http_response_code(403);
+            echo json_encode(['error' => Text::_('JERROR_ALERTNOAUTHOR')]);
             Factory::getApplication()->close();
 
             return;
@@ -416,6 +447,14 @@ class CwmmessageController extends FormController
 
         $mediaFileId = $this->input->post->getInt('media_file_id', 0);
 
+        if (!$this->mayEditMediaFile($mediaFileId)) {
+            http_response_code(403);
+            echo json_encode(['error' => Text::_('JERROR_ALERTNOAUTHOR')], JSON_THROW_ON_ERROR);
+            Factory::getApplication()->close();
+
+            return;
+        }
+
         try {
             $result = CwmaiHelper::syncFromYouTube($mediaFileId);
 
@@ -429,6 +468,34 @@ class CwmmessageController extends FormController
         }
 
         Factory::getApplication()->close();
+    }
+
+    /**
+     * Whether the current user may edit a media file and sees its view level.
+     *
+     * @param   int  $mediaFileId  The media file id.
+     *
+     * @return  bool  True when the media file exists and the user may edit it
+     *
+     * @since   10.7.21
+     * @throws  \Exception
+     */
+    private function mayEditMediaFile(int $mediaFileId): bool
+    {
+        if ($mediaFileId <= 0) {
+            return false;
+        }
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'access', 'asset_id']))
+            ->from($db->quoteName('#__bsms_mediafiles'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $mediaFileId, ParameterType::INTEGER);
+
+        $row = $db->setQuery($query)->loadObject();
+
+        return $row && CwmdurationHelper::mayFill(Factory::getApplication()->getIdentity(), (int) $row->access, (int) $row->id, (int) $row->asset_id);
     }
 
     /**
@@ -552,9 +619,11 @@ class CwmmessageController extends FormController
         // First test if the permission is available.
         if ($user->authorise('core.edit.own', 'com_proclaim.message.' . $recordId)) {
             // Now test the owner is the user.
-            $ownerId = (int) isset($data['created_by']) ? $data['created_by'] : 0;
+            // A new record has no stored owner; an existing one is read from the
+            // database, never from the submitted form.
+            $ownerId = 0;
 
-            if (empty($ownerId) && $recordId) {
+            if ($recordId) {
                 // Need to do a lookup from the model.
                 $record = $this->getModel()->getItem($recordId);
 
@@ -562,11 +631,11 @@ class CwmmessageController extends FormController
                     return false;
                 }
 
-                $ownerId = $record->created_by;
+                $ownerId = (int) $record->created_by;
             }
 
             // If the owner matches 'me' then do the test.
-            if ($ownerId === $userId) {
+            if ($ownerId === (int) $userId) {
                 return true;
             }
         }

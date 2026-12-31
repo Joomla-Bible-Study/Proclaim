@@ -20,10 +20,12 @@ use CWM\Component\Proclaim\Administrator\Helper\CwmDebug;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmhelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmlogHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmmime;
+use CWM\Component\Proclaim\Administrator\Helper\CwmoutboundUrlPolicy;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmparams;
 use CWM\Component\Proclaim\Administrator\Helper\CwmpodcastFeedFile;
 use CWM\Component\Proclaim\Administrator\Helper\CwmpodcastTrackHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmprotectedStorage;
+use CWM\Component\Proclaim\Administrator\Helper\CwmpublishHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmschemaorgHelper;
 use CWM\Component\Proclaim\Administrator\Helper\CwmscriptureHelper;
 use CWM\Component\Proclaim\Administrator\Helper\Cwmthumbnail;
@@ -38,7 +40,6 @@ use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
-use Joomla\Http\HttpFactory;
 use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
@@ -1363,6 +1364,9 @@ class Cwmpodcast
             Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById(0)->getAuthorisedViewLevels()
         );
         $levels = $levels ?: [0];
+
+        // Publish dates of the message and its series, as the message list applies them.
+        $query->where(CwmpublishHelper::messageSql($db, 's', 'se'));
 
         $query->whereIn($db->quoteName('mf.access'), $levels)
             ->whereIn($db->quoteName('s.access'), $levels)
@@ -3082,19 +3086,19 @@ class Cwmpodcast
     {
         $startNs = CwmDebug::isEnabled() ? hrtime(true) : null;
 
-        try {
-            $response = HttpFactory::getHttp()->head(
-                $url,
-                ['User-Agent' => 'Mozilla/5.0 (compatible; Proclaim Podcast/1.0)'],
-                self::REMOTE_HEADER_TIMEOUT
-            );
-        } catch (\Exception $e) {
-            CwmDebug::error('Remote header check failed for ' . $url, $e, 'api');
+        $response = CwmoutboundUrlPolicy::safeHead(
+            $url,
+            self::REMOTE_HEADER_TIMEOUT,
+            ['User-Agent' => 'Mozilla/5.0 (compatible; Proclaim Podcast/1.0)']
+        );
+
+        if ($response === null) {
+            CwmDebug::error('Remote header check refused or failed for ' . $url, null, 'api');
 
             return null;
         }
 
-        $httpCode = $response->getStatusCode();
+        $httpCode = $response['status'];
         $elapsed  = $startNs !== null ? (hrtime(true) - $startNs) / 1_000_000 : 0.0;
         CwmDebug::logApi('podcast.remoteHeaders', 'HEAD', $url, $httpCode, $elapsed);
 
@@ -3102,13 +3106,8 @@ class Cwmpodcast
             return null;
         }
 
-        // Callers read 'content-length'/'content-type', so flatten the PSR-7
-        // name => values map back to the lowercased single-string shape.
-        $headers = [];
-
-        foreach (array_keys($response->getHeaders()) as $name) {
-            $headers[strtolower($name)] = $response->getHeaderLine($name);
-        }
+        // Callers read 'content-length'/'content-type' as lowercased single strings.
+        $headers = $response['headers'];
 
         return $headers;
     }
@@ -3338,10 +3337,29 @@ class Cwmpodcast
             return 0;
         }
 
+        // A remote URL is fetched only when it passes the outbound policy; its
+        // redirects are resolved here, hop by hop, so ffprobe never follows one.
+        $protocols = 'file';
+        $options   = '';
+
+        if (str_contains($filename, '://')) {
+            $response = CwmoutboundUrlPolicy::safeHead($filename, self::REMOTE_HEADER_TIMEOUT);
+
+            if ($response === null) {
+                return 0;
+            }
+
+            $filename  = $response['url'];
+            $protocols = 'https,http,tls,tcp';
+            $options   = '-max_redirects 0 ';
+        }
+
         // Build command to get duration
         $cmd = \sprintf(
-            '%s -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 %s 2>/dev/null',
+            '%s -v error -protocol_whitelist %s %s-show_entries format=duration -of default=noprint_wrappers=1:nokey=1 %s 2>/dev/null',
             escapeshellcmd($ffprobe),
+            escapeshellarg($protocols),
+            $options,
             escapeshellarg($filename)
         );
 

@@ -172,6 +172,46 @@ describe('message-ai-assist', () => {
     });
 
     describe('AI Assist', () => {
+        /**
+         * Generated markup keeps its formatting tags but loses anything active.
+         *
+         * @since 10.7.21
+         */
+        test('shows generated previews with an allow-list of tags only', async () => {
+            global.fetch = fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () =>
+                        Promise.resolve({
+                            topics: [],
+                            studyintro: '<p>Intro <strong>bold</strong></p><script>window.pwned=1</script>',
+                            studytext: '<p onclick="x()">Body</p><img src=x onerror="window.pwned=1">'
+                                + '<ul><li>One</li></ul><a href="javascript:alert(1)">link</a>',
+                            chapters: [],
+                        }),
+                }),
+            );
+
+            loadModuleWithConfig({}, `
+                <div id="ai-studyintro-preview"></div>
+                <div id="ai-studytext-preview"></div>
+            `);
+
+            document.getElementById('btn-ai-assist').click();
+            await new Promise((r) => setTimeout(r, 50));
+
+            const intro = document.getElementById('ai-studyintro-preview');
+            const body = document.getElementById('ai-studytext-preview');
+
+            assert.strictEqual(intro.querySelectorAll('script').length, 0);
+            assert.strictEqual(intro.querySelectorAll('strong').length, 1);
+            assert.strictEqual(body.querySelectorAll('img, a, [onclick], [onerror]').length, 0);
+            assert.strictEqual(body.querySelectorAll('li').length, 1);
+            includes(body.textContent, 'Body');
+            includes(body.textContent, 'link');
+            assert.strictEqual(window.pwned, undefined);
+        });
+
         test('sends form data and displays results', async () => {
             global.fetch = fn(() =>
                 Promise.resolve({

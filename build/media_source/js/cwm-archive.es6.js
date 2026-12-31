@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (data.success) {
                     progressBar.classList.add('bg-success');
                     statusText.textContent = Joomla.Text._('JBS_CMN_OPERATION_SUCCESSFUL');
-                    detailText.innerHTML = data.message || '';
+                    detailText.textContent = data.message || '';
                 } else {
                     progressBar.classList.add('bg-danger');
                     statusText.textContent = Joomla.Text._('JBS_ADM_ERROR');

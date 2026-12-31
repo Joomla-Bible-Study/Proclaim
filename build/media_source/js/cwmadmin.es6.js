@@ -20,6 +20,13 @@
         return v === key ? fallback : v;
     };
 
+    // Escape a value for HTML text content.
+    const escapeText = (value) => String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 
     /**
    * CWM Admin Page Manager
@@ -253,7 +260,7 @@
                     container.innerHTML = result.data.html;
                     this.announceToScreenReader(t('JBS_ADM_STATS_LOADED', 'Statistics loaded'));
                 } else {
-                    container.innerHTML = `<span class="text-danger">${result.message || 'Error loading stats'}</span>`;
+                    container.innerHTML = `<span class="text-danger">${escapeText(result.message || 'Error loading stats')}</span>`;
                 }
             } catch (error) {
                 console.error('Error loading player stats:', error);
@@ -275,7 +282,7 @@
                 if (result.success && result.data) {
                     container.innerHTML = result.data.html;
                 } else {
-                    container.innerHTML = `<span class="text-danger">${result.message || 'Error loading stats'}</span>`;
+                    container.innerHTML = `<span class="text-danger">${escapeText(result.message || 'Error loading stats')}</span>`;
                 }
             } catch (error) {
                 console.error('Error loading popup stats:', error);
@@ -587,15 +594,15 @@
                     statusEl.style.display = 'block';
                     const doneKey = t('JBS_ADM_RESET_STATS_DONE', '%s record(s) reset to zero.');
                     if (result.success) {
-                        statusEl.innerHTML = `<div class="alert alert-success mb-0"><i class="icon-checkmark me-1" aria-hidden="true"></i>${doneKey.replace('%s', result.updated)}</div>`;
+                        statusEl.innerHTML = `<div class="alert alert-success mb-0"><i class="icon-checkmark me-1" aria-hidden="true"></i>${escapeText(doneKey.replace('%s', result.updated))}</div>`;
                     } else {
-                        statusEl.innerHTML = `<div class="alert alert-danger mb-0">${result.error || 'Error'}</div>`;
+                        statusEl.innerHTML = `<div class="alert alert-danger mb-0">${escapeText(result.error || 'Error')}</div>`;
                     }
                 }
             } catch (err) {
                 if (statusEl) {
                     statusEl.style.display = 'block';
-                    statusEl.innerHTML = `<div class="alert alert-danger mb-0">${err.message || 'Network error'}</div>`;
+                    statusEl.innerHTML = `<div class="alert alert-danger mb-0">${escapeText(err.message || 'Network error')}</div>`;
                 }
             } finally {
                 if (confirmBtn) confirmBtn.disabled = false;
