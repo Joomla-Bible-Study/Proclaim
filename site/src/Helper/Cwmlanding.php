@@ -414,8 +414,6 @@ class Cwmlanding
 
         foreach ($grouped as $type => &$items) {
             $orderKey = match ($type) {
-                'teachers'     => 'teachers_order',
-                'series'       => 'series_order',
                 'locations'    => 'locations_order',
                 'messagetypes' => 'messagetypes_order',
                 'topics'       => 'topics_order',
@@ -460,58 +458,9 @@ class Cwmlanding
         $query = $this->db->createQuery();
         $null  = $this->db->quote('');
 
+        // Teachers and series are not in the union: their section builders
+        // always run their own query, because they show image columns.
         switch ($type) {
-            case 'teachers':
-                $query->select(
-                    'DISTINCT ' . $this->db->quoteName('a.id') . ', '
-                    . $this->db->quoteName('a.teachername', 'text') . ', '
-                    . $this->db->quoteName('a.landing_show') . ', '
-                    . $null . ' AS ' . $this->db->quoteName('params') . ', '
-                    . $this->db->quote('teachers') . ' AS ' . $this->db->quoteName('type')
-                )
-                    ->from($this->db->quoteName('#__bsms_teachers', 'a'))
-                    ->innerJoin(
-                        $this->db->quoteName('#__bsms_study_teachers', 'stj') . ' ON '
-                        . $this->db->quoteName('a.id') . ' = ' . $this->db->quoteName('stj.teacher_id')
-                    )
-                    ->innerJoin(
-                        $this->db->quoteName('#__bsms_studies', 'b') . ' ON '
-                        . $this->db->quoteName('b.id') . ' = ' . $this->db->quoteName('stj.study_id')
-                    )
-                    ->where($this->db->quoteName('b.language') . ' IN (' . $language . ')')
-                    ->where($this->db->quoteName('a.published') . ' = 1')
-                    ->where($this->db->quoteName('a.landing_show') . ' > 0');
-                $this->addAccessFilter($query);
-                break;
-
-            case 'series':
-                $query->select(
-                    'DISTINCT ' . $this->db->quoteName('a.id') . ', '
-                    . $this->db->quoteName('a.series_text', 'text') . ', '
-                    . $this->db->quoteName('a.landing_show') . ', '
-                    . $null . ' AS ' . $this->db->quoteName('params') . ', '
-                    . $this->db->quote('series') . ' AS ' . $this->db->quoteName('type')
-                )
-                    ->from($this->db->quoteName('#__bsms_series', 'a'))
-                    ->innerJoin(
-                        $this->db->quoteName('#__bsms_studies', 'b') . ' ON '
-                        . $this->db->quoteName('a.id') . ' = ' . $this->db->quoteName('b.series_id')
-                    )
-                    ->where($this->db->quoteName('b.language') . ' IN (' . $language . ')')
-                    ->where($this->db->quoteName('b.published') . ' = 1')
-                    ->where($this->db->quoteName('a.published') . ' = 1');
-
-                // Cascading series date window for non-admin users
-                if (!$this->user->authorise('core.edit.state', 'com_proclaim') && !$this->user->authorise('core.edit', 'com_proclaim')) {
-                    $nullDate = $this->db->quote($this->db->getNullDate());
-                    $nowDate  = $this->db->quote((new Date())->toSql());
-                    $query->andWhere([$this->db->quoteName('a.publish_up') . ' = ' . $nullDate, $this->db->quoteName('a.publish_up') . ' <= ' . $nowDate])
-                        ->andWhere([$this->db->quoteName('a.publish_down') . ' = ' . $nullDate, $this->db->quoteName('a.publish_down') . ' >= ' . $nowDate]);
-                }
-
-                $this->addAccessFilter($query);
-                break;
-
             case 'locations':
                 $query->select(
                     'DISTINCT ' . $this->db->quoteName('a.id') . ', '
@@ -1279,8 +1228,11 @@ class Cwmlanding
     /**
      * Get teacher data for landing page layouts.
      *
+     * Always runs its own query: the landing union leaves this section out,
+     * because its rows lack the image columns this section shows.
+     *
      * @param   Registry    $params  Template params
-     * @param   array|null  $items   Optional pre-fetched items
+     * @param   array|null  $items   Unused; kept so every section builder takes the same arguments
      *
      * @return  array  Standardized section data array
      *
@@ -1295,7 +1247,7 @@ class Cwmlanding
         $useLimit = (int) $params->get('landingteachersuselimit', 0);
         $linkTo   = (int) $params->get('linkto', 0);
 
-        // Always run own query — pre-fetched union items lack image columns
+        // The landing union leaves this section out: its rows lack the image columns used here
         $order    = $this->getSortOrder($params, 'teachers_order');
         $language = $this->getLanguageFilter($params);
 
@@ -1321,11 +1273,11 @@ class Cwmlanding
 
         // Fetch all items — splitItems() handles visible/hidden split in PHP
         $this->db->setQuery($query);
-        $items = $this->db->loadObjectList();
+        $rows = $this->db->loadObjectList();
 
         $result = [];
 
-        foreach ($items as $item) {
+        foreach ($rows as $item) {
             if ($linkTo === 0) {
                 $url = 'index.php?option=com_proclaim&view=cwmsermons&t=' . $template
                     . '&sendingview=landing&filter_teacher=' . $item->id;
@@ -1372,8 +1324,11 @@ class Cwmlanding
     /**
      * Get series data for landing page layouts.
      *
+     * Always runs its own query: the landing union leaves this section out,
+     * because its rows lack the image columns this section shows.
+     *
      * @param   Registry    $params  Template params
-     * @param   array|null  $items   Optional pre-fetched items
+     * @param   array|null  $items   Unused; kept so every section builder takes the same arguments
      *
      * @return  array  Standardized section data array
      *
@@ -1388,7 +1343,7 @@ class Cwmlanding
         $useLimit     = (int) $params->get('landingseriesuselimit', 0);
         $seriesLinkTo = (int) $params->get('series_linkto', 0);
 
-        // Always run own query — pre-fetched union items lack image columns
+        // The landing union leaves this section out: its rows lack the image columns used here
         $order    = $this->getSortOrder($params, 'series_order');
         $language = $this->getLanguageFilter($params);
 
@@ -1417,11 +1372,11 @@ class Cwmlanding
         // Fetch all items — splitItems() handles visible/hidden split in PHP
         $this->db->setQuery($query);
 
-        $items = $this->db->loadObjectList();
+        $rows = $this->db->loadObjectList();
 
         $result = [];
 
-        foreach ($items as $item) {
+        foreach ($rows as $item) {
             if ($seriesLinkTo === 0) {
                 $url = 'index.php?option=com_proclaim&view=cwmsermons&filter_series=' . $item->id
                     . '&sendingview=landing&t=' . $template;
