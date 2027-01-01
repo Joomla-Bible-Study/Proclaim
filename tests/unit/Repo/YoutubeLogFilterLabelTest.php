@@ -8,7 +8,7 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  * @link       https://www.christianwebministries.org
  *
- * @since __DEPLOY_VERSION__
+ * @since 10.7.22
  */
 
 namespace CWM\Component\Proclaim\Tests\Repo;
@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Checks the Settings template and the en-GB strings for the YouTube log level filter.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.22
  */
 class YoutubeLogFilterLabelTest extends ProclaimTestCase
 {
@@ -28,7 +28,7 @@ class YoutubeLogFilterLabelTest extends ProclaimTestCase
      *
      * @return  string  The template source
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.22
      */
     private static function template(): string
     {
@@ -40,7 +40,7 @@ class YoutubeLogFilterLabelTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.22
      */
     public function testFilterHasLabel(): void
     {
@@ -55,7 +55,7 @@ class YoutubeLogFilterLabelTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string, 1: string}>  The option value and its language key
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.22
      */
     public static function levelProvider(): array
     {
@@ -74,7 +74,7 @@ class YoutubeLogFilterLabelTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.22
      */
     #[DataProvider('levelProvider')]
     public function testOptionIsTranslated(string $value, string $key): void

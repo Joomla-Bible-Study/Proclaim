@@ -21,7 +21,7 @@ use Joomla\CMS\Form\Form;
  * The form defines the secret but not its `_clear` marker, so the form filter
  * drops the marker; validate() copies it back for the server type's secrets.
  *
- * @since  11.0.0-beta4
+ * @since  10.7.22
  */
 class CwmserverClearMarkerTest extends ProclaimTestCase
 {
@@ -30,7 +30,7 @@ class CwmserverClearMarkerTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   11.0.0-beta4
+     * @since   10.7.22
      */
     public function testTickedMarkerIsCarried(): void
     {
@@ -48,7 +48,7 @@ class CwmserverClearMarkerTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   11.0.0-beta4
+     * @since   10.7.22
      */
     public function testUntickedOrForeignMarkersAreNotCarried(): void
     {
@@ -67,7 +67,7 @@ class CwmserverClearMarkerTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   11.0.0-beta4
+     * @since   10.7.22
      */
     public function testFormFilterDropsTheMarker(): void
     {
@@ -89,7 +89,7 @@ class CwmserverClearMarkerTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   11.0.0-beta4
+     * @since   10.7.22
      */
     public function testValidateCarriesTheTypesMarkers(): void
     {
