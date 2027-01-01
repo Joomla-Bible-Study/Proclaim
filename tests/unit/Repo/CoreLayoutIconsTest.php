@@ -12,7 +12,7 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  * @link       https://www.christianwebministries.org
  *
- * @since __DEPLOY_VERSION__
+ * @since 10.7.22
  */
 
 namespace CWM\Component\Proclaim\Tests\Repo;
@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Checks cwmcore.css for a glyph rule per core-layout icon class.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  10.7.22
  */
 class CoreLayoutIconsTest extends ProclaimTestCase
 {
@@ -33,7 +33,7 @@ class CoreLayoutIconsTest extends ProclaimTestCase
      *
      * @return  array<string, array{0: string, 1: string}>  Each class with its code point
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.22
      */
     public static function iconProvider(): array
     {
@@ -56,7 +56,7 @@ class CoreLayoutIconsTest extends ProclaimTestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   10.7.22
      */
     #[DataProvider('iconProvider')]
     public function testClassIsDrawnWithFontAwesome(string $class, string $codePoint): void
