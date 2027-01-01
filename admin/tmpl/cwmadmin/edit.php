@@ -1045,11 +1045,12 @@ $logSize    = \CWM\Component\Proclaim\Administrator\Helper\CwmyoutubeLogHelper::
                 <h3 class="tab-description mb-0"><?php echo Text::_('JBS_ADM_YOUTUBE_LOG_HEADING'); ?></h3>
                 <div class="d-flex gap-2 align-items-center">
                     <!-- Level filter -->
+                    <label for="yt-log-level-filter" class="visually-hidden"><?php echo Text::_('JBS_ADM_YOUTUBE_LOG_FILTER_LABEL'); ?></label>
                     <select id="yt-log-level-filter" class="form-select form-select-sm" style="width:auto;">
                         <option value=""><?php echo Text::_('JBS_ADM_YOUTUBE_LOG_FILTER_ALL'); ?></option>
-                        <option value="info">Info</option>
-                        <option value="warning">Warning</option>
-                        <option value="error">Error</option>
+                        <option value="info"><?php echo Text::_('JBS_ADM_YOUTUBE_LOG_LEVEL_INFO'); ?></option>
+                        <option value="warning"><?php echo Text::_('JBS_ADM_YOUTUBE_LOG_LEVEL_WARNING'); ?></option>
+                        <option value="error"><?php echo Text::_('JBS_ADM_YOUTUBE_LOG_LEVEL_ERROR'); ?></option>
                     </select>
                     <?php if (!empty($logEntries)) : ?>
                     <button type="button" id="btn-clear-youtube-log" class="btn btn-outline-danger btn-sm">
@@ -1095,7 +1096,9 @@ $logSize    = \CWM\Component\Proclaim\Administrator\Helper\CwmyoutubeLogHelper::
                                         }
                                     }
                                 ?></td>
-                                <td><span class="badge <?php echo $badgeClass; ?>"><?php echo $this->escape(ucfirst($level)); ?></span></td>
+                                <td><span class="badge <?php echo $badgeClass; ?>"><?php echo \in_array($level, ['info', 'warning', 'error'], true)
+                                    ? Text::_('JBS_ADM_YOUTUBE_LOG_LEVEL_' . strtoupper($level))
+                                    : $this->escape(ucfirst($level)); ?></span></td>
                                 <td><?php echo $this->escape($entry['message'] ?? ''); ?></td>
                                 <td class="text-center">
                                     <?php if (!empty($context)) : ?>
