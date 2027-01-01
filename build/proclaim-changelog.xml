@@ -19,6 +19,24 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 10.7.22                                                  -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_proclaim</element>
+        <type>package</type>
+        <version>10.7.22</version>
+        <date>2027-01-01</date>
+        <fix>
+            <item>Icons in Joomla's search tools and pagination show on every template.</item>
+            <item>Clear saved value on a server removes the saved key or secret.</item>
+            <item>The YouTube log level filter in Settings has a screen reader label, and its levels are translated.</item>
+        </fix>
+        <change>
+            <item>Translations are synced with the 10.7.21 strings.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 10.7.21                                                  -->
     <!-- ============================================================ -->
     <changelog>
